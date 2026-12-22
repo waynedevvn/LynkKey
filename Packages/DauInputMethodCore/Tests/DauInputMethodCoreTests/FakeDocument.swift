@@ -28,6 +28,8 @@ final class FakeDocument: InPlaceClient {
     /// Length of the selection ending at the cursor that `selectedRange` reports; text
     /// inserted at the caret replaces it.
     var selectionLength = 0
+    /// Outside this range `text(in:)` is nil, as in Chromium, which shows the text near the caret.
+    var window: Range<Int>?
 
     var lag: TimeInterval = 0
     var staleText = false
@@ -66,6 +68,9 @@ final class FakeDocument: InPlaceClient {
         calls.append(.read(range))
         if noText { return nil }
         if let oddText { return oddText }
+        if let window, range.location < window.lowerBound || range.upperBound > window.upperBound {
+            return nil
+        }
         let source = stale ? previous.text : text
         let utf16 = Array(source.utf16)
         guard range.location >= 0, range.location + range.length <= utf16.count else { return nil }

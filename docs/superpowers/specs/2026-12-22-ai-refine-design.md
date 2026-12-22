@@ -43,7 +43,7 @@ Luật chung của chặng 2 và 3:
 
 Mọi chặng chạy như nhau với tiếng Việt, tiếng Anh và câu trộn cả hai. Mỗi câu giữ tiếng của nó khi sửa hay viết lại; chỉ Dịch mới đổi tiếng. Một từ chỉ bị báo sai chính tả khi sai ở cả hai từ điển, nên "fix cái bug" không bị báo.
 
-Khi người dùng gõ bằng nguồn U.S. của macOS, macOS không gọi Dấu, nên không tính năng nào ở đây chạy. **Đề xuất:** thêm nguồn đầu vào "Dấu – Tiếng Anh", phím đi thẳng như bàn phím U.S. và có đủ các tính năng này. Điều này sửa D2. D2 bỏ chế độ tiếng Anh vì nó chỉ cho phím đi thẳng, trùng với nguồn của macOS; lý do đó không còn đúng khi chế độ này mang phần kiểm lỗi và gợi ý. Cái giá là phím Caps Lock không chuyển được sang nguồn này như với bàn phím U.S. của macOS (theo D2).
+Khi người dùng gõ bằng nguồn U.S. của macOS, macOS không gọi Dấu, nên không tính năng nào ở đây chạy. Vì vậy fork này thêm nguồn đầu vào "Dấu – Tiếng Anh": phím đi thẳng như bàn phím U.S. và có đủ các tính năng này. Điều này sửa D2. D2 bỏ chế độ tiếng Anh vì nó chỉ cho phím đi thẳng, trùng với nguồn của macOS; lý do đó không còn đúng khi chế độ này mang phần kiểm lỗi và gợi ý. Cái giá là phím Caps Lock không chuyển được sang nguồn này như với bàn phím U.S. của macOS (theo D2).
 
 ## Chặng 1: người dùng thấy gì
 
