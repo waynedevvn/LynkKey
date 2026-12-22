@@ -251,12 +251,14 @@ struct AIRunnerTests {
         let home = try FakeHome()
         try home.tool(
             "dsh",
-            "printf '%s\\n' \"$@\" > \"$H/args\"; cat > \"$H/stdin\"; echo 'Here:'; echo '```json'; echo '\(answer)'; echo '```'"
+            "while [ \"$1\" != --patch ]; do shift; done; cp \"$2\" \"$H/patch\"; echo x > \"$H/args\"; cat > \"$H/stdin\"; echo 'Here:'; echo '```json'; echo '\(answer)'; echo '```'"
         )
-        // Found only when asked for by name: it is not offered yet.
-        #expect(await run(home) == .failure(.noTool))
         #expect(await run(home, with: .deepseek) == .success(RefineAnswer(text: "the secret")))
-        #expect(!(try home.read("args").contains("secret")))
+        let patch = try home.read("patch")
+        #expect(!patch.contains("secret"))
+        #expect(patch.contains("- id: session-persistence-jsonl\n  disabled: true"))
+        #expect(patch.contains("- id: tool-bash\n  disabled: true"))
+        #expect(patch.contains("- id: credentials\n  disabled: false"))
         #expect(try home.read("stdin").contains("teh secret"))
     }
 
@@ -277,9 +279,9 @@ struct AIRunnerTests {
         try home.tool("agy", "")
         let shell = try home.tool("shell", "echo Welcome; echo /nowhere/claude; echo '\(dsh.path)'")
         let finder = AIToolFinder(home: home.url, folders: [home.bin], loginShell: shell)
-        #expect(await finder.installed() == [.antigravity, .codex])
+        #expect(await finder.installed() == [.deepseek, .antigravity, .codex])
         #expect(await finder.locate(.deepseek)?.1.path == dsh.path)
-        #expect(await finder.locate(nil)?.0 == .antigravity)
+        #expect(await finder.locate(nil)?.0 == .deepseek)
     }
 
     @Test("a login shell that hangs is not waited for, and is ended")

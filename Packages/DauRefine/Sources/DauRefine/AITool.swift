@@ -3,11 +3,7 @@ import Foundation
 /// A command-line tool that answers a request with the account the user signed in to. In the
 /// order Dấu picks one when the user has not: the fastest measured first.
 public enum AITool: String, Codable, Sendable, CaseIterable {
-    case claude, antigravity, codex, deepseek
-
-    /// The tools Dấu offers. DeepSeek waits until a real `dsh` was tried and what it stores on
-    /// the Mac is known.
-    static let offered: [AITool] = [.claude, .antigravity, .codex]
+    case deepseek, claude, antigravity, codex
 
     /// The name people know it by.
     public var name: String {
@@ -54,21 +50,31 @@ public struct AIToolFinder: Sendable {
         return AIToolFinder(
             home: home,
             folders: [home.appendingPathComponent(".local/bin")]
-                + ["/opt/homebrew/bin", "/usr/local/bin"].map { URL(fileURLWithPath: $0) },
+                + ["/opt/homebrew/bin", "/usr/local/bin"].map { URL(fileURLWithPath: $0) }
+                + inApps(home: home),
             loginShell: URL(fileURLWithPath: shell ?? "/bin/zsh"))
     }
 
-    /// The offered tools on this Mac, for the user to choose from.
+    /// Command-line tools inside an app, which need not be installed for the Terminal: the
+    /// DeepSeek app carries `dsh`.
+    private static func inApps(home: URL) -> [URL] {
+        [URL(fileURLWithPath: "/Applications"), home.appendingPathComponent("Applications")].map {
+            $0.appendingPathComponent(
+                "DeepSeek Harness.app/Contents/Resources/runtime/cli/bin")
+        }
+    }
+
+    /// Every tool on this Mac, for the user to choose from.
     public func installed() async -> [AITool] {
-        let missing = AITool.offered.filter { inFolders($0) == nil }
+        let missing = AITool.allCases.filter { inFolders($0) == nil }
         let known = missing.isEmpty ? [:] : await fromShell()
-        return AITool.offered.filter { !missing.contains($0) || known[$0] != nil }
+        return AITool.allCases.filter { !missing.contains($0) || known[$0] != nil }
     }
 
     /// The chosen tool, or the first one installed when none is chosen. A chosen tool that is
     /// gone gives nil: the text must not go to a company the user did not choose.
     func locate(_ chosen: AITool?) async -> (AITool, URL)? {
-        let wanted = chosen.map { [$0] } ?? AITool.offered
+        let wanted = chosen.map { [$0] } ?? AITool.allCases
         if let first = wanted.first, let url = inFolders(first) { return (first, url) }
         let known = await fromShell()
         for tool in wanted {

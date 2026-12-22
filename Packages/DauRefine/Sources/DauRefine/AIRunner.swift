@@ -38,11 +38,11 @@ public struct AIRunner: Sendable {
             try files.createDirectory(
                 at: folder, withIntermediateDirectories: true,
                 attributes: [.posixPermissions: 0o700])
-            let schema = work.appendingPathComponent("schema.json")
-            if tool == .codex { try Data(RefinePrompt.schema.utf8).write(to: schema) }
+            let settings = work.appendingPathComponent("settings")
             let request = AIRequest(
                 tool, system: RefinePrompt.system(action, notesIn: language),
-                input: try RefinePrompt.user(input), schema: schema)
+                input: try RefinePrompt.user(input), settings: settings)
+            if let text = request.settingsText { try Data(text.utf8).write(to: settings) }
             output = try await ChildProcess.run(
                 url, request.arguments,
                 environment: Self.environment(home: finder.home, tool: url),

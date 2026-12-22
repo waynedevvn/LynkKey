@@ -1,13 +1,21 @@
 import Foundation
 
 /// How one tool is asked and how its output is read. The text goes in on stdin, never in an
-/// argument, which `ps` shows. The flags were tried with Claude 2.1, Codex 0.177 and Antigravity
-/// 1.6; DeepSeek's follow its documentation (`dsh` headless) and were not tried.
+/// argument, which `ps` shows. The flags were tried with Claude 2.1, Codex 0.177, Antigravity 1.6
+/// and DeepSeek Harness 0.3.
 struct AIRequest {
     let arguments: [String]
     let stdin: Data
+    /// What the tool reads from `settings`; never the text. Nil when it needs no file.
+    let settingsText: String?
 
-    init(_ tool: AITool, system: String, input: String, schema: URL) {
+    init(_ tool: AITool, system: String, input: String, settings: URL) {
+        settingsText =
+            switch tool {
+            case .codex: RefinePrompt.schema
+            case .deepseek: Self.deepseekSettings
+            case .claude, .antigravity: nil
+            }
         switch tool {
         case .claude:
             arguments = [
@@ -21,7 +29,7 @@ struct AIRequest {
             arguments = [
                 "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
                 "--disable", "shell_tool", "-c", "model_reasoning_effort=\"low\"",
-                "--output-schema", schema.path, system,
+                "--output-schema", settings.path, system,
             ]
             stdin = Data(input.utf8)
         case .antigravity:
@@ -36,7 +44,10 @@ struct AIRequest {
             let event = Event(message: .init(content: "\(system)\nUse no tools.\nINPUT: \(input)"))
             stdin = ((try? JSONEncoder().encode(event)) ?? Data()) + Data("\n".utf8)
         case .deepseek:
-            arguments = ["--profile", "headless", "--approval-policy", "never", "-"]
+            arguments = [
+                "--profile", "headless", "--patch", settings.path, "--approval-policy", "never",
+                "-",
+            ]
             stdin = Data(
                 """
                 \(system)
@@ -46,6 +57,22 @@ struct AIRequest {
                 """.utf8)
         }
     }
+
+    /// A profile patch for this run only. On: the sign-in of the DeepSeek app, which headless mode
+    /// leaves out unless asked (its README, "Credentials"). Off: saving the session, logs sent
+    /// to DeepSeek, and every tool.
+    static let deepseekSettings: String = {
+        let on = ["credentials", "authorization", "deepseek-account"]
+        let off = [
+            "session-persistence-jsonl", "session-projection-cache", "session-log-deepseek",
+            "session-telemetry-otel", "otel", "session-title-llm", "agent-instructions",
+            "tool-bash", "tool-jobs", "tool-fs", "tool-fs-search", "tool-skill", "tool-agent-team",
+            "tool-subagent-control", "tool-subagent", "tool-subagent-fork", "tool-workflow",
+            "tool-todo", "tool-goal", "tool-web",
+        ]
+        return on.map { "- id: \($0)\n  disabled: false\n" }.joined()
+            + off.map { "- id: \($0)\n  disabled: true\n" }.joined()
+    }()
 
     private struct Event: Encodable {
         struct Message: Encodable { var content: String }

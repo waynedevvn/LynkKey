@@ -27,7 +27,8 @@ struct RefineSettingsSection: View {
                         "Press ⌃⇧R while writing. Dấu sends that paragraph, the text around it and the app’s name to \(tool.name)."
                     )
                 } else if tools != nil {
-                    Text("No AI tool found. Dấu works with Claude, Antigravity and Codex.")
+                    Text(
+                        "No AI tool found. Dấu works with Claude, Antigravity, Codex and DeepSeek.")
                 }
             }
             .disabled(tool == nil && !settings.aiRefine)

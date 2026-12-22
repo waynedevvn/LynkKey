@@ -10,16 +10,18 @@ Dấu giúp viết đúng và hay hơn ngay trong ô đang soạn, như Grammarl
 
 ## Công cụ AI
 
-| Công cụ | Lệnh | Một câu sửa lỗi | Chữ người dùng có bị lưu trên máy không | Đã thử thật |
+| Công cụ | Lệnh | Trung vị (nhanh nhất–chậm nhất) | Điểm | Chữ người dùng có bị lưu trên máy không |
 |---|---|---|---|---|
-| Claude | `claude` | 5–8 giây | Không | có |
-| Antigravity | `agy` | khoảng 11 giây | Có, trong thư mục riêng của nó. Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt | có |
-| Codex | `codex` | 16–30 giây | Không | có |
-| DeepSeek | `dsh` | chưa đo | Tài liệu cho biết `dsh` giữ phiên trên máy; chưa đo lưu gì và ở đâu | **chưa**, viết theo tài liệu |
+| DeepSeek | `dsh`, trong app DeepSeek Harness | 4,3 giây (2,8–10,7) | 57/58 | Không, Dấu tắt việc lưu phiên |
+| Claude | `claude` | 5,9 giây (4,2–9,1) | 53/58 | Không |
+| Antigravity | `agy` | 10,6 giây (7,3–14,1) | 55/58 | Có; Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt |
+| Codex | `codex` | 24,9 giây (22,8–51,5) | 58/58 | Không |
+
+Đo ngày 22/12/2026, chip M4 Pro, macOS 26.5: sáu câu (tiếng Anh, tiếng Việt, câu trộn, câu đã đúng, dịch thư gửi cấp trên, dịch chat với bạn), mỗi câu hai lượt, ba yêu cầu cùng lúc mỗi công cụ. Điểm là số lỗi cài sẵn được sửa và số từ xưng hô đúng ngữ cảnh. DeepSeek dùng `deepseek-flash`, Claude `haiku`, Antigravity `gemini-helium-low`, Codex mô hình trong cấu hình của người dùng.
 
 - Thứ tự trong bảng là thứ tự Dấu chọn sẵn. Dấu tìm trong các thư mục cài đặt thường gặp rồi hỏi shell của người dùng.
 - Lệnh xoá của Antigravity 1.6.2 (`conversations clean`) để lại nguyên văn trong `brain/<mã>`, nên Dấu xoá cả thư mục đó, chỉ theo đúng mã mà lần gọi trả về. Sau khi xoá, không file nào vừa đổi trong 37 file còn chứa chữ thử (đo ngày 22/12/2026). Dấu bị dừng đột ngột giữa chừng thì bản lưu còn lại.
-- DeepSeek chỉ hiện trong danh sách sau khi được thử thật và biết nó lưu gì.
+- DeepSeek không đọc đăng nhập của app khi chạy không giao diện, trừ khi được yêu cầu (README của nó, mục "Credentials"). Dấu yêu cầu điều đó bằng một file cấu hình chỉ dùng cho lần gọi ấy; Dấu không đọc khoá.
 
 ## Ba chặng
 
