@@ -52,13 +52,25 @@ struct RefinePromptTests {
         }
     }
 
-    @Test("the schema is JSON that asks for exactly what is decoded")
-    func schema() throws {
-        let schema = try #require(
-            try JSONSerialization.jsonObject(with: Data(RefinePrompt.schema.utf8)) as? [String: Any]
-        )
-        #expect(Set(schema["required"] as? [String] ?? []) == ["text", "note", "reasons"])
-        let answer = #"{"text":"a","note":"","reasons":[{"before":"b","after":"a","reason":"r"}]}"#
-        #expect(try JSONDecoder().decode(RefineAnswer.self, from: Data(answer.utf8)).text == "a")
+    @Test("the reply: the text, then a line per change; whatever is odd is left out")
+    func parsing() throws {
+        let reply = try #require(
+            RefineAnswer(
+                parsing:
+                    "\nI saw him.\n\nBye\n<<<WHY>>>\nseen => saw | past tense\n\"a|b\" => c | x\nodd line\n"
+            ))
+        #expect(reply.text == "I saw him.\n\nBye")
+        #expect(
+            reply.reasons == [
+                .init(before: "seen", after: "saw", reason: "past tense"),
+                .init(before: "a|b", after: "c", reason: "x"),
+            ])
+        #expect(reply.note == "")
+        #expect(
+            RefineAnswer(parsing: "Chị xem giúp em\n<<<WHY>>>\nXưng em với cấp trên")?.note
+                == "Xưng em với cấp trên")
+        #expect(RefineAnswer(parsing: "chỉ có chữ")?.text == "chỉ có chữ")
+        #expect(RefineAnswer(parsing: " \n<<<WHY>>>\nnote") == nil)
+        #expect(RefineAnswer(parsing: "") == nil)
     }
 }

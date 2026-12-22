@@ -1,66 +1,61 @@
 import Foundation
 
-/// How one tool is asked and how its output is read. The text goes in on stdin, never in an
+/// How one tool is started and how its output is read. It is started before the text is known, so
+/// that it is ready when the user asks (`AIRunner.prepare`); the text goes in on stdin, never in an
 /// argument, which `ps` shows. The flags were tried with Claude 2.1, Codex 0.177, Antigravity 1.6
 /// and DeepSeek Harness 0.3.
 struct AIRequest {
     let arguments: [String]
-    let stdin: Data
-    /// What the tool reads from `settings`; never the text. Nil when it needs no file.
+    /// What the tool reads from `settings`; nil when it needs no file.
     let settingsText: String?
 
-    init(_ tool: AITool, system: String, input: String, settings: URL) {
-        settingsText =
-            switch tool {
-            case .codex: RefinePrompt.schema
-            case .deepseek: Self.deepseekSettings
-            case .claude, .antigravity: nil
-            }
+    init(_ tool: AITool, settings: URL) {
         switch tool {
         case .claude:
             arguments = [
-                "-p", "--model", "haiku", "--system-prompt", system, "--tools", "",
-                "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
-                "--disable-slash-commands", "--json-schema", RefinePrompt.schema,
-                "--output-format", "json",
+                "-p", "--model", "haiku", "--system-prompt", "You help a person write.",
+                "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+                "--no-session-persistence", "--disable-slash-commands",
+                "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
             ]
-            stdin = Data(input.utf8)
         case .codex:
             arguments = [
                 "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
-                "--disable", "shell_tool", "-c", "model_reasoning_effort=\"low\"",
-                "--output-schema", settings.path, system,
+                "--disable", "shell_tool", "-c", "model_reasoning_effort=\"low\"", "-",
             ]
-            stdin = Data(input.utf8)
         case .antigravity:
             // Its tools cannot be left out, only denied.
             arguments = [
                 "--model", "gemini-helium-low", "--sandbox", "--disable-slash-commands",
                 "--log-file", "/dev/null", "--settings",
                 #"{"permissions":{"allow":[],"ask":[],"deny":["command(*)","read_file(*)","write_file(*)","read_url(*)","execute_url(*)","mcp(*)"]}}"#,
-                "--json-schema", RefinePrompt.schema,
                 "--input-format", "stream-json", "--output-format", "stream-json",
             ]
-            let event = Event(message: .init(content: "\(system)\nUse no tools.\nINPUT: \(input)"))
-            stdin = ((try? JSONEncoder().encode(event)) ?? Data()) + Data("\n".utf8)
         case .deepseek:
             arguments = [
                 "--profile", "headless", "--patch", settings.path, "--approval-policy", "never",
                 "-",
             ]
-            stdin = Data(
-                """
-                \(system)
-                Use no tools. Reply with one JSON object and nothing else, matching this schema:
-                \(RefinePrompt.schema)
-                INPUT: \(input)
-                """.utf8)
+        }
+        settingsText = tool == .deepseek ? Self.deepseekSettings : nil
+    }
+
+    /// The request as the tool reads it on stdin.
+    static func message(_ tool: AITool, system: String, input: String) -> Data {
+        let text = "\(system)\nUse no tools.\nINPUT: \(input)"
+        func line(_ value: some Encodable) -> Data {
+            ((try? JSONEncoder().encode(value)) ?? Data()) + Data("\n".utf8)
+        }
+        switch tool {
+        case .claude: return line(ClaudeEvent(message: .init(content: text)))
+        case .antigravity: return line(AntigravityEvent(message: .init(content: text)))
+        case .codex, .deepseek: return Data(text.utf8)
         }
     }
 
     /// A profile patch for this run only. On: the sign-in of the DeepSeek app, which headless mode
     /// leaves out unless asked (its README, "Credentials"). Off: saving the session, logs sent
-    /// to DeepSeek, and every tool.
+    /// to DeepSeek, every tool, and reasoning, which triples the time.
     static let deepseekSettings: String = {
         let on = ["credentials", "authorization", "deepseek-account"]
         let off = [
@@ -72,41 +67,68 @@ struct AIRequest {
         ]
         return on.map { "- id: \($0)\n  disabled: false\n" }.joined()
             + off.map { "- id: \($0)\n  disabled: true\n" }.joined()
+            + "- id: agent-default-model\n  config:\n    provider: deepseek-official\n    model: deepseek-flash\n    reasoningEffort: \"off\"\n"
     }()
 
-    private struct Event: Encodable {
-        struct Message: Encodable { var content: String }
+    private struct Content: Encodable {
+        var role = "user"
+        var content: String
+    }
+    private struct ClaudeEvent: Encodable {
+        var type = "user"
+        var message: Content
+    }
+    private struct AntigravityEvent: Encodable {
         var event = "user"
-        var message: Message
+        var message: Content
     }
 
-    private struct Structured: Decodable {
-        var answer: RefineAnswer?
-        enum CodingKeys: String, CodingKey { case answer = "structured_output" }
-    }
+    /// A line of either stream; Claude's `result` is the reply, Antigravity's holds it.
     private struct Line: Decodable {
+        enum Result: Decodable {
+            case reply(String)
+            case object(response: String?)
+            private struct Object: Decodable { var response: String? }
+            init(from decoder: any Decoder) throws {
+                let value = try decoder.singleValueContainer()
+                if let text = try? value.decode(String.self) {
+                    self = .reply(text)
+                } else {
+                    self = .object(response: try value.decode(Object.self).response)
+                }
+            }
+        }
         var conversation: String?
-        var result: Structured?
+        var isError: Bool?
+        var result: Result?
         enum CodingKeys: String, CodingKey {
             case conversation = "conversation_id"
+            case isError = "is_error"
             case result
         }
     }
 
+    /// Whether `out` already holds the answer. Claude takes about a second more to end.
+    /// Antigravity must end first: only then is its saved conversation there to delete.
+    static func isDone(_ tool: AITool, _ out: Data) -> Bool {
+        tool == .claude && out.last == UInt8(ascii: "\n") && answer(tool, out) != nil
+    }
+
     static func answer(_ tool: AITool, _ out: Data) -> RefineAnswer? {
         switch tool {
-        case .claude:
-            return decode(Structured.self, out)?.answer
-        case .codex:
-            return decode(RefineAnswer.self, out)
-        case .antigravity:
-            return lines(out).compactMap { decode(Line.self, $0)?.result?.answer }.last
-        case .deepseek:
-            // No schema flag: the object may come in a sentence or a code block.
-            guard let start = out.firstIndex(of: UInt8(ascii: "{")),
-                let end = out.lastIndex(of: UInt8(ascii: "}")), start < end
+        case .codex, .deepseek:
+            return RefineAnswer(parsing: String(decoding: out, as: UTF8.self))
+        case .claude, .antigravity:
+            guard
+                let last = lines(out).compactMap({ decode(Line.self, $0) }).last(where: {
+                    $0.result != nil
+                }),
+                last.isError != true
             else { return nil }
-            return decode(RefineAnswer.self, Data(out[start...end]))
+            switch last.result {
+            case .reply(let text)?, .object(let text?)?: return RefineAnswer(parsing: text)
+            case .object(nil)?, nil: return nil
+            }
         }
     }
 

@@ -99,7 +99,7 @@ public struct AIToolFinder: Sendable {
         let output = try? await ChildProcess.run(
             loginShell, ["-l", "-i", "-c", "which -a \(commands)"],
             environment: AIRunner.environment(home: home, tool: loginShell), folder: home,
-            input: Data(), timeout: Self.shellTimeout)
+            input: .init(Data()), timeout: Self.shellTimeout)
         var found: [AITool: URL] = [:]
         for line in String(decoding: output?.out ?? Data(), as: UTF8.self).split(separator: "\n")
         where line.hasPrefix("/") {

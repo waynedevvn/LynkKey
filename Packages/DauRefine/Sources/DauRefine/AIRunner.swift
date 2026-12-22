@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 public enum RefineError: Error, Equatable, Sendable {
     /// The chosen tool, or any tool when none is chosen, is not installed.
@@ -15,6 +16,7 @@ public struct AIRunner: Sendable {
     private let finder: AIToolFinder
     private let timeout: Duration
     private let cleanup = Cleanup()
+    private let spare = Spare()
 
     public init(finder: AIToolFinder = .standard(), timeout: Duration = .seconds(60)) {
         self.finder = finder
@@ -29,40 +31,151 @@ public struct AIRunner: Sendable {
         guard let (tool, url) = await finder.locate(chosen) else {
             throw Task.isCancelled ? .cancelled : .noTool
         }
+        let message = AIRequest.message(
+            tool, system: RefinePrompt.system(action, notesIn: language),
+            input: (try? RefinePrompt.user(input)) ?? "")
+        // A tool started ahead may have ended meanwhile: then a fresh one is asked.
+        if let ready = await spare.take(tool),
+            let answer = try await ask(ready, message, last: false)
+        {
+            return answer
+        }
+        guard let launch = Self.launch(tool, url, home: finder.home),
+            let answer = try await ask(launch, message, last: true)
+        else { throw .failed }
+        return answer
+    }
+
+    /// Starts the chosen tool now, so that the next `run` finds it ready: starting takes it one to
+    /// three seconds. It is given no text and ends unused when `standby` is over.
+    public func prepare(_ chosen: AITool? = nil, standby: Duration = .seconds(60)) async {
+        guard let (tool, url) = await finder.locate(chosen), await !spare.has(tool),
+            let launch = Self.launch(tool, url, home: finder.home)
+        else { return }
+        await discard(await spare.put(launch))
+        Task {
+            try? await Task.sleep(for: standby)
+            if await spare.remove(launch) { await discard(launch) }
+        }
+    }
+
+    /// The answer; nil when there is none and `last` is false.
+    private func ask(
+        _ launch: Launch, _ message: Data, last: Bool
+    ) async throws(RefineError) -> RefineAnswer? {
+        let late = OSAllocatedUnfairLock(initialState: false)
+        let limit = timeout
+        let timer = Task {
+            try await Task.sleep(for: limit)
+            late.withLock { $0 = true }
+            launch.process.cancel()
+        }
+        defer { timer.cancel() }
+        launch.input.give(message)
+        let result = await withTaskCancellationHandler {
+            await launch.process.value
+        } onCancel: {
+            launch.process.cancel()
+        }
+        switch result {
+        case .success(let output):
+            await forget(launch.tool, launch.url, output.out)
+            if output.status == 0, let answer = AIRequest.answer(launch.tool, output.out) {
+                return answer
+            }
+            guard last else { return nil }
+            throw Self.asksToSignIn(output) ? .signedOut(launch.tool) : .failed
+        case .failure(.cancelled(let partial)), .failure(.timedOut(let partial)):
+            await forget(launch.tool, launch.url, partial)
+            throw late.withLock { $0 } ? .timedOut : .cancelled
+        case .failure(.notStarted):
+            guard last else { return nil }
+            throw .failed
+        }
+    }
+
+    private func discard(_ launch: Launch?) async {
+        guard let launch else { return }
+        launch.process.cancel()
+        if case .failure(.cancelled(let partial)) = await launch.process.value {
+            await forget(launch.tool, launch.url, partial)
+        }
+    }
+
+    /// A running tool that waits for its input.
+    private struct Launch: Sendable {
+        let id = UUID()
+        let tool: AITool
+        let url: URL
+        let input: ChildProcess.Input
+        let process: Task<Result<ChildProcess.Output, ChildProcess.Failure>, Never>
+    }
+
+    private static func launch(_ tool: AITool, _ url: URL, home: URL) -> Launch? {
         let files = FileManager.default
         let work = files.temporaryDirectory.appendingPathComponent("dau-\(UUID().uuidString)")
         let folder = work.appendingPathComponent("empty")
-        defer { try? files.removeItem(at: work) }
-        let output: ChildProcess.Output
+        let settings = work.appendingPathComponent("settings")
+        let request = AIRequest(tool, settings: settings)
         do {
             try files.createDirectory(
                 at: folder, withIntermediateDirectories: true,
                 attributes: [.posixPermissions: 0o700])
-            let settings = work.appendingPathComponent("settings")
-            let request = AIRequest(
-                tool, system: RefinePrompt.system(action, notesIn: language),
-                input: try RefinePrompt.user(input), settings: settings)
             if let text = request.settingsText { try Data(text.utf8).write(to: settings) }
-            output = try await ChildProcess.run(
-                url, request.arguments,
-                environment: Self.environment(home: finder.home, tool: url),
-                folder: folder, input: request.stdin, timeout: timeout)
-        } catch ChildProcess.Failure.timedOut(let partial) {
-            await forget(tool, url, partial)
-            throw .timedOut
-        } catch ChildProcess.Failure.cancelled(let partial) {
-            await forget(tool, url, partial)
-            throw .cancelled
         } catch {
-            throw .failed
+            try? files.removeItem(at: work)
+            return nil
         }
-        await forget(tool, url, output.out)
-        if output.status == 0, let answer = AIRequest.answer(tool, output.out) { return answer }
-        throw Self.asksToSignIn(output) ? .signedOut(tool) : .failed
+        let input = ChildProcess.Input()
+        let process = Task.detached { () -> Result<ChildProcess.Output, ChildProcess.Failure> in
+            defer { try? FileManager.default.removeItem(at: work) }
+            do throws(ChildProcess.Failure) {
+                return .success(
+                    try await ChildProcess.run(
+                        url, request.arguments,
+                        environment: environment(home: home, tool: url)
+                            // Claude: no reasoning before a short answer.
+                            .merging(["MAX_THINKING_TOKENS": "0"]) { $1 },
+                        folder: folder, input: input, timeout: .seconds(600),
+                        isDone: { AIRequest.isDone(tool, $0) }))
+            } catch {
+                return .failure(error)
+            }
+        }
+        return Launch(tool: tool, url: url, input: input, process: process)
     }
 
-    /// Waits until the copies the tools saved are deleted. Call it before Dấu quits.
-    public func finishCleanup() async { await cleanup.finish() }
+    /// The tool started ahead, one at most.
+    private actor Spare {
+        private var launch: Launch?
+        func has(_ tool: AITool) -> Bool { launch?.tool == tool }
+        /// Returns the one it replaces.
+        func put(_ new: Launch) -> Launch? {
+            defer { launch = new }
+            return launch
+        }
+        func take(_ tool: AITool) -> Launch? {
+            guard launch?.tool == tool else { return nil }
+            defer { launch = nil }
+            return launch
+        }
+        func remove(_ old: Launch) -> Bool {
+            guard launch?.id == old.id else { return false }
+            launch = nil
+            return true
+        }
+        func takeAny() -> Launch? {
+            defer { launch = nil }
+            return launch
+        }
+    }
+
+    /// Ends a tool started ahead and waits until the copies the tools saved are deleted. Call it
+    /// before Dấu quits.
+    public func finishCleanup() async {
+        await discard(await spare.takeAny())
+        await cleanup.finish()
+    }
 
     /// Starts deleting the conversation a tool saved, by its ID: with the tool's own command,
     /// then the transcript that command leaves.
@@ -72,7 +185,8 @@ public struct AIRunner: Sendable {
         await cleanup.add {
             _ = try? await ChildProcess.run(
                 url, ["conversations", "clean", "--yes", id],
-                environment: Self.environment(home: home, tool: url), folder: home, input: Data(),
+                environment: Self.environment(home: home, tool: url), folder: home,
+                input: .init(Data()),
                 timeout: .seconds(10))
             try? FileManager.default.removeItem(at: AIRequest.transcript(of: id, home: home))
         }

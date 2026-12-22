@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import os
 
 /// One run of a command-line tool in a process group of its own, so that ending it also ends
 /// what it started: `codex` is a script around the real program.
@@ -17,17 +18,43 @@ enum ChildProcess {
         case cancelled(Data)
     }
 
+    /// What goes to the tool's stdin, given once and perhaps long after the tool started.
+    final class Input: Sendable {
+        private let data = OSAllocatedUnfairLock<Data?>(initialState: nil)
+        private let given = DispatchSemaphore(value: 0)
+
+        init() {}
+        convenience init(_ data: Data) {
+            self.init()
+            give(data)
+        }
+
+        func give(_ new: Data) {
+            let first = data.withLock { data in
+                defer { data = data ?? new }
+                return data == nil
+            }
+            if first { given.signal() }
+        }
+
+        fileprivate func wait() -> Data {
+            given.wait()
+            return data.withLock { $0 } ?? Data()
+        }
+    }
+
     /// Runs `tool` with exactly `environment`, gives it `input` and waits for its end. Returns
-    /// at `timeout` or on cancellation without waiting for the tool to obey.
+    /// at `timeout` or on cancellation without waiting for the tool to obey, and as soon as
+    /// `isDone` says the output holds all that is needed: the tool then ends by itself.
     static func run(
         _ tool: URL, _ arguments: [String], environment: [String: String], folder: URL,
-        input: Data, timeout: Duration
+        input: Input, timeout: Duration, isDone: @escaping @Sendable (Data) -> Bool = { _ in false }
     ) async throws(Failure) -> Output {
         let run = Run()
         let result: Result<Output, Failure> = await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 run.start(
-                    tool, arguments, environment, folder, input, timeout, continuation)
+                    tool, arguments, environment, folder, input, timeout, isDone, continuation)
             }
         } onCancel: {
             run.end { .cancelled($0) }
@@ -47,7 +74,7 @@ enum ChildProcess {
 
         func start(
             _ tool: URL, _ arguments: [String], _ environment: [String: String], _ folder: URL,
-            _ input: Data, _ timeout: Duration,
+            _ input: Input, _ timeout: Duration, _ isDone: @escaping @Sendable (Data) -> Bool,
             _ continuation: CheckedContinuation<Result<Output, Failure>, Never>
         ) {
             lock.lock()
@@ -69,7 +96,7 @@ enum ChildProcess {
                 self.end { .timedOut($0) }
             }
             Thread.detachNewThread {
-                try? child.input.write(contentsOf: input)
+                try? child.input.write(contentsOf: input.wait())
                 try? child.input.close()
             }
             let err = Collected()
@@ -86,10 +113,17 @@ enum ChildProcess {
                     let count = read(child.out.fileDescriptor, &part, part.count)
                     if count < 0, errno == EINTR { continue }
                     guard count > 0 else { break }
-                    self.lock.withLock { self.out.append(contentsOf: part[..<count]) }
+                    self.lock.withLock {
+                        self.out.append(contentsOf: part[..<count])
+                        guard let waiting = self.continuation, isDone(self.out) else { return }
+                        waiting.resume(
+                            returning: .success(Output(status: 0, out: self.out, err: Data())))
+                        self.continuation = nil
+                    }
                 }
                 readErr.wait()
                 self.reap(child.pid, err.data)
+                input.give(Data())  // ends the writer of a tool that was never asked
             }
         }
 

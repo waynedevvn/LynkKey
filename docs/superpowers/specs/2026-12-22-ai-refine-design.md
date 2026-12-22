@@ -10,14 +10,16 @@ Dấu giúp viết đúng và hay hơn ngay trong ô đang soạn, như Grammarl
 
 ## Công cụ AI
 
-| Công cụ | Lệnh | Trung vị (nhanh nhất–chậm nhất) | Điểm | Chữ người dùng có bị lưu trên máy không |
-|---|---|---|---|---|
-| DeepSeek | `dsh`, trong app DeepSeek Harness | 4,3 giây (2,8–10,7) | 57/58 | Không, Dấu tắt việc lưu phiên |
-| Claude | `claude` | 5,9 giây (4,2–9,1) | 53/58 | Không |
-| Antigravity | `agy` | 10,6 giây (7,3–14,1) | 55/58 | Có; Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt |
-| Codex | `codex` | 24,9 giây (22,8–51,5) | 58/58 | Không |
+| Công cụ | Lệnh | Đã khởi động sẵn | Gọi từ đầu | Điểm (sẵn; từ đầu) | Chữ người dùng có bị lưu trên máy không |
+|---|---|---|---|---|---|
+| DeepSeek | `dsh`, trong app DeepSeek Harness | 1,1 giây (0,9–1,7) | 1,7 giây (1,2–1,9) | 55; 55 | Không, Dấu tắt việc lưu phiên |
+| Claude | `claude` | 4,0 giây (1,5–4,8) | 4,9 giây (2,8–6,3) | 55; 53 | Không |
+| Antigravity | `agy` | 3,6 giây (2,3–4,8) | 7,0 giây (5,7–8,5) | 57; 56 | Có; Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt |
+| Codex | `codex` | chưa đo | 24,9 giây (22,8–51,5), đo khi đăng nhập của nó đã hỏng | 58 | Không |
 
-Đo ngày 22/12/2026, chip M4 Pro, macOS 26.5: sáu câu (tiếng Anh, tiếng Việt, câu trộn, câu đã đúng, dịch thư gửi cấp trên, dịch chat với bạn), mỗi câu hai lượt, ba yêu cầu cùng lúc mỗi công cụ. Điểm là số lỗi cài sẵn được sửa và số từ xưng hô đúng ngữ cảnh. DeepSeek dùng `deepseek-flash`, Claude `haiku`, Antigravity `gemini-helium-low`, Codex mô hình trong cấu hình của người dùng.
+Trung vị (nhanh nhất–chậm nhất), điểm trên 58. Đo ngày 22/12/2026, chip M4 Pro, macOS 26.5: sáu câu (tiếng Anh, tiếng Việt, câu trộn, câu đã đúng, dịch thư gửi cấp trên, dịch chat với bạn), mỗi câu hai lượt, ba yêu cầu cùng lúc mỗi công cụ. Điểm là số lỗi cài sẵn được sửa và số từ xưng hô đúng ngữ cảnh. DeepSeek dùng `deepseek-flash` không suy luận, Claude `haiku` không suy luận, Antigravity `gemini-helium-low`, Codex mô hình trong cấu hình của người dùng. Số của Codex có từ trước khi đổi cách hỏi dưới đây.
+
+Ba cách rút ngắn đang dùng: khởi động công cụ trước khi có chữ, tắt suy luận, và nhận chữ trơn kèm danh sách lý do thay cho JSON theo khuôn. Trước ba cách này DeepSeek mất 4,3 giây và Claude 5,9 giây.
 
 - Thứ tự trong bảng là thứ tự Dấu chọn sẵn. Dấu tìm trong các thư mục cài đặt thường gặp rồi hỏi shell của người dùng.
 - Lệnh xoá của Antigravity 1.6.2 (`conversations clean`) để lại nguyên văn trong `brain/<mã>`, nên Dấu xoá cả thư mục đó, chỉ theo đúng mã mà lần gọi trả về. Sau khi xoá, không file nào vừa đổi trong 37 file còn chứa chữ thử (đo ngày 22/12/2026). Dấu bị dừng đột ngột giữa chừng thì bản lưu còn lại.
