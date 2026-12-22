@@ -57,6 +57,8 @@ public final class TypingSession<Host: TypingSessionHost> {
     public private(set) var terminal = false
     /// Terminal mode.
     private(set) var terminalComposer = TerminalComposer()
+    /// Terminal mode: the keys that came during another one, oldest first.
+    private var busyRoutes: [KeyRoute] = []
     /// The sender the marked text was sent to, so a reset that arrives with another sender (or
     /// none) still commits it where it is shown.
     private weak var markedSender: AnyObject?
@@ -172,13 +174,37 @@ public final class TypingSession<Host: TypingSessionHost> {
     /// A key that arrives while `reentry` is busy; returns whether it is consumed. A character
     /// typed while others are held stays behind them. Any other key goes to the app untouched, as
     /// the engine is borrowed, and the word ends once the running body is done (D18).
+    ///
+    /// In a terminal the word goes on: the key is typed as it is and set right afterwards
+    /// (`TerminalComposer.absorb`), as fast typing meets this often there.
     public func keyWhileBusy(_ route: KeyRoute, sender: Any?) -> Bool {
+        if terminal { return terminalKeyWhileBusy(route, sender: sender) }
         if heldKeys != nil, case .character(let key) = route {
             heldKeys?.append(key)
             return true
         }
         reentry.run { self.reset(sender: sender) }
         return false
+    }
+
+    private func terminalKeyWhileBusy(_ route: KeyRoute, sender: Any?) -> Bool {
+        busyRoutes.append(route)
+        if busyRoutes.count == 1 {
+            reentry.run { [self] in
+                let routes = busyRoutes
+                busyRoutes = []
+                guard terminal,
+                    let client = host.makeClient(sender) ?? host.makeClient(host.sessionSender)
+                else { return }
+                terminalComposer.absorb(routes, engine: &engine, client: client)
+            }
+        }
+        guard case .character(let key) = route, let client = host.makeClient(sender) else {
+            return false
+        }
+        client.insertText(
+            String(Character(key)), replacementRange: MarkedComposer.notFound)
+        return true
     }
 
     /// ⌘ went up with no key seen (`InPlaceComposer.unseenShortcut`); in-place mode only.

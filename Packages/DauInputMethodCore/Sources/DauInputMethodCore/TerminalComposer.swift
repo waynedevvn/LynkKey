@@ -61,14 +61,44 @@ public struct TerminalComposer {
         }
     }
 
+    /// Keys that came while another one was being handled. They went to the terminal as typed, each
+    /// with its own event; here the engine catches up, and one correction sets the text right. Only
+    /// at the end: the later keys already stand behind the word a boundary ended.
+    public mutating func absorb(
+        _ routes: [KeyRoute], engine: inout VietEngine, client: some MarkedTextClient
+    ) {
+        for route in routes {
+            switch route {
+            case .character(let key):
+                note(erased: 0, typed: [key])
+                shown.append(key)
+                if case .replace(let count, let insert) = engine.handle(key), count <= wanted.count
+                {
+                    wanted.removeLast(count)
+                    wanted.append(contentsOf: insert)
+                } else {
+                    wanted.append(key)
+                }
+            case .backspace:
+                engine.backspace()
+                if !shown.isEmpty { shown.removeLast() }
+                if !line.isEmpty { line.removeLast() }
+                if !wanted.isEmpty { wanted.removeLast() }
+            case .ignore, .move, .step, .endWord:
+                reset(engine: &engine)
+            }
+        }
+        flush(engine: engine, client: client)
+    }
+
     /// Sends the correction left by the keys since the last one; false when there is none.
     @discardableResult
     public mutating func flush(engine: VietEngine, client: some MarkedTextClient) -> Bool {
         defer { if !engine.isComposing { forget() } }
         guard shown != wanted else { return false }
         let common = zip(shown, wanted).prefix { $0 == $1 }.count
-        send(
-            Array(repeating: Self.erase, count: shown.count - common) + wanted[common...], client)
+        // Behind a space of its own, as `Sending.withKey` behind the key.
+        send([" "] + erasing(shown.count - common + 1) + wanted[common...], client)
         note(erased: shown.count - common, typed: wanted[common...])
         shown = wanted
         return true

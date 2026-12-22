@@ -16,6 +16,9 @@ struct AbbreviationTests {
         ("DVD ", "DVD "), ("dtd ", "dtd "), ("dnd ", "dnd "), ("dedicated ", "dedicated "),
         ("divided ", "divided "), ("dc ", "dc "), ("dhcp ", "dhcp "), ("add ", "add "),
         ("HDD ", "HDD "), ("ddi ", "đi "), ("did ", "đi "),
+        // dz is an initial (D31).
+        ("xif dzachs ", "xì dzách "), ("dzacsh ", "dzách "), ("dzoo ", "dzô "), ("dzui ", "dzui "),
+        ("adze ", "adze "),
     ]
 
     @Test("Telex", arguments: telex)

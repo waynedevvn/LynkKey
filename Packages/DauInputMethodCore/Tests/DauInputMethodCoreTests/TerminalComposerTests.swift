@@ -215,3 +215,97 @@ struct TerminalLineTests {
         }
     }
 }
+
+/// `FakeTerminal` as the client of a session; `duringInsert` is typed from inside `insertText`,
+/// as a terminal that handles the next key before the call returns.
+private final class BusyTerminal: InPlaceClient, MarkedTextClient {
+    let terminal = FakeTerminal()
+    var duringInsert: [() -> Void] = []
+    func insertText(_ text: String, replacementRange: NSRange) {
+        terminal.insertText(text, replacementRange: replacementRange)
+        if !duringInsert.isEmpty { duringInsert.removeFirst()() }
+    }
+    func setMarkedText(_: String, selectionRange: NSRange, replacementRange: NSRange) {}
+    func selectedRange() -> NSRange { NSRange(location: 0, length: 0) }
+    func text(in range: NSRange) -> String? { nil }
+    func pause(_ seconds: TimeInterval) {}
+    var waitClock: TimeInterval { 0 }
+}
+
+private final class TerminalHost: TypingSessionHost {
+    private(set) var session: TypingSession<TerminalHost>!
+    let client = BusyTerminal()
+    init() {
+        session = TypingSession(host: self, options: DauSettings.defaults.engineOptions)
+        session.apply(.defaults, underline: false, terminal: true)
+    }
+    func makeClient(_ sender: Any?) -> BusyTerminal? { client }
+    var sessionSender: Any? { client }
+    func after(_ wait: TypingSessionWait, _ body: @escaping () -> Void) {}
+    func note(_ event: StaticString) {}
+    func heldKeysTyped(_: InPlaceComposer.Outcome, into: BusyTerminal, start: UInt64) {}
+
+    func key(_ scalar: Unicode.Scalar) {
+        let route: KeyRoute = scalar == "⌫" ? .backspace : .character(scalar)
+        let consumed =
+            session.reentry.key {
+                session.handle(route, withCommand: false, time: 0, client: client, sender: client)
+                    .consumed
+            } ?? session.keyWhileBusy(route, sender: client)
+        if !consumed { client.terminal.receive("\u{7F}") }
+    }
+
+    /// Types `keys`; those at `nested` come while the key before them is being sent.
+    func type(_ keys: String, nested: Set<Int>) -> String {
+        let all = Array(keys.unicodeScalars)
+        var i = 0
+        while i < all.count {
+            var end = i + 1
+            while end < all.count, nested.contains(end) { end += 1 }
+            let burst = Array(all[(i + 1)..<end])
+            // ⌫ sends nothing itself, so nothing can come during it.
+            if all[i] == "⌫" {
+                key(all[i])
+                i += 1
+                continue
+            }
+            client.duringInsert = burst.isEmpty ? [] : [{ for key in burst { self.key(key) } }]
+            key(all[i])
+            i = end
+        }
+        return client.terminal.line
+    }
+}
+
+@Suite("Fast typing in a terminal")
+struct TerminalBusyKeyTests {
+    @Test("the key that makes the mark comes while the one before is being sent")
+    func oneKey() {
+        #expect(TerminalHost().type("toio ", nested: [3]) == "tôi ")
+        #expect(TerminalHost().type("tooi ", nested: [2]) == "tôi ")
+        #expect(TerminalHost().type("vieetj ", nested: [5, 6]) == "việt ")
+    }
+
+    @Test("any keys of a sentence may come early, and the line is known all the same")
+    func anyKeys() {
+        var random = SystemRandomNumberGenerator()
+        let sentences = [
+            ("toi ko gox ddc chuwx tooi nhanh ", "toi ko gõ đc chữ tôi nhanh "),
+            ("xif dzachs, git status roofi⌫⌫i ", "xì dzách, git status ri "),
+            ("dduwowcj address windows tieengs vieetj ", "được address windows tiếng việt "),
+        ]
+        for (keys, line) in sentences {
+            for _ in 0..<300 {
+                let nested = Set(
+                    (1..<keys.unicodeScalars.count).filter { _ in
+                        Int.random(in: 0..<3, using: &random) == 0
+                    })
+                let host = TerminalHost()
+                let shown = host.type(keys, nested: nested)
+                #expect(shown == line, "\(nested.sorted())")
+                let known = host.session.terminalLine()
+                #expect(known == line)
+            }
+        }
+    }
+}

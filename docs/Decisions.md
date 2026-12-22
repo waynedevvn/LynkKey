@@ -520,7 +520,7 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 
 Định nghĩa này dùng cho D4, D20, D21 (Gõ tắt phụ âm) và D30, theo chính tả chuẩn.
 
-- Phụ âm đầu thuộc danh sách chuẩn, có thêm "p" (pin, pa-tê).
+- Phụ âm đầu thuộc danh sách chuẩn, có thêm "p" (pin, pa-tê) và "dz" (xì dzách, dzô, dzui); không có từ tiếng Anh thông thường nào bắt đầu bằng "dz".
 - c, k, q, g, gh, ng, ngh phân bố theo chính tả. gh và ngh chỉ đứng trước i, e, ê. c, g, ng không đứng trước i, e, ê, y. k đứng trước i, e, ê, y. Theo luật nới cho địa danh thì k đứng trước mọi nguyên âm. c không đứng trước oa, oă, oe, uy, uê, uâ, vì chính tả viết qu. q luôn đi với u.
 - iê không đứng đầu âm tiết mà viết là yê (yên). yê sau phụ âm chỉ có trong uyê (khuyên).
 - Vần phải thuộc bảng vần hợp lệ do Dấu tự lập theo chính tả, không chép bảng của OpenKey. Bảng vần có "oao" (ngoao) và "uêu" (nguều).
