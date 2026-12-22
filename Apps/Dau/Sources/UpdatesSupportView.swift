@@ -23,6 +23,12 @@ struct UpdatesSupportView: View {
     }
     @Environment(SettingsModel.self) private var model
 
+    /// Text goes to the AI tool without being asked (D46).
+    private var sendsWhileWriting: Bool {
+        (model.settings.checkGrammar || model.settings.suggestNext)
+            && !model.settings.aiApps.isEmpty
+    }
+
     var body: some View {
         SettingsPage {
             Section {
@@ -95,13 +101,17 @@ struct UpdatesSupportView: View {
             } footer: {
                 // Wording fixed by docs/internal/UI.md (D8, N2).
                 Subtitle(
-                    model.settings.aiRefine
+                    model.settings.aiRefine && sendsWhileWriting
                         ? Text(
-                            "Dấu sends text off your Mac only when you press ⌃⇧R, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
+                            "Dấu sends text off your Mac when you ask to refine or translate it, and when you pause in the apps you turned on, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
                         )
-                        : Text(
-                            "Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."
-                        ))
+                        : model.settings.aiRefine
+                            ? Text(
+                                "Dấu sends text off your Mac only when you ask to refine or translate it, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
+                            )
+                            : Text(
+                                "Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."
+                            ))
             }
         }
         #if DEBUG

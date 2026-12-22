@@ -1,0 +1,110 @@
+import AppKit
+import DauInputMethodCore
+import DauShared
+
+/// Asks the helper about the text when the user pauses, and shows what comes back (D46). A key
+/// ends all of it at once, so typing always goes first.
+@MainActor
+enum WritingWatch {
+    /// How long without a key counts as a pause, in seconds.
+    private static let pause: TimeInterval = 0.6
+
+    /// How long a hint stays when nothing happens, in seconds.
+    private static let life: TimeInterval = 120
+
+    /// The text asked about; its ID is the only one whose answers count.
+    private struct Asked {
+        let id: UUID
+        let selection: RefineSelection
+        let place: CGRect
+        var count = 0
+        var suggestion: String?
+    }
+
+    private weak static var controller: DauInputController?
+    private static var asked: Asked?
+    private static var panel: FloatingPanel<WritingHintView>?
+    /// Tells the latest pause from the timers of older ones.
+    private static var generation = 0
+
+    /// After a key: waits for a pause.
+    static func wait(for new: DauInputController) {
+        stop()
+        controller = new
+        let number = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + pause) {
+            MainActor.assumeIsolated {
+                guard number == generation else { return }
+                controller?.checkWriting { number == generation }
+            }
+        }
+    }
+
+    static func stop(for old: DauInputController) {
+        if controller === old { stop() }
+    }
+
+    static func stop() {
+        generation += 1
+        guard let old = asked else { return }
+        asked = nil
+        panel?.hide()
+        RefineLink.send(.cancel(id: old.id))
+    }
+
+    static func ask(
+        _ help: WritingHelp, _ request: RefineRequest, _ selection: RefineSelection,
+        at place: CGRect
+    ) {
+        guard let controller else { return }
+        asked = Asked(id: request.id, selection: selection, place: place)
+        RefineLink.check(.check(request, help), for: controller)
+    }
+
+    static func found(_ count: Int, for id: UUID) {
+        guard asked?.id == id else { return }
+        asked?.count = count
+        show()
+        // The helper forgets the answer some time after that.
+        let number = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + life) {
+            MainActor.assumeIsolated { if number == generation { stop() } }
+        }
+    }
+
+    static func suggest(_ text: String, for id: UUID) {
+        guard asked?.id == id, !text.isEmpty else { return }
+        asked?.suggestion = text
+        show()
+    }
+
+    /// The words shown and where they go, once; nil when none are shown.
+    static func takeSuggestion() -> (text: String, selection: RefineSelection)? {
+        guard let asked, let text = asked.suggestion else { return nil }
+        stop()
+        return (text, asked.selection)
+    }
+
+    private static func show() {
+        guard let asked else { return }
+        let view = WritingHintView(count: asked.count, suggestion: asked.suggestion) { open() }
+        guard asked.count > 0 || asked.suggestion != nil else {
+            panel?.hide()
+            return
+        }
+        let panel = panel ?? FloatingPanel(view)
+        self.panel = panel
+        panel.show(
+            view, at: CGPoint(x: asked.place.minX - 4, y: asked.place.minY - 2),
+            lineHeight: asked.place.height)
+    }
+
+    /// The mistakes were clicked. The helper still has the answer, so it is not cancelled.
+    private static func open() {
+        guard let old = asked else { return }
+        generation += 1
+        asked = nil
+        panel?.hide()
+        controller?.openFound(old.id, old.selection)
+    }
+}

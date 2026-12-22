@@ -44,6 +44,13 @@ public struct DauSettings: Sendable, Codable, Equatable {
     public var aiRefine: Bool
     /// The AI tool the user chose (`AITool.rawValue`); nil takes the first one installed.
     public var aiTool: String?
+    /// Mistakes are pointed out while writing (D46): spelling on this Mac, grammar by the AI tool.
+    public var checkSpelling: Bool
+    public var checkGrammar: Bool
+    /// The next words are suggested while writing, by the AI tool (D46).
+    public var suggestNext: Bool
+    /// Bundle IDs of the apps whose text may go to the AI tool without being asked.
+    public var aiApps: [String]
     /// Per-app rules (D5, D13), at most one per bundle ID, in display order.
     public private(set) var appRules: [AppRule]
 
@@ -56,6 +63,10 @@ public struct DauSettings: Sendable, Codable, Equatable {
         advanced: Advanced = .off,
         aiRefine: Bool = false,
         aiTool: String? = nil,
+        checkSpelling: Bool = false,
+        checkGrammar: Bool = false,
+        suggestNext: Bool = false,
+        aiApps: [String] = [],
         appRules: [AppRule] = []
     ) {
         self.typingMethod = typingMethod
@@ -66,11 +77,24 @@ public struct DauSettings: Sendable, Codable, Equatable {
         self.advanced = advanced
         self.aiRefine = aiRefine
         self.aiTool = aiTool
+        self.checkSpelling = checkSpelling
+        self.checkGrammar = checkGrammar
+        self.suggestNext = suggestNext
+        self.aiApps = aiApps
         self.appRules = Self.merged(appRules)
     }
 
     /// D15.
     public static let defaults = DauSettings()
+
+    /// What to do by itself while the user writes in `app` (D46); nil for nothing. Text goes to
+    /// the AI tool only in the apps the user turned on.
+    public func writingHelp(in app: String) -> WritingHelp? {
+        let sends = aiRefine && aiApps.contains(app)
+        let help = WritingHelp(
+            spelling: checkSpelling, grammar: checkGrammar && sends, next: suggestNext && sends)
+        return help.isEmpty ? nil : help
+    }
 
     // MARK: - D22: two switches over one value
 
@@ -138,7 +162,8 @@ public struct DauSettings: Sendable, Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
-        case advanced, aiRefine, aiTool, appRules
+        case advanced, aiRefine, aiTool, checkSpelling, checkGrammar, suggestNext, aiApps
+        case appRules
     }
 
     public init(from decoder: any Decoder) throws {
@@ -158,6 +183,10 @@ public struct DauSettings: Sendable, Codable, Equatable {
             advanced: value(.advanced, d.advanced),
             aiRefine: value(.aiRefine, d.aiRefine),
             aiTool: value(.aiTool, d.aiTool),
+            checkSpelling: value(.checkSpelling, d.checkSpelling),
+            checkGrammar: value(.checkGrammar, d.checkGrammar),
+            suggestNext: value(.suggestNext, d.suggestNext),
+            aiApps: Array(value(.aiApps, d.aiApps).prefix(Self.maxAppRules)),
             appRules: rules
         )
     }
@@ -190,6 +219,10 @@ public struct DauSettings: Sendable, Codable, Equatable {
         try c.encode(advanced, forKey: .advanced)
         try c.encode(aiRefine, forKey: .aiRefine)
         try c.encodeIfPresent(aiTool, forKey: .aiTool)
+        try c.encode(checkSpelling, forKey: .checkSpelling)
+        try c.encode(checkGrammar, forKey: .checkGrammar)
+        try c.encode(suggestNext, forKey: .suggestNext)
+        try c.encode(aiApps, forKey: .aiApps)
         try c.encode(appRules, forKey: .appRules)
     }
 }

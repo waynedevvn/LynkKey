@@ -86,6 +86,41 @@
         }
       }
     },
+    "%lld apps" : {
+      "comment" : "Smart Typing page: in how many apps AI may read what is written.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld apps"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ứng dụng"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld lines in the last 7 days" : {
       "comment" : "Problem report window, under “Dấu’s Error Log”. %lld = error lines in Dấu’s log.",
       "localizations" : {
@@ -619,6 +654,23 @@
         }
       }
     },
+    "Check grammar while writing" : {
+      "comment" : "Smart Typing page: switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check grammar while writing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi ngữ pháp khi viết"
+          }
+        }
+      }
+    },
     "Check Other Input Methods" : {
       "comment" : "Onboarding step 1 name (sidebar).",
       "localizations" : {
@@ -649,6 +701,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kiểm tra bản mới…"
+          }
+        }
+      }
+    },
+    "Check spelling while writing" : {
+      "comment" : "Smart Typing page: switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check spelling while writing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi chính tả khi viết"
           }
         }
       }
@@ -1373,6 +1442,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã bật Dấu"
+          }
+        }
+      }
+    },
+    "Dấu sends text off your Mac when you ask to refine or translate it, and when you pause in the apps you turned on, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license." : {
+      "comment" : "Support page footer when AI checks while writing (D8, N2).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu sends text off your Mac when you ask to refine or translate it, and when you pause in the apps you turned on, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu gửi chữ ra khỏi máy khi bạn yêu cầu sửa hoặc dịch và khi bạn ngừng gõ trong các ứng dụng đã bật, tới AI bạn chọn. Bộ gõ không vào được Internet; ngoài ra chỉ có phần cập nhật vào mạng. Mã nguồn mở theo giấy phép GPLv3."
           }
         }
       }
@@ -2324,6 +2410,23 @@
         }
       }
     },
+    "On this Mac only." : {
+      "comment" : "Under “Check spelling while writing”: no text is sent (D8).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac only."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ kiểm trên máy này."
+          }
+        }
+      }
+    },
     "Once Dấu is gone from the list, the input method is moved to %@." : {
       "comment" : "Uninstall sheet status. %@ = Trash, macOS's own name (D38).",
       "localizations" : {
@@ -2557,6 +2660,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang bật nguồn đầu vào tiếng Việt khác: %@. Bạn có thể bỏ bớt trong %@ cho gọn danh sách."
+          }
+        }
+      }
+    },
+    "Press Tab to take them. Sends the paragraph, the text around it and the app’s name to %@ when you pause." : {
+      "comment" : "Under “Suggest the next words”: what is sent (D8). %@ = the AI tool.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Tab to take them. Sends the paragraph, the text around it and the app’s name to %@ when you pause."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm Tab để nhận. Gửi đoạn đang viết, chữ xung quanh và tên ứng dụng tới %@ khi bạn ngừng gõ."
           }
         }
       }
@@ -3034,6 +3154,23 @@
         }
       }
     },
+    "Sends the paragraph, the text around it and the app’s name to %@ when you pause." : {
+      "comment" : "Under “Check grammar while writing”: what is sent (D8). %@ = the AI tool.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends the paragraph, the text around it and the app’s name to %@ when you pause."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi đoạn đang viết, chữ xung quanh và tên ứng dụng tới %@ khi bạn ngừng gõ."
+          }
+        }
+      }
+    },
     "Set Up Dấu" : {
       "comment" : "Onboarding window title (not drawn; VoiceOver).",
       "localizations" : {
@@ -3336,6 +3473,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bước %lld: %@"
+          }
+        }
+      }
+    },
+    "Suggest the next words" : {
+      "comment" : "Smart Typing page: switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest the next words"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gợi ý từ tiếp theo"
           }
         }
       }
@@ -3825,6 +3979,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gợi ý: %@"
+          }
+        }
+      }
+    },
+    "Turn an app on from Dấu’s menu in the menu bar." : {
+      "comment" : "Under “Apps”: how to turn one on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn an app on from Dấu’s menu in the menu bar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật cho từng ứng dụng trong menu của Dấu trên thanh menu."
           }
         }
       }
@@ -4627,19 +4798,19 @@
         }
       }
     },
-    "Press ⌃⇧R while writing. Dấu sends that paragraph, the text around it and the app’s name to %@." : {
+    "Press ⌃⇧R while writing, or the button beside selected text. Dấu sends that text, the text around it and the app’s name to %@." : {
       "comment" : "Under “Refine and translate”: exactly what is sent (D8). %@ = the AI tool, e.g. Claude.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press ⌃⇧R while writing. Dấu sends that paragraph, the text around it and the app’s name to %@."
+            "value" : "Press ⌃⇧R while writing, or the button beside selected text. Dấu sends that text, the text around it and the app’s name to %@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bấm ⌃⇧R khi đang viết. Dấu gửi đoạn đó, chữ xung quanh và tên ứng dụng tới %@."
+            "value" : "Bấm ⌃⇧R khi đang viết, hoặc nút cạnh chữ vừa chọn. Dấu gửi đoạn đó, chữ xung quanh và tên ứng dụng tới %@."
           }
         }
       }
@@ -4746,19 +4917,19 @@
         }
       }
     },
-    "Dấu sends text off your Mac only when you press ⌃⇧R, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license." : {
+    "Dấu sends text off your Mac only when you ask to refine or translate it, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license." : {
       "comment" : "Privacy note at the bottom of the page while “Refine and translate” is on (D8, N2, D46): translate without adding or removing promises.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dấu sends text off your Mac only when you press ⌃⇧R, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
+            "value" : "Dấu sends text off your Mac only when you ask to refine or translate it, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dấu chỉ gửi chữ ra khỏi máy khi bạn bấm ⌃⇧R, tới AI bạn đã chọn. Bộ gõ không có quyền vào Internet; ngoài ra chỉ phần cập nhật vào Internet. Mã nguồn mở theo giấy phép GPLv3."
+            "value" : "Dấu chỉ gửi chữ ra khỏi máy khi bạn yêu cầu sửa hoặc dịch, tới AI bạn đã chọn. Bộ gõ không có quyền vào Internet; ngoài ra chỉ phần cập nhật vào Internet. Mã nguồn mở theo giấy phép GPLv3."
           }
         }
       }

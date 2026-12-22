@@ -1,3 +1,4 @@
+import DauShared
 import Foundation
 
 /// The text the user wants refined: the selection, else the paragraph around the caret, as far
@@ -26,17 +27,27 @@ public struct RefineSelection: Equatable {
     /// UTF-16 units of context on each side.
     static let contextLimit = 600
     /// UTF-16 units read on each side of the caret.
-    static let reach = 4_000
+    public static let reach = 4_000
+    /// The same for a check at a pause, which must be quick.
+    public static let checkReach = 1_200
     /// A selection longer than this many UTF-16 units is not even read.
     static let selectionLimit = textLimit * 4
 
-    public static func read(_ client: some InPlaceClient) -> Result<RefineSelection, Failure> {
+    /// What the app has selected, nil for nothing; asks for the range only.
+    public static func selectedRange(_ client: some InPlaceClient) -> NSRange? {
+        let selected = ClientRange.sanitized(client.selectedRange())
+        return selected.location != NSNotFound && selected.length > 0 ? selected : nil
+    }
+
+    public static func read(
+        _ client: some InPlaceClient, reach: Int = reach
+    ) -> Result<RefineSelection, Failure> {
         let selected = ClientRange.sanitized(client.selectedRange())
         guard selected.location != NSNotFound else { return .failure(.nothingToRead) }
         guard selected.length <= selectionLimit else { return .failure(.tooLong) }
         let end = selected.location + selected.length
-        var before = textBefore(selected.location, in: client)
-        var after = textAfter(end, in: client)
+        var before = textBefore(selected.location, reach, in: client)
+        var after = textAfter(end, reach, in: client)
         var start = selected.location
         let text: String
         if selected.length > 0 {
@@ -71,12 +82,38 @@ public struct RefineSelection: Equatable {
         return true
     }
 
+    /// What to do by itself about this text (D46), out of what the user turned on; nil for nothing.
+    /// The next words are suggested after a space at the end of a paragraph only.
+    public func help(_ wanted: WritingHelp) -> WritingHelp? {
+        guard selected.length == 0,
+            text.split(whereSeparator: \.isWhitespace).count >= 2
+        else { return nil }
+        var help = wanted
+        let atEnd =
+            selected.location == range.location + range.length
+            && after.first.map(\.isNewline) ?? true
+        help.next = wanted.next && atEnd && text.last?.isWhitespace == true
+        return help.isEmpty ? nil : help
+    }
+
+    /// Where the caret is in `text`, in UTF-16 units.
+    public var caretInText: Int { selected.location - range.location }
+
+    /// Types `new` at the caret; false, with nothing sent, when the caret has moved.
+    public func insert(_ new: String, in client: some InPlaceClient) -> Bool {
+        guard selected.length == 0, ClientRange.sanitized(client.selectedRange()) == selected,
+            let shown = client.text(in: range), shown.utf16.elementsEqual(text.utf16)
+        else { return false }
+        client.insertText(new, replacementRange: NSRange(location: NSNotFound, length: 0))
+        return true
+    }
+
     // MARK: - Reading
 
     /// The text ending at `position`; `whole` when it goes back to the start of the document.
-    private static func textBefore(_ position: Int, in client: some InPlaceClient) -> (
-        text: String, whole: Bool
-    ) {
+    private static func textBefore(
+        _ position: Int, _ reach: Int, in client: some InPlaceClient
+    ) -> (text: String, whole: Bool) {
         let (text, count) = longest(min(position, reach)) { count in
             let text = client.text(in: NSRange(location: position - count, length: count))
             // A shorter answer does not say which end is missing.
@@ -85,7 +122,9 @@ public struct RefineSelection: Equatable {
         return (text, count == position)
     }
 
-    private static func textAfter(_ position: Int, in client: some InPlaceClient) -> String {
+    private static func textAfter(
+        _ position: Int, _ reach: Int, in client: some InPlaceClient
+    ) -> String {
         longest(reach) { client.text(in: NSRange(location: position, length: $0)) }.text
     }
 
@@ -96,7 +135,9 @@ public struct RefineSelection: Equatable {
     ) {
         guard limit > 0 else { return ("", 0) }
         if let text = read(limit) { return (text, limit) }
-        var best = ("", 0)
+        // Nothing at all is common: the caret is at the end of the text.
+        guard let first = read(1), !first.isEmpty else { return ("", 0) }
+        var best = (first, 1)
         var tooFar = limit
         while tooFar - best.1 > 1 {
             let middle = (best.1 + tooFar) / 2
@@ -159,8 +200,8 @@ public struct RefineSession {
     public var id: UUID? { waiting?.id }
 
     /// A new request replaces the one before it.
-    public mutating func begin(_ target: RefineTarget) -> UUID {
-        let id = UUID()
+    @discardableResult
+    public mutating func begin(_ target: RefineTarget, id: UUID = UUID()) -> UUID {
         waiting = (id, target)
         return id
     }

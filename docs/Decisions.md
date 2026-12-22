@@ -21,7 +21,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D5](#d5-quy-tắc-theo-ứng-dụng) | Quy tắc theo ứng dụng | Quy tắc riêng của một app chỉ quy định có gạch chân hay không. |
 | [D6](#d6-phát-hành) | Phát hành | Dấu phát hành theo GPLv3 dưới dạng DMG ký Developer ID và notarize. Homebrew cask nằm trong tap riêng từ beta đầu tiên. Dấu không lên App Store. |
 | [D7](#d7-cập-nhật-và-loại-bản-dựng) | Cập nhật và loại bản dựng | Sparkle 2 cập nhật qua kênh Beta và kênh Chính thức, kênh mặc định theo giai đoạn lúc cài. Bản dựng chia thành bản phát hành và bản phát triển. |
-| [D8](#d8-không-telemetry) | Không telemetry | Dấu không gửi gì đi. Bản Release không ghi gì theo từng phím. Ngoại lệ duy nhất là đoạn người dùng tự gửi cho AI (D46). |
+| [D8](#d8-không-telemetry) | Không telemetry | Dấu không gửi gì đi. Bản Release không ghi gì theo từng phím. Ngoại lệ duy nhất là chữ gửi cho AI khi người dùng yêu cầu, hoặc trong app họ đã bật (D46). |
 | [D9](#d9-giao-diện) | Giao diện | Giao diện dùng control hệ thống, theo System Settings và chỉ dùng màu hệ thống. |
 | [D10](#d10-engine-tự-viết) | Engine tự viết | Engine viết bằng Swift thuần. OpenKey chỉ là tài liệu tham khảo. |
 | [D11](#d11-kiểm-tra-ngữ-cảnh) | Kiểm tra ngữ cảnh | Dấu hỏi vị trí con trỏ ở mỗi phím có thay chữ. Khi vị trí lệch, Dấu dựng lại bộ đệm, chứng minh app chậm hoặc reset. |
@@ -59,7 +59,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Trong terminal đã biết (Rex, Ghostty), Dấu xoá chữ cũ bằng ký tự xoá, không gạch chân. Ở ô khác bỏ qua vùng thay chữ, người dùng tự bật gạch chân. |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
 | [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
-| [D46](#d46-viết-cùng-ai) | Viết cùng AI | Khi người dùng bấm phím tắt, Dấu gửi đoạn đang viết cho công cụ AI họ chọn để sửa, viết lại hay dịch. Tắt mặc định. |
+| [D46](#d46-viết-cùng-ai) | Viết cùng AI | Dấu gửi đoạn đang viết cho công cụ AI người dùng chọn để sửa, viết lại hay dịch khi họ yêu cầu, và để báo lỗi, gợi ý từ trong app họ đã bật. Tắt mặc định. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -228,7 +228,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 ### D8. Không telemetry
 
 - Dấu không có telemetry. Báo lỗi chỉ đi qua GitHub issue điền sẵn, người dùng xem lại trước khi gửi. Không có đường email, vì Dấu chưa có địa chỉ nhận báo lỗi.
-- Dấu không tự gửi nội dung người dùng đã gõ. Ngoại lệ duy nhất là đoạn chữ người dùng yêu cầu gửi bằng phần viết cùng AI (D46), tắt mặc định.
+- Dấu không tự gửi nội dung người dùng đã gõ. Ngoại lệ duy nhất là phần viết cùng AI (D46), tắt mặc định: đoạn chữ người dùng yêu cầu gửi, và đoạn đang viết trong những app họ đã bật cho ngữ pháp và gợi ý từ.
 - Log chẩn đoán dùng `os.Logger` và nằm trên máy.
 - Bản Release không ghi gì theo từng phím, kể cả bản ghi không có chữ. Nhật ký từng phím chỉ có ở bản Debug và chỉ bật bằng khoá `DauPerfLog`.
 - Log của bộ gõ ở bản Release không ghi app nào đang gõ hay gõ lúc nào, kể cả bundle ID theo từng lần kích hoạt và kể cả ở mức riêng tư (`.private`). Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Dấu (khởi chạy, thoát, nạp cài đặt, mở app chủ) và lỗi của chính Dấu.
@@ -726,7 +726,11 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 ### D46. Viết cùng AI
 
 - Khi người dùng bấm ⌃⇧R hoặc chọn "Sửa hoặc dịch…" trong menu của Dấu, một bảng hiện ra để sửa lỗi, viết lại hay dịch đoạn đang viết. Có vùng chọn thì Dấu lấy vùng chọn, không thì lấy đoạn văn chứa con trỏ, tới đâu app cho đọc.
-- **Tắt mặc định.** Dòng dưới công tắc nói đúng thứ được gửi (đoạn đó, chữ xung quanh, tên ứng dụng) và gửi tới công cụ nào. Dấu không gửi gì khi người dùng chưa bấm.
+- **Nút cạnh chữ vừa bôi đen:** khi công tắc bật, bôi đen chữ bằng chuột, ⌘A hay ⇧ với phím di chuyển thì một nút tròn hiện cạnh đó; bấm nút là mở bảng cho đoạn đó. Dấu nghe sự kiện nhấn và nhả chuột của app khác, thứ macOS cho mọi app mà không cần quyền, và không nghe phím. Dấu chỉ hỏi app có vùng chọn hay không và không đọc chữ cho tới khi người dùng bấm. Nút mất khi gõ phím, bấm chỗ khác, đổi app hoặc sau vài giây. Nút hiện thì Dấu khởi động sẵn công cụ AI, chưa gửi chữ nào, và tắt nó sau một phút không dùng. Nút không hiện trong terminal.
+- **Báo lỗi khi ngừng gõ:** hiện số lỗi cạnh con trỏ; bấm vào thì bảng mở sẵn các chỗ sửa. Chính tả kiểm trên máy bằng từ điển của macOS: một từ chỉ bị báo khi sai ở cả tiếng Việt lẫn tiếng Anh, từ có dấu thì chỉ xét tiếng Việt. Ngữ pháp và từ sai ngữ cảnh do công cụ AI kiểm. Chỗ sửa người dùng đã thấy mà không nhận thì không báo lại, cho tới khi app phụ thoát.
+- **Gợi ý từ tiếp theo:** ngừng gõ sau dấu cách ở cuối đoạn thì hiện tối đa tám từ; Tab để nhận, phím khác thì gợi ý mất và phím làm việc như thường.
+- **Ba công tắc riêng, đều tắt.** Ngữ pháp và gợi ý từ tự gửi đoạn đang viết, nên chỉ chạy trong app người dùng đã bật ở menu của Dấu. Chỉ bật chính tả thì bảng không có nút AI nào.
+- **Tắt mặc định.** Dòng dưới công tắc nói đúng thứ được gửi (đoạn đó, chữ xung quanh, tên ứng dụng) và gửi tới công cụ nào. Ngoài các app đã bật cho ngữ pháp và gợi ý từ, Dấu không gửi gì khi người dùng chưa bấm.
 - **AI là công cụ dòng lệnh người dùng đã cài và đăng nhập** (DeepSeek, Claude, Antigravity, Codex). Dấu liệt kê công cụ tìm thấy và người dùng chọn. Công cụ đã chọn mà bị gỡ thì Dấu báo, không tự gửi chữ sang công ty khác. Một công cụ mới chỉ vào danh sách khi đã chạy thật và biết nó lưu gì trên máy. DeepSeek lấy từ app DeepSeek Harness, dùng đăng nhập của app đó, và chạy với việc lưu phiên, gửi log và mọi công cụ đều tắt.
 - **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ `DauRefine.app`, nằm trong Dấu.app, hiện bảng và chạy công cụ. Hai bên trao đổi trong bộ nhớ. Dấu không ghi nội dung vào log, cài đặt hay file.
 - **Công cụ chạy không có quyền làm gì khác:** không công cụ con hoặc bị cấm dùng, không đọc cấu hình dự án, thư mục làm việc rỗng. Chữ được gửi là dữ liệu, không phải lệnh. Antigravity tự lưu mỗi yêu cầu, nên Dấu xoá đúng bản lưu đó sau khi có câu trả lời.

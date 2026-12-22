@@ -38,7 +38,8 @@ final class RefineModel {
     @ObservationIgnored private var sent: String?
 
     init(
-        input: RefineInput, action: RefineAction, asking: any RefineAsking,
+        input: RefineInput, action: RefineAction, known: RefineAnswer? = nil,
+        asking: any RefineAsking, offersAI: Bool = true,
         remember: @escaping (RefineAction) -> Void = { _ in },
         replace: @escaping (String) -> Void
     ) {
@@ -49,14 +50,17 @@ final class RefineModel {
         } else {
             self.action = action
         }
-        self.asking = asking
+        self.asking = offersAI ? asking : NoAsking()
+        self.offersAI = offersAI
         self.remember = remember
         self.replace = replace
+        if let known { answers[action] = Self.phase(for: known, action, input) }
         ask()
     }
 
     init(notice: RefineNotice) {
         input = nil
+        offersAI = false
         action = .correct
         asking = NoAsking()
         remember = { _ in }
@@ -64,8 +68,8 @@ final class RefineModel {
         phase = .notice(notice)
     }
 
-    /// Nothing can be asked: there is no text.
-    var isNotice: Bool { input == nil }
+    /// Whether the AI actions can be chosen: not without text, and not with the AI switch off.
+    let offersAI: Bool
 
     /// The direction the Translate button uses.
     var translation: RefineAction {
@@ -88,7 +92,7 @@ final class RefineModel {
     }
 
     func choose(_ new: RefineAction) {
-        guard input != nil, new != action else { return }
+        guard offersAI, new != action else { return }
         action = new
         remember(new)
         ask()
@@ -140,15 +144,7 @@ final class RefineModel {
         running = Task {
             let phase: Phase
             do throws(RefineError) {
-                let answer = try await asking.ask(action, input)
-                if case .translate = action {
-                    phase = .translation(answer.text, note: answer.note)
-                } else {
-                    phase = .changes(
-                        TextChanges(
-                            from: input.selection, to: answer.text, reasons: answer.reasons),
-                        note: answer.note)
-                }
+                phase = Self.phase(for: try await asking.ask(action, input), action, input)
             } catch {
                 phase = .failed(error)
             }
@@ -157,6 +153,21 @@ final class RefineModel {
             if case .failed = phase { return }
             answers[action] = phase
         }
+    }
+
+    private static func phase(
+        for answer: RefineAnswer, _ action: RefineAction, _ input: RefineInput
+    ) -> Phase {
+        if case .translate = action { return .translation(answer.text, note: answer.note) }
+        return .changes(
+            TextChanges(from: input.selection, to: answer.text, reasons: answer.reasons),
+            note: answer.note)
+    }
+
+    /// The corrections on show that were not sent to the app.
+    var untaken: [TextChanges.Change] {
+        guard case .changes(let changes, _) = answers[.correct] ?? phase else { return [] }
+        return changes.changes.filter { sent == nil || !$0.accepted }
     }
 
     private struct NoAsking: RefineAsking {

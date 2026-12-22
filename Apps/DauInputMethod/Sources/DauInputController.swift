@@ -46,6 +46,15 @@ final class DauInputController: IMKInputController {
     private var unseenShortcut = UnseenShortcut()
     /// The English mode is selected (`InputMode`).
     private var passesKeys = false
+    /// Between `activate` and `deactivateServer`: settings reload in every controller, and only
+    /// this one has the app in use.
+    private var isActive = false
+    /// What to do by itself in this app when the user pauses (D46); nil for nothing.
+    private var writingHelp: WritingHelp?
+    /// Modifiers held, for `noteSelectingKeys`.
+    private var hadCommand = false
+    private var hadShift = false
+    private var movedWithShift = false
     /// The refine panel this controller waits for (D46).
     private var refine = RefineSession()
 
@@ -94,6 +103,7 @@ final class DauInputController: IMKInputController {
         #if DEBUG
             if let keySeq { perf.captureHandleTail(keySeq: keySeq) }
         #endif
+        if event?.type == .keyDown { waitForPause(after: event) }
         return consumed
     }
 
@@ -108,11 +118,23 @@ final class DauInputController: IMKInputController {
 
         // D18: IMK may pass nil or odd events (seen from the Emoji palette).
         guard let event else { return false }
-        if event.type == .keyDown, refineKey(event, sender: sender) { return true }
+        if event.type == .keyDown {
+            if settings.aiRefine, isActive, !session.terminal {
+                nonisolated(unsafe) let controller = self
+                _ = onMain(.refine) { SelectionButton.keyDown(in: controller) }
+            }
+            if takeSuggestion(event, sender: sender) { return true }
+            if writingHelp != nil { _ = onMain(.refine) { WritingWatch.stop() } }
+            if event.modifierFlags.contains(.shift), route(event).movesCaret {
+                movedWithShift = true
+            }
+            if refineKey(event, sender: sender) { return true }
+        }
         switch event.type {
         case .keyDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
         case .flagsChanged:
+            if change != .copyAfterShortcut { noteSelectingKeys(event.modifierFlags) }
             // D11 "Sau phím tắt", in-place mode only: in underline mode the word is marked
             // text the app holds (D13), with no caret to check. The modifier change always
             // goes to the app. A copy the client sends again is not a key of the typist.
@@ -126,6 +148,7 @@ final class DauInputController: IMKInputController {
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
             endRefine()
+            if writingHelp != nil { _ = onMain(.refine) { WritingWatch.stop() } }
             let committed = session.mouseDown(at: event.timestamp, sender: sender)
             keySeq = record(
                 KeyResult(kind: committed ? .commit : .reset), start: start,
@@ -250,6 +273,7 @@ final class DauInputController: IMKInputController {
     private func activate(_ sender: Any?, cause: ActivationCause) {
         // A client uses this process: a user launch must not quit it (main.swift).
         NotificationCenter.default.post(name: .dauClientActivated, object: nil)
+        isActive = true
         session.reset(sender: sender)
         unseenShortcut.reset()
         activatedAt = ProcessInfo.processInfo.systemUptime
@@ -295,6 +319,12 @@ final class DauInputController: IMKInputController {
     override func deactivateServer(_ sender: Any!) {
         outsideKey { [self] in
             endRefine()
+            isActive = false
+            nonisolated(unsafe) let controller = self
+            _ = onMain(.refine) {
+                SelectionButton.stop(for: controller)
+                WritingWatch.stop()
+            }
             session.deactivate(sender: sender)
             unseenShortcut.reset()
             perf.note("deactivate", app: clientApp)
@@ -316,6 +346,11 @@ final class DauInputController: IMKInputController {
     }
 
     override func inputControllerWillClose() {
+        nonisolated(unsafe) let controller = self
+        _ = onMain(.refine) {
+            SelectionButton.stop(for: controller)
+            WritingWatch.stop(for: controller)
+        }
         outsideKey { [self] in session.close() }
         settingsObserver = nil
         sourceObserver = nil
@@ -443,6 +478,50 @@ final class DauInputController: IMKInputController {
             terminal: TerminalMode.isOn(
                 settings: new, bundleID: clientApp, debugForced: sending != nil),
             sending: sending ?? .withKey)
+        let help = session.terminal ? nil : new.writingHelp(in: clientApp)
+        if help != writingHelp, isActive { _ = onMain(.refine) { WritingWatch.stop() } }
+        writingHelp = help
+        updateSelectionButton()
+    }
+
+    /// The button beside selected text (D46): while the switch is on, except in a terminal, whose
+    /// selection an input method cannot read.
+    private func updateSelectionButton() {
+        guard isActive else { return }
+        nonisolated(unsafe) let controller = self
+        let (on, terminal) = (settings.aiRefine, session.terminal)
+        _ = onMain(.refine) {
+            if !on {
+                SelectionButton.turnOff()
+            } else if terminal {
+                SelectionButton.stop(for: nil)
+            } else {
+                SelectionButton.start(for: controller)
+            }
+        }
+    }
+
+    /// Asked once or twice after a drag or a double click, never per key (N3).
+    @MainActor
+    func selectedRange() -> NSRange? {
+        guard !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput else {
+            return nil
+        }
+        return RefineSelection.selectedRange(TimedClient(client))
+    }
+
+    /// Where `selected` ends on the screen; nil when the app does not tell.
+    @MainActor
+    func end(of selected: NSRange) -> CGPoint? {
+        guard let client = client() as? IMKTextInput,
+            let rect = caretRect(at: selected.location + selected.length - 1, in: client)
+        else { return nil }
+        return CGPoint(x: rect.maxX, y: rect.minY)
+    }
+
+    @MainActor
+    func refineSelection() {
+        outsideKey { [self] in startRefine(sender: client(), fromMenu: true) }
     }
 
     /// Bundle IDs forced into underline mode for trials (`UnderlineMode.debugForceKey`).
@@ -480,6 +559,106 @@ final class DauInputController: IMKInputController {
     }
 
     // MARK: - Refine panel (D46)
+
+    /// ⌘ went up (⌘A selects all, and the app may run it without sending the key here), or ⇧ went
+    /// up after a key that moves the caret: there may be a selection now.
+    private func noteSelectingKeys(_ flags: NSEvent.ModifierFlags) {
+        let (command, shift) = (flags.contains(.command), flags.contains(.shift))
+        let mayHaveSelected = (hadCommand && !command) || (hadShift && !shift && movedWithShift)
+        (hadCommand, hadShift) = (command, shift)
+        if !shift { movedWithShift = false }
+        guard mayHaveSelected, isActive, settings.aiRefine, !session.terminal else { return }
+        _ = onMain(.refine) { SelectionButton.keyboardSelected() }
+    }
+
+    // MARK: - Help while writing (D46)
+
+    private func waitForPause(after event: NSEvent?) {
+        guard writingHelp != nil, isActive, refine.id == nil, let event,
+            event.modifierFlags.isDisjoint(with: [.command, .control])
+        else { return }
+        nonisolated(unsafe) let controller = self
+        _ = onMain(.refine) { WritingWatch.wait(for: controller) }
+    }
+
+    /// The user paused: reads the paragraph and asks the helper about it.
+    ///
+    /// Not inside `outsideKey`: the reads touch no typing state, and a key that arrives during one
+    /// of them must be handled as usual, not passed on raw. `isCurrent` is false after such a key.
+    @MainActor
+    func checkWriting(while isCurrent: () -> Bool) {
+        guard session.reentry.isIdle, let writingHelp, isActive, refine.id == nil,
+            !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput,
+            case .success(let selection) = RefineSelection.read(
+                TimedClient(client), reach: RefineSelection.checkReach),
+            isCurrent(), let help = selection.help(writingHelp)
+        else { return }
+        let place = caretPlace(at: selection.caret, in: client)
+        guard isCurrent() else { return }
+        WritingWatch.ask(
+            help,
+            RefineRequest(
+                id: UUID(), app: clientApp, before: selection.before, selection: selection.text,
+                after: selection.after, anchor: place, caret: selection.caretInText),
+            selection, at: place)
+    }
+
+    /// Tab, while words are suggested, types them.
+    private func takeSuggestion(_ event: NSEvent, sender: Any?) -> Bool {
+        guard writingHelp?.next == true, event.keyCode == KeyRouter.keyTab,
+            event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift]),
+            let client = sender as? IMKTextInput,
+            let next = onMain(.refine, { WritingWatch.takeSuggestion() }) ?? nil
+        else { return false }
+        session.reset(sender: sender)
+        return next.selection.insert(next.text, in: TimedClient(client))
+    }
+
+    /// The mistakes were clicked: the panel opens on the answer the helper already has.
+    @MainActor
+    func openFound(_ id: UUID, _ selection: RefineSelection) {
+        outsideKey { [self] in
+            endRefine()
+            session.reset(sender: sessionSender)
+            refine.begin(.document(selection), id: id)
+            openRefine(.open(id: id))
+        }
+    }
+
+    /// Where the caret is on the screen, or the bottom left of the app's window when the app does
+    /// not tell.
+    @MainActor
+    private func caretPlace(at position: Int, in client: IMKTextInput) -> CGRect {
+        if let rect = caretRect(at: position, in: client) { return rect }
+        if position > 0, let rect = caretRect(at: position - 1, in: client) {
+            return CGRect(x: rect.maxX, y: rect.minY, width: 1, height: rect.height)
+        }
+        let rect = client.firstRect(
+            forCharacterRange: NSRange(location: position, length: 0), actualRange: nil)
+        if rect.height > 0, rect.height < 1_000, rect.origin != .zero { return rect }
+        let window = Self.frontWindow() ?? CGRect(origin: NSEvent.mouseLocation, size: .zero)
+        return CGRect(x: window.minX + 24, y: window.minY + 48, width: 1, height: 18)
+    }
+
+    /// The frame of the frontmost app's first window, which needs no permission.
+    @MainActor
+    private static func frontWindow() -> CGRect? {
+        guard let app = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+            let list = CGWindowListCopyWindowInfo(
+                [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                as? [[String: Any]],
+            let info = list.first(where: {
+                $0[kCGWindowOwnerPID as String] as? pid_t == app
+                    && $0[kCGWindowLayer as String] as? Int == 0
+            }),
+            let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+            let rect = CGRect(dictionaryRepresentation: bounds),
+            let height = NSScreen.screens.first?.frame.height
+        else { return nil }
+        // Window lists count from the top of the first screen.
+        return CGRect(
+            x: rect.minX, y: height - rect.maxY, width: rect.width, height: rect.height)
+    }
 
     /// A key while the panel is open, or the shortcut that opens it; true when it is consumed.
     private func refineKey(_ event: NSEvent, sender: Any?) -> Bool {
@@ -584,7 +763,11 @@ final class DauInputController: IMKInputController {
                 _ = onMain(.refine) { RefineLink.send(.replaced(id: id, ok: ok)) }
             case .closed(let id):
                 _ = refine.take(id)
-            case .begin, .show, .accept, .cancel, .replaced:
+            case .found(let id, let count):
+                WritingWatch.found(count, for: id)
+            case .suggestion(let id, let text):
+                WritingWatch.suggest(text, for: id)
+            case .prepare, .begin, .show, .check, .open, .accept, .cancel, .replaced:
                 break
             }
         }
@@ -615,6 +798,9 @@ final class DauInputController: IMKInputController {
     private func buildMenu() -> NSMenu? {
         let current = settings.typingMethod
         let refines = settings.aiRefine
+        let helps = settings.checkGrammar || settings.suggestNext
+        let app = clientApp
+        let on = settings.aiApps.contains(app)
         return onMain(.menu) { () -> NSMenu in
             // The system puts these under its own "Dấu" heading and ends the input menu
             // with its "Open Keyboard Settings…": no heading of ours, no item of ours for
@@ -650,6 +836,21 @@ final class DauInputController: IMKInputController {
                             comment:
                                 "Input menu: opens the refine panel for the text being written."),
                         action: #selector(refineFromMenu(_:)), keyEquivalent: ""))
+                if helps,
+                    let name = NSRunningApplication.runningApplications(
+                        withBundleIdentifier: app
+                    ).first?.localizedName
+                {
+                    let item = NSMenuItem(
+                        title: String(
+                            localized: "Let AI Read What You Write in \(name)",
+                            comment:
+                                "Input menu, with a checkmark: AI checks and suggestions in this app. %@ = the app's name."
+                        ),
+                        action: #selector(toggleAIApp(_:)), keyEquivalent: "")
+                    item.state = on ? .on : .off
+                    menu.addItem(item)
+                }
             }
             menu.addItem(
                 NSMenuItem(
@@ -665,6 +866,20 @@ final class DauInputController: IMKInputController {
     // (kIMKCommandMenuItemName, kIMKCommandClientName); it is not needed here.
     @objc func refineFromMenu(_ sender: Any?) {
         outsideKey { [self] in startRefine(sender: client(), fromMenu: true) }
+    }
+    @objc func toggleAIApp(_ sender: Any?) {
+        nonisolated(unsafe) let controller = self
+        _ = onMain(.refine) { controller.toggleAIApp() }
+    }
+    private func toggleAIApp() {
+        let store = SettingsStore.inputMethod
+        var new = store.load()
+        if new.aiApps.contains(clientApp) {
+            new.aiApps.removeAll { $0 == clientApp }
+        } else {
+            new.aiApps.append(clientApp)
+        }
+        save(new, to: store)
     }
     @objc func selectTelex(_ sender: Any?) { selectOnMain(.telex) }
     @objc func selectVNI(_ sender: Any?) { selectOnMain(.vni) }
@@ -684,6 +899,10 @@ final class DauInputController: IMKInputController {
         let store = SettingsStore.inputMethod
         var new = store.load()
         new.typingMethod = method
+        save(new, to: store)
+    }
+
+    private func save(_ new: DauSettings, to store: SettingsStore) {
         store.save(new)
         outsideKey { [self] in
             session.reset(sender: sessionSender)

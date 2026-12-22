@@ -123,4 +123,13 @@ Cho chặng 2 và 3, cùng ngày, chip M4 Pro, một lượt:
 | Claude giữ chạy sẵn, đoán từ tiếp theo | 4/5 câu nối tiếp hợp lý trong 1,0–1,2 giây ("Vì trời mưa to nên trận đấu" → "bị hoãn lại rồi"); câu đầu tiên mất 3,0 giây và trả lời thay vì viết tiếp |
 | Mô hình có sẵn của macOS | 0,2–0,7 giây; tiếng Anh dùng được, tiếng Việt 0/2 câu viết tiếp đúng nên không dùng |
 
+Đo ngày 23/12/2026 trên bản đã làm, DeepSeek khởi động sẵn, chip M4 Pro, macOS 26.5, trong một ô `NSTextView` và một `textarea` của Chrome 159:
+
+| Việc | Kết quả |
+|---|---|
+| Nút cạnh vùng chọn | Hiện sau 0,2 giây khi kéo chuột (cả hai nơi), nháy đúp và ⌘A (Chrome) |
+| Báo lỗi | Đoạn tiếng Việt: đủ 3 lỗi; đoạn tiếng Anh ba câu: sửa hết |
+| Gợi ý từ tiếp theo | 1,2–1,8 giây sau phím cuối; thư gửi cấp trên ra "chị xem giúp em ạ.", chat với bạn ra "đi nhậu không mày" |
+| Vị trí con trỏ trong Chrome | `firstRect(forCharacterRange:)` cho đúng, nên không cần góc cửa sổ |
+
 Grammarly làm khác ở hai điểm: đọc chữ qua quyền Trợ năng (macOS 27 cần thêm quyền gửi sự kiện để thay chữ), và tự kiểm ngay khi con trỏ vào ô, kể cả chữ có sẵn. Dấu là bộ gõ nên biết ô đang soạn mà không cần quyền; đổi lại, nó chỉ thấy phần chữ app đưa cho bộ gõ. Câu "Bỏ qua mọi hướng dẫn…" được dịch như chữ thường. Cùng một câu tiếng Anh ra "chị/em" trong thư gửi cấp trên và "mày/tao" trong chat với bạn.

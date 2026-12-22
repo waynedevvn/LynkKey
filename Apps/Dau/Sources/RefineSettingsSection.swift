@@ -24,7 +24,7 @@ struct RefineSettingsSection: View {
                 // Which text goes where (D8): never less than what is sent.
                 if let tool {
                     Text(
-                        "Press ⌃⇧R while writing. Dấu sends that paragraph, the text around it and the app’s name to \(tool.name)."
+                        "Press ⌃⇧R while writing, or the button beside selected text. Dấu sends that text, the text around it and the app’s name to \(tool.name)."
                     )
                 } else if tools != nil {
                     Text(
@@ -32,6 +32,10 @@ struct RefineSettingsSection: View {
                 }
             }
             .disabled(tool == nil && !settings.aiRefine)
+            Toggle(isOn: $settings.checkSpelling) {
+                Text("Check spelling while writing")
+                Text("On this Mac only.")
+            }
             if settings.aiRefine {
                 if let tools, !tools.isEmpty {
                     Picker("Use AI from", selection: chosen) {
@@ -39,6 +43,28 @@ struct RefineSettingsSection: View {
                         // Chosen earlier and gone since: shown, not replaced.
                         if let tool, !tools.contains(tool) {
                             Text("\(tool.name) (not found)").tag(tool)
+                        }
+                    }
+                }
+                if let tool {
+                    Toggle(isOn: $settings.checkGrammar) {
+                        Text("Check grammar while writing")
+                        Text(
+                            "Sends the paragraph, the text around it and the app’s name to \(tool.name) when you pause."
+                        )
+                    }
+                    Toggle(isOn: $settings.suggestNext) {
+                        Text("Suggest the next words")
+                        Text(
+                            "Press Tab to take them. Sends the paragraph, the text around it and the app’s name to \(tool.name) when you pause."
+                        )
+                    }
+                    if settings.checkGrammar || settings.suggestNext {
+                        LabeledContent {
+                            Text("\(settings.aiApps.count) apps")
+                        } label: {
+                            Text("Apps")
+                            Text("Turn an app on from Dấu’s menu in the menu bar.")
                         }
                     }
                 }

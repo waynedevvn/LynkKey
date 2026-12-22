@@ -43,7 +43,7 @@ Dấu cài vào macOS như một bàn phím, giống bàn phím U.S. hay bộ g�
 
 ### Chữ bạn gõ không rời khỏi máy
 
-Bộ gõ nào cũng thấy mọi chữ bạn gõ, từ tin nhắn riêng tới tài liệu công việc. Vì vậy Dấu được dựng để không mang được chữ đó đi đâu. Phần gõ chữ của Dấu chạy trong vùng cách ly của macOS (sandbox) và không được phép vào Internet, nên tự nó không mở được kết nối nào ra ngoài. Dấu không gửi dữ liệu sử dụng nào đi. Phần viết cùng AI tắt sẵn; khi bạn bật và bấm ⌃⇧R, một phần riêng của Dấu gửi đoạn bạn đang viết tới công cụ AI bạn đã chọn. Bản phát hành không ghi lại phím bạn bấm, thời điểm bạn gõ hay ứng dụng bạn đang dùng.[^7]
+Bộ gõ nào cũng thấy mọi chữ bạn gõ, từ tin nhắn riêng tới tài liệu công việc. Vì vậy Dấu được dựng để không mang được chữ đó đi đâu. Phần gõ chữ của Dấu chạy trong vùng cách ly của macOS (sandbox) và không được phép vào Internet, nên tự nó không mở được kết nối nào ra ngoài. Dấu không gửi dữ liệu sử dụng nào đi. Phần viết cùng AI tắt sẵn; khi bạn bật, một phần riêng của Dấu gửi đoạn bạn đang viết tới công cụ AI bạn đã chọn, lúc bạn yêu cầu hoặc lúc bạn ngừng gõ trong những ứng dụng bạn đã cho phép. Bản phát hành không ghi lại phím bạn bấm, thời điểm bạn gõ hay ứng dụng bạn đang dùng.[^7]
 
 ### Không làm lại việc macOS đã làm
 

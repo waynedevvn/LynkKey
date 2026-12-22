@@ -12,7 +12,7 @@ struct RefineView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !model.isNotice {
+            if model.offersAI {
                 ActionBar(model: model)
                 Divider()
                 if case .translate(let target) = model.action {

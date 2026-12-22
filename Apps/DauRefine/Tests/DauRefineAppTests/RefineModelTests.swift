@@ -39,6 +39,20 @@ struct RefineModelTests {
             input: input, action: action, asking: asking, remember: remember, replace: replace)
     }
 
+    @Test("with the AI switch off, known corrections show and nothing is ever asked")
+    func offline() async {
+        let asking = FakeAsking()
+        let model = RefineModel(
+            input: input, action: .correct, known: RefineAnswer(text: "he go home"),
+            asking: asking, offersAI: false, replace: { _ in })
+        #expect(model.result == "he go home")
+        model.choose(.formal)
+        model.retry()
+        await model.settle()
+        #expect(model.action == .correct)
+        #expect(await asking.asked.isEmpty)
+    }
+
     @Test("only the accepted changes are sent, and only once")
     func accept() async {
         var sent: [String] = []

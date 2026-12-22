@@ -89,8 +89,9 @@ struct DauSettingsCodingTests {
         let json = String(decoding: try encoder.encode(DauSettings.defaults), as: UTF8.self)
         #expect(
             json == """
-                {"addMarksToTypedWords":true,"advanced":"off","aiRefine":false,"appRules":[],\
-                "autoRestore":true,"freeMarking":true,"tonePlacement":"modern","typingMethod":"telex"}
+                {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":false,\
+                "appRules":[],"autoRestore":true,"checkGrammar":false,"checkSpelling":false,\
+                "freeMarking":true,"suggestNext":false,"tonePlacement":"modern","typingMethod":"telex"}
                 """)
     }
 }
@@ -109,7 +110,23 @@ struct RefineSettingsTests {
         var settings = DauSettings.defaults
         settings.aiRefine = true
         settings.aiTool = "antigravity"
+        settings.checkGrammar = true
+        settings.aiApps = ["com.apple.Notes"]
         let saved = try JSONEncoder().encode(settings)
         #expect(try JSONDecoder().decode(DauSettings.self, from: saved) == settings)
+    }
+
+    @Test("text goes to the AI by itself only in the apps turned on, with AI on")
+    func writingHelp() {
+        var settings = DauSettings(
+            aiRefine: true, checkSpelling: true, checkGrammar: true, suggestNext: true,
+            aiApps: ["a"])
+        #expect(
+            settings.writingHelp(in: "a") == WritingHelp(spelling: true, grammar: true, next: true))
+        #expect(settings.writingHelp(in: "b") == WritingHelp(spelling: true))
+        settings.aiRefine = false
+        #expect(settings.writingHelp(in: "a") == WritingHelp(spelling: true))
+        settings.checkSpelling = false
+        #expect(settings.writingHelp(in: "a") == nil)
     }
 }

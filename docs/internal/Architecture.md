@@ -307,9 +307,11 @@ Phần này theo D18. Dưới đây là mọi điểm vào và cách bộ gõ x�
 
 Luật ở D46. `DauInputController.refineKey` nhận ⌃⇧R (`RefineShortcut`), chốt từ đang gõ, rồi `RefineSelection.read` đọc vùng chọn hoặc đoạn văn quanh con trỏ. App có thể trả nil cho vùng vượt quá phần nó cho thấy, nên hàm này dò phần dài nhất đọc được ở mỗi bên. `RefineLink` gửi `RefineMessage.begin` qua `RefinePort` (`CFMessagePort`, tên bắt đầu bằng App Group) và mở `DauRefine.app` mà không đưa nó lên trước.
 
-- App phụ (`Apps/DauRefine`) hiện bảng không nhận bàn phím, gọi công cụ AI qua `AIRunner` (`Packages/DauRefine`) và thoát khi bảng đóng. Return và Esc vẫn tới bộ gõ, bộ gõ chuyển tiếp (`RefineSession`); phím khác đóng bảng và đi như thường.
+- App phụ (`Apps/DauRefine`) hiện bảng không nhận bàn phím, gọi công cụ AI qua `AIRunner` (`Packages/DauRefine`) và thoát khi bảng đóng; khi có báo lỗi hay gợi ý từ thì ở lại 180 giây sau lần kiểm cuối. Return và Esc vẫn tới bộ gõ, bộ gõ chuyển tiếp (`RefineSession`); phím khác đóng bảng và đi như thường.
 - Trong terminal (`TypingSession.terminal`), `TerminalComposer.line` thay cho lần đọc, và `replaceLine` xoá dòng bằng ký tự xoá rồi gõ lại.
 - Bộ gõ chỉ thay chữ một lần, cho đúng mã yêu cầu đang chờ, và chỉ khi chữ còn y nguyên (`RefineSelection.replace`).
+- **Nút cạnh vùng chọn** (`SelectionButton`): nghe nhấn và nhả chuột của app khác, rồi hỏi app vùng chọn một, hai lần. `FloatingPanel` đặt `canHide = false`, vì macOS chạy bộ gõ ở trạng thái ẩn và app ẩn không hiện cửa sổ nào.
+- **Báo lỗi và gợi ý từ** (`WritingWatch`): 0,6 giây sau phím cuối, `checkWriting` đọc đoạn văn ngoài `KeyReentry`, để phím tới giữa lúc đọc vẫn được xử lý như thường. App phụ (`WritingChecker`) kiểm chính tả, hỏi công cụ AI, rồi trả `found` hay `suggestion`. Phím, click, đổi app và đổi cài đặt đều huỷ lần đang chờ.
 - Mọi lần gửi chạy trên một hàng đợi riêng, vì macOS chỉ xếp hàng một tin cho mỗi cổng: gửi trên main thread thì app phụ bận sẽ làm khựng việc gõ.
 
 ### Đổi nguồn đầu vào không qua `activateServer`

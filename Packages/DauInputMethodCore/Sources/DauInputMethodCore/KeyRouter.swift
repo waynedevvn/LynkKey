@@ -34,7 +34,7 @@ public enum KeyRoute: Equatable {
 public enum KeyRouter {
     // Virtual key codes (HIToolbox/Events.h, layout independent).
     static let keyReturn: UInt16 = 0x24
-    static let keyTab: UInt16 = 0x30
+    public static let keyTab: UInt16 = 0x30
     static let keyDelete: UInt16 = 0x33
     static let keyEscape: UInt16 = 0x35
     static let keyKeypadEnter: UInt16 = 0x4C
@@ -110,6 +110,7 @@ public enum KeyRouter {
 public final class KeyReentry {
     /// A body (key, reset, reload) is running.
     private(set) var isBusy = false
+    public var isIdle: Bool { !isBusy }
     private var deferred: [() -> Void] = []
 
     public init() {}

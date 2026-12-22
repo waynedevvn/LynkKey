@@ -1,6 +1,41 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld mistakes" : {
+      "comment" : "By the caret while writing: how many mistakes were found.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mistake"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mistakes"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lỗi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Dấu Settings…" : {
       "comment" : "Input menu: opens the Dấu app (Settings window).",
       "localizations" : {
@@ -31,6 +66,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telex đơn giản"
+          }
+        }
+      }
+    },
+    "Let AI Read What You Write in %@" : {
+      "comment" : "Input menu, with a checkmark: AI checks and suggestions in this app. %@ = the app's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let AI Read What You Write in %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho AI đọc chữ bạn viết trong %@"
           }
         }
       }
