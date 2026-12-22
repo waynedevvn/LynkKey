@@ -20,7 +20,12 @@ defaults_save() { # domain key
   fi
   type=${type#Type is }
   [[ $type == (boolean|integer|float|string) ]] || return 1
-  _defaults_value[$id]="$(defaults read "$1" "$2")"
+  if [[ $type == string ]]; then
+    # `defaults read` of macOS 26 prints "một" as "m\u1ed9t". plutil splits its key path at dots.
+    _defaults_value[$id]="$(defaults export "$1" - | plutil -extract "${2//./\\.}" raw -o - -)" || return 1
+  else
+    _defaults_value[$id]="$(defaults read "$1" "$2")"
+  fi
   _defaults_type[$id]=$type
 }
 
