@@ -96,7 +96,7 @@ final class DefaultsReleaseChannelStore: ReleaseChannelStore {
 /// The release channel (D7) and whether the appcast has a stable release yet, both read
 /// from the appcast: a stable release is the unchanged file of a beta.
 ///
-/// Sparkle 2.10.1 passes the unfiltered appcast to `appcastLoaded` before it filters it
+/// Sparkle 2.11.0 passes the unfiltered appcast to `appcastLoaded` before it filters it
 /// (`SUAppcastDriver.m`). Until that first load `allowedAppcastChannels` is stable only, which
 /// can hide a beta for one check but never offers one to a future Stable user.
 @MainActor

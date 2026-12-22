@@ -3,7 +3,7 @@
 Trang này là nghiên cứu cho D6 (Phát hành), D7 (Cập nhật và loại bản dựng) ở ý "Đổi chứng chỉ ký", D24 (Tên và định danh) và D37 (Cài bộ gõ). Trang trả lời bốn câu hỏi. Câu thứ nhất là Sparkle có nhận bản cập nhật ký Developer ID của một Team ID khác khi bản đang cài ký Apple Development của Personal Team không. Câu thứ hai là Homebrew làm gì với cask có app ký mà không notarize. Câu thứ ba là Gatekeeper chặn lần mở đầu thế nào và hiện chữ gì. Câu thứ tư là app không sandbox đọc thư mục App Group của team khác có làm macOS hỏi người dùng không. Người bảo trì đọc trước khi đổi cách ký, đóng gói hoặc chuyển danh tính ký.
 
 Mỗi khẳng định mang một nhãn nguồn:
-- **[Mã Sparkle]** là mã của tag `2.10.1` (commit `ab7d712`), đúng bản `project.yml` ghim.
+- **[Mã Sparkle]** là mã của tag `2.10.1` (commit `ab7d712`). `project.yml` ghim `2.11.0`; giữa hai tag, luật nhận bản cập nhật (`SUUpdateValidator.m`) và cách thay bundle (`SUPlainInstaller.m`) không đổi. Từ `2.11.0`, trình cài tìm app trong bản tải về theo các tên trong Info.plist gốc (`Dau`) rồi theo bundle ID, không theo tên file của bản đang cài (`SUInstaller.m`). Chưa có lần cập nhật thật nào chạy bằng `2.11.0`.
 - **[Tài liệu Sparkle]** là trang [sparkle-project.org/documentation](https://sparkle-project.org/documentation/).
 - **[Mã Homebrew]** là mã của Homebrew 7.0.16 trên máy phát triển (`$(brew --repository)`), cùng tài liệu đi kèm trong thư mục `docs/` của repo đó.
 - **[Apple]** là tài liệu, trang hỗ trợ hay phiên WWDC của Apple. **[Apple DTS]** là câu trả lời của kỹ sư Apple trên Developer Forums.

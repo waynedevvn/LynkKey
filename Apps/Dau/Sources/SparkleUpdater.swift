@@ -68,7 +68,7 @@ final class SparkleUpdaterBackend: UpdaterBackend {
 }
 
 /// Sparkle's updater delegate for the release channel (`ReleaseChannels`). Both calls come
-/// on the main actor: `SPUUpdaterDelegate` is `NS_SWIFT_UI_ACTOR` in Sparkle 2.10.1.
+/// on the main actor: `SPUUpdaterDelegate` is `NS_SWIFT_UI_ACTOR` in Sparkle 2.11.0.
 final class SparkleChannelDelegate: NSObject, SPUUpdaterDelegate {
     private let channels: ReleaseChannels
 
@@ -82,7 +82,7 @@ final class SparkleChannelDelegate: NSObject, SPUUpdaterDelegate {
     }
 
     /// Called with every item of the feed, before the channel filter and before Sparkle asks
-    /// for the allowed channels in the same pass (SUAppcastDriver.m, 2.10.1).
+    /// for the allowed channels in the same pass (SUAppcastDriver.m, 2.11.0).
     func updater(_ updater: SPUUpdater, didFinishLoading appcast: SUAppcast) {
         // Sparkle may go on with a failed signature to report the error later.
         guard appcast.signingValidationStatus != .failed else {

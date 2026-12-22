@@ -35,11 +35,11 @@ packages:
   DauInputMethodCore:
     path: Packages/DauInputMethodCore
   # Exact pin: Package.resolved is git-ignored, so project.yml is the only record of the
-  # version (2.10.1); bump it on purpose, never by a floating range. Only the host app
+  # version (2.11.0); bump it on purpose, never by a floating range. Only the host app
   # links it (D7); the input method never does (N2: no network code in the input method).
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    exactVersion: 2.10.1
+    exactVersion: 2.11.0
 
 configFiles:
   Debug: Config/Signing.xcconfig
