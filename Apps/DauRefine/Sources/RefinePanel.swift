@@ -43,7 +43,9 @@ final class RefinePanel {
         // Not key, yet in use: its buttons must not look off.
         let host = Host(
             rootView: AnyView(
-                view.ignoresSafeArea().environment(\.controlActiveState, .key)))
+                view.environment(\.controlActiveState, .key)))
+        // The hidden title bar takes no room.
+        host.safeAreaRegions = []
         host.resized = { [weak self] in self?.place() }
         panel.contentView = host
     }

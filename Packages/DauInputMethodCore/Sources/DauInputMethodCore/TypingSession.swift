@@ -25,11 +25,14 @@ public enum TypingSessionWait: Equatable, Sendable {
     case commitSettle
     /// Held characters wait for the app to run a ⌘ shortcut.
     case shortcut
+    /// The terminal is done with the key (`TerminalComposer.flush`).
+    case terminalKey
 
     public var seconds: TimeInterval {
         switch self {
         case .commitSettle: InPlaceComposer.commitSettle
         case .shortcut: ModifierCopies.shortcutWait
+        case .terminalKey: 0
         }
     }
 }
@@ -50,6 +53,10 @@ public final class TypingSession<Host: TypingSessionHost> {
     /// Underline mode is on for the current client, decided by the caller of `apply`, never
     /// per key.
     public private(set) var underline = false
+    /// The client is a terminal typed in with erase characters (D43); never with `underline`.
+    public private(set) var terminal = false
+    /// Terminal mode.
+    private(set) var terminalComposer = TerminalComposer()
     /// The sender the marked text was sent to, so a reset that arrives with another sender (or
     /// none) still commits it where it is shown.
     private weak var markedSender: AnyObject?
@@ -105,11 +112,45 @@ public final class TypingSession<Host: TypingSessionHost> {
             }
             typeHeldKeys(sender: sender)
         }
+        if terminal { return handleTerminal(route, client: client) }
         let result =
             underline
             ? handleMarked(route, client: client, sender: sender)
             : KeyResult(inPlace.handle(route, time: time, engine: &engine, client: client))
         if route == .ignore, withCommand, !underline, modifierCopies.shortcutKey() { holdKeys() }
+        return result
+    }
+
+    /// `endWordText` is what Return, Enter and Tab type; the route does not tell them apart.
+    public var endWordText: String?
+
+    /// The line typed in a terminal, for the refine panel (`TerminalComposer.line`); the word
+    /// being typed ends as shown.
+    public func terminalLine() -> String { terminalComposer.takeLine(engine: &engine) }
+
+    public func replaceTerminalLine(_ old: String, with new: String, client: Host.Client) -> Bool {
+        terminal && terminalComposer.replaceLine(old, with: new, engine: &engine, client: client)
+    }
+
+    private func handleTerminal(_ route: KeyRoute, client: Host.Client) -> KeyResult {
+        let outcome = terminalComposer.handle(
+            route, endWordText: endWordText, engine: &engine, client: client)
+        if outcome.flushDue {
+            host.after(.terminalKey) { [weak self] in
+                guard let self else { return }
+                reentry.run {
+                    guard self.terminal, let client = self.host.makeClient(self.host.sessionSender)
+                    else { return }
+                    self.terminalComposer.flush(engine: self.engine, client: client)
+                }
+            }
+        }
+        var result = KeyResult(consumed: outcome.consumed)
+        if outcome.sent {
+            result.kind = .commit
+        } else if route == .ignore || route.movesCaret {
+            result.kind = .reset
+        }
         return result
     }
 
@@ -210,6 +251,7 @@ public final class TypingSession<Host: TypingSessionHost> {
     @discardableResult
     public func reset(sender: Any?) -> Bool {
         typeHeldKeys(sender: sender)
+        terminalComposer.reset(engine: &engine)
         inPlace.reset(engine: &engine)
         guard composer.isComposing else {
             composer.abandon(engine: &engine)  // resets the engine; no text to keep
@@ -251,11 +293,18 @@ public final class TypingSession<Host: TypingSessionHost> {
 
     /// Applies new settings. A change of mode or engine options in the middle of a word ends the
     /// word without restoring it (D4); a marked word is committed as shown before that.
-    public func apply(_ settings: DauSettings, underline newUnderline: Bool) {
-        if newUnderline != underline || settings.engineOptions != engine.options {
+    public func apply(
+        _ settings: DauSettings, underline newUnderline: Bool, terminal newTerminal: Bool = false,
+        sending: TerminalComposer.Sending = .withKey
+    ) {
+        if newUnderline != underline || newTerminal != terminal
+            || settings.engineOptions != engine.options
+        {
             reset(sender: host.sessionSender)
         }
         underline = newUnderline
+        terminal = newTerminal && !newUnderline
+        terminalComposer.sending = sending
         if EngineSettings.apply(settings, to: &engine) {
             inPlace.reset(engine: &engine)
             host.note("options-changed")
@@ -271,7 +320,8 @@ public final class TypingSession<Host: TypingSessionHost> {
     /// before the word ends as at a word boundary; any other mode or word resets now.
     public func commitRequested(sender: Any?) {
         typeHeldKeys(sender: sender)
-        guard !underline, host.makeClient(sender) != nil, inPlace.commitRequested(engine: &engine)
+        guard !underline, !terminal, host.makeClient(sender) != nil,
+            inPlace.commitRequested(engine: &engine)
         else {
             reset(sender: sender)
             return

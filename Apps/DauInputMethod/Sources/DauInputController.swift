@@ -122,7 +122,7 @@ final class DauInputController: IMKInputController {
                 captureModifiers(event, change: change, unseen: unseen)
             #endif
             if change == .copyAfterShortcut { session.typeHeldKeys(sender: sender) }
-            guard unseen, !session.underline else { return false }
+            guard unseen, !session.underline, !session.terminal else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
             endRefine()
@@ -151,6 +151,7 @@ final class DauInputController: IMKInputController {
                 eventTime: event.timestamp)
             return false
         }
+        session.endWordText = event.characters
         let result = session.handle(
             route(event), withCommand: event.modifierFlags.contains(.command),
             time: event.timestamp, client: timed, sender: sender)
@@ -432,10 +433,16 @@ final class DauInputController: IMKInputController {
     /// Applies new settings to this controller (`TypingSession.apply`).
     private func apply(_ new: DauSettings) {
         settings = new
+        let sending = Self.debugList(TerminalMode.debugSendingKey).first.flatMap(
+            TerminalComposer.Sending.init(rawValue:))
         session.apply(
             new,
-            underline: UnderlineMode.isOn(
-                settings: new, bundleID: clientApp, debugForced: Self.debugForcedUnderline()))
+            underline: sending == nil
+                && UnderlineMode.isOn(
+                    settings: new, bundleID: clientApp, debugForced: Self.debugForcedUnderline()),
+            terminal: TerminalMode.isOn(
+                settings: new, bundleID: clientApp, debugForced: sending != nil),
+            sending: sending ?? .withKey)
     }
 
     /// Bundle IDs forced into underline mode for trials (`UnderlineMode.debugForceKey`).
@@ -502,8 +509,22 @@ final class DauInputController: IMKInputController {
             let client = sender as? IMKTextInput
         else { return false }
         endRefine()
-        session.reset(sender: sender)
         let message: RefineMessage
+        if session.terminal {
+            let line = session.terminalLine()
+            if line.allSatisfy(\.isWhitespace) {
+                guard fromMenu else { return false }
+                message = .show(.nothingToRead)
+            } else {
+                message = .begin(
+                    RefineRequest(
+                        id: refine.begin(.terminalLine(line)), app: clientApp, before: "",
+                        selection: line, after: "", anchor: caretRect(at: 0, in: client)))
+            }
+            openRefine(message)
+            return true
+        }
+        session.reset(sender: sender)
         switch RefineSelection.read(TimedClient(client)) {
         case .failure(.nothingToRead):
             guard fromMenu else { return false }
@@ -513,13 +534,18 @@ final class DauInputController: IMKInputController {
         case .success(let selection):
             message = .begin(
                 RefineRequest(
-                    id: refine.begin(selection), app: clientApp, before: selection.before,
+                    id: refine.begin(.document(selection)), app: clientApp,
+                    before: selection.before,
                     selection: selection.text, after: selection.after,
                     anchor: caretRect(at: selection.caret, in: client)))
         }
+        openRefine(message)
+        return true
+    }
+
+    private func openRefine(_ message: RefineMessage) {
         nonisolated(unsafe) let controller = self
         _ = onMain(.refine) { RefineLink.open(message, for: controller) }
-        return true
     }
 
     /// Where the caret is on the screen; nil when the app does not tell (Chrome and VS Code
@@ -543,10 +569,18 @@ final class DauInputController: IMKInputController {
         outsideKey { [self] in
             switch message {
             case .replace(let id, let text):
-                guard let selection = refine.take(id) else { return }
+                guard let target = refine.take(id) else { return }
                 let client = (client() as? IMKTextInput).map(TimedClient.init)
-                let ok = client.map { selection.replace(with: text, in: $0) } ?? false
-                session.reset(sender: sessionSender)
+                let ok: Bool
+                switch target {
+                case .document(let selection):
+                    ok = client.map { selection.replace(with: text, in: $0) } ?? false
+                    session.reset(sender: sessionSender)
+                case .terminalLine(let line):
+                    ok =
+                        client.map { session.replaceTerminalLine(line, with: text, client: $0) }
+                        ?? false
+                }
                 _ = onMain(.refine) { RefineLink.send(.replaced(id: id, ok: ok)) }
             case .closed(let id):
                 _ = refine.take(id)
@@ -696,6 +730,7 @@ final class DauInputController: IMKInputController {
         case quitRequest = "quit-request"
         case commitSettle = "commit-settle"
         case shortcutWait = "shortcut-wait"
+        case terminalKey = "terminal-key"
     }
 
     /// True on the main thread. Otherwise the caller skips its work (D18), and the first
@@ -720,7 +755,13 @@ extension DauInputController: TypingSessionHost {
         let target = WeakController(self)
         let work = MainThreadWork(body)
         DispatchQueue.main.asyncAfter(deadline: .now() + wait.seconds) {
-            guard DauInputController.isOnMain(wait == .shortcut ? .shortcutWait : .commitSettle),
+            let site: OffMainSite =
+                switch wait {
+                case .shortcut: .shortcutWait
+                case .commitSettle: .commitSettle
+                case .terminalKey: .terminalKey
+                }
+            guard DauInputController.isOnMain(site),
                 let controller = target.controller
             else { return }
             withExtendedLifetime(controller) { work.body() }

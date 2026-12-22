@@ -135,6 +135,13 @@ public struct RefineSelection: Equatable {
     }
 }
 
+/// What a refine request replaces.
+public enum RefineTarget: Equatable {
+    case document(RefineSelection)
+    /// The line typed in a terminal, whose text no input method can read (D43).
+    case terminalLine(String)
+}
+
 /// The one refine request the input method waits for, and what a key does meanwhile.
 public struct RefineSession {
     public enum KeyDecision: Equatable {
@@ -145,16 +152,16 @@ public struct RefineSession {
         case pass
     }
 
-    private var waiting: (id: UUID, selection: RefineSelection)?
+    private var waiting: (id: UUID, target: RefineTarget)?
 
     public init() {}
 
     public var id: UUID? { waiting?.id }
 
     /// A new request replaces the one before it.
-    public mutating func begin(_ selection: RefineSelection) -> UUID {
+    public mutating func begin(_ target: RefineTarget) -> UUID {
         let id = UUID()
-        waiting = (id, selection)
+        waiting = (id, target)
         return id
     }
 
@@ -167,11 +174,11 @@ public struct RefineSession {
         }
     }
 
-    /// The selection of request `id`, once; nil for any other ID.
-    public mutating func take(_ id: UUID) -> RefineSelection? {
+    /// What request `id` replaces, once; nil for any other ID.
+    public mutating func take(_ id: UUID) -> RefineTarget? {
         guard let waiting, waiting.id == id else { return nil }
         self.waiting = nil
-        return waiting.selection
+        return waiting.target
     }
 
     /// Stops waiting; the ID to tell the helper, nil when there was no request.

@@ -56,7 +56,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. Nội dung song ngữ đặt tiếng Việt trước. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
-| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty và Warp mang nhãn "Đề xuất". |
+| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Trong terminal đã biết (Rex, Ghostty), Dấu xoá chữ cũ bằng ký tự xoá, không gạch chân. Ở ô khác bỏ qua vùng thay chữ, người dùng tự bật gạch chân. |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
 | [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
 | [D46](#d46-viết-cùng-ai) | Viết cùng AI | Khi người dùng bấm phím tắt, Dấu gửi đoạn đang viết cho công cụ AI họ chọn để sửa, viết lại hay dịch. Tắt mặc định. |
@@ -677,9 +677,13 @@ Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với 
 
 ### D43. Ô bỏ qua vùng thay chữ
 
-Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code) và terminal Reworked của WebStorm. Cursor và terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Dấu không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. **Dấu không xử lý riêng các ô này** mà thay tại chỗ như mọi ô, nên chữ ở đó ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
+Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code) và terminal Reworked của WebStorm. Cursor và terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Dấu không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. Ở các ô này, trừ hai terminal dưới đây, Dấu thay tại chỗ như mọi ô nên chữ ra sai; cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
 
-- **Ghostty và Warp mang nhãn "Đề xuất"** (D13). Ghostty cả app là terminal, nên bật gạch chân không hại ô nào khác. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo.
+- **Rex và Ghostty gõ bằng ký tự xoá** (`TerminalComposer`): Dấu nhận hai app theo bundle ID và gửi phím vừa gõ, đủ số ký tự xoá (U+007F) rồi chữ mới trong một `insertText` tại con trỏ, như "o⌫⌫ô". Chữ gửi không bao giờ bắt đầu bằng ký tự điều khiển, vì Ghostty bỏ chữ như vậy trong lúc xử lý phím. Return và Tab đi cùng phần khôi phục của từ trước nó, để shell đọc đúng lệnh. Cách này không cần quyền Trợ năng. Người dùng chọn gạch chân cho app đó thì gạch chân thắng (D5).
+  - Rex: người dùng gõ tay đúng trong Claude Code (22/12/2026, Rex 1.0.1, macOS 26.5). Ghostty chưa đo với cách gửi này.
+  - Chương trình nhận ký tự xoá như phím thường (vim ở chế độ lệnh, less) sẽ hiểu sai. D20 không chạy, vì terminal không cho đọc chữ.
+
+- **Warp mang nhãn "Đề xuất"** (D13); Ghostty còn giữ nhãn tới khi đo xong cách gửi ký tự xoá. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo.
 - **App mà terminal chỉ là một ô** (VS Code, Cursor, app Claude, WebStorm) không được gắn nhãn vì terminal, vì bật gạch chân cho cả app thì mọi ô mất D20 chỉ để chữa một ô.
 
 **Hệ quả đã chấp nhận:** không bật gạch chân thì chữ trong các ô này sai từ đầu tới cuối. Ở Ghostty và Warp có gạch chân, Return nhấn ngay sau từ đang gạch chân bị nuốt; đây là lỗi của hai app đó và Telex của Apple cũng bị. Gạch chân không có D20 (D13).
@@ -727,6 +731,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ `DauRefine.app`, nằm trong Dấu.app, hiện bảng và chạy công cụ. Hai bên trao đổi trong bộ nhớ. Dấu không ghi nội dung vào log, cài đặt hay file.
 - **Công cụ chạy không có quyền làm gì khác:** không công cụ con hoặc bị cấm dùng, không đọc cấu hình dự án, thư mục làm việc rỗng. Chữ được gửi là dữ liệu, không phải lệnh. Antigravity tự lưu mỗi yêu cầu, nên Dấu xoá đúng bản lưu đó sau khi có câu trả lời.
 - **Người dùng quyết từng chỗ sửa.** Dấu tự so hai đoạn chữ, nên bỏ hết chỗ sửa thì chữ gốc còn nguyên. Dấu chỉ thay khi chữ trong app vẫn y như lúc gửi; đã đổi thì chỉ cho sao chép.
+- **Trong terminal của D43**, app không cho đọc chữ, nên Dấu lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Dấu giữ dòng đó trong bộ nhớ và quên khi dòng kết thúc. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
 - Dấu không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
 
 **Hệ quả đã chấp nhận:** thay bằng chữ trơn nên định dạng trong đoạn có thể mất. Chữ chỉ đọc không dùng được. Dấu bị dừng đột ngột thì bản lưu của Antigravity còn lại. Tiến trình khác của cùng người dùng có thể mạo danh app phụ, cùng mức với giới hạn ở D37. Dấu.app nằm trong `~/Applications` thì không dùng được, vì sandbox của bộ gõ không kiểm được chữ ký ở đó.
@@ -764,7 +769,7 @@ Các cách làm dưới đây đã bị loại.
 - Rust/WASM và đa nền tảng.
 - Thử gõ trên trang web.
 - Event tap kèm Backspace giả (cách của OpenKey).
-- Gửi ký tự xoá DEL qua InputMethodKit cho terminal (D43), vì không đạt và tốn mã.
+- Tự nhận ra terminal theo hành vi rồi mới gửi ký tự xoá (D43): một, hai từ đầu sau mỗi lần chuyển vào app luôn sai, và ký tự xoá lọt vào ô soạn thảo cùng cửa sổ. Dấu nhận theo bundle ID.
 - Gạch chân mặc định cho Ghostty (D13). Ghostty chỉ mang nhãn "Đề xuất" và người dùng tự bật gạch chân, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài.
 - Ghi bundle ID của app đang gõ ở mức riêng tư (`.private`) trong log bản Release (D8), vì giờ của dòng log vẫn lộ lúc gõ.
 - Dùng `NSSpellChecker` trong đường nóng.

@@ -133,7 +133,7 @@ struct RefineSelectionTests {
 
     @Test("keys while the panel is open, and the answer taken once")
     func session() throws {
-        let selection = try read(document("Em gữi|"))
+        let selection = RefineTarget.document(try read(document("Em gữi|")))
         var session = RefineSession()
         #expect(session.decide(.endWord, keyCode: KeyRouter.keyReturn) == .pass)
         #expect(session.end() == nil)
