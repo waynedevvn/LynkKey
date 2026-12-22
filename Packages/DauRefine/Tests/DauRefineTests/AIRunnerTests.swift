@@ -46,6 +46,8 @@ private let input = RefineInput(app: "Mail", before: "", selection: "teh secret"
 /// Prints the reply "the secret" the way each tool does.
 private let claudeReply =
     #"echo '{"type":"system"}'; echo '{"type":"result","is_error":false,"result":"the secret"}'"#
+private let codexReply =
+    #"echo '{"type":"thread.started"}'; echo '{"type":"item.completed","item":{"type":"agent_message","text":"the secret"}}'; echo '{"type":"turn.completed"}'"#
 private let plainReply = "echo 'the secret'"
 
 @Suite("Running the AI tools", .serialized)
@@ -99,7 +101,7 @@ struct AIRunnerTests {
     func codex() async throws {
         let home = try FakeHome()
         try home.tool(
-            "codex", "printf '%s\\n' \"$@\" > \"$H/args\"; cat > \"$H/stdin\"; \(plainReply)")
+            "codex", "printf '%s\\n' \"$@\" > \"$H/args\"; cat > \"$H/stdin\"; \(codexReply)")
         #expect(await run(home) == .success(RefineAnswer(text: "the secret")))
         let args = try home.read("args")
         for flag in ["exec", "--ephemeral", "read-only", "shell_tool"] {
@@ -112,6 +114,59 @@ struct AIRunnerTests {
         #expect(!FileManager.default.fileExists(atPath: home.file("args").path))
         #expect(await run(home, with: .codex) == .success(RefineAnswer(text: "the secret")))
         #expect(FileManager.default.fileExists(atPath: home.file("args").path))
+    }
+
+    @Test(
+        "Codex: the user's plugins, skills, rules and MCP servers stay out; no secret is passed on")
+    func codexAlone() async throws {
+        let home = try FakeHome()
+        let config = """
+            model_provider = "gate"
+            [mcp_servers.code-memory]
+            command = "x"
+            [mcp_servers.code-memory.env]
+            TOKEN = "hush"
+            [mcp_servers."odd name"]
+            [model_providers.gate]
+            key = "hush"
+            [mcp_servers.web_2]
+            """
+        #expect(AIRequest.codexServers(in: config) == ["code-memory", "web_2"])
+        let folder = home.file(".codex")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(config.utf8).write(to: folder.appendingPathComponent("config.toml"))
+        try home.tool(
+            "codex",
+            """
+            printf '%s\\n' "$@" > "$H/args"; cat instructions.txt > "$H/instructions"
+            cat > /dev/null; \(codexReply); sleep 3
+            """)
+        let time = await ContinuousClock().measure {
+            #expect(await run(home, with: .codex) == .success(RefineAnswer(text: "the secret")))
+        }
+        #expect(time < .seconds(2))
+        let args = try home.read("args")
+        for part in [
+            "mcp_servers.code-memory.enabled=false", "mcp_servers.web_2.enabled=false", "plugins",
+            "web_search=\"disabled\"", "skills.include_instructions=false",
+            "project_doc_max_bytes=0",
+        ] {
+            #expect(args.contains(part + "\n"))
+        }
+        #expect(!args.contains("hush"))
+        #expect(try home.read("instructions") == AIRequest.instructions)
+    }
+
+    @Test("Antigravity: an agent without tools, defined in the private folder")
+    func antigravityAlone() async throws {
+        let home = try FakeHome()
+        try home.tool(
+            "agy",
+            "[ \"$1\" = conversations ] || { echo \"$2\" > \"$H/agent\"; cat .agents/agents/dau.md > \"$H/dau\"; }\n"
+                + Self.antigravity(then: ""))
+        _ = await run(home, with: .antigravity)
+        #expect(try home.read("agent") == "dau\n")
+        #expect(try home.read("dau").contains("tools: []"))
     }
 
     @Test("no tool on the Mac")

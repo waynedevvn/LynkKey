@@ -12,7 +12,7 @@ public enum RefineError: Error, Equatable, Sendable {
 }
 
 /// Sends one request to a tool of the user's. Dấu writes the text to no file; the tool gets no
-/// project settings and an empty folder, so text that holds instructions has little to act with.
+/// project settings and a folder with nothing of the user's, so text that holds instructions has little to act with.
 public struct AIRunner: Sendable {
     private let finder: AIToolFinder
     private let timeout: Duration
@@ -142,14 +142,24 @@ public struct AIRunner: Sendable {
     private static func launch(_ tool: AITool, _ url: URL, home: URL) -> Launch? {
         let files = FileManager.default
         let work = files.temporaryDirectory.appendingPathComponent("dau-\(UUID().uuidString)")
-        let folder = work.appendingPathComponent("empty")
-        let settings = work.appendingPathComponent("settings")
-        let request = AIRequest(tool, settings: settings)
+        let folder = work.appendingPathComponent("work")
+        let codex =
+            tool == .codex
+            ? try? String(
+                contentsOf: home.appendingPathComponent(".codex/config.toml"), encoding: .utf8)
+            : nil
+        let request = AIRequest(
+            tool, folder: folder, codexServers: AIRequest.codexServers(in: codex ?? ""))
         do {
             try files.createDirectory(
                 at: folder, withIntermediateDirectories: true,
                 attributes: [.posixPermissions: 0o700])
-            if let text = request.settingsText { try Data(text.utf8).write(to: settings) }
+            for (path, text) in request.files {
+                let file = folder.appendingPathComponent(path)
+                try files.createDirectory(
+                    at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data(text.utf8).write(to: file)
+            }
         } catch {
             try? files.removeItem(at: work)
             return nil

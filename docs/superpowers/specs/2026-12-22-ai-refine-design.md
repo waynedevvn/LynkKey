@@ -14,10 +14,10 @@ Dấu giúp viết đúng và hay hơn ngay trong ô đang soạn, như Grammarl
 |---|---|---|---|---|---|
 | DeepSeek | `dsh`, trong app DeepSeek Harness | 1,1 giây (0,9–1,7) | 1,7 giây (1,2–1,9) | 55; 55 | Không, Dấu tắt việc lưu phiên |
 | Claude | `claude` | 4,0 giây (1,5–4,8) | 4,9 giây (2,8–6,3) | 55; 53 | Không |
-| Antigravity | `agy` | 3,6 giây (2,3–4,8) | 7,0 giây (5,7–8,5) | 57; 56 | Có; Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt |
-| Codex | `codex` | chưa đo | 24,9 giây (22,8–51,5), đo khi đăng nhập của nó đã hỏng | 58 | Không |
+| Antigravity | `agy` | 3,2 giây (2,3–4,6) | 7,0 giây (5,7–8,5) | 64/66; 56 | Có; Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt |
+| Codex | `codex` | chưa đo | 11,6 giây (11,0–14,7) | 66/66 | Không |
 
-Trung vị (nhanh nhất–chậm nhất), điểm trên 58. Đo ngày 22/12/2026, chip M4 Pro, macOS 26.5: sáu câu (tiếng Anh, tiếng Việt, câu trộn, câu đã đúng, dịch thư gửi cấp trên, dịch chat với bạn), mỗi câu hai lượt, ba yêu cầu cùng lúc mỗi công cụ. Điểm là số lỗi cài sẵn được sửa và số từ xưng hô đúng ngữ cảnh. DeepSeek dùng `deepseek-flash` không suy luận, Claude `haiku` không suy luận, Antigravity `gemini-helium-low`, Codex mô hình trong cấu hình của người dùng. Số của Codex có từ trước khi đổi cách hỏi dưới đây.
+Trung vị (nhanh nhất–chậm nhất), điểm trên 58, hay trên 66 khi ghi rõ (thêm hai câu; đo ngày 23/12/2026). Đo ngày 22/12/2026, chip M4 Pro, macOS 26.5: sáu câu (tiếng Anh, tiếng Việt, câu trộn, câu đã đúng, dịch thư gửi cấp trên, dịch chat với bạn), mỗi câu hai lượt, ba yêu cầu cùng lúc mỗi công cụ. Điểm là số lỗi cài sẵn được sửa và số từ xưng hô đúng ngữ cảnh. DeepSeek dùng `deepseek-flash` không suy luận, Claude `haiku` không suy luận, Antigravity `gemini-helium-low`, Codex mô hình trong cấu hình của người dùng.
 
 Ba cách rút ngắn đang dùng: khởi động công cụ trước khi có chữ, tắt suy luận, và nhận chữ trơn kèm danh sách lý do thay cho JSON theo khuôn. Trước ba cách này DeepSeek mất 4,3 giây và Claude 5,9 giây.
 
@@ -92,6 +92,19 @@ Tôi đã gửi báo cáo hôm qua nhưng [mà] chưa thấy anh phản hồi[ ,
 - **`DauRefine.app`** (trong Dấu.app, không có biểu tượng Dock): hiện bảng, chạy công cụ AI đã chọn, thoát khi bảng đóng và bản lưu của Antigravity đã xoá. Bảng không chiếm focus.
 - **Hai bên nói chuyện** qua cổng thông điệp có tên bắt đầu bằng App Group. Nội dung chỉ đi trong bộ nhớ. Mỗi yêu cầu có mã ngẫu nhiên; bộ gõ chỉ nhận một lần thay, đúng mã đang chờ.
 - **Danh sách chỗ sửa** do Dấu tự so hai đoạn chữ, không tin danh sách AI trả; AI chỉ cho lý do.
+
+## Gửi kèm gì
+
+Một công cụ viết mã gửi kèm chỉ dẫn của nó, skills, luật và mọi công cụ của người dùng trong mỗi yêu cầu. Đo ngày 23/12/2026 bằng một máy chủ nghe tại chỗ, cho một câu 20 chữ trên một máy có nhiều plugin; đơn vị là byte của gói tin:
+
+| Công cụ | Trước | Sau | Còn gửi kèm |
+|---|---|---|---|
+| Claude | 2.151 | 2.151 | Tên hệ điều hành, đường dẫn thư mục tạm |
+| DeepSeek | 6.184 | 6.184 | Danh sách gói của app DeepSeek; không có công cụ |
+| Codex | 301.816, gồm 22 nhóm công cụ và MCP, skills, AGENTS.md | khoảng 4.300 | `~/.codex/AGENTS.md` và một công cụ nhắn tin của Codex |
+| Antigravity | 79.996, gồm 18 công cụ | khoảng 37.000 | Danh sách skills, luật chung và tên MCP; bốn công cụ MCP đã bị cấm |
+
+Codex nhận chỉ dẫn riêng qua `model_instructions_file` và tắt từng MCP theo tên đọc từ `config.toml` (chỉ đọc dòng tiêu đề bảng). Antigravity chạy bằng một agent của Dấu trong thư mục tạm; tài liệu của nó không có cách tắt danh sách skills.
 
 ## Riêng tư và an toàn
 
