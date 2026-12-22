@@ -29,7 +29,7 @@ permissions:
 # job that names the environment reads them, the environment accepts only `v*` tags and waits
 # for a maintainer's approval (docs/internal/Releasing.md, "Bảo vệ khoá ký"). Within the job they
 # live only in the env of the steps that use them, never job-wide: other steps run third-party
-# code (Homebrew formulae, actions).
+# code (XcodeGen, actions).
 jobs:
   # Any tag with a hyphen (a beta, or a malformed one that the script then refuses).
   release:
@@ -69,7 +69,9 @@ jobs:
           xcodebuild -version
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          dir=$(scripts/build/install-xcodegen.sh)
+          echo "$dir" >> "$GITHUB_PATH"
 
       - name: Import the signing certificate
         if: env.DAU_HAS_SIGNING_CERTIFICATE == 'true'

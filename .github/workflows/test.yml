@@ -95,8 +95,9 @@ jobs:
 
       - name: Install XcodeGen and generate the project
         run: |
-          brew install xcodegen
-          xcodegen generate
+          dir=$(scripts/build/install-xcodegen.sh)
+          echo "$dir" >> "$GITHUB_PATH"
+          "$dir/xcodegen" generate
 
       - name: Build Debug
         run: |

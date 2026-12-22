@@ -141,6 +141,8 @@ version_args=(CURRENT_PROJECT_VERSION=$build_number)
 # --- mode --------------------------------------------------------------------
 core_vars=(DAU_TEAM_ID DAU_SPARKLE_PUBLIC_KEY DAU_SPARKLE_PRIVATE_KEY)
 notary_vars=(DAU_NOTARY_KEY DAU_NOTARY_KEY_ID DAU_NOTARY_ISSUER_ID)
+# Kept in this shell only: XcodeGen, xcodebuild and Sparkle's tools do not inherit the private keys.
+typeset +x DAU_SPARKLE_PRIVATE_KEY DAU_NOTARY_KEY DAU_NOTARY_KEY_ID DAU_NOTARY_ISSUER_ID
 set_core=() missing_core=() set_notary=() missing_notary=()
 for v in $core_vars; do if [[ -n ${(P)v-} ]]; then set_core+=$v; else missing_core+=$v; fi; done
 for v in $notary_vars; do if [[ -n ${(P)v-} ]]; then set_notary+=$v; else missing_notary+=$v; fi; done
