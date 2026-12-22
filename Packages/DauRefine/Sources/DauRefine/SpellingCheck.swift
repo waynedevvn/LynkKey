@@ -1,0 +1,81 @@
+import AppKit
+
+/// Finds misspelled words in text that mixes Vietnamese and English, on this Mac only (D46).
+public enum SpellingCheck {
+    public struct Mistake: Equatable, Sendable {
+        /// In UTF-16 units of the text checked.
+        public var range: NSRange
+        public var word: String
+        public var suggestion: String
+
+        public init(range: NSRange, word: String, suggestion: String) {
+            self.range = range
+            self.word = word
+            self.suggestion = suggestion
+        }
+    }
+
+    /// A word is wrong when neither language has it, so "fix cái bug" is fine. One with a
+    /// Vietnamese mark is judged by Vietnamese alone: the English dictionary lets such words
+    /// pass. A capitalized one with a mark is taken for a name (Đắk Lắk). A word without a
+    /// suggestion is not reported.
+    @MainActor
+    public static func mistakes(in text: String) -> [Mistake] {
+        let english = misspelled(text, "en")
+        let vietnameseText = text.unicodeScalars.contains(where: isVietnamese)
+        return misspelled(text, "vi").compactMap { range in
+            let word = (text as NSString).substring(with: range)
+            let marked = word.unicodeScalars.contains(where: isVietnamese)
+            if marked {
+                guard word.first?.isUppercase != true else { return nil }
+            } else {
+                guard english.contains(range) else { return nil }
+            }
+            let languages = marked ? ["vi"] : vietnameseText ? ["vi", "en"] : ["en"]
+            for language in languages {
+                let guesses =
+                    checker.guesses(
+                        forWordRange: range, in: text, language: language,
+                        inSpellDocumentWithTag: 0) ?? []
+                let swapped = swappingHoiAndNga(word)
+                if let best = guesses.first(where: { $0 == swapped }) ?? guesses.first {
+                    return Mistake(range: range, word: word, suggestion: best)
+                }
+            }
+            return nil
+        }
+    }
+
+    @MainActor private static var checker: NSSpellChecker { .shared }
+
+    @MainActor
+    private static func misspelled(_ text: String, _ language: String) -> [NSRange] {
+        let length = text.utf16.count
+        var found: [NSRange] = []
+        var start = 0
+        while start < length {
+            let range = checker.checkSpelling(
+                of: text, startingAt: start, language: language, wrap: false,
+                inSpellDocumentWithTag: 0, wordCount: nil)
+            guard range.length > 0, range.location >= start else { break }
+            found.append(range)
+            start = range.location + range.length
+        }
+        return found
+    }
+
+    /// Mixing up hỏi and ngã is the commonest tone mistake, so that guess goes first.
+    private static func swappingHoiAndNga(_ word: String) -> String {
+        let (hoi, nga) = (Unicode.Scalar(0x0309 as UInt16)!, Unicode.Scalar(0x0303 as UInt16)!)
+        var swapped = String.UnicodeScalarView()
+        for scalar in word.decomposedStringWithCanonicalMapping.unicodeScalars {
+            swapped.append(scalar == hoi ? nga : scalar == nga ? hoi : scalar)
+        }
+        return String(swapped).precomposedStringWithCanonicalMapping
+    }
+
+    /// Any letter past ASCII: Vietnamese marks, đ, and combining marks.
+    private static func isVietnamese(_ scalar: Unicode.Scalar) -> Bool {
+        !scalar.isASCII && (scalar.properties.isAlphabetic || scalar.properties.isDiacritic)
+    }
+}

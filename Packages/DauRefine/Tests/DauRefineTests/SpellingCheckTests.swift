@@ -1,0 +1,43 @@
+import Testing
+
+@testable import DauRefine
+
+@Suite("Spelling in mixed Vietnamese and English (D46)")
+@MainActor
+struct SpellingCheckTests {
+    private func found(_ text: String) -> [String] {
+        SpellingCheck.mistakes(in: text).map { "\($0.word)>\($0.suggestion)" }
+    }
+
+    @Test("Vietnamese mistakes, those with marks too")
+    func vietnamese() {
+        #expect(
+            found("Tôi đã gữi báo cáo cho chị nhưng chưa thấy chị phãn hồi, chị sem giúp tôi nhé.")
+                == ["gữi>gửi", "phãn>phản", "sem>xem"])
+    }
+
+    @Test("English mistakes")
+    func english() {
+        #expect(
+            found("I dont recieve it at the ofice.")
+                == ["dont>don't", "recieve>receive", "ofice>office"])
+    }
+
+    @Test(
+        "right sentences stay untouched",
+        arguments: [
+            "Em đã fix cái bug đó rồi nhưng nó vẫn fail, để em check lại.",
+            "Chiều nay em deploy lên staging lúc 3 giờ, anh Minh test giúp em nhé.",
+            "Khoẻ không? Quỳnh với Nguyễn Phúc vừa ghé Đắk Lắk.",
+            "Anh merge PR giúp em, CI pass rồi, refactor xong cả module auth.",
+            "Mai mình đi ăn bún bò Huế nha, ko cần đặt bàn đâu, đc ko?",
+            "",
+        ])
+    func clean(_ text: String) { #expect(found(text) == []) }
+
+    @Test("the range is in UTF-16 units")
+    func range() throws {
+        let mistake = try #require(SpellingCheck.mistakes(in: "👍 chị sem nhé").first)
+        #expect(mistake.range.location == 7 && mistake.range.length == 3)
+    }
+}
