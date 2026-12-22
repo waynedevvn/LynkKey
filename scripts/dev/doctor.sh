@@ -300,7 +300,7 @@ fi
 
 # --- Secure input ----------------------------------------------------------------------
 area "Secure input" "ioreg"
-spid=$(ioreg -l -w0 2>/dev/null | sed -n 's/.*"kCGSSessionSecureInputPID" *= *\([0-9]*\).*/\1/p' | head -1)
+spid=$(ioreg -l -w0 2>/dev/null | LC_ALL=C sed -n 's/.*"kCGSSessionSecureInputPID" *= *\([0-9]*\).*/\1/p' | head -1)
 if [[ -z $spid ]]; then
   ok "không tiến trình nào giữ" "Không có tiến trình nào đang giữ secure input"
 else
@@ -364,6 +364,10 @@ else
   elif [[ -n $pnpm_v ]]; then
     warn "pnpm $pnpm_v, cần $want_pnpm" \
       "pnpm: $pnpm_v chạy trong site/, khác bản $want_pnpm mà site/package.json ghim: pnpm đã cài quá cũ để tự chuyển bản." \
+      "brew upgrade pnpm"
+  elif [[ -n $pnpm_installed ]]; then
+    warn "pnpm $pnpm_installed không chạy được bản $want_pnpm" \
+      "pnpm $pnpm_installed đã cài nhưng không chuyển được sang bản $want_pnpm mà site/package.json ghim: không build được site/ (chỉ cần khi sửa trang web)." \
       "brew upgrade pnpm"
   else
     warn "chưa có pnpm" "Chưa có pnpm: không build được site/ (chỉ cần khi sửa trang web)." \
