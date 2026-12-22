@@ -72,6 +72,24 @@
           }
         }
       }
+    },
+    "com.codefastlabs.dau.inputmethod.Dau.en" : {
+      "comment" : "Input mode name shown in the input source menu (D2, D24, D41). Key = mode ID in Info.plist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu – English"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu – Tiếng Anh"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -95,9 +95,13 @@ struct UpdatesSupportView: View {
             } footer: {
                 // Wording fixed by docs/internal/UI.md (D8, N2).
                 Subtitle(
-                    Text(
-                        "Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."
-                    ))
+                    model.settings.aiRefine
+                        ? Text(
+                            "Dấu sends text off your Mac only when you press ⌃⇧R, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
+                        )
+                        : Text(
+                            "Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."
+                        ))
             }
         }
         #if DEBUG

@@ -27,12 +27,13 @@ Dấu là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), chỉ d
 - [N4](Decisions.md#n4-không-tự-đổi-cài-đặt-hệ-thống): Dấu chỉ đổi cài đặt hệ thống khi người dùng bấm nút làm việc đó.
 - [N5](Decisions.md#n5-chỉ-hứa-điều-đã-kiểm-chứng): Dấu chỉ hứa điều đã kiểm chứng.
 - [D1](Decisions.md#d1-nền-tảng): Dấu nhắm tới macOS 14 trở lên, là binary universal và chỉ hứa phiên bản macOS đã kiểm.
-- [D2](Decisions.md#d2-chuyển-việtanh): Dấu chỉ có chế độ tiếng Việt. Tiếng Anh gõ bằng bàn phím của macOS.
+- [D2](Decisions.md#d2-chuyển-việtanh): Dấu gõ tiếng Việt. Chế độ tiếng Anh, tắt sẵn, cho phím đi thẳng và có phần viết cùng AI.
 - [D3](Decisions.md#d3-không-macro-chỉ-unicode-dựng-sẵn): Dấu không có macro hay bảng mã cũ.
 - [D4](Decisions.md#d4-từ-nước-ngoài): từ không phải tiếng Việt trở lại đúng các phím đã gõ, không cần từ điển.
 - [D6](Decisions.md#d6-phát-hành): Dấu phát hành DMG trên GitHub và cask Homebrew, không lên App Store.
 - [D7](Decisions.md#d7-cập-nhật-và-loại-bản-dựng): Sparkle cập nhật qua kênh Beta và kênh Chính thức.
-- [D8](Decisions.md#d8-không-telemetry): Dấu không gửi gì đi.
+- [D8](Decisions.md#d8-không-telemetry): Dấu không tự gửi gì đi.
+- [D46](Decisions.md#d46-viết-cùng-ai): khi người dùng bật và bấm phím tắt, Dấu gửi đoạn đang viết cho công cụ AI họ chọn để sửa hay dịch.
 - [D13](Decisions.md#d13-gạch-chân-là-đường-lui-cuối-cùng): Dấu thay chữ tại chỗ. Gạch chân chỉ có ở app mà người dùng tự bật.
 - [D15](Decisions.md#d15-cài-đặt-mặc-định): mặc định là Telex và đặt dấu kiểu mới.
 - [D30](Decisions.md#d30-kiểm-tra-chính-tả): từ đã sai chính tả thì Dấu ngừng biến đổi.

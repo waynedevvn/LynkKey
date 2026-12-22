@@ -253,7 +253,9 @@ struct AIRunnerTests {
             "dsh",
             "printf '%s\\n' \"$@\" > \"$H/args\"; cat > \"$H/stdin\"; echo 'Here:'; echo '```json'; echo '\(answer)'; echo '```'"
         )
-        #expect(await run(home) == .success(RefineAnswer(text: "the secret")))
+        // Found only when asked for by name: it is not offered yet.
+        #expect(await run(home) == .failure(.noTool))
+        #expect(await run(home, with: .deepseek) == .success(RefineAnswer(text: "the secret")))
         #expect(!(try home.read("args").contains("secret")))
         #expect(try home.read("stdin").contains("teh secret"))
     }
@@ -275,7 +277,7 @@ struct AIRunnerTests {
         try home.tool("agy", "")
         let shell = try home.tool("shell", "echo Welcome; echo /nowhere/claude; echo '\(dsh.path)'")
         let finder = AIToolFinder(home: home.url, folders: [home.bin], loginShell: shell)
-        #expect(await finder.installed() == [.antigravity, .codex, .deepseek])
+        #expect(await finder.installed() == [.antigravity, .codex])
         #expect(await finder.locate(.deepseek)?.1.path == dsh.path)
         #expect(await finder.locate(nil)?.0 == .antigravity)
     }

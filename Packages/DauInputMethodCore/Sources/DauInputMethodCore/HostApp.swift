@@ -162,6 +162,18 @@ public enum HostApp {
         }
     }
 
+    /// The refine helper inside the host app; nil unless the app's signature was checked and
+    /// passed, which covers the code nested in it: the helper is given what the user writes. A
+    /// copy the sandbox cannot read (`Trust.unknown`) does not do.
+    public static func refineHelper() -> URL? {
+        let trusted = { (url: URL, hostID: String) -> Trust in
+            HostAppSignature.trust(url, hostID: hostID) == .trusted ? .trusted : .untrusted
+        }
+        guard let app = url(verify: trusted)?.url else { return nil }
+        let helper = app.appendingPathComponent("Contents/Library/Helpers/DauRefine.app")
+        return (try? helper.checkResourceIsReachable()) == true ? helper : nil
+    }
+
     /// /Applications. The user domain would resolve inside the sandbox container.
     static func applicationFolders() -> [URL] {
         FileManager.default.urls(for: .applicationDirectory, in: .localDomainMask)

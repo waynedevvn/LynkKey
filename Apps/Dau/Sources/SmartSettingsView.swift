@@ -48,6 +48,8 @@ struct SmartSettingsView: View {
                 }
             }
 
+            RefineSettingsSection(settings: $model.settings)
+
             Section {
                 // D9 allows a system button with a chevron here; a disclosure group would
                 // indent the options.

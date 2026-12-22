@@ -15,13 +15,13 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [N4](#n4-không-tự-đổi-cài-đặt-hệ-thống) | Không tự đổi cài đặt hệ thống | Dấu chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó. |
 | [N5](#n5-chỉ-hứa-điều-đã-kiểm-chứng) | Chỉ hứa điều đã kiểm chứng | Mọi chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng. |
 | [D1](#d1-nền-tảng) | Nền tảng | Dấu chỉ chạy trên macOS 14 trở lên, là binary universal và viết bằng Swift. |
-| [D2](#d2-chuyển-việtanh) | Chuyển Việt/Anh | Dấu có một input mode "Tiếng Việt", còn tiếng Anh gõ bằng nguồn tiếng Anh của macOS. |
+| [D2](#d2-chuyển-việtanh) | Chuyển Việt/Anh | Dấu có chế độ tiếng Việt, và chế độ tiếng Anh cho phím đi thẳng để dùng được phần viết cùng AI. |
 | [D3](#d3-không-macro-chỉ-unicode-dựng-sẵn) | Không macro, chỉ Unicode dựng sẵn | Dấu không làm macro, bảng mã cũ hay công cụ chuyển mã và chỉ xuất NFC. |
 | [D4](#d4-từ-nước-ngoài) | Từ nước ngoài | Từ không phải âm tiết hợp lệ được khôi phục khi kết thúc từ. Dấu không dùng từ điển. |
 | [D5](#d5-quy-tắc-theo-ứng-dụng) | Quy tắc theo ứng dụng | Quy tắc riêng của một app chỉ quy định có gạch chân hay không. |
 | [D6](#d6-phát-hành) | Phát hành | Dấu phát hành theo GPLv3 dưới dạng DMG ký Developer ID và notarize. Homebrew cask nằm trong tap riêng từ beta đầu tiên. Dấu không lên App Store. |
 | [D7](#d7-cập-nhật-và-loại-bản-dựng) | Cập nhật và loại bản dựng | Sparkle 2 cập nhật qua kênh Beta và kênh Chính thức, kênh mặc định theo giai đoạn lúc cài. Bản dựng chia thành bản phát hành và bản phát triển. |
-| [D8](#d8-không-telemetry) | Không telemetry | Dấu không gửi gì đi. Bản Release không ghi gì theo từng phím. |
+| [D8](#d8-không-telemetry) | Không telemetry | Dấu không gửi gì đi. Bản Release không ghi gì theo từng phím. Ngoại lệ duy nhất là đoạn người dùng tự gửi cho AI (D46). |
 | [D9](#d9-giao-diện) | Giao diện | Giao diện dùng control hệ thống, theo System Settings và chỉ dùng màu hệ thống. |
 | [D10](#d10-engine-tự-viết) | Engine tự viết | Engine viết bằng Swift thuần. OpenKey chỉ là tài liệu tham khảo. |
 | [D11](#d11-kiểm-tra-ngữ-cảnh) | Kiểm tra ngữ cảnh | Dấu hỏi vị trí con trỏ ở mỗi phím có thay chữ. Khi vị trí lệch, Dấu dựng lại bộ đệm, chứng minh app chậm hoặc reset. |
@@ -59,6 +59,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty và Warp mang nhãn "Đề xuất". |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
 | [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
+| [D46](#d46-viết-cùng-ai) | Viết cùng AI | Khi người dùng bấm phím tắt, Dấu gửi đoạn đang viết cho công cụ AI họ chọn để sửa, viết lại hay dịch. Tắt mặc định. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -129,13 +130,16 @@ Dấu chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Ap
 
 ### D2. Chuyển Việt/Anh
 
-- Dấu chỉ có **một** input mode, "Tiếng Việt".
-- Người dùng gõ tiếng Anh bằng nguồn đầu vào tiếng Anh của macOS (U.S., ABC) và chuyển nguồn bằng phím tắt nguồn đầu vào của macOS.
+- Dấu có hai input mode: "Tiếng Việt", và "Tiếng Anh" cho mọi phím đi thẳng tới app như bàn phím U.S. Chế độ tiếng Anh tắt cho tới khi người dùng tự thêm.
+- Chế độ tiếng Anh có mặt vì phần viết cùng AI (D46 (Viết cùng AI)): macOS chỉ gọi Dấu khi một nguồn của Dấu đang được chọn. Người không dùng phần đó gõ tiếng Anh bằng nguồn tiếng Anh của macOS (U.S., ABC).
+- Người dùng chuyển nguồn bằng phím tắt nguồn đầu vào của macOS.
 - Chỉ báo dưới con trỏ do hệ thống hiển thị (N1 (Không làm lại việc hệ thống đã có)).
 - Dấu không có phím chuyển riêng, không có thông báo nổi và không phát âm thanh.
 - Từ tiếng Anh lẫn trong câu tiếng Việt do D4 xử lý.
 
-**Vì sao:** chế độ tiếng Anh trong Dấu chỉ cho phím đi thẳng, nên trùng bàn phím tiếng Anh của macOS (N1), lại khó tìm và làm mất tiện ích của nguồn macOS như dùng Caps Lock để chuyển.
+**Hệ quả đã chấp nhận:** Caps Lock không chuyển được sang chế độ tiếng Anh của Dấu như với bàn phím tiếng Anh của macOS.
+
+**Vì sao:** một chế độ tiếng Anh chỉ cho phím đi thẳng thì trùng bàn phím của macOS (N1). Chế độ này đáng có khi nó mang thứ bàn phím của macOS không có, tức phần viết cùng AI.
 
 ### D3. Không macro, chỉ Unicode dựng sẵn
 
@@ -223,7 +227,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 ### D8. Không telemetry
 
 - Dấu không có telemetry. Báo lỗi chỉ đi qua GitHub issue điền sẵn, người dùng xem lại trước khi gửi. Không có đường email, vì Dấu chưa có địa chỉ nhận báo lỗi.
-- Dấu không bao giờ gửi nội dung người dùng đã gõ.
+- Dấu không tự gửi nội dung người dùng đã gõ. Ngoại lệ duy nhất là đoạn chữ người dùng yêu cầu gửi bằng phần viết cùng AI (D46), tắt mặc định.
 - Log chẩn đoán dùng `os.Logger` và nằm trên máy.
 - Bản Release không ghi gì theo từng phím, kể cả bản ghi không có chữ. Nhật ký từng phím chỉ có ở bản Debug và chỉ bật bằng khoá `DauPerfLog`.
 - Log của bộ gõ ở bản Release không ghi app nào đang gõ hay gõ lúc nào, kể cả bundle ID theo từng lần kích hoạt và kể cả ở mức riêng tư (`.private`). Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Dấu (khởi chạy, thoát, nạp cài đặt, mở app chủ) và lỗi của chính Dấu.
@@ -712,6 +716,22 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 **Vì sao:** trang tĩnh đủ cho nội dung trang, còn repo chung giữ appcast và dữ liệu dùng chung trên một đường, vì địa chỉ feed nằm trong mọi bản app đã phát hành. Trang chỉ đếm không cookie, không định danh để giữ tinh thần D8. Trang giới thiệu chỉ giữ một bảng màu như trang của Apple tiếng Việt ([`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md)), nên mỗi artboard, ảnh chụp và lượt đo Lighthouse chỉ cần làm một lần.
 
 **Xem thêm:** nội dung ở [`Website.md`](internal/Website.md); cấu hình và số đo ở [`WebsiteStack.md`](internal/research/WebsiteStack.md).
+
+### D46. Viết cùng AI
+
+- Khi người dùng bấm ⌃⇧R hoặc chọn "Sửa hoặc dịch…" trong menu của Dấu, một bảng hiện ra để sửa lỗi, viết lại hay dịch đoạn đang viết. Có vùng chọn thì Dấu lấy vùng chọn, không thì lấy đoạn văn chứa con trỏ, tới đâu app cho đọc.
+- **Tắt mặc định.** Dòng dưới công tắc nói đúng thứ được gửi (đoạn đó, chữ xung quanh, tên ứng dụng) và gửi tới công cụ nào. Dấu không gửi gì khi người dùng chưa bấm.
+- **AI là công cụ dòng lệnh người dùng đã cài và đăng nhập** (Claude, Antigravity, Codex). Dấu liệt kê công cụ tìm thấy và người dùng chọn. Công cụ đã chọn mà bị gỡ thì Dấu báo, không tự gửi chữ sang công ty khác. Một công cụ mới chỉ vào danh sách khi đã chạy thật và biết nó lưu gì trên máy; DeepSeek (`dsh`) còn chờ điều này.
+- **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ `DauRefine.app`, nằm trong Dấu.app, hiện bảng và chạy công cụ. Hai bên trao đổi trong bộ nhớ. Dấu không ghi nội dung vào log, cài đặt hay file.
+- **Công cụ chạy không có quyền làm gì khác:** không công cụ con hoặc bị cấm dùng, không đọc cấu hình dự án, thư mục làm việc rỗng. Chữ được gửi là dữ liệu, không phải lệnh. Antigravity tự lưu mỗi yêu cầu, nên Dấu xoá đúng bản lưu đó sau khi có câu trả lời.
+- **Người dùng quyết từng chỗ sửa.** Dấu tự so hai đoạn chữ, nên bỏ hết chỗ sửa thì chữ gốc còn nguyên. Dấu chỉ thay khi chữ trong app vẫn y như lúc gửi; đã đổi thì chỉ cho sao chép.
+- Dấu không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
+
+**Hệ quả đã chấp nhận:** thay bằng chữ trơn nên định dạng trong đoạn có thể mất. Chữ chỉ đọc không dùng được. Dấu bị dừng đột ngột thì bản lưu của Antigravity còn lại. Tiến trình khác của cùng người dùng có thể mạo danh app phụ, cùng mức với giới hạn ở D37. Dấu.app nằm trong `~/Applications` thì không dùng được, vì sandbox của bộ gõ không kiểm được chữ ký ở đó.
+
+**Vì sao:** bộ gõ là nơi biết ô đang viết mà không cần thêm quyền, còn người dùng đã trả tiền cho công cụ AI của họ. Tách phần gọi AI ra app khác giữ nguyên lời hứa rằng tiến trình thấy mọi phím không vào được Internet.
+
+**Xem thêm:** thiết kế và số đo ở [`2026-12-22-ai-refine-design.md`](superpowers/specs/2026-12-22-ai-refine-design.md).
 
 ## Đã biết nhưng không làm
 

@@ -1,5 +1,5 @@
-// Draws the temporary input mode icon "V" (Dấu – Tiếng Việt, the only mode, D2) for the
-// input source menu: a monochrome template image, a filled rounded
+// Draws the temporary input mode icons "V" (Dấu – Tiếng Việt) and "E" (Dấu – Tiếng Anh, D2)
+// for the input source menu: monochrome template images, a filled rounded
 // badge with the letter cut out
 // (docs/internal/Brand.md, "Biểu tượng thanh menu"). Letters are stroked paths, not a font, so
 // no font license is involved.
@@ -11,7 +11,7 @@
 // TODO: replace with the official identity files (Brand.md "File cần xuất").
 //
 // Usage: scripts/assets/make-mode-icons.sh (wraps this script and tiffutil).
-//        The tool (dau_swift_tool, scripts/lib/swift-tool.sh): make-mode-icons <output-dir>  → V.png, V@2x.png
+//        The tool (dau_swift_tool, scripts/lib/swift-tool.sh): make-mode-icons <output-dir>  → V.png, V@2x.png, E.png, E@2x.png
 
 import CoreGraphics
 import Foundation
@@ -56,6 +56,11 @@ func draw(_ letter: Character, in ctx: CGContext) {
             CGPoint(x: 11.9, y: 3.75), CGPoint(x: 10.1, y: 3.75),  // flat base
         ])
         path.closeSubpath()
+    case "E":
+        path.addRect(CGRect(x: 7.75, y: 3.75, width: 1.6, height: 8.5))
+        for y in [3.75, 7.25, 10.75] {
+            path.addRect(CGRect(x: 7.75, y: y, width: 6.5, height: 1.5))
+        }
     default:
         fatalError("unknown letter")
     }
@@ -89,7 +94,7 @@ func writePNG(_ letter: Character, scale: Int, name: String) throws {
     guard CGImageDestinationFinalize(dest) else { throw NSError(domain: "icons", code: 3) }
 }
 
-for letter: Character in ["V"] {
+for letter: Character in ["V", "E"] {
     try writePNG(letter, scale: 1, name: "\(letter).png")
     try writePNG(letter, scale: 2, name: "\(letter)@2x.png")
 }

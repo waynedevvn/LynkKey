@@ -35,7 +35,8 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         case .smart:
             [
                 "Foreign words", "Restore non-Vietnamese words", "Editing typed words",
-                "Add marks to typed words", "Advanced", "Consonant shortcuts",
+                "Add marks to typed words", "Writing with AI", "Refine and translate",
+                "Use AI from", "Advanced", "Consonant shortcuts",
                 "Allow consonants z, f, w, j",
             ]
         case .apps:

@@ -4592,6 +4592,176 @@
           }
         }
       }
+    },
+    "Writing with AI" : {
+      "comment" : "Smart Typing page: section of the AI refine feature.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing with AI"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết cùng AI"
+          }
+        }
+      }
+    },
+    "Refine and translate" : {
+      "comment" : "Smart Typing page: switch of the AI refine feature.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refine and translate"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa và dịch"
+          }
+        }
+      }
+    },
+    "Press ⌃⇧R while writing. Dấu sends that paragraph, the text around it and the app’s name to %@." : {
+      "comment" : "Under “Refine and translate”: exactly what is sent (D8). %@ = the AI tool, e.g. Claude.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ⌃⇧R while writing. Dấu sends that paragraph, the text around it and the app’s name to %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm ⌃⇧R khi đang viết. Dấu gửi đoạn đó, chữ xung quanh và tên ứng dụng tới %@."
+          }
+        }
+      }
+    },
+    "No AI tool found. Dấu works with Claude, Antigravity and Codex." : {
+      "comment" : "Under “Refine and translate” when none is installed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI tool found. Dấu works with Claude, Antigravity and Codex."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thấy công cụ AI nào. Dấu dùng được Claude, Antigravity và Codex."
+          }
+        }
+      }
+    },
+    "Use AI from" : {
+      "comment" : "Smart Typing page: picker of the AI tool.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use AI from"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng AI của"
+          }
+        }
+      }
+    },
+    "%@ (not found)" : {
+      "comment" : "Picker of the AI tool: the chosen tool was removed. %@ = its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (not found)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (không thấy)"
+          }
+        }
+      }
+    },
+    "Add…" : {
+      "comment" : "Smart Typing page: opens the input sources in System Settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm…"
+          }
+        }
+      }
+    },
+    "Writing in English" : {
+      "comment" : "Smart Typing page: row about the English input source.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing in English"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi viết tiếng Anh"
+          }
+        }
+      }
+    },
+    "Add the source “Dấu – English” and use it instead of U.S." : {
+      "comment" : "Under “Writing in English”. “Dấu – English” is the source’s name (InfoPlist.xcstrings); U.S. is macOS’s keyboard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the source “Dấu – English” and use it instead of U.S."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm nguồn “Dấu – Tiếng Anh” và dùng thay cho U.S."
+          }
+        }
+      }
+    },
+    "Dấu sends text off your Mac only when you press ⌃⇧R, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license." : {
+      "comment" : "Privacy note at the bottom of the page while “Refine and translate” is on (D8, N2, D46): translate without adding or removing promises.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu sends text off your Mac only when you press ⌃⇧R, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu chỉ gửi chữ ra khỏi máy khi bạn bấm ⌃⇧R, tới AI bạn đã chọn. Bộ gõ không có quyền vào Internet; ngoài ra chỉ phần cập nhật vào Internet. Mã nguồn mở theo giấy phép GPLv3."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

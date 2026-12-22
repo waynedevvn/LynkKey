@@ -14,8 +14,10 @@ dau/
 │  │  ├─ Sources/DauEngine/    # VietEngine, bảng nguyên âm/dấu, quy tắc chính tả
 │  │  └─ Tests/                # Swift Testing: ca Telex/VNI, ca biên, fuzz, hiệu năng
 │  ├─ DauShared/               # model cài đặt chung, App Group + Darwin notification, xem trước bằng engine thật, danh sách tương thích
+│  ├─ DauRefine/               # viết cùng AI: tìm và chạy công cụ AI, so chỗ sửa; bộ gõ không link gói này
 │  └─ DauInputMethodCore/      # phần logic của bộ gõ không cần InputMethodKit, test bằng swift test
 ├─ Apps/
+│  ├─ DauRefine/               # app phụ nằm trong Dấu.app: bảng sửa và dịch (D46)
 │  ├─ DauInputMethod/          # bộ gõ (IMK), sandbox, không quyền mạng (N2 (Bộ gõ không có quyền mạng))
 │  └─ Dau/                     # app chủ SwiftUI, không sandbox (D37 (Cài bộ gõ)): Cài đặt, onboarding, cài/thay/gỡ bộ gõ, cập nhật (Sparkle), báo lỗi
 ├─ Config/                     # xcconfig ký mã (Signing.xcconfig, Local.xcconfig.example)
@@ -294,12 +296,20 @@ Phần này theo D18. Dưới đây là mọi điểm vào và cách bộ gõ x�
 
 ### Input mode, quy tắc theo app, cài đặt
 
-- Bộ gõ có một input mode duy nhất là "Dấu – Tiếng Việt" (`….Dau.vi`), khai trong Info.plist (`ComponentInputModeDict`). Nhờ vậy ID của nguồn đã bật không đổi và nguồn nằm trong nhóm Tiếng Việt (D2 (Chuyển Việt/Anh)).
-  - Bộ gõ không giữ trạng thái chế độ: IMK báo mode nào (kể cả `….Dau.en` còn bật trên máy đã cài bản dựng có mode đó) thì bộ gõ cũng xử lý như tiếng Việt. `setValue(_:forTag:client:)` chỉ reset từ đang gõ.
+- Bộ gõ có hai input mode khai trong Info.plist (`ComponentInputModeDict`): "Dấu – Tiếng Việt" (`….Dau.vi`), và "Dấu – Tiếng Anh" (`….Dau.en`, tắt sẵn) trả mọi phím cho app (`InputMode.passesKeys`). Nhờ vậy ID của nguồn đã bật không đổi và nguồn nằm trong nhóm Tiếng Việt (D2 (Chuyển Việt/Anh)).
+  - Controller nhớ mode đang chọn (`passesKeys`), đọc lúc kích hoạt, khi nguồn đổi và ở `setValue(_:forTag:client:)`, hàm này cũng reset từ đang gõ. Mode lạ được xử lý như tiếng Việt (D18).
   - Bộ gõ không tự đổi nguồn theo app, không nhớ chế độ theo app (D5) và không tự thông báo cho VoiceOver (D17 (Trợ năng)).
 - **Kích hoạt** là phần việc của `DauInputController.activate`. Bộ gõ đọc bundle ID của app, đọc lại cài đặt, áp quy tắc theo app và đăng ký ba bộ nghe (cài đặt, nguồn đầu vào, yêu cầu thoát của app chủ). Mỗi lần IMK gọi `activateServer` là một lần kích hoạt. Sau khi cài lại bộ gõ, app đang có ô nhập gửi phím tới controller mới mà không gọi `activateServer` ([`IMKCapabilities.md`](research/IMKCapabilities.md) mục 4.5). Vì vậy phím đầu tiên của một controller chưa từng kích hoạt tự chạy phần việc đó với client của chính phím này, rồi mới xử lý phím (`ClientActivation.keyNeedsActivation`). Lần `activateServer` đến sau đó vẫn kích hoạt như mọi lần. Bộ gõ reset từ đang gõ và đọc lại bundle ID, còn bộ nghe nào đã đăng ký thì không đăng ký lại.
 - Với quy tắc theo app, lựa chọn gạch chân đọc lúc kích hoạt và khi cài đặt đổi, không đọc theo phím. Nếu chế độ đổi giữa chừng một từ, bộ gõ chốt từ trước. Bundle ID lấy từ client lúc kích hoạt, mỗi lần kích hoạt một lời gọi `bundleIdentifier()` (N3). Chrome đôi khi đưa client có `bundleIdentifier()` là nil; khi đó bộ gõ dùng app đang ở trước (`NSWorkspace.frontmostApplication`; `ClientActivation`).
 - Bộ gõ đọc cài đặt từ App Group và nghe thay đổi để áp dụng ngay. Bộ gõ không đọc danh sách tương thích (D13).
+
+### Viết cùng AI
+
+Luật ở D46. `DauInputController.refineKey` nhận ⌃⇧R (`RefineShortcut`), chốt từ đang gõ, rồi `RefineSelection.read` đọc vùng chọn hoặc đoạn văn quanh con trỏ. App có thể trả nil cho vùng vượt quá phần nó cho thấy, nên hàm này dò phần dài nhất đọc được ở mỗi bên. `RefineLink` gửi `RefineMessage.begin` qua `RefinePort` (`CFMessagePort`, tên bắt đầu bằng App Group) và mở `DauRefine.app` mà không đưa nó lên trước.
+
+- App phụ (`Apps/DauRefine`) hiện bảng không nhận bàn phím, gọi công cụ AI qua `AIRunner` (`Packages/DauRefine`) và thoát khi bảng đóng. Return và Esc vẫn tới bộ gõ, bộ gõ chuyển tiếp (`RefineSession`); phím khác đóng bảng và đi như thường.
+- Bộ gõ chỉ thay chữ một lần, cho đúng mã yêu cầu đang chờ, và chỉ khi chữ còn y nguyên (`RefineSelection.replace`).
+- Mọi lần gửi chạy trên một hàng đợi riêng, vì macOS chỉ xếp hàng một tin cho mỗi cổng: gửi trên main thread thì app phụ bận sẽ làm khựng việc gõ.
 
 ### Đổi nguồn đầu vào không qua `activateServer`
 

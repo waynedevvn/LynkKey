@@ -68,6 +68,23 @@
           }
         }
       }
+    },
+    "Refine or Translate…" : {
+      "comment" : "Input menu: opens the refine panel for the text being written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refine or Translate…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa hoặc dịch…"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

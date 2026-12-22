@@ -10,12 +10,13 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(path: "../../../Packages/DauShared")
+        .package(path: "../../../Packages/DauRefine"),
+        .package(path: "../../../Packages/DauShared"),
     ],
     targets: [
         .target(
             name: "Dau",
-            dependencies: [.product(name: "DauShared", package: "DauShared")],
+            dependencies: ["DauRefine", .product(name: "DauShared", package: "DauShared")],
             path: "Dau",
             // SparkleUpdater.swift imports Sparkle, which this package does not fetch; the
             // update logic it backs is tested through `UpdaterBackend` (Updater.swift).
@@ -24,7 +25,7 @@ let package = Package(
         ),
         .testTarget(
             name: "DauAppTests",
-            dependencies: ["Dau", .product(name: "DauShared", package: "DauShared")],
+            dependencies: ["Dau", "DauRefine", .product(name: "DauShared", package: "DauShared")],
             path: "DauAppTests"
         ),
     ],

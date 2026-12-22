@@ -170,6 +170,8 @@ targets:
           fi
     dependencies:
       - package: DauShared
+      # The Settings page lists the AI tools on the Mac; it asks them nothing.
+      - package: DauRefine
       - package: Sparkle
         product: Sparkle
       # The input method bundle ships inside the host app and is copied to

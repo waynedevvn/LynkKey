@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Regenerates the temporary input mode icon "V" of the input method.
+# Regenerates the temporary input mode icons "V" and "E" of the input method.
 # Side effects: builds, writes repo files
 #
 # Usage: scripts/assets/make-mode-icons.sh
@@ -31,9 +31,10 @@ trap 'rm -rf "$TMP"' EXIT
 log_step "Dựng biểu tượng chế độ gõ"
 # The tools' own progress lines are English; they are shown only when a step fails.
 out=$("$TOOL" "$TMP" 2>&1) \
-  || { log_error "Không dựng được ảnh V"; log_hint "${(@f)out}"; exit 1; }
-# One input mode only (D2): "Dấu – Tiếng Việt".
-out=$(tiffutil -cathidpicheck "$TMP/V.png" "$TMP/V@2x.png" -out "$OUT/ModeVietnamese.tiff" 2>&1) \
-  || { log_error "tiffutil không ghép được ModeVietnamese.tiff"; log_hint "${(@f)out}"; exit 1; }
-log_detail "đã ghi $OUT/ModeVietnamese.tiff"
+  || { log_error "Không dựng được ảnh"; log_hint "${(@f)out}"; exit 1; }
+for letter name in V ModeVietnamese E ModeEnglish; do
+  out=$(tiffutil -cathidpicheck "$TMP/$letter.png" "$TMP/$letter@2x.png" -out "$OUT/$name.tiff" 2>&1) \
+    || { log_error "tiffutil không ghép được $name.tiff"; log_hint "${(@f)out}"; exit 1; }
+  log_detail "đã ghi $OUT/$name.tiff"
+done
 log_done "Đã dựng biểu tượng chế độ gõ"

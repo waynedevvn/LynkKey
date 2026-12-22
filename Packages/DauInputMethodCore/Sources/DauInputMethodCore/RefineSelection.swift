@@ -18,6 +18,9 @@ public struct RefineSelection: Equatable {
     /// The app's selection when the text was read.
     let selected: NSRange
 
+    /// Where the panel points: the caret, or the start of the selection.
+    public var caret: Int { selected.location }
+
     /// Longest text refined, in characters.
     static let textLimit = 4_000
     /// UTF-16 units of context on each side.

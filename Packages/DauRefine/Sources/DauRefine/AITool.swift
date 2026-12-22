@@ -5,6 +5,10 @@ import Foundation
 public enum AITool: String, Codable, Sendable, CaseIterable {
     case claude, antigravity, codex, deepseek
 
+    /// The tools Dấu offers. DeepSeek waits until a real `dsh` was tried and what it stores on
+    /// the Mac is known.
+    static let offered: [AITool] = [.claude, .antigravity, .codex]
+
     /// The name people know it by.
     public var name: String {
         switch self {
@@ -54,17 +58,17 @@ public struct AIToolFinder: Sendable {
             loginShell: URL(fileURLWithPath: shell ?? "/bin/zsh"))
     }
 
-    /// Every tool on this Mac, for the user to choose from.
+    /// The offered tools on this Mac, for the user to choose from.
     public func installed() async -> [AITool] {
-        let missing = AITool.allCases.filter { inFolders($0) == nil }
+        let missing = AITool.offered.filter { inFolders($0) == nil }
         let known = missing.isEmpty ? [:] : await fromShell()
-        return AITool.allCases.filter { !missing.contains($0) || known[$0] != nil }
+        return AITool.offered.filter { !missing.contains($0) || known[$0] != nil }
     }
 
     /// The chosen tool, or the first one installed when none is chosen. A chosen tool that is
     /// gone gives nil: the text must not go to a company the user did not choose.
     func locate(_ chosen: AITool?) async -> (AITool, URL)? {
-        let wanted = chosen.map { [$0] } ?? AITool.allCases
+        let wanted = chosen.map { [$0] } ?? AITool.offered
         if let first = wanted.first, let url = inFolders(first) { return (first, url) }
         let known = await fromShell()
         for tool in wanted {

@@ -10,8 +10,8 @@ import os
 /// method has no global mutable state. IMK's calls and what needs the system (activation,
 /// settings, input source, menu, log) stay here.
 ///
-/// Dấu has one input mode (D2), so there is no mode state: whatever mode ID IMK reports
-/// (an old install may still have "….Dau.en" enabled) is handled as Vietnamese (D18).
+/// Dấu has two input modes (D2): Vietnamese, and English, whose keys all go to the app and
+/// which exists for the refine panel (D46). An unknown mode ID is Vietnamese (D18).
 ///
 /// The Objective-C name is pinned so Info.plist `InputMethodServerControllerClass` does not
 /// depend on the Swift module name.
@@ -44,6 +44,10 @@ final class DauInputController: IMKInputController {
     /// The selected input source seen last (`InputSourceChange`), nil if unknown.
     private var lastSourceID: String?
     private var unseenShortcut = UnseenShortcut()
+    /// The English mode is selected (`InputMode`).
+    private var passesKeys = false
+    /// The refine panel this controller waits for (D46).
+    private var refine = RefineSession()
 
     // MARK: - Keys
 
@@ -104,6 +108,7 @@ final class DauInputController: IMKInputController {
 
         // D18: IMK may pass nil or odd events (seen from the Emoji palette).
         guard let event else { return false }
+        if event.type == .keyDown, refineKey(event, sender: sender) { return true }
         switch event.type {
         case .keyDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
@@ -120,6 +125,7 @@ final class DauInputController: IMKInputController {
             guard unseen, !session.underline else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
+            endRefine()
             let committed = session.mouseDown(at: event.timestamp, sender: sender)
             keySeq = record(
                 KeyResult(kind: committed ? .commit : .reset), start: start,
@@ -135,6 +141,7 @@ final class DauInputController: IMKInputController {
         }
         if activation.keyNeedsActivation { activate(sender, cause: .firstKey) }
         noteClient(sender)
+        if passesKeys { return false }
 
         let timed = TimedClient(client)
         if event.type == .flagsChanged {
@@ -219,6 +226,7 @@ final class DauInputController: IMKInputController {
         let id = ObjectIdentifier(sender as AnyObject)
         if clientID != id {
             if clientID != nil {
+                endRefine()
                 session.clientChanged()
                 perf.note("client-changed", app: clientApp)
             }
@@ -246,6 +254,7 @@ final class DauInputController: IMKInputController {
         activatedAt = ProcessInfo.processInfo.systemUptime
         // The source this activation is for: a change notification compares with it.
         lastSourceID = readSourceID()
+        passesKeys = InputMode.passesKeys(lastSourceID)
         session.activate()
         startObservingSettings()
         startObservingInputSource()
@@ -284,6 +293,7 @@ final class DauInputController: IMKInputController {
 
     override func deactivateServer(_ sender: Any!) {
         outsideKey { [self] in
+            endRefine()
             session.deactivate(sender: sender)
             unseenShortcut.reset()
             perf.note("deactivate", app: clientApp)
@@ -372,6 +382,7 @@ final class DauInputController: IMKInputController {
                 previous: lastSourceID, current: current,
                 ownBundleID: Bundle.main.bundleIdentifier)
             lastSourceID = current
+            if ends, let current { passesKeys = InputMode.passesKeys(current) }
             let now = ProcessInfo.processInfo.systemUptime
             // Debug only (PerfLog): a notification that changed nothing, kept so a run can
             // tell "never delivered" from "delivered and ignored".
@@ -448,13 +459,101 @@ final class DauInputController: IMKInputController {
 
     // MARK: - Input mode (D2)
 
-    /// IMK reports the selected input mode here. Dấu has one mode (D2), so any value, even an
-    /// old "….Dau.en" ID or garbage, only ends the word without a restore (D4, D18).
+    /// IMK reports the selected input mode here (D2). Any value ends the word without a restore
+    /// (D4); one that is not a mode ID changes nothing else (D18).
     override func setValue(_ value: Any!, forTag tag: Int, client sender: Any!) {
         // D18: a nil value carries nothing to store; super is not given it.
         if let value { super.setValue(value, forTag: tag, client: sender) }
         guard tag == kTextServiceInputModePropertyTag else { return }
-        outsideKey { [self] in session.reset(sender: sender) }
+        outsideKey { [self] in
+            endRefine()
+            session.reset(sender: sender)
+            if let id = value as? String { passesKeys = InputMode.passesKeys(id) }
+        }
+    }
+
+    // MARK: - Refine panel (D46)
+
+    /// A key while the panel is open, or the shortcut that opens it; true when it is consumed.
+    private func refineKey(_ event: NSEvent, sender: Any?) -> Bool {
+        if let id = refine.id {
+            switch refine.decide(route(event), keyCode: event.keyCode) {
+            case .accept:
+                _ = onMain(.refine) { RefineLink.send(.accept(id: id)) }
+                return true
+            case .cancel:
+                endRefine()
+                return true
+            case .closeAndPass: endRefine()
+            case .pass: break
+            }
+        }
+        guard RefineShortcut.matches(keyCode: event.keyCode, modifiers: event.modifierFlags) else {
+            return false
+        }
+        return startRefine(sender: sender, fromMenu: false)
+    }
+
+    /// Reads the text and opens the panel; false when the shortcut belongs to the app: the
+    /// switch is off, a password field is in use, or there is nothing to read.
+    @discardableResult
+    private func startRefine(sender: Any?, fromMenu: Bool) -> Bool {
+        guard settings.aiRefine, !IsSecureEventInputEnabled(),
+            let client = sender as? IMKTextInput
+        else { return false }
+        endRefine()
+        session.reset(sender: sender)
+        let message: RefineMessage
+        switch RefineSelection.read(TimedClient(client)) {
+        case .failure(.nothingToRead):
+            guard fromMenu else { return false }
+            message = .show(.nothingToRead)
+        case .failure(.tooLong):
+            message = .show(.tooLong)
+        case .success(let selection):
+            message = .begin(
+                RefineRequest(
+                    id: refine.begin(selection), app: clientApp, before: selection.before,
+                    selection: selection.text, after: selection.after,
+                    anchor: caretRect(at: selection.caret, in: client)))
+        }
+        nonisolated(unsafe) let controller = self
+        _ = onMain(.refine) { RefineLink.open(message, for: controller) }
+        return true
+    }
+
+    /// Where the caret is on the screen; nil when the app does not tell (Chrome and VS Code
+    /// answer a zero rectangle).
+    private func caretRect(at position: Int, in client: IMKTextInput) -> CGRect? {
+        var rect = NSRect.zero
+        _ = client.attributes(forCharacterIndex: position, lineHeightRectangle: &rect)
+        guard rect.height > 0, rect.height < 1_000, rect.origin != .zero else { return nil }
+        return rect
+    }
+
+    /// The user went on, or left the field: the panel closes.
+    private func endRefine() {
+        guard let id = refine.end() else { return }
+        _ = onMain(.refine) { RefineLink.send(.cancel(id: id)) }
+    }
+
+    /// A message of the helper. Any process can send one, so only the ID waited for counts.
+    @MainActor
+    func refineMessage(_ message: RefineMessage) {
+        outsideKey { [self] in
+            switch message {
+            case .replace(let id, let text):
+                guard let selection = refine.take(id) else { return }
+                let client = (client() as? IMKTextInput).map(TimedClient.init)
+                let ok = client.map { selection.replace(with: text, in: $0) } ?? false
+                session.reset(sender: sessionSender)
+                _ = onMain(.refine) { RefineLink.send(.replaced(id: id, ok: ok)) }
+            case .closed(let id):
+                _ = refine.take(id)
+            case .begin, .show, .accept, .cancel, .replaced:
+                break
+            }
+        }
     }
 
     // MARK: - Input menu
@@ -481,6 +580,7 @@ final class DauInputController: IMKInputController {
 
     private func buildMenu() -> NSMenu? {
         let current = settings.typingMethod
+        let refines = settings.aiRefine
         return onMain(.menu) { () -> NSMenu in
             // The system puts these under its own "Dấu" heading and ends the input menu
             // with its "Open Keyboard Settings…": no heading of ours, no item of ours for
@@ -508,6 +608,15 @@ final class DauInputController: IMKInputController {
                 menu.addItem(item)
             }
             menu.addItem(.separator())
+            if refines {
+                menu.addItem(
+                    NSMenuItem(
+                        title: String(
+                            localized: "Refine or Translate…",
+                            comment:
+                                "Input menu: opens the refine panel for the text being written."),
+                        action: #selector(refineFromMenu(_:)), keyEquivalent: ""))
+            }
             menu.addItem(
                 NSMenuItem(
                     title: String(
@@ -520,6 +629,9 @@ final class DauInputController: IMKInputController {
 
     // IMK calls menu actions on the controller with an info dictionary as the argument
     // (kIMKCommandMenuItemName, kIMKCommandClientName); it is not needed here.
+    @objc func refineFromMenu(_ sender: Any?) {
+        outsideKey { [self] in startRefine(sender: client(), fromMenu: true) }
+    }
     @objc func selectTelex(_ sender: Any?) { selectOnMain(.telex) }
     @objc func selectVNI(_ sender: Any?) { selectOnMain(.vni) }
     @objc func selectSimpleTelex(_ sender: Any?) { selectOnMain(.simpleTelex) }
@@ -576,6 +688,7 @@ final class DauInputController: IMKInputController {
         case menu
         case selectMethod = "select-method"
         case openHostApp = "open-host-app"
+        case refine
         case frontmostApp = "frontmost-app"
         case settingsChange = "settings-change"
         case settingsReload = "settings-reload"
