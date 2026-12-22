@@ -14,8 +14,8 @@ struct WordView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let reason = mistake.reason, !reason.isEmpty {
-                Text(verbatim: reason)
+            if !applied {
+                (mistake.isSpelling ? Text("Spelling") : Text("Grammar or wrong word"))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 12)

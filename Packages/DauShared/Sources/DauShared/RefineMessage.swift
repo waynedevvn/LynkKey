@@ -38,18 +38,15 @@ public struct Mistake: Codable, Equatable, Sendable {
     public var location: Int
     public var before: String
     public var after: String
-    public var reason: String?
     /// The word is in no dictionary; else it is grammar, or a wrong word spelled right.
     public var isSpelling: Bool
 
     public init(
-        location: Int, before: String, after: String, reason: String? = nil,
-        isSpelling: Bool = false
+        location: Int, before: String, after: String, isSpelling: Bool = false
     ) {
         self.location = location
         self.before = before
         self.after = after
-        self.reason = reason
         self.isSpelling = isSpelling
     }
 

@@ -62,7 +62,7 @@ enum ChildProcess {
         return try result.get()
     }
 
-    private final class Run: @unchecked Sendable {
+    final class Run: @unchecked Sendable {
         // @unchecked: every property is read and written under `lock`.
         private let lock = NSLock()
         private var continuation: CheckedContinuation<Result<Output, Failure>, Never>?
@@ -158,7 +158,7 @@ enum ChildProcess {
             continuation = nil
         }
 
-        private static func spawn(
+        static func spawn(
             _ tool: URL, _ arguments: [String], _ environment: [String: String], _ folder: URL
         ) -> (pid: pid_t, input: FileHandle, out: FileHandle, err: FileHandle)? {
             let (input, out, err) = (Pipe(), Pipe(), Pipe())

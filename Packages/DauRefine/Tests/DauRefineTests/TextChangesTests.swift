@@ -4,7 +4,6 @@ import Testing
 
 @Suite("Changes between the text and the answer")
 struct TextChangesTests {
-    typealias Reason = RefineAnswer.Reason
 
     @Test("a dropped word is one change, taken and refused on its own")
     func droppedWord() {
@@ -52,18 +51,6 @@ struct TextChangesTests {
     func outerSpace() {
         #expect(TextChanges(from: "  teh file\n", to: "the file").text == "  the file\n")
         #expect(TextChanges(from: "teh file", to: "the file\n").text == "the file")
-    }
-
-    @Test("a reason goes to the change it is about; an invented one goes nowhere")
-    func reasons() {
-        let changes = TextChanges(
-            from: "he dont know the the plan", to: "he doesn't know the plan",
-            reasons: [
-                Reason(before: "banana", after: "apple", reason: "invented"),
-                Reason(before: "dont", after: "doesn't", reason: "agreement"),
-                Reason(before: "the the", after: "the", reason: "repeated"),
-            ])
-        #expect(changes.changes.map(\.reason) == ["agreement", "repeated"])
     }
 
     @Test("random edits: both ends hold")

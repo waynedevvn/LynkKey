@@ -18,6 +18,8 @@ public struct AIRunner: Sendable {
     private let timeout: Duration
     private let cleanup = Cleanup()
     private let spare = Spare()
+    private let server = DeepSeekServer()
+    private let known = Known()
 
     public init(finder: AIToolFinder = .standard(), timeout: Duration = .seconds(60)) {
         self.finder = finder
@@ -29,10 +31,72 @@ public struct AIRunner: Sendable {
     ///   - unfinished: the user is still writing the last sentence.
     public func run(
         _ action: RefineAction, _ input: RefineInput, with chosen: AITool? = nil,
-        notesIn language: RefineLanguage, unfinished: Bool = false
+        unfinished: Bool = false
     ) async throws(RefineError) -> RefineAnswer {
-        try await reply(
-            RefinePrompt.system(action, notesIn: language, unfinished: unfinished), input, chosen)
+        // Only DeepSeek answers several requests from one process.
+        let tool = await finder.locate(chosen)?.0
+        let pieces =
+            action == .correct && tool == .deepseek
+            ? TextPieces.split(input.selection) : [input.selection]
+        guard pieces.count > 1 else {
+            let system = RefinePrompt.system(action, unfinished: unfinished)
+            return RefineAnswer(text: try await reply(system, input, chosen))
+        }
+        let texts = await withTaskGroup(
+            of: (Int, Result<String, RefineError>).self,
+            returning: [Result<String, RefineError>].self
+        ) { group in
+            for index in pieces.indices {
+                group.addTask {
+                    (index, await piece(index, of: pieces, input, chosen, unfinished))
+                }
+            }
+            var all = [Result<String, RefineError>](
+                repeating: .failure(.failed), count: pieces.count)
+            for await (index, text) in group { all[index] = text }
+            return all
+        }
+        var whole = ""
+        for text in texts { whole += try text.get() }
+        return RefineAnswer(text: whole)
+    }
+
+    /// Corrects one piece with the others around it as context.
+    private func piece(
+        _ index: Int, of pieces: [String], _ input: RefineInput, _ chosen: AITool?,
+        _ unfinished: Bool
+    ) async -> Result<String, RefineError> {
+        let isLast = unfinished && index == pieces.count - 1
+        let text = pieces[index]
+        guard text.contains(where: { !$0.isWhitespace }) else { return .success(text) }
+        let key = "\(isLast)\u{0}\(input.app)\u{0}\(text)"
+        if let known = await known.text(for: key) { return .success(known) }
+        let around = RefineInput(
+            app: input.app,
+            before: String((input.before + pieces[..<index].joined()).suffix(300)),
+            selection: text,
+            after: String((pieces[(index + 1)...].joined() + input.after).prefix(150)))
+        do throws(RefineError) {
+            let new = TextPieces.keepingOuterSpace(
+                of: text,
+                in: try await reply(
+                    RefinePrompt.system(.correct, unfinished: isLast), around, chosen))
+            await known.keep(new, for: key)
+            return .success(new)
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    /// Corrected pieces, in memory only and gone with the process.
+    private actor Known {
+        private var texts: [String: String] = [:]
+        private var order: [String] = []
+        func text(for key: String) -> String? { texts[key] }
+        func keep(_ text: String, for key: String) {
+            if texts.updateValue(text, forKey: key) == nil { order.append(key) }
+            if order.count > 300 { texts[order.removeFirst()] = nil }
+        }
     }
 
     /// The words likely to come next at the caret, which is at the end of the selection; nil when
@@ -41,18 +105,23 @@ public struct AIRunner: Sendable {
         _ input: RefineInput, with chosen: AITool? = nil
     ) async throws(RefineError) -> String? {
         NextWords.cleaned(
-            try await reply(NextWords.system, input, chosen).text, after: input.selection)
+            try await reply(NextWords.system, input, chosen), after: input.selection)
     }
 
     private func reply(
         _ system: String, _ input: RefineInput, _ chosen: AITool?
-    ) async throws(RefineError) -> RefineAnswer {
+    ) async throws(RefineError) -> String {
         guard let (tool, url) = await finder.locate(chosen) else {
             throw Task.isCancelled ? .cancelled : .noTool
         }
         let message = AIRequest.message(
             tool, system: system,
             input: (try? RefinePrompt.user(input)) ?? "")
+        if tool == .deepseek {
+            return try await server.ask(
+                String(decoding: message, as: UTF8.self), at: url, home: finder.home,
+                timeout: timeout)
+        }
         // A tool started ahead may have ended meanwhile: then a fresh one is asked.
         if let ready = await spare.take(tool),
             let answer = try await ask(ready, message, last: false)
@@ -74,6 +143,11 @@ public struct AIRunner: Sendable {
     ) async {
         guard let (tool, url) = await finder.locate(chosen) else { return }
         for old in await spare.removeOthers(than: tool) { await discard(old) }
+        guard tool != .deepseek else {
+            await server.start(url, home: finder.home)
+            return
+        }
+        await server.stop()
         while await spare.reserve(tool, upTo: count) {
             guard let launch = Self.launch(tool, url, home: finder.home) else {
                 await spare.fill(nil)
@@ -90,7 +164,7 @@ public struct AIRunner: Sendable {
     /// The answer; nil when there is none and `last` is false.
     private func ask(
         _ launch: Launch, _ message: Data, last: Bool
-    ) async throws(RefineError) -> RefineAnswer? {
+    ) async throws(RefineError) -> String? {
         let late = OSAllocatedUnfairLock(initialState: false)
         let limit = timeout
         let timer = Task {
@@ -108,7 +182,7 @@ public struct AIRunner: Sendable {
         switch result {
         case .success(let output):
             await forget(launch.tool, launch.url, output.out)
-            if output.status == 0, let answer = AIRequest.answer(launch.tool, output.out) {
+            if output.status == 0, let answer = AIRequest.reply(launch.tool, output.out) {
                 return answer
             }
             guard last else { return nil }
@@ -140,30 +214,15 @@ public struct AIRunner: Sendable {
     }
 
     private static func launch(_ tool: AITool, _ url: URL, home: URL) -> Launch? {
-        let files = FileManager.default
-        let work = files.temporaryDirectory.appendingPathComponent("dau-\(UUID().uuidString)")
-        let folder = work.appendingPathComponent("work")
         let codex =
             tool == .codex
             ? try? String(
                 contentsOf: home.appendingPathComponent(".codex/config.toml"), encoding: .utf8)
             : nil
-        let request = AIRequest(
-            tool, folder: folder, codexServers: AIRequest.codexServers(in: codex ?? ""))
-        do {
-            try files.createDirectory(
-                at: folder, withIntermediateDirectories: true,
-                attributes: [.posixPermissions: 0o700])
-            for (path, text) in request.files {
-                let file = folder.appendingPathComponent(path)
-                try files.createDirectory(
-                    at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try Data(text.utf8).write(to: file)
-            }
-        } catch {
-            try? files.removeItem(at: work)
-            return nil
-        }
+        guard
+            let (work, folder, request) = workplace(
+                tool, codexServers: AIRequest.codexServers(in: codex ?? ""))
+        else { return nil }
         let input = ChildProcess.Input()
         let process = Task.detached { () -> Result<ChildProcess.Output, ChildProcess.Failure> in
             defer { try? FileManager.default.removeItem(at: work) }
@@ -181,6 +240,31 @@ public struct AIRunner: Sendable {
             }
         }
         return Launch(tool: tool, url: url, input: input, process: process)
+    }
+
+    /// A private folder for one tool, with the files it reads; `work` is what to delete.
+    static func workplace(
+        _ tool: AITool, codexServers: [String] = []
+    ) -> (work: URL, folder: URL, request: AIRequest)? {
+        let files = FileManager.default
+        let work = files.temporaryDirectory.appendingPathComponent("dau-\(UUID().uuidString)")
+        let folder = work.appendingPathComponent("work")
+        let request = AIRequest(tool, folder: folder, codexServers: codexServers)
+        do {
+            try files.createDirectory(
+                at: folder, withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700])
+            for (path, text) in request.files {
+                let file = folder.appendingPathComponent(path)
+                try files.createDirectory(
+                    at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data(text.utf8).write(to: file)
+            }
+        } catch {
+            try? files.removeItem(at: work)
+            return nil
+        }
+        return (work, folder, request)
     }
 
     /// The tools started ahead, all the same one.
@@ -218,6 +302,7 @@ public struct AIRunner: Sendable {
     /// before Dấu quits.
     public func finishCleanup() async {
         for launch in await spare.removeOthers(than: nil) { await discard(launch) }
+        await server.stop()
         await cleanup.finish()
     }
 

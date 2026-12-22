@@ -87,7 +87,7 @@ final class WritingChecker {
     }
 
     private func found(_ new: RefineAnswer, for request: RefineRequest) {
-        let changes = TextChanges(from: request.selection, to: new.text, reasons: new.reasons)
+        let changes = TextChanges(from: request.selection, to: new.text)
         let end = request.selection.utf16.count
         let misspelled = SpellingCheck.mistakes(in: request.selection).map(\.range)
         send(

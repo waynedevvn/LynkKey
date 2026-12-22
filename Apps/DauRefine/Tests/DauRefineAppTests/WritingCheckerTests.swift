@@ -87,15 +87,13 @@ struct WritingCheckerTests {
     @Test("an answer: the new text, and its changed words with the old ones to go back to")
     func answer() {
         let new = request("he go hom ")
-        let answer = RefineAnswer(
-            text: "he goes home",
-            reasons: [.init(before: "go", after: "goes", reason: "verb form")])
+        let answer = RefineAnswer(text: "he goes home")
         #expect(
             RefineController.answer(answer, to: new, .correct)
                 == .answer(
                     id: new.id, text: "he goes home ",
                     changes: [
-                        Mistake(location: 3, before: "goes", after: "go", reason: "verb form"),
+                        Mistake(location: 3, before: "goes", after: "go"),
                         Mistake(location: 8, before: "home", after: "hom"),
                     ]))
         #expect(

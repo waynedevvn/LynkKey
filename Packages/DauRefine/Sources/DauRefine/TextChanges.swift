@@ -9,7 +9,6 @@ public struct TextChanges: Equatable, Sendable {
         public let id: Int
         public let before: String
         public let after: String
-        public let reason: String?
         public var accepted = true
     }
 
@@ -35,9 +34,9 @@ public struct TextChanges: Equatable, Sendable {
         }.joined()
     }
 
-    public init(from original: String, to answer: String, reasons: [RefineAnswer.Reason] = []) {
+    public init(from original: String, to answer: String) {
         let old = Self.tokens(original)
-        let new = Self.tokens(Self.keepingOuterSpace(of: original, in: answer))
+        let new = Self.tokens(TextPieces.keepingOuterSpace(of: original, in: answer))
         var nextID = 0
         pieces = Self.merged(Self.runs(from: old, to: new)).map { run in
             switch run {
@@ -48,8 +47,7 @@ public struct TextChanges: Equatable, Sendable {
                 let (before, after) = (before.joined(), after.joined())
                 return .change(
                     Change(
-                        id: nextID, before: before, after: after,
-                        reason: Self.reason(for: before, after, in: reasons)))
+                        id: nextID, before: before, after: after))
             }
         }
     }
@@ -78,7 +76,7 @@ public struct TextChanges: Equatable, Sendable {
                 result.append(
                     (
                         start,
-                        Change(id: change.id, before: before, after: after, reason: change.reason)
+                        Change(id: change.id, before: before, after: after)
                     ))
             }
             if index > 0, case .same(let text) = pieces[index - 1],
@@ -102,8 +100,7 @@ public struct TextChanges: Equatable, Sendable {
     public var mistakes: [Mistake] {
         places.map {
             Mistake(
-                location: $0.location, before: $0.change.before, after: $0.change.after,
-                reason: $0.change.reason)
+                location: $0.location, before: $0.change.before, after: $0.change.after)
         }
     }
 
@@ -149,15 +146,6 @@ public struct TextChanges: Equatable, Sendable {
             last = k
         }
         return result
-    }
-
-    /// `answer` with the spaces and line breaks around `original`, which models drop or add.
-    private static func keepingOuterSpace(of original: String, in answer: String) -> String {
-        let core = original.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !core.isEmpty else { return answer }
-        let lead = String(original.prefix { $0.isWhitespace })
-        let trail = String(original.reversed().prefix { $0.isWhitespace }.reversed())
-        return lead + answer.trimmingCharacters(in: .whitespacesAndNewlines) + trail
     }
 
     private static func runs(from old: [String], to new: [String]) -> [Run] {
@@ -244,26 +232,5 @@ public struct TextChanges: Equatable, Sendable {
     private static func isSpace(_ token: String) -> Bool { token.allSatisfy(\.isWhitespace) }
     private static func isOneWord(_ before: [String], _ after: [String]) -> Bool {
         before.count == 1 && after.count == 1
-    }
-
-    /// The reason whose words cover this change, the shortest one first.
-    private static func reason(
-        for before: String, _ after: String, in reasons: [RefineAnswer.Reason]
-    ) -> String? {
-        func core(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
-        func overlaps(_ a: String, _ b: String) -> Bool {
-            let (a, b) = (core(a), core(b))
-            if a.isEmpty || b.isEmpty { return a.isEmpty && b.isEmpty }
-            return a.contains(b) || b.contains(a)
-        }
-        return
-            reasons
-            .filter { reason in
-                guard !reason.reason.isEmpty else { return false }
-                if core(before).isEmpty { return overlaps(reason.after, after) }
-                if core(after).isEmpty { return overlaps(reason.before, before) }
-                return overlaps(reason.before, before) && overlaps(reason.after, after)
-            }
-            .min { $0.before.count < $1.before.count }?.reason
     }
 }

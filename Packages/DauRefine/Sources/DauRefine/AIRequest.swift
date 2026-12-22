@@ -61,11 +61,11 @@ struct AIRequest {
                 "--input-format", "stream-json", "--output-format", "stream-json",
             ]
         case .deepseek:
+            // One process answers every request (`DeepSeekServer`).
             let settings = "settings.yml"
             files[settings] = Self.deepseekSettings
             arguments = [
-                "--profile", "headless", "--patch", folder.appendingPathComponent(settings).path,
-                "--approval-policy", "never", "-",
+                "--profile", "sdk", "--patch", folder.appendingPathComponent(settings).path,
             ]
         }
     }
@@ -110,21 +110,37 @@ struct AIRequest {
         }
     }
 
-    /// A profile patch for this run only. On: the sign-in of the DeepSeek app, which headless mode
-    /// leaves out unless asked (its README, "Credentials"). Off: saving the session, logs sent
-    /// to DeepSeek, every tool, and reasoning, which triples the time.
+    /// A profile patch for Dấu's own process, above every other layer. On: the sign-in, always
+    /// for DeepSeek's own server: the app can be set to another provider, key or model, which must
+    /// not change where the text goes. Off: saving sessions, logs sent to DeepSeek, every tool, and
+    /// the parts for coding work, which hold a quarter of the memory.
     static let deepseekSettings: String = {
         let on = ["credentials", "authorization", "deepseek-account"]
+        let official = ["llm-deepseek", "llm-deepseek-account"]
         let off = [
             "session-persistence-jsonl", "session-projection-cache", "session-log-deepseek",
             "session-telemetry-otel", "otel", "session-title-llm", "agent-instructions",
             "tool-bash", "tool-jobs", "tool-fs", "tool-fs-search", "tool-skill", "tool-agent-team",
             "tool-subagent-control", "tool-subagent", "tool-subagent-fork", "tool-workflow",
             "tool-todo", "tool-goal", "tool-web",
+            "web", "web-search-deepseek", "web-deepseek-api", "web-fetch-http",
+            "office-kit", "tool-document", "workspace-dependencies", "skill-office", "present",
+            "file-upload", "deliverable-file-references", "file-reference-local", "action-cards",
+            "creation-recommendations", "plugin-recommendations", "command-feedback", "schedule",
+            "time-context", "tool-schedule", "tool-plugin-manager", "plugin-manager",
+            "config-editor", "mcp-manager", "mcp-resources", "tool-cordis", "cordis-host-runner",
+            "subagent", "agent-team", "subagent-spawn-in-process", "subagent-fork-in-process",
+            "ptc-runtime", "workflow-ptc", "goal", "goal-round-driver", "command-goal",
+            "plan-mode", "jobs", "compaction-basic", "command-compact", "image-offload",
+            "tool-result-pruner", "repeat-tool-reminder", "spill-local", "spill-policy", "skill",
+            "skill-filesystem", "upstream-skills", "plugin-package-inventory-deepseek",
+            "llm-pi-ai",
         ]
         return on.map { "- id: \($0)\n  disabled: false\n" }.joined()
+            + official.map {
+                "- id: \($0)\n  config:\n    baseURL: https://api.deepseek.com/anthropic\n"
+            }.joined()
             + off.map { "- id: \($0)\n  disabled: true\n" }.joined()
-            + "- id: agent-default-model\n  config:\n    provider: deepseek-official\n    model: deepseek-flash\n    reasoningEffort: \"off\"\n"
     }()
 
     private struct Content: Encodable {
@@ -177,28 +193,30 @@ struct AIRequest {
     /// Antigravity must end first: only then is its saved conversation there to delete.
     static func isDone(_ tool: AITool, _ out: Data) -> Bool {
         (tool == .claude || tool == .codex) && out.last == UInt8(ascii: "\n")
-            && answer(tool, out) != nil
+            && reply(tool, out) != nil
     }
 
-    static func answer(_ tool: AITool, _ out: Data) -> RefineAnswer? {
-        switch tool {
-        case .deepseek:
-            return RefineAnswer(parsing: String(decoding: out, as: UTF8.self))
-        case .codex:
-            let reply = lines(out).lazy.reversed().compactMap { decode(CodexEvent.self, $0)?.item }
-                .first { $0.type == "agent_message" }
-            return (reply?.text).flatMap(RefineAnswer.init(parsing:))
-        case .claude, .antigravity:
-            guard
-                let last = lines(out).compactMap({ decode(Line.self, $0) }).last(where: {
-                    $0.result != nil
-                }),
-                last.isError != true
-            else { return nil }
-            switch last.result {
-            case .reply(let text)?, .object(let text?)?: return RefineAnswer(parsing: text)
-            case .object(nil)?, nil: return nil
+    /// What the tool said; nil when it said nothing.
+    static func reply(_ tool: AITool, _ out: Data) -> String? {
+        let text: String? =
+            switch tool {
+            case .deepseek: nil
+            case .codex:
+                lines(out).lazy.reversed().compactMap { decode(CodexEvent.self, $0)?.item }
+                    .first { $0.type == "agent_message" }?.text
+            case .claude, .antigravity: result(in: out)
             }
+        guard let text, text.contains(where: { !$0.isWhitespace }) else { return nil }
+        return text
+    }
+
+    private static func result(in out: Data) -> String? {
+        let last = lines(out).compactMap { decode(Line.self, $0) }.last { $0.result != nil }
+        guard let last, last.isError != true else { return nil }
+        switch last.result {
+        case .reply(let text)?: return text
+        case .object(let text)?: return text
+        case nil: return nil
         }
     }
 

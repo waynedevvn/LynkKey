@@ -43,12 +43,12 @@ private final class FakeHome: Sendable {
 }
 
 private let input = RefineInput(app: "Mail", before: "", selection: "teh secret", after: "")
-/// Prints the reply "the secret" the way each tool does.
+/// Prints the corrected text the way each tool does.
 private let claudeReply =
     #"echo '{"type":"system"}'; echo '{"type":"result","is_error":false,"result":"the secret"}'"#
 private let codexReply =
     #"echo '{"type":"thread.started"}'; echo '{"type":"item.completed","item":{"type":"agent_message","text":"the secret"}}'; echo '{"type":"turn.completed"}'"#
-private let plainReply = "echo 'the secret'"
+private let right = RefineAnswer(text: "the secret")
 
 @Suite("Running the AI tools", .serialized)
 struct AIRunnerTests {
@@ -59,7 +59,7 @@ struct AIRunnerTests {
     > {
         let runner = AIRunner(finder: home.finder, timeout: timeout)
         do throws(RefineError) {
-            return .success(try await runner.run(.correct, input, with: tool, notesIn: .english))
+            return .success(try await runner.run(.correct, input, with: tool))
         } catch {
             return .failure(error)
         }
@@ -75,7 +75,7 @@ struct AIRunnerTests {
             pwd > "$H/pwd"; ls -A > "$H/ls"
             \(claudeReply)
             """)
-        #expect(await run(home) == .success(RefineAnswer(text: "the secret")))
+        #expect(await run(home) == .success(right))
         let args = try home.read("args")
         for flag in [
             "-p", "--tools", "--strict-mcp-config", "--setting-sources",
@@ -102,7 +102,7 @@ struct AIRunnerTests {
         let home = try FakeHome()
         try home.tool(
             "codex", "printf '%s\\n' \"$@\" > \"$H/args\"; cat > \"$H/stdin\"; \(codexReply)")
-        #expect(await run(home) == .success(RefineAnswer(text: "the secret")))
+        #expect(await run(home) == .success(right))
         let args = try home.read("args")
         for flag in ["exec", "--ephemeral", "read-only", "shell_tool"] {
             #expect(args.contains(flag + "\n"))
@@ -110,9 +110,9 @@ struct AIRunnerTests {
         #expect(!args.contains("secret"))
         try home.tool("claude", "cat > /dev/null; \(claudeReply)")
         try FileManager.default.removeItem(at: home.file("args"))
-        #expect(await run(home) == .success(RefineAnswer(text: "the secret")))
+        #expect(await run(home) == .success(right))
         #expect(!FileManager.default.fileExists(atPath: home.file("args").path))
-        #expect(await run(home, with: .codex) == .success(RefineAnswer(text: "the secret")))
+        #expect(await run(home, with: .codex) == .success(right))
         #expect(FileManager.default.fileExists(atPath: home.file("args").path))
     }
 
@@ -142,7 +142,7 @@ struct AIRunnerTests {
             cat > /dev/null; \(codexReply); sleep 3
             """)
         let time = await ContinuousClock().measure {
-            #expect(await run(home, with: .codex) == .success(RefineAnswer(text: "the secret")))
+            #expect(await run(home, with: .codex) == .success(right))
         }
         #expect(time < .seconds(2))
         let args = try home.read("args")
@@ -199,7 +199,7 @@ struct AIRunnerTests {
         try home.tool(
             "claude",
             "cat >/dev/null; echo 'log in again' >&2; \(claudeReply)")
-        #expect(await run(home) == .success(RefineAnswer(text: "the secret")))
+        #expect(await run(home) == .success(right))
     }
 
     @Test("much text on both pipes does not block")
@@ -209,7 +209,7 @@ struct AIRunnerTests {
             "claude",
             "head -c 1000000 /dev/zero | tr '\\0' x >&2; cat >/dev/null; \(claudeReply)"
         )
-        #expect(await run(home) == .success(RefineAnswer(text: "the secret")))
+        #expect(await run(home) == .success(right))
     }
 
     /// Whether the process whose ID the script wrote to `name` is gone within two seconds.
@@ -284,8 +284,8 @@ struct AIRunnerTests {
                     "cp \"$H/saved-\(Self.conversation)\" \"$H/stdin\"; echo '{\"event\":\"result\",\"result\":{\"response\":\"the secret\"}}'"
             ))
         let runner = AIRunner(finder: home.finder)
-        let result = try await runner.run(.correct, input, notesIn: .english)
-        #expect(result == RefineAnswer(text: "the secret"))
+        let result = try await runner.run(.correct, input)
+        #expect(result == right)
         #expect(try home.read("stdin").contains("teh secret"))
         let args = try home.read("args")
         #expect(!args.contains("secret"))
@@ -300,28 +300,120 @@ struct AIRunnerTests {
         try home.tool("agy", Self.antigravity(then: "sleep 60"))
         let runner = AIRunner(finder: home.finder, timeout: .seconds(1))
         await #expect(throws: RefineError.timedOut) {
-            try await runner.run(.correct, input, notesIn: .english)
+            try await runner.run(.correct, input)
         }
         #expect(FileManager.default.fileExists(atPath: home.file("args").path))
         await runner.finishCleanup()
         expectForgotten(in: home)
     }
 
-    @Test("DeepSeek: its settings turn saving, tools and reasoning off, and hold no text")
+    /// A fake `dsh`: takes one call a line and answers a question with `reply`, in which $s is the
+    /// session and $p the provider.
+    private static func deepseek(_ reply: String) -> String {
+        """
+        echo x >> "$H/starts"; while [ "$1" != --patch ]; do shift; done; cp "$2" "$H/patch"
+        while IFS= read -r l; do case "$l" in
+        *'"initialize"'*) p=$(printf %s "$l" | sed 's/.*"provider":"\\([^"]*\\)".*/\\1/')
+            echo "$l" >> "$H/begun"; echo '{"jsonrpc":"2.0","id":"start","result":{}}' ;;
+        *) echo "$l" >> "$H/asked"; s=$(printf %s "$l" | sed 's/.*"sessionId":"\\([^"]*\\)".*/\\1/')
+            \(reply) ;;
+        esac; done
+        """
+    }
+    private static let says =
+        #"echo '{"method":"session.event","params":{"sessionId":"'$s'","event":{"type":"assistant/message","data":{"message":{"content":[{"type":"text","text":"the secret"}]}}}}}'; echo '{"method":"session.event","params":{"sessionId":"'$s'","event":{"type":"turn/end","data":{"reason":{"kind":"done"}}}}}'"#
+    private static func fails(_ code: String) -> String {
+        #"echo '{"method":"session.event","params":{"sessionId":"'$s'","event":{"type":"turn/end","data":{"reason":{"kind":"error","error":{"code":"\#(code)","message":"no"}}}}}}'"#
+    }
+
+    @Test("DeepSeek: one process answers every request, with nothing saved and no tool")
     func deepseek() async throws {
+        let home = try FakeHome()
+        try home.tool("dsh", Self.deepseek(Self.says))
+        let runner = AIRunner(finder: home.finder)
+        await runner.prepare(count: 2)
+        async let one = runner.run(.correct, input)
+        async let two = runner.run(.correct, input)
+        #expect(try await [one, two] == [right, right])
+        #expect(try await runner.run(.correct, input) == right)
+        #expect(try home.read("starts") == "x\n")
+        #expect(try home.read("asked").components(separatedBy: "teh secret").count == 4)
+        let begun = try home.read("begun")
+        #expect(begun.contains(#""provider":"deepseek-account""#))
+        #expect(begun.contains(#""reasoningEffort":"off""#))
+        let patch = try home.read("patch")
+        #expect(!patch.contains("secret"))
+        for off in ["session-persistence-jsonl", "tool-bash", "web", "mcp-resources", "skill"] {
+            #expect(patch.contains("- id: \(off)\n  disabled: true"))
+        }
+        for route in ["llm-deepseek", "llm-deepseek-account"] {
+            #expect(
+                patch.contains(
+                    "- id: \(route)\n  config:\n    baseURL: https://api.deepseek.com/anthropic"))
+        }
+        await runner.finishCleanup()
+    }
+
+    @Test("DeepSeek: a long text goes in pieces, and only a changed one is asked about again")
+    func deepseekPieces() async throws {
+        let home = try FakeHome()
+        // Answers with the piece in capitals.
+        try home.tool(
+            "dsh",
+            Self.deepseek(
+                #"t=$(printf %s "$l" | sed 's/.*selection[^a-zA-Z]*\([a-zA-Z. ]*\).*/\1/' | tr a-z A-Z); "#
+                    + Self.says.replacingOccurrences(of: "the secret", with: "'\"$t\"'")))
+        let runner = AIRunner(finder: home.finder)
+        func sentence(_ word: String) -> String {
+            "The " + String(repeating: word + " ", count: 45) + "end. "
+        }
+        func run(_ words: [String]) async throws -> String {
+            let text = words.map(sentence).joined()
+            return try await runner.run(
+                .correct, RefineInput(app: "Mail", before: "", selection: text, after: "")
+            ).text
+        }
+        let first = try await run(["one", "two", "three"])
+        #expect(first == ["one", "two", "three"].map(sentence).joined().uppercased())
+        #expect(try home.read("asked").components(separatedBy: "sessionId").count == 4)
+        #expect(try await run(["one", "four", "three"]).contains("FOUR"))
+        #expect(try home.read("asked").components(separatedBy: "sessionId").count == 5)
+        await runner.finishCleanup()
+    }
+
+    @Test("DeepSeek: without an account, the stored key; without both, asks to sign in")
+    func deepseekSignIn() async throws {
         let home = try FakeHome()
         try home.tool(
             "dsh",
-            "while [ \"$1\" != --patch ]; do shift; done; cp \"$2\" \"$H/patch\"; echo x > \"$H/args\"; cat > \"$H/stdin\"; \(plainReply)"
-        )
-        #expect(await run(home, with: .deepseek) == .success(RefineAnswer(text: "the secret")))
-        let patch = try home.read("patch")
-        #expect(!patch.contains("secret"))
-        #expect(patch.contains("- id: session-persistence-jsonl\n  disabled: true"))
-        #expect(patch.contains("- id: tool-bash\n  disabled: true"))
-        #expect(patch.contains("reasoningEffort: \"off\""))
-        #expect(patch.contains("- id: credentials\n  disabled: false"))
-        #expect(try home.read("stdin").contains("teh secret"))
+            Self.deepseek(
+                "if [ $p = deepseek-account ]; then \(Self.fails("ACCOUNT_SIGN_IN_REQUIRED")); else \(Self.says); fi"
+            ))
+        let runner = AIRunner(finder: home.finder)
+        #expect(try await runner.run(.correct, input) == right)
+        #expect(try await runner.run(.correct, input) == right)
+        #expect(try home.read("starts") == "x\nx\n")
+        await runner.finishCleanup()
+        try home.tool("dsh", Self.deepseek(Self.fails("ACCOUNT_SIGN_IN_REQUIRED")))
+        #expect(await run(home) == .failure(.signedOut(.deepseek)))
+        try home.tool("dsh", Self.deepseek(Self.fails("OVERLOADED")))
+        #expect(await run(home) == .failure(.failed))
+    }
+
+    @Test("DeepSeek: a process that ends or hangs costs one request, not the next")
+    func deepseekEnds() async throws {
+        let home = try FakeHome()
+        try home.tool(
+            "dsh",
+            Self.deepseek("[ -e \"$H/once\" ] || { touch \"$H/once\"; exit 1; }; \(Self.says)"))
+        let runner = AIRunner(finder: home.finder)
+        await #expect(throws: RefineError.failed) {
+            try await runner.run(.correct, input)
+        }
+        #expect(try await runner.run(.correct, input) == right)
+        await runner.finishCleanup()
+        try home.tool("dsh", Self.deepseek("sleep 60"))
+        #expect(await run(home, timeout: .milliseconds(600)) == .failure(.timedOut))
     }
 
     @Test("a chosen tool that is gone is not replaced by another one")
@@ -366,7 +458,7 @@ struct AIRunnerTests {
         try home.tool("claude", "cat >/dev/null; \(claudeReply); sleep 3")
         let time = try await ContinuousClock().measure {
             let answer = try await AIRunner(finder: home.finder).run(
-                .correct, input, notesIn: .english)
+                .correct, input)
             #expect(answer.text == "the secret")
         }
         #expect(time < .seconds(2))
@@ -388,12 +480,12 @@ struct AIRunnerTests {
         // The tool may not have opened the file yet.
         #expect(((try? home.read("stdin")) ?? "").isEmpty)
         let time = try await ContinuousClock().measure {
-            let answer = try await runner.run(.correct, input, notesIn: .english)
+            let answer = try await runner.run(.correct, input)
             #expect(answer.text == "the secret")
         }
         #expect(time < .milliseconds(800))
         #expect(try home.read("stdin").contains("teh secret"))
-        _ = try await runner.run(.correct, input, notesIn: .english)
+        _ = try await runner.run(.correct, input)
         #expect(try home.read("starts") == "x\nx\n")
     }
 
@@ -405,7 +497,7 @@ struct AIRunnerTests {
         await runner.prepare(count: 2)
         await runner.prepare(count: 2)
         async let one = runner.next(input)
-        async let two = runner.run(.correct, input, notesIn: .english)
+        async let two = runner.run(.correct, input)
         #expect(try await one == "the secret")
         #expect(try await two.text == "the secret")
         #expect(try home.read("starts") == "x\nx\n")
@@ -420,7 +512,7 @@ struct AIRunnerTests {
         let runner = AIRunner(finder: home.finder)
         await runner.prepare()
         try await Task.sleep(for: .milliseconds(300))
-        #expect(try await runner.run(.correct, input, notesIn: .english).text == "the secret")
+        #expect(try await runner.run(.correct, input).text == "the secret")
     }
 
     @Test("a tool started ahead and never used is ended, and what it saved is deleted")

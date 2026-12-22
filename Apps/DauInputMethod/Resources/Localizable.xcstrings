@@ -155,6 +155,23 @@
         }
       }
     },
+    "Grammar or wrong word" : {
+      "comment" : "Click on an underlined word: the kind of mistake.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grammar or wrong word"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngữ pháp hoặc sai từ"
+          }
+        }
+      }
+    },
     "Ignore" : {
       "comment" : "Click on an underlined word.",
       "localizations" : {
@@ -372,6 +389,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telex đơn giản"
+          }
+        }
+      }
+    },
+    "Spelling" : {
+      "comment" : "Click on an underlined word: the kind of mistake.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelling"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chính tả"
           }
         }
       }

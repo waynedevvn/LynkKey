@@ -12,7 +12,7 @@ Dấu giúp viết đúng và hay hơn ngay trong ô đang soạn, như Grammarl
 
 | Công cụ | Lệnh | Đã khởi động sẵn | Gọi từ đầu | Điểm (sẵn; từ đầu) | Chữ người dùng có bị lưu trên máy không |
 |---|---|---|---|---|---|
-| DeepSeek | `dsh`, trong app DeepSeek Harness | 1,1 giây (0,9–1,7) | 1,7 giây (1,2–1,9) | 55; 55 | Không, Dấu tắt việc lưu phiên |
+| DeepSeek | `dsh`, trong app DeepSeek Harness | 0,4 giây (0,3–0,5) | khoảng 1 giây lần đầu | 65/66 | Không, Dấu tắt việc lưu phiên |
 | Claude | `claude` | 4,0 giây (1,5–4,8) | 4,9 giây (2,8–6,3) | 55; 53 | Không |
 | Antigravity | `agy` | 3,2 giây (2,3–4,6) | 7,0 giây (5,7–8,5) | 64/66; 56 | Có; Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt |
 | Codex | `codex` | chưa đo | 11,6 giây (11,0–14,7) | 66/66 | Không |
@@ -92,6 +92,12 @@ Tôi đã gửi báo cáo hôm qua nhưng [mà] chưa thấy anh phản hồi[ ,
 - **`DauRefine.app`** (trong Dấu.app, không có biểu tượng Dock): hiện bảng, chạy công cụ AI đã chọn, thoát khi bảng đóng và bản lưu của Antigravity đã xoá. Bảng không chiếm focus.
 - **Hai bên nói chuyện** qua cổng thông điệp có tên bắt đầu bằng App Group. Nội dung chỉ đi trong bộ nhớ. Mỗi yêu cầu có mã ngẫu nhiên; bộ gõ chỉ nhận một lần thay, đúng mã đang chờ.
 - **Danh sách chỗ sửa** do Dấu tự so hai đoạn chữ, không tin danh sách AI trả; AI chỉ cho lý do.
+
+## Cách hỏi
+
+- **Trả cả đoạn, không trả danh sách lỗi.** Danh sách ngắn hơn nhưng mô hình bỏ sót nhiều hơn. Đo ngày 23/12/2026 với DeepSeek trên 14 câu có 28 lỗi hay gặp, ba lượt, hai lần: cả đoạn bắt 75/84 lỗi (89%), danh sách 69/84 (82%); cả hai không báo nhầm 15 câu đúng nào. Trên câu ngắn hai cách nhanh như nhau (0,33 và 0,34 giây). Lý do của từng chỗ sửa vì vậy không còn; thay vào đó là loại lỗi, tự biết từ bộ kiểm chính tả của macOS.
+- **DeepSeek chạy một tiến trình cho mọi yêu cầu** (`dsh --profile sdk`, JSON-RPC): không khởi động lại cho mỗi câu, khoảng 180 MB, đứng yên khi không dùng. Đoạn dài được chia theo câu và hỏi song song, câu không đổi thì lấy kết quả cũ trong bộ nhớ: 301, 903 và 1.806 chữ đều mất 0,45–0,51 giây và sửa hết lỗi cài sẵn.
+- **DeepSeek đi thẳng tới máy chủ chính hãng**, bằng đăng nhập tài khoản (`deepseek-account`), không có thì bằng khoá lưu trong app (`deepseek-official`). Địa chỉ máy chủ và mô hình ghim trong bản cấu hình của Dấu, là lớp trên cùng, nên app DeepSeek đổi nhà cung cấp, khoá hay mô hình thì Dấu vẫn vậy.
 
 ## Gửi kèm gì
 

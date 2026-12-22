@@ -54,7 +54,7 @@ final class RefineController {
             let message: RefineMessage
             do throws(RefineError) {
                 let answer = try await runner.run(
-                    action, input, with: asking.tool, notesIn: asking.language)
+                    action, input, with: asking.tool)
                 message = Self.answer(answer, to: request, action)
             } catch .cancelled {
                 return
@@ -73,12 +73,9 @@ final class RefineController {
         // `TextChanges` keeps the spaces around the original, which models drop.
         let new = TextChanges(from: request.selection, to: answer.text).text
         guard action == .correct else { return .answer(id: request.id, text: new, changes: []) }
-        let reasons = answer.reasons.map {
-            RefineAnswer.Reason(before: $0.after, after: $0.before, reason: $0.reason)
-        }
         return .answer(
             id: request.id, text: new,
-            changes: TextChanges(from: new, to: request.selection, reasons: reasons).mistakes)
+            changes: TextChanges(from: new, to: request.selection).mistakes)
     }
 
     private static func problem(_ error: RefineError) -> RefineProblem {
@@ -120,18 +117,15 @@ final class RefineController {
 
     private var asking: Asking {
         let settings = SettingsStore.appGroup()?.load() ?? .defaults
-        return Asking(
-            runner: runner, tool: settings.aiTool.flatMap(AITool.init(rawValue:)),
-            language: Bundle.main.preferredLocalizations.first == "vi" ? .vietnamese : .english)
+        return Asking(runner: runner, tool: settings.aiTool.flatMap(AITool.init(rawValue:)))
     }
 
     private struct Asking: WritingAsking {
         let runner: AIRunner
         let tool: AITool?
-        let language: RefineLanguage
 
         func correct(_ input: RefineInput) async throws(RefineError) -> RefineAnswer {
-            try await runner.run(.correct, input, with: tool, notesIn: language, unfinished: true)
+            try await runner.run(.correct, input, with: tool, unfinished: true)
         }
         func next(_ input: RefineInput) async throws(RefineError) -> String? {
             try await runner.next(input, with: tool)

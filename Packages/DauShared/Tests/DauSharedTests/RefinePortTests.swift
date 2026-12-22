@@ -15,7 +15,7 @@ struct RefinePortTests {
         .prepare, .cancel(id: id), .ignore(Mistake(location: 5, before: "gữi", after: "gửi")),
         .answer(
             id: id, text: String(repeating: "ế ", count: 8_000),
-            changes: [Mistake(location: 0, before: "a", after: "b", reason: "c")]),
+            changes: [Mistake(location: 0, before: "a", after: "b", isSpelling: true)]),
         .failed(id: id, .signedOut("Claude")), .suggestion(id: id, text: "ạ"),
     ]
 
