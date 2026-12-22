@@ -62,6 +62,13 @@ public struct TextChanges: Equatable, Sendable {
         }
     }
 
+    /// The text with the accepted changes, except those `isRefused` names.
+    public func text(refusing isRefused: (Change) -> Bool) -> String {
+        var kept = self
+        for change in changes where change.accepted && isRefused(change) { kept.toggle(change.id) }
+        return kept.text
+    }
+
     // MARK: - Comparing
 
     private enum Run {

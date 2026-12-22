@@ -329,7 +329,8 @@ struct AIRunnerTests {
         while !FileManager.default.fileExists(atPath: home.file("ready").path) {
             try await Task.sleep(for: .milliseconds(20))
         }
-        #expect(try home.read("stdin").isEmpty)
+        // The tool may not have opened the file yet.
+        #expect(((try? home.read("stdin")) ?? "").isEmpty)
         let time = try await ContinuousClock().measure {
             let answer = try await runner.run(.correct, input, notesIn: .english)
             #expect(answer.text == "the secret")
@@ -337,6 +338,20 @@ struct AIRunnerTests {
         #expect(time < .milliseconds(800))
         #expect(try home.read("stdin").contains("teh secret"))
         _ = try await runner.run(.correct, input, notesIn: .english)
+        #expect(try home.read("starts") == "x\nx\n")
+    }
+
+    @Test("two tools are ready for two requests made together")
+    func preparedTwo() async throws {
+        let home = try FakeHome()
+        try home.tool("claude", "echo x >> \"$H/starts\"; cat >/dev/null; \(claudeReply)")
+        let runner = AIRunner(finder: home.finder)
+        await runner.prepare(count: 2)
+        await runner.prepare(count: 2)
+        async let one = runner.next(input)
+        async let two = runner.run(.correct, input, notesIn: .english)
+        #expect(try await one == "the secret")
+        #expect(try await two.text == "the secret")
         #expect(try home.read("starts") == "x\nx\n")
     }
 

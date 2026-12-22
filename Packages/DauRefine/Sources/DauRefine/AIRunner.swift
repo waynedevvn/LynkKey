@@ -23,16 +23,34 @@ public struct AIRunner: Sendable {
         self.timeout = timeout
     }
 
-    /// - Parameter chosen: the tool to use; nil takes the first one installed.
+    /// - Parameters:
+    ///   - chosen: the tool to use; nil takes the first one installed.
+    ///   - unfinished: the user is still writing the last sentence.
     public func run(
         _ action: RefineAction, _ input: RefineInput, with chosen: AITool? = nil,
-        notesIn language: RefineLanguage
+        notesIn language: RefineLanguage, unfinished: Bool = false
+    ) async throws(RefineError) -> RefineAnswer {
+        try await reply(
+            RefinePrompt.system(action, notesIn: language, unfinished: unfinished), input, chosen)
+    }
+
+    /// The words likely to come next at the caret, which is at the end of the selection; nil when
+    /// there is no good guess.
+    public func next(
+        _ input: RefineInput, with chosen: AITool? = nil
+    ) async throws(RefineError) -> String? {
+        NextWords.cleaned(
+            try await reply(NextWords.system, input, chosen).text, after: input.selection)
+    }
+
+    private func reply(
+        _ system: String, _ input: RefineInput, _ chosen: AITool?
     ) async throws(RefineError) -> RefineAnswer {
         guard let (tool, url) = await finder.locate(chosen) else {
             throw Task.isCancelled ? .cancelled : .noTool
         }
         let message = AIRequest.message(
-            tool, system: RefinePrompt.system(action, notesIn: language),
+            tool, system: system,
             input: (try? RefinePrompt.user(input)) ?? "")
         // A tool started ahead may have ended meanwhile: then a fresh one is asked.
         if let ready = await spare.take(tool),
@@ -48,14 +66,23 @@ public struct AIRunner: Sendable {
 
     /// Starts the chosen tool now, so that the next `run` finds it ready: starting takes it one to
     /// three seconds. It is given no text and ends unused when `standby` is over.
-    public func prepare(_ chosen: AITool? = nil, standby: Duration = .seconds(60)) async {
-        guard let (tool, url) = await finder.locate(chosen), await !spare.has(tool),
-            let launch = Self.launch(tool, url, home: finder.home)
-        else { return }
-        await discard(await spare.put(launch))
-        Task {
-            try? await Task.sleep(for: standby)
-            if await spare.remove(launch) { await discard(launch) }
+    ///
+    /// - Parameter count: how many to have ready, for requests made together.
+    public func prepare(
+        _ chosen: AITool? = nil, count: Int = 1, standby: Duration = .seconds(60)
+    ) async {
+        guard let (tool, url) = await finder.locate(chosen) else { return }
+        for old in await spare.removeOthers(than: tool) { await discard(old) }
+        while await spare.reserve(tool, upTo: count) {
+            guard let launch = Self.launch(tool, url, home: finder.home) else {
+                await spare.fill(nil)
+                return
+            }
+            await spare.fill(launch)
+            Task {
+                try? await Task.sleep(for: standby)
+                if await spare.remove(launch) { await discard(launch) }
+            }
         }
     }
 
@@ -145,35 +172,41 @@ public struct AIRunner: Sendable {
         return Launch(tool: tool, url: url, input: input, process: process)
     }
 
-    /// The tool started ahead, one at most.
+    /// The tools started ahead, all the same one.
     private actor Spare {
-        private var launch: Launch?
-        func has(_ tool: AITool) -> Bool { launch?.tool == tool }
-        /// Returns the one it replaces.
-        func put(_ new: Launch) -> Launch? {
-            defer { launch = new }
-            return launch
-        }
-        func take(_ tool: AITool) -> Launch? {
-            guard launch?.tool == tool else { return nil }
-            defer { launch = nil }
-            return launch
-        }
-        func remove(_ old: Launch) -> Bool {
-            guard launch?.id == old.id else { return false }
-            launch = nil
+        private var ready: [Launch] = []
+        /// Being started: counted, so that two calls at once do not start too many.
+        private var starting = 0
+
+        func reserve(_ tool: AITool, upTo count: Int) -> Bool {
+            guard ready.count + starting < count else { return false }
+            starting += 1
             return true
         }
-        func takeAny() -> Launch? {
-            defer { launch = nil }
-            return launch
+        func fill(_ launch: Launch?) {
+            starting -= 1
+            if let launch { ready.append(launch) }
+        }
+        /// The one started first, which is the likeliest to be ready.
+        func take(_ tool: AITool) -> Launch? {
+            guard ready.first?.tool == tool else { return nil }
+            return ready.removeFirst()
+        }
+        func remove(_ old: Launch) -> Bool {
+            let count = ready.count
+            ready.removeAll { $0.id == old.id }
+            return ready.count < count
+        }
+        func removeOthers(than tool: AITool?) -> [Launch] {
+            defer { ready.removeAll { $0.tool != tool } }
+            return ready.filter { $0.tool != tool }
         }
     }
 
     /// Ends a tool started ahead and waits until the copies the tools saved are deleted. Call it
     /// before Dấu quits.
     public func finishCleanup() async {
-        await discard(await spare.takeAny())
+        for launch in await spare.removeOthers(than: nil) { await discard(launch) }
         await cleanup.finish()
     }
 

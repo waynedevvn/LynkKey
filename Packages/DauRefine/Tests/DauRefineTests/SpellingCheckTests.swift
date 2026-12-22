@@ -35,6 +35,16 @@ struct SpellingCheckTests {
         ])
     func clean(_ text: String) { #expect(found(text) == []) }
 
+    @Test("the corrected text leaves the word at the caret, which may be unfinished")
+    func answer() {
+        let text = "chị sem file ofice"
+        #expect(SpellingCheck.answer(for: text, caret: nil).text != text)
+        #expect(SpellingCheck.answer(for: text, caret: 18).text == "chị xem file ofice")
+        let changes = TextChanges(from: "chị sem giúp", to: "chị xem giúp")
+        #expect(changes.text(refusing: { $0.before == "sem" }) == "chị sem giúp")
+        #expect(changes.text(refusing: { _ in false }) == "chị xem giúp")
+    }
+
     @Test("the range is in UTF-16 units")
     func range() throws {
         let mistake = try #require(SpellingCheck.mistakes(in: "👍 chị sem nhé").first)

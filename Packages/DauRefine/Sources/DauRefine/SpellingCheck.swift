@@ -46,6 +46,20 @@ public enum SpellingCheck {
         }
     }
 
+    /// `text` with every mistake corrected, as an AI tool would answer.
+    ///
+    /// - Parameter caret: in UTF-16 units; the word that ends there may be unfinished and is
+    ///   left alone.
+    @MainActor
+    public static func answer(for text: String, caret: Int?) -> RefineAnswer {
+        let fixed = NSMutableString(string: text)
+        for mistake in mistakes(in: text).reversed()
+        where caret != mistake.range.location + mistake.range.length {
+            fixed.replaceCharacters(in: mistake.range, with: mistake.suggestion)
+        }
+        return RefineAnswer(text: fixed as String)
+    }
+
     @MainActor private static var checker: NSSpellChecker { .shared }
 
     @MainActor
