@@ -48,5 +48,25 @@ final class FloatingPanel<Content: View> {
         #endif
     }
 
+    func show(_ content: Content, in frame: CGRect) {
+        host.rootView = content
+        panel.setFrame(frame, display: true)
+        panel.orderFrontRegardless()
+    }
+
+    /// Shows `content` above `rect`, or below it at the top of the screen.
+    func show(_ content: Content, above rect: CGRect) {
+        host.rootView = content
+        let size = host.fittingSize
+        let area =
+            (NSScreen.screens.first { $0.frame.intersects(rect) } ?? NSScreen.main)?.visibleFrame
+            ?? .infinite
+        let x = max(area.minX, min(rect.minX - 18, area.maxX - size.width))
+        var y = rect.maxY - 6
+        if y + size.height > area.maxY { y = rect.minY - size.height + 6 }
+        panel.setFrame(CGRect(origin: CGPoint(x: x, y: y), size: size), display: true)
+        panel.orderFrontRegardless()
+    }
+
     func hide() { panel.orderOut(nil) }
 }

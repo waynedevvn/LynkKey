@@ -124,7 +124,7 @@ enum SelectionButton {
         self.panel = panel
         // Clear of the selected line.
         panel.show(at: CGPoint(x: point.x + 6, y: point.y - 8), lineHeight: 22)
-        RefineLink.prepare()
+        if let controller { RefineLink.prepare(for: controller) }
         let number = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + life) {
             MainActor.assumeIsolated { if number == generation { hide() } }

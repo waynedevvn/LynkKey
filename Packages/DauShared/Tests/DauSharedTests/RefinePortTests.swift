@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 import Testing
 
@@ -9,13 +8,15 @@ import Testing
 struct RefinePortTests {
     static let id = UUID()
     static let messages: [RefineMessage] = [
-        .begin(
+        .refine(
             RefineRequest(
                 id: id, app: "com.apple.mail", before: "Chào chị,\n", selection: "\"em\" gữi 👋",
-                after: "", anchor: CGRect(x: 1, y: 2, width: 0, height: 17))),
-        .show(.nothingToRead), .show(.tooLong), .accept(id: id), .cancel(id: id),
-        .replaced(id: id, ok: false), .replace(id: id, text: String(repeating: "ế ", count: 8_000)),
-        .closed(id: id),
+                after: "", caret: 3), .translate(.english)),
+        .prepare, .cancel(id: id), .ignore(Mistake(location: 5, before: "gữi", after: "gửi")),
+        .answer(
+            id: id, text: String(repeating: "ế ", count: 8_000),
+            changes: [Mistake(location: 0, before: "a", after: "b", reason: "c")]),
+        .failed(id: id, .signedOut("Claude")), .suggestion(id: id, text: "ạ"),
     ]
 
     private func until(_ condition: () -> Bool) async {
@@ -48,15 +49,15 @@ struct RefinePortTests {
     func nobody() async throws {
         let name = "dau.tests.refine." + UUID().uuidString
         var undelivered = 0
-        RefinePort.send(.show(.tooLong), to: name) { undelivered += 1 }
+        RefinePort.send(.prepare, to: name) { undelivered += 1 }
         await until { undelivered > 0 }
         #expect(undelivered == 1)
         var heard: [RefineMessage] = []
-        RefinePort.send(.show(.nothingToRead), to: name, waiting: 5) { undelivered += 1 }
+        RefinePort.send(.cancel(id: Self.id), to: name, waiting: 5) { undelivered += 1 }
         try await Task.sleep(for: .milliseconds(200))
         let port = try #require(RefinePort(name: name) { heard.append($0) })
         await until { !heard.isEmpty }
-        #expect(heard == [.show(.nothingToRead)])
+        #expect(heard == [.cancel(id: Self.id)])
         #expect(undelivered == 1)
         port.close()
     }
@@ -68,7 +69,7 @@ struct RefinePortTests {
         let port = try #require(RefinePort(name: name) { _ in heard += 1 })
         // This test holds the main thread, where the port listens.
         let time = ContinuousClock().measure {
-            for _ in 0..<5 { RefinePort.send(.show(.tooLong), to: name) }
+            for _ in 0..<5 { RefinePort.send(.prepare, to: name) }
         }
         #expect(time < .milliseconds(200))
         await until { heard == 5 }
@@ -86,9 +87,9 @@ struct RefinePortTests {
             CFMessagePortSendRequest(remote, 0, bytes as CFData, 1, 0, nil, nil)
             try await Task.sleep(for: .milliseconds(20))
         }
-        RefinePort.send(.show(.tooLong), to: name)
+        RefinePort.send(.prepare, to: name)
         await until { !heard.isEmpty }
-        #expect(heard == [.show(.tooLong)])
+        #expect(heard == [.prepare])
         port.close()
     }
 }

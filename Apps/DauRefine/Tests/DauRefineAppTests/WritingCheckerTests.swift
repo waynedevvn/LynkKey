@@ -34,51 +34,73 @@ struct WritingCheckerTests {
     }
     private func request(_ text: String) -> RefineRequest {
         RefineRequest(
-            id: UUID(), app: "a", before: "", selection: text, after: "", anchor: nil,
+            id: UUID(), app: "a", before: "", selection: text, after: "",
             caret: text.utf16.count)
     }
 
-    @Test("spelling at once, then the AI tool's answer; opening gives that answer")
+    /// The corrections last sent, "wrong>right".
+    private var found: [String]? {
+        guard case .found(_, let mistakes)? = sent.messages.last else { return nil }
+        return mistakes.map { "\($0.location):\($0.before)>\($0.after)" }
+    }
+
+    @Test("spelling at once, then the AI tool's answer")
     func order() async {
         let checker = checker()
-        let new = request("chị sem giúp, anh sao em gửi")
         checker.check(
-            new, WritingHelp(spelling: true, grammar: true), app: "A",
-            asking: FakeTool("chị xem giúp, anh sau em gửi"))
-        #expect(sent.messages == [.found(id: new.id, count: 1)])
+            request("chị sem giúp, anh sao em gửi"), WritingHelp(spelling: true, grammar: true),
+            app: "A", asking: FakeTool("chị xem giúp, anh sau em gửi"))
+        #expect(found == ["4:sem>xem"])
         await checker.settle()
-        #expect(sent.messages.last == .found(id: new.id, count: 2))
-        #expect(checker.open(UUID()) == nil)
-        #expect(checker.open(new.id)?.answer.text == "chị xem giúp, anh sau em gửi")
-        #expect(checker.open(new.id) == nil)
+        #expect(found == ["4:sem>xem", "18:sao>sau"])
+        guard case .found(_, let mistakes)? = sent.messages.last else { return }
+        #expect(mistakes.map(\.isSpelling) == [true, false])
+        #expect(sent.messages.count == 2)
     }
 
     @Test("the same text is not asked about again, and a refused change does not come back")
-    func again() async throws {
+    func again() async {
         let checker = checker()
         let tool = FakeTool("he goes home now")
         checker.check(request("he go hom now"), grammar, app: "A", asking: tool)
         await checker.settle()
-        let changes = TextChanges(from: "he go hom now", to: "he goes home now").changes
-        checker.refuse([try #require(changes.first)])
-        let new = request("he go hom now")
-        checker.check(new, grammar, app: "A", asking: tool)
-        #expect(sent.messages.last == .found(id: new.id, count: 1))
+        #expect(found == ["3:go>goes", "6:hom>home"])
+        checker.refuse(Mistake(location: 3, before: "go", after: "goes"))
+        checker.check(request("he go hom now"), grammar, app: "A", asking: tool)
+        #expect(found == ["6:hom>home"])
         #expect(await tool.corrected == 1)
-        #expect(checker.open(new.id)?.answer.text == "he go home now")
     }
 
-    @Test("what the AI tool adds at the end is not a mistake")
+    @Test("what the AI tool adds at the end is not a mistake, nor is one mark for another")
     func ending() async {
         let checker = checker()
-        let new = request("em gửi chị file")
-        checker.check(new, grammar, app: "A", asking: FakeTool("em gửi chị file."))
+        checker.check(
+            request("em gửi chị file"), grammar, app: "A", asking: FakeTool("em gửi chị file."))
         await checker.settle()
-        #expect(sent.messages == [.found(id: new.id, count: 0)])
-        let other = request("test giúp em nhé.")
-        checker.check(other, grammar, app: "A", asking: FakeTool("test giúp em nhé!"))
+        #expect(found == [])
+        checker.check(
+            request("test giúp em nhé."), grammar, app: "A", asking: FakeTool("test giúp em nhé!"))
         await checker.settle()
-        #expect(sent.messages.last == .found(id: other.id, count: 0))
+        #expect(found == [])
+    }
+
+    @Test("an answer: the new text, and its changed words with the old ones to go back to")
+    func answer() {
+        let new = request("he go hom ")
+        let answer = RefineAnswer(
+            text: "he goes home",
+            reasons: [.init(before: "go", after: "goes", reason: "verb form")])
+        #expect(
+            RefineController.answer(answer, to: new, .correct)
+                == .answer(
+                    id: new.id, text: "he goes home ",
+                    changes: [
+                        Mistake(location: 3, before: "goes", after: "go", reason: "verb form"),
+                        Mistake(location: 8, before: "home", after: "hom"),
+                    ]))
+        #expect(
+            RefineController.answer(answer, to: new, .formal)
+                == .answer(id: new.id, text: "he goes home ", changes: []))
     }
 
     @Test("writing on cancels: nothing is sent and the tool is not asked")

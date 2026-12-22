@@ -2,7 +2,7 @@ import AppKit
 import Carbon
 
 /// What the controller does with one key-down event, decided from the event fields only.
-public enum KeyRoute: Equatable {
+public enum KeyRoute: Equatable, Sendable {
     /// Reset the engine and let the app handle the key: ⌘/⌃/⌥ shortcuts, Esc, function
     /// keys, dead keys, multi-character events (D4, D18).
     case ignore
@@ -36,7 +36,7 @@ public enum KeyRouter {
     static let keyReturn: UInt16 = 0x24
     public static let keyTab: UInt16 = 0x30
     static let keyDelete: UInt16 = 0x33
-    static let keyEscape: UInt16 = 0x35
+    public static let keyEscape: UInt16 = 0x35
     static let keyKeypadEnter: UInt16 = 0x4C
     static let keyForwardDelete: UInt16 = 0x75
     static let keyHome: UInt16 = 0x73
@@ -47,6 +47,11 @@ public enum KeyRouter {
     static let keyRight: UInt16 = 0x7C
     static let keyDown: UInt16 = 0x7D
     static let keyUp: UInt16 = 0x7E
+
+    /// Return or keypad Enter with no shortcut modifier.
+    public static func isReturn(_ keyCode: UInt16, _ route: KeyRoute) -> Bool {
+        route == .endWord && (keyCode == keyReturn || keyCode == keyKeypadEnter)
+    }
 
     /// Modifiers that turn a key into a shortcut or an alternate character: reset only (D4).
     static let shortcutModifiers: NSEvent.ModifierFlags = [.command, .control, .option]

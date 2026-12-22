@@ -17,7 +17,6 @@ final class WritingChecker {
     private let send: (RefineMessage) -> Void
     private let grammarWait: Duration
     private var asked: (request: RefineRequest, input: RefineInput)?
-    private var answer: RefineAnswer?
     private var running: [Task<Void, Never>] = []
     /// The AI tool's last answer: a pause without a new word asks nothing again.
     private var last: (text: String, answer: RefineAnswer)?
@@ -74,15 +73,8 @@ final class WritingChecker {
         stop()
     }
 
-    /// The request whose mistakes the user wants to see, and its answer; nil when it is gone.
-    func open(_ id: UUID) -> (request: RefineRequest, input: RefineInput, answer: RefineAnswer)? {
-        guard let asked, asked.request.id == id, let answer else { return nil }
-        stop()
-        return (asked.request, asked.input, answer)
-    }
-
-    func refuse(_ changes: [TextChanges.Change]) {
-        refused.formUnion(changes.map(Self.key))
+    func refuse(_ mistake: Mistake) {
+        refused.insert(Self.key(mistake.before, mistake.after))
     }
 
     /// Waits for the work under way. For tests.
@@ -92,30 +84,38 @@ final class WritingChecker {
         for task in running { task.cancel() }
         running = []
         asked = nil
-        answer = nil
     }
 
     private func found(_ new: RefineAnswer, for request: RefineRequest) {
-        let all = TextChanges(from: request.selection, to: new.text, reasons: new.reasons)
-        let end: Int? = if case .change(let last)? = all.pieces.last { last.id } else { nil }
-        let text = all.text { change in
-            // Words or a full stop added at the end: the user is still writing there. One mark
-            // for another, "." for "!", is taste.
-            refused.contains(Self.key(change)) || (change.id == end && change.before.isEmpty)
-                || Self.isMark(change.before) && Self.isMark(change.after)
-        }
-        var kept = new
-        kept.text = text
-        answer = kept
-        let count = TextChanges(from: request.selection, to: text).changes.count
-        send(.found(id: request.id, count: count))
+        let changes = TextChanges(from: request.selection, to: new.text, reasons: new.reasons)
+        let end = request.selection.utf16.count
+        let misspelled = SpellingCheck.mistakes(in: request.selection).map(\.range)
+        send(
+            .found(
+                id: request.id,
+                changes.mistakes.map { mistake in
+                    var mistake = mistake
+                    let place = NSRange(location: mistake.location, length: mistake.length)
+                    mistake.isSpelling = misspelled.contains {
+                        NSIntersectionRange($0, place).length > 0
+                    }
+                    return mistake
+                }.filter { mistake in
+                    // Words or a full stop added at the end: the user is still writing there. One
+                    // mark for another, "." for "!", is taste.
+                    let addsAtEnd =
+                        mistake.location + mistake.length == end
+                        && mistake.after.hasPrefix(mistake.before)
+                    return !refused.contains(Self.key(mistake.before, mistake.after)) && !addsAtEnd
+                        && !(Self.isMark(mistake.before) && Self.isMark(mistake.after))
+                }))
     }
 
     private static func isMark(_ text: String) -> Bool {
         !text.isEmpty && text.allSatisfy(\.isPunctuation)
     }
 
-    private static func key(_ change: TextChanges.Change) -> String {
-        "\(change.before)\u{0}\(change.after)"
+    private static func key(_ before: String, _ after: String) -> String {
+        "\(before)\u{0}\(after)"
     }
 }

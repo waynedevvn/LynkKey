@@ -82,6 +82,17 @@ public struct RefineSelection: Equatable {
         return true
     }
 
+    /// Replaces an answer that stands where the text was; false when it is no longer there.
+    public func replace(
+        _ applied: AppliedText, with new: String, in client: some InPlaceClient
+    ) -> Bool {
+        guard let shown = client.text(in: applied.range),
+            shown.utf16.elementsEqual(applied.current.utf16)
+        else { return false }
+        client.insertText(new, replacementRange: applied.range)
+        return true
+    }
+
     /// What to do by itself about this text (D46), out of what the user turned on; nil for nothing.
     /// The next words are suggested after a space at the end of a paragraph only.
     public func help(_ wanted: WritingHelp) -> WritingHelp? {
@@ -183,48 +194,33 @@ public enum RefineTarget: Equatable {
     case terminalLine(String)
 }
 
-/// The one refine request the input method waits for, and what a key does meanwhile.
-public struct RefineSession {
-    public enum KeyDecision: Equatable {
-        case accept, cancel
-        /// The user writes on: the panel closes and the key does what it always does.
-        case closeAndPass
-        /// No panel is open.
-        case pass
+/// Text the AI tool gave, standing in the app's document in place of the user's own (D46).
+public struct AppliedText: Equatable {
+    public private(set) var range: NSRange
+    public private(set) var current: String
+    /// What to put back; the new text while the original shows.
+    public private(set) var other: String
+
+    public init(_ selection: RefineSelection, new: String) {
+        range = NSRange(location: selection.range.location, length: new.utf16.count)
+        current = new
+        other = selection.text
     }
 
-    private var waiting: (id: UUID, target: RefineTarget)?
-
-    public init() {}
-
-    public var id: UUID? { waiting?.id }
-
-    /// A new request replaces the one before it.
-    @discardableResult
-    public mutating func begin(_ target: RefineTarget, id: UUID = UUID()) -> UUID {
-        waiting = (id, target)
-        return id
-    }
-
-    public func decide(_ route: KeyRoute, keyCode: UInt16) -> KeyDecision {
-        guard waiting != nil else { return .pass }
-        switch (route, keyCode) {
-        case (.endWord, KeyRouter.keyReturn), (.endWord, KeyRouter.keyKeypadEnter): return .accept
-        case (.ignore, KeyRouter.keyEscape): return .cancel
-        default: return .closeAndPass
+    /// Exchanges the two texts; false, with nothing sent, when the app shows another text.
+    public mutating func swap(in client: some InPlaceClient) -> Bool {
+        guard let shown = client.text(in: range), shown.utf16.elementsEqual(current.utf16) else {
+            return false
         }
+        client.insertText(other, replacementRange: range)
+        (current, other) = (other, current)
+        range.length = current.utf16.count
+        return true
     }
 
-    /// What request `id` replaces, once; nil for any other ID.
-    public mutating func take(_ id: UUID) -> RefineTarget? {
-        guard let waiting, waiting.id == id else { return nil }
-        self.waiting = nil
-        return waiting.target
-    }
-
-    /// Stops waiting; the ID to tell the helper, nil when there was no request.
-    public mutating func end() -> UUID? {
-        defer { waiting = nil }
-        return waiting?.id
+    /// One change was taken back, which made the text longer by `shift`.
+    public mutating func reread(_ shift: Int, in client: some InPlaceClient) {
+        range.length = max(0, range.length + shift)
+        if let shown = client.text(in: range) { current = shown }
     }
 }

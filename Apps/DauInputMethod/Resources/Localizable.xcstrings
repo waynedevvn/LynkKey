@@ -1,6 +1,41 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld changes" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changes"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chỗ sửa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld mistakes" : {
       "comment" : "By the caret while writing: how many mistakes were found.",
       "localizations" : {
@@ -36,6 +71,74 @@
         }
       }
     },
+    "Cancel" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "Concise" : {
+      "comment" : "Writing menu action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concise"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngắn gọn"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
+        }
+      }
+    },
+    "Dấu can’t read the text here" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu can’t read the text here"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được chữ ở đây"
+          }
+        }
+      }
+    },
     "Dấu Settings…" : {
       "comment" : "Input menu: opens the Dấu app (Settings window).",
       "localizations" : {
@@ -53,19 +156,53 @@
         }
       }
     },
-    "Simple Telex" : {
-      "comment" : "Input menu: typing method name (D29).",
+    "Fix All" : {
+      "comment" : "Click on an underlined word.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simple Telex"
+            "value" : "Fix All"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telex đơn giản"
+            "value" : "Sửa hết"
+          }
+        }
+      }
+    },
+    "Friendly" : {
+      "comment" : "Writing menu action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friendly"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thân thiện"
+          }
+        }
+      }
+    },
+    "Ignore" : {
+      "comment" : "Click on an underlined word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignore"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua"
           }
         }
       }
@@ -87,6 +224,244 @@
         }
       }
     },
+    "Next" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau"
+          }
+        }
+      }
+    },
+    "No AI tool found" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI tool found"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thấy công cụ AI nào"
+          }
+        }
+      }
+    },
+    "No mistakes found" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mistakes found"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thấy lỗi"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản gốc"
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trước"
+          }
+        }
+      }
+    },
+    "Professional" : {
+      "comment" : "Writing menu action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Professional"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trang trọng"
+          }
+        }
+      }
+    },
+    "Proofread" : {
+      "comment" : "Writing menu action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proofread"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa lỗi"
+          }
+        }
+      }
+    },
+    "Refine or Translate…" : {
+      "comment" : "Input menu: opens the refine panel for the text being written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refine or Translate…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa hoặc dịch…"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "comment" : "Click on an underlined word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ từ này"
+          }
+        }
+      }
+    },
+    "Revert" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revert"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tác"
+          }
+        }
+      }
+    },
+    "Rewrite" : {
+      "comment" : "Writing menu action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rewrite"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết lại"
+          }
+        }
+      }
+    },
+    "Show Original" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Original"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem bản gốc"
+          }
+        }
+      }
+    },
+    "Sign in to %@ first" : {
+      "comment" : "Bar above the text the AI worked on. %@ = the AI tool.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to %@ first"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy đăng nhập %@"
+          }
+        }
+      }
+    },
+    "Simple Telex" : {
+      "comment" : "Input menu: typing method name (D29).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simple Telex"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telex đơn giản"
+          }
+        }
+      }
+    },
     "Telex" : {
       "comment" : "Input menu: typing method name.",
       "localizations" : {
@@ -100,6 +475,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telex"
+          }
+        }
+      }
+    },
+    "That didn’t work" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa làm được"
+          }
+        }
+      }
+    },
+    "The text has changed" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text has changed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ đã thay đổi"
+          }
+        }
+      }
+    },
+    "This text is too long" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text is too long"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn này quá dài"
+          }
+        }
+      }
+    },
+    "Translate to English" : {
+      "comment" : "Writing menu action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate to English"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch sang tiếng Anh"
+          }
+        }
+      }
+    },
+    "Translate to Vietnamese" : {
+      "comment" : "Writing menu action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate to Vietnamese"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch sang tiếng Việt"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "Use “%@”" : {
+      "comment" : "Click on an underlined word. %@ = what the user had written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng “%@”"
           }
         }
       }
@@ -121,19 +615,19 @@
         }
       }
     },
-    "Refine or Translate…" : {
-      "comment" : "Input menu: opens the refine panel for the text being written.",
+    "Working…" : {
+      "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refine or Translate…"
+            "value" : "Working…"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sửa hoặc dịch…"
+            "value" : "Đang xử lý…"
           }
         }
       }

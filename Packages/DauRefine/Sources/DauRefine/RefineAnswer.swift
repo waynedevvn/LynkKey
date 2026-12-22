@@ -51,8 +51,9 @@ public struct RefineAnswer: Equatable, Sendable {
                     Reason(
                         before: clean(line[..<arrow.lowerBound]),
                         after: clean(line[arrow.upperBound..<bar.lowerBound]),
-                        reason: clean(line[bar.upperBound...])))
-            } else if note.isEmpty, reasons.isEmpty {
+                        reason: clean(line[bar.upperBound...])
+                            .filter { !"\"“”".contains($0) }))
+            } else if note.isEmpty, reasons.isEmpty, line.contains(where: \.isLetter) {
                 note = line
             }
         }

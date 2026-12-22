@@ -1,3 +1,4 @@
+import DauShared
 import Foundation
 import Testing
 
@@ -69,6 +70,7 @@ struct RefinePromptTests {
         #expect(
             RefineAnswer(parsing: "Chị xem giúp em\n<<<WHY>>>\nXưng em với cấp trên")?.note
                 == "Xưng em với cấp trên")
+        #expect(RefineAnswer(parsing: "xong\n<<<WHY>>>\n>\n")?.note == "")
         #expect(RefineAnswer(parsing: "chỉ có chữ")?.text == "chỉ có chữ")
         #expect(RefineAnswer(parsing: " \n<<<WHY>>>\nnote") == nil)
         #expect(RefineAnswer(parsing: "") == nil)

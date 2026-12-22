@@ -1,3 +1,4 @@
+import DauShared
 import Foundation
 
 /// The differences between a text and its corrected version, each of which the user takes or
@@ -50,6 +51,59 @@ public struct TextChanges: Equatable, Sendable {
                         id: nextID, before: before, after: after,
                         reason: Self.reason(for: before, after, in: reasons)))
             }
+        }
+    }
+
+    /// The accepted changes as places in the original. An added word belongs to no place, so it
+    /// comes with the word before it, else the one after.
+    public var places: [(location: Int, change: Change)] {
+        var result: [(Int, Change)] = []
+        var location = 0
+        for (index, piece) in pieces.enumerated() {
+            guard case .change(let change) = piece else {
+                if case .same(let text) = piece { location += text.utf16.count }
+                continue
+            }
+            defer { location += change.before.utf16.count }
+            guard change.accepted else { continue }
+            guard change.before.allSatisfy(\.isWhitespace) else {
+                result.append((location, change))
+                continue
+            }
+            func grown(_ word: String, at start: Int, first: Bool) {
+                let (before, after) =
+                    first
+                    ? (word + change.before, word + change.after)
+                    : (change.before + word, change.after + word)
+                result.append(
+                    (
+                        start,
+                        Change(id: change.id, before: before, after: after, reason: change.reason)
+                    ))
+            }
+            if index > 0, case .same(let text) = pieces[index - 1],
+                let start = text.lastIndex(where: { !$0.isWhitespace }).map({ last in
+                    text[...last].lastIndex(where: \.isWhitespace).map(text.index(after:))
+                        ?? text.startIndex
+                })
+            {
+                let word = String(text[start...])
+                grown(word, at: location - word.utf16.count, first: true)
+            } else if index + 1 < pieces.count, case .same(let text) = pieces[index + 1] {
+                let lead = text.prefix(while: \.isWhitespace)
+                let word = String(lead + text.dropFirst(lead.count).prefix { !$0.isWhitespace })
+                if !word.isEmpty { grown(word, at: location, first: false) }
+            }
+        }
+        return result
+    }
+
+    /// `places` as messages carry them.
+    public var mistakes: [Mistake] {
+        places.map {
+            Mistake(
+                location: $0.location, before: $0.change.before, after: $0.change.after,
+                reason: $0.change.reason)
         }
     }
 

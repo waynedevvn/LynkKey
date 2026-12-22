@@ -16,7 +16,7 @@ let package = Package(
             name: "DauRefineApp",
             dependencies: ["DauRefine", "DauShared"],
             path: "DauRefineApp",
-            exclude: ["App/main.swift", "App/RefineCapture.swift"]
+            exclude: ["App/main.swift"]
         ),
         .testTarget(
             name: "DauRefineAppTests",

@@ -1,38 +1,59 @@
-import CoreGraphics
 import Foundation
 
-/// Why there is nothing to refine, shown in the refine panel.
-public enum RefineNotice: String, Codable, Sendable {
-    /// The field is empty, or the app does not let an input method read it.
-    case nothingToRead
-    case tooLong
+/// Why an AI tool gave no answer.
+public enum RefineProblem: Codable, Equatable, Sendable {
+    case noTool
+    /// The tool's name.
+    case signedOut(String)
+    case failed
 }
 
 /// What the input method and the refine helper tell each other (`RefinePort`). Each request
-/// has an ID of its own, and the input method replaces text once, for the ID it waits for.
+/// has an ID of its own, and the input method takes an answer only for the ID it waits for.
 public enum RefineMessage: Codable, Equatable, Sendable {
     // Input method → helper.
     /// The user may ask soon: start the AI tool. Carries no text.
     case prepare
-    case begin(RefineRequest)
-    case show(RefineNotice)
+    case refine(RefineRequest, RefineAction)
     /// The user paused: check the text, or suggest what comes next.
     case check(RefineRequest, WritingHelp)
-    /// The mistakes found for request `id` were clicked: show them.
-    case open(id: UUID)
-    /// Return was pressed while the panel is open.
-    case accept(id: UUID)
-    /// Esc was pressed, or the user went on writing.
+    /// The user does not want this correction again.
+    case ignore(Mistake)
+    /// The answer is no longer wanted.
     case cancel(id: UUID)
-    /// Whether the text was replaced; false when it had changed since `begin`.
-    case replaced(id: UUID, ok: Bool)
 
     // Helper → input method.
-    case replace(id: UUID, text: String)
-    case closed(id: UUID)
-    /// The number of mistakes in the text of request `id`; may come again with a better one.
-    case found(id: UUID, count: Int)
+    /// The new text. `changes` are its places that differ, each with the old words as `after`;
+    /// only for `RefineAction.correct`.
+    case answer(id: UUID, text: String, changes: [Mistake])
+    case failed(id: UUID, RefineProblem)
+    /// The mistakes in the text of request `id`; may come again with a better list.
+    case found(id: UUID, [Mistake])
     case suggestion(id: UUID, text: String)
+}
+
+/// One correction of a text (D46).
+public struct Mistake: Codable, Equatable, Sendable {
+    /// Where `before` is, in UTF-16 units of the text checked.
+    public var location: Int
+    public var before: String
+    public var after: String
+    public var reason: String?
+    /// The word is in no dictionary; else it is grammar, or a wrong word spelled right.
+    public var isSpelling: Bool
+
+    public init(
+        location: Int, before: String, after: String, reason: String? = nil,
+        isSpelling: Bool = false
+    ) {
+        self.location = location
+        self.before = before
+        self.after = after
+        self.reason = reason
+        self.isSpelling = isSpelling
+    }
+
+    public var length: Int { before.utf16.count }
 }
 
 /// What Dấu does by itself while the user writes (D46).
@@ -62,19 +83,16 @@ public struct RefineRequest: Codable, Equatable, Sendable {
     /// Where the caret is in `selection`, in UTF-16 units; nil when text is selected.
     public var caret: Int?
     public var after: String
-    /// The caret on the screen; nil when the app does not tell.
-    public var anchor: CGRect?
 
     public init(
         id: UUID, app: String, before: String, selection: String, after: String,
-        anchor: CGRect?, caret: Int? = nil
+        caret: Int? = nil
     ) {
         self.id = id
         self.app = app
         self.before = before
         self.selection = selection
         self.after = after
-        self.anchor = anchor
         self.caret = caret
     }
 }

@@ -58,14 +58,18 @@ enum WritingWatch {
     ) {
         guard let controller else { return }
         asked = Asked(id: request.id, selection: selection, place: place)
-        RefineLink.check(.check(request, help), for: controller)
+        RefineLink.open(.check(request, help), for: controller)
     }
 
-    static func found(_ count: Int, for id: UUID) {
-        guard asked?.id == id else { return }
-        asked?.count = count
+    /// The words are underlined; a count shows only when the app does not tell where they are.
+    static func found(_ mistakes: [Mistake], for id: UUID) {
+        guard let asked, asked.id == id, let controller else { return }
+        let told = WordMarks.set(
+            mistakes, in: asked.selection.range, caret: asked.selection.caret, applied: false,
+            for: controller)
+        self.asked?.count = told ? 0 : mistakes.count
         show()
-        // The helper forgets the answer some time after that.
+        // Nothing comes back for that long: the hint has been seen.
         let number = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + life) {
             MainActor.assumeIsolated { if number == generation { stop() } }
@@ -99,12 +103,10 @@ enum WritingWatch {
             lineHeight: asked.place.height)
     }
 
-    /// The mistakes were clicked. The helper still has the answer, so it is not cancelled.
+    /// The count was clicked.
     private static func open() {
-        guard let old = asked else { return }
-        generation += 1
-        asked = nil
-        panel?.hide()
-        controller?.openFound(old.id, old.selection)
+        let controller = controller
+        stop()
+        controller?.refineSelection()
     }
 }

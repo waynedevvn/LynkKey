@@ -49,14 +49,17 @@ final class DauInputController: IMKInputController {
     /// Between `activate` and `deactivateServer`: settings reload in every controller, and only
     /// this one has the app in use.
     private var isActive = false
+    var isInUse: Bool { isActive }
     /// What to do by itself in this app when the user pauses (D46); nil for nothing.
     private var writingHelp: WritingHelp?
+    /// Whether this app tells where a word is; nil until asked.
+    private var tellsPlaces: Bool?
+    private var trail = CaretTrail()
+    private var typedLetter = false
     /// Modifiers held, for `noteSelectingKeys`.
     private var hadCommand = false
     private var hadShift = false
     private var movedWithShift = false
-    /// The refine panel this controller waits for (D46).
-    private var refine = RefineSession()
 
     // MARK: - Keys
 
@@ -124,7 +127,11 @@ final class DauInputController: IMKInputController {
                 _ = onMain(.refine) { SelectionButton.keyDown(in: controller) }
             }
             if takeSuggestion(event, sender: sender) { return true }
-            if writingHelp != nil { _ = onMain(.refine) { WritingWatch.stop() } }
+            let types = if case .character = route(event) { true } else { false }
+            _ = onMain(.refine) {
+                WritingWatch.stop()
+                WordMarks.key(types: types)
+            }
             if event.modifierFlags.contains(.shift), route(event).movesCaret {
                 movedWithShift = true
             }
@@ -147,8 +154,10 @@ final class DauInputController: IMKInputController {
             guard unseen, !session.underline, !session.terminal else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
-            endRefine()
-            if writingHelp != nil { _ = onMain(.refine) { WritingWatch.stop() } }
+            _ = onMain(.refine) {
+                RefineFlow.clicked()
+                WritingWatch.stop()
+            }
             let committed = session.mouseDown(at: event.timestamp, sender: sender)
             keySeq = record(
                 KeyResult(kind: committed ? .commit : .reset), start: start,
@@ -164,6 +173,7 @@ final class DauInputController: IMKInputController {
         }
         if activation.keyNeedsActivation { activate(sender, cause: .firstKey) }
         noteClient(sender)
+        if event.type == .keyDown { noteCaret(before: event, in: client) }
         if passesKeys { return false }
 
         let timed = TimedClient(client)
@@ -274,6 +284,8 @@ final class DauInputController: IMKInputController {
         // A client uses this process: a user launch must not quit it (main.swift).
         NotificationCenter.default.post(name: .dauClientActivated, object: nil)
         isActive = true
+        tellsPlaces = nil
+        trail.clear()
         session.reset(sender: sender)
         unseenShortcut.reset()
         activatedAt = ProcessInfo.processInfo.systemUptime
@@ -324,6 +336,7 @@ final class DauInputController: IMKInputController {
             _ = onMain(.refine) {
                 SelectionButton.stop(for: controller)
                 WritingWatch.stop()
+                WordMarks.leave(controller)
             }
             session.deactivate(sender: sender)
             unseenShortcut.reset()
@@ -479,7 +492,12 @@ final class DauInputController: IMKInputController {
                 settings: new, bundleID: clientApp, debugForced: sending != nil),
             sending: sending ?? .withKey)
         let help = session.terminal ? nil : new.writingHelp(in: clientApp)
-        if help != writingHelp, isActive { _ = onMain(.refine) { WritingWatch.stop() } }
+        if help != writingHelp, isActive {
+            _ = onMain(.refine) {
+                WritingWatch.stop()
+                WordMarks.clear()
+            }
+        }
         writingHelp = help
         updateSelectionButton()
     }
@@ -514,7 +532,10 @@ final class DauInputController: IMKInputController {
     @MainActor
     func end(of selected: NSRange) -> CGPoint? {
         guard let client = client() as? IMKTextInput,
-            let rect = caretRect(at: selected.location + selected.length - 1, in: client)
+            let rect = lines(
+                of: NSRange(location: selected.location + selected.length - 1, length: 1),
+                in: client
+            ).first
         else { return nil }
         return CGPoint(x: rect.maxX, y: rect.minY)
     }
@@ -574,7 +595,7 @@ final class DauInputController: IMKInputController {
     // MARK: - Help while writing (D46)
 
     private func waitForPause(after event: NSEvent?) {
-        guard writingHelp != nil, isActive, refine.id == nil, let event,
+        guard writingHelp != nil, isActive, let event,
             event.modifierFlags.isDisjoint(with: [.command, .control])
         else { return }
         nonisolated(unsafe) let controller = self
@@ -587,19 +608,23 @@ final class DauInputController: IMKInputController {
     /// of them must be handled as usual, not passed on raw. `isCurrent` is false after such a key.
     @MainActor
     func checkWriting(while isCurrent: () -> Bool) {
-        guard session.reentry.isIdle, let writingHelp, isActive, refine.id == nil,
+        if writingHelp != nil, tellsPlaces != true, let client = client() as? IMKTextInput {
+            noteCaret(in: client)
+        }
+        WordMarks.refresh()
+        guard isCurrent(), session.reentry.isIdle, let writingHelp, isActive, !RefineFlow.isOpen,
             !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput,
             case .success(let selection) = RefineSelection.read(
                 TimedClient(client), reach: RefineSelection.checkReach),
             isCurrent(), let help = selection.help(writingHelp)
         else { return }
-        let place = caretPlace(at: selection.caret, in: client)
+        let place = place(at: selection.caret, in: client)
         guard isCurrent() else { return }
         WritingWatch.ask(
             help,
             RefineRequest(
                 id: UUID(), app: clientApp, before: selection.before, selection: selection.text,
-                after: selection.after, anchor: place, caret: selection.caretInText),
+                after: selection.after, caret: selection.caretInText),
             selection, at: place)
     }
 
@@ -614,28 +639,108 @@ final class DauInputController: IMKInputController {
         return next.selection.insert(next.text, in: TimedClient(client))
     }
 
-    /// The mistakes were clicked: the panel opens on the answer the helper already has.
+    /// Which marks the app still shows, and where; nil while a key is being handled.
     @MainActor
-    func openFound(_ id: UUID, _ selection: RefineSelection) {
+    func measure(_ list: MistakeList) -> (MistakeList, [(id: UUID, rects: [CGRect])])? {
+        guard session.reentry.isIdle, !IsSecureEventInputEnabled(),
+            let client = client() as? IMKTextInput
+        else { return nil }
+        var list = list
+        list.verify(TimedClient(client))
+        let window = Self.frontWindow() ?? .infinite
+        let places = list.marks.compactMap { mark -> (id: UUID, rects: [CGRect])? in
+            let rects = lines(of: mark.range, in: client).filter { window.contains($0) }
+            return rects.isEmpty ? nil : (mark.id, rects)
+        }
+        return (list, places)
+    }
+
+    /// Changes the text for a click on a panel of Dấu; the word being typed has ended.
+    @MainActor
+    func edit(_ body: @escaping (TimedClient) -> Void) {
         outsideKey { [self] in
-            endRefine()
+            guard !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput else {
+                return
+            }
             session.reset(sender: sessionSender)
-            refine.begin(.document(selection), id: id)
-            openRefine(.open(id: id))
+            body(TimedClient(client))
+            session.reset(sender: sessionSender)
         }
     }
+
+    func replaceLine(_ old: String, with new: String, _ client: TimedClient) -> Bool {
+        session.replaceTerminalLine(old, with: new, client: client)
+    }
+
+    /// Where `range` is on the screen, one rectangle per line it stands on.
+    @MainActor
+    private func lines(of range: NSRange, in client: IMKTextInput) -> [CGRect] {
+        if tellsPlaces != false, let caret = caretRect(in: client) {
+            let here = NSRange(location: client.selectedRange().location, length: 0)
+            let told = client.firstRect(forCharacterRange: here, actualRange: nil)
+            // AppKit's fields answer `firstRect` one line too high (macOS 26.5), and Chromium does
+            // not answer it: the caret, which both tell right, shows by how much.
+            tellsPlaces = told.height > 0 && abs(told.minX - caret.minX) < 3
+            if tellsPlaces == true {
+                return lines(of: range, in: client, lower: told.minY - caret.minY)
+            }
+        }
+        return trail.rect(of: range).map { [$0] } ?? []
+    }
+
+    @MainActor
+    private func lines(
+        of range: NSRange, in client: IMKTextInput, lower shift: CGFloat
+    ) -> [CGRect] {
+        var rects: [CGRect] = []
+        var rest = range
+        while rest.length > 0, rects.count < 3 {
+            var actual = NSRange(location: NSNotFound, length: 0)
+            let rect = client.firstRect(forCharacterRange: rest, actualRange: &actual)
+            guard rect.width > 0, rect.height > 0, rect.height < 1_000 else { break }
+            rects.append(rect.offsetBy(dx: 0, dy: -shift))
+            guard actual.location == rest.location, actual.length > 0, actual.length < rest.length
+            else { break }
+            rest = NSRange(
+                location: rest.location + actual.length, length: rest.length - actual.length)
+        }
+        return rects
+    }
+
+    /// At the edge of a word, notes where the caret is, for an app that tells nothing else. The
+    /// key has not been handled yet, so the app has drawn the ones before it.
+    private func noteCaret(before event: NSEvent, in client: IMKTextInput) {
+        guard let writingHelp, writingHelp.spelling || writingHelp.grammar, tellsPlaces != true,
+            !session.terminal
+        else { return }
+        let typesLetter = event.characters?.first.map { $0.isLetter || $0.isNumber } ?? false
+        defer { typedLetter = typesLetter }
+        guard typesLetter != typedLetter else { return }
+        noteCaret(in: client)
+    }
+
+    private func noteCaret(in client: IMKTextInput) {
+        let selected = client.selectedRange()
+        guard selected.location != NSNotFound, selected.length == 0,
+            let rect = caretRect(in: client)
+        else { return }
+        trail.note(selected.location, rect)
+    }
+
+    /// The words are elsewhere on the screen: scrolled, or the window moved.
+    @MainActor
+    func placesMoved() { trail.clear() }
 
     /// Where the caret is on the screen, or the bottom left of the app's window when the app does
     /// not tell.
     @MainActor
-    private func caretPlace(at position: Int, in client: IMKTextInput) -> CGRect {
-        if let rect = caretRect(at: position, in: client) { return rect }
-        if position > 0, let rect = caretRect(at: position - 1, in: client) {
-            return CGRect(x: rect.maxX, y: rect.minY, width: 1, height: rect.height)
+    private func place(at position: Int, in client: IMKTextInput) -> CGRect {
+        if position != client.selectedRange().location,
+            let first = lines(of: NSRange(location: position, length: 1), in: client).first
+        {
+            return CGRect(x: first.minX, y: first.minY, width: 1, height: first.height)
         }
-        let rect = client.firstRect(
-            forCharacterRange: NSRange(location: position, length: 0), actualRange: nil)
-        if rect.height > 0, rect.height < 1_000, rect.origin != .zero { return rect }
+        if let caret = caretRect(in: client) { return caret }
         let window = Self.frontWindow() ?? CGRect(origin: NSEvent.mouseLocation, size: .zero)
         return CGRect(x: window.minX + 24, y: window.minY + 48, width: 1, height: 18)
     }
@@ -660,19 +765,12 @@ final class DauInputController: IMKInputController {
             x: rect.minX, y: height - rect.maxY, width: rect.width, height: rect.height)
     }
 
-    /// A key while the panel is open, or the shortcut that opens it; true when it is consumed.
+    /// A key while the menu or the bar is open, or the shortcut that opens the menu; true when it
+    /// is consumed.
     private func refineKey(_ event: NSEvent, sender: Any?) -> Bool {
-        if let id = refine.id {
-            switch refine.decide(route(event), keyCode: event.keyCode) {
-            case .accept:
-                _ = onMain(.refine) { RefineLink.send(.accept(id: id)) }
-                return true
-            case .cancel:
-                endRefine()
-                return true
-            case .closeAndPass: endRefine()
-            case .pass: break
-            }
+        let (key, code) = (route(event), event.keyCode)
+        if onMain(.refine, { RefineFlow.key(key, keyCode: code) }) == true {
+            return true
         }
         guard RefineShortcut.matches(keyCode: event.keyCode, modifiers: event.modifierFlags) else {
             return false
@@ -680,96 +778,78 @@ final class DauInputController: IMKInputController {
         return startRefine(sender: sender, fromMenu: false)
     }
 
-    /// Reads the text and opens the panel; false when the shortcut belongs to the app: the
-    /// switch is off, a password field is in use, or there is nothing to read.
+    /// Reads the text and opens the menu; false when the shortcut belongs to the app: the switch
+    /// is off, a password field is in use, or there is nothing to read.
     @discardableResult
     private func startRefine(sender: Any?, fromMenu: Bool) -> Bool {
         guard settings.aiRefine, !IsSecureEventInputEnabled(),
             let client = sender as? IMKTextInput
         else { return false }
-        endRefine()
-        let message: RefineMessage
+        nonisolated(unsafe) let controller = self
+        nonisolated(unsafe) let text = client
+        func request(_ before: String, _ selection: String, _ after: String) -> RefineRequest {
+            RefineRequest(
+                id: UUID(), app: clientApp, before: before, selection: selection, after: after)
+        }
         if session.terminal {
             let line = session.terminalLine()
-            if line.allSatisfy(\.isWhitespace) {
-                guard fromMenu else { return false }
-                message = .show(.nothingToRead)
-            } else {
-                message = .begin(
-                    RefineRequest(
-                        id: refine.begin(.terminalLine(line)), app: clientApp, before: "",
-                        selection: line, after: "", anchor: caretRect(at: 0, in: client)))
+            let isEmpty = line.allSatisfy(\.isWhitespace)
+            guard fromMenu || !isEmpty else { return false }
+            let asked = request("", line, "")
+            _ = onMain(.refine) {
+                let place = controller.place(at: 0, in: text)
+                if isEmpty {
+                    RefineFlow.notice("Dấu can’t read the text here", at: place)
+                } else {
+                    RefineFlow.open(.line(line), asked, at: place, for: controller)
+                }
             }
-            openRefine(message)
             return true
         }
         session.reset(sender: sender)
         switch RefineSelection.read(TimedClient(client)) {
-        case .failure(.nothingToRead):
-            guard fromMenu else { return false }
-            message = .show(.nothingToRead)
-        case .failure(.tooLong):
-            message = .show(.tooLong)
+        case .failure(let failure):
+            guard fromMenu || failure == .tooLong else { return false }
+            _ = onMain(.refine) {
+                RefineFlow.notice(
+                    failure == .tooLong
+                        ? "This text is too long" : "Dấu can’t read the text here",
+                    at: controller.place(at: 0, in: text))
+            }
         case .success(let selection):
-            message = .begin(
-                RefineRequest(
-                    id: refine.begin(.document(selection)), app: clientApp,
-                    before: selection.before,
-                    selection: selection.text, after: selection.after,
-                    anchor: caretRect(at: selection.caret, in: client)))
+            let asked = request(selection.before, selection.text, selection.after)
+            _ = onMain(.refine) {
+                RefineFlow.open(
+                    .document(selection), asked,
+                    at: controller.place(at: selection.range.location, in: text), for: controller)
+            }
         }
-        openRefine(message)
         return true
     }
 
-    private func openRefine(_ message: RefineMessage) {
-        nonisolated(unsafe) let controller = self
-        _ = onMain(.refine) { RefineLink.open(message, for: controller) }
-    }
-
-    /// Where the caret is on the screen; nil when the app does not tell (Chrome and VS Code
-    /// answer a zero rectangle).
-    private func caretRect(at position: Int, in client: IMKTextInput) -> CGRect? {
+    /// Where the caret is on the screen; nil when the app does not tell. Index 0 is the caret when
+    /// nothing is marked, in AppKit and Chromium alike.
+    private func caretRect(in client: IMKTextInput) -> CGRect? {
         var rect = NSRect.zero
-        _ = client.attributes(forCharacterIndex: position, lineHeightRectangle: &rect)
+        _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &rect)
         guard rect.height > 0, rect.height < 1_000, rect.origin != .zero else { return nil }
         return rect
     }
 
-    /// The user went on, or left the field: the panel closes.
+    /// The user left the field: what is open closes.
     private func endRefine() {
-        guard let id = refine.end() else { return }
-        _ = onMain(.refine) { RefineLink.send(.cancel(id: id)) }
+        _ = onMain(.refine) { RefineFlow.close() }
     }
 
-    /// A message of the helper. Any process can send one, so only the ID waited for counts.
+    /// A message of the helper. Any process can send one, so only an ID waited for counts.
     @MainActor
     func refineMessage(_ message: RefineMessage) {
-        outsideKey { [self] in
-            switch message {
-            case .replace(let id, let text):
-                guard let target = refine.take(id) else { return }
-                let client = (client() as? IMKTextInput).map(TimedClient.init)
-                let ok: Bool
-                switch target {
-                case .document(let selection):
-                    ok = client.map { selection.replace(with: text, in: $0) } ?? false
-                    session.reset(sender: sessionSender)
-                case .terminalLine(let line):
-                    ok =
-                        client.map { session.replaceTerminalLine(line, with: text, client: $0) }
-                        ?? false
-                }
-                _ = onMain(.refine) { RefineLink.send(.replaced(id: id, ok: ok)) }
-            case .closed(let id):
-                _ = refine.take(id)
-            case .found(let id, let count):
-                WritingWatch.found(count, for: id)
-            case .suggestion(let id, let text):
-                WritingWatch.suggest(text, for: id)
-            case .prepare, .begin, .show, .check, .open, .accept, .cancel, .replaced:
-                break
-            }
+        switch message {
+        case .answer(let id, let text, let changes): RefineFlow.answer(id, text, changes)
+        case .failed(let id, let problem): RefineFlow.failed(id, problem)
+        case .found(let id, let mistakes): WritingWatch.found(mistakes, for: id)
+        case .suggestion(let id, let text): WritingWatch.suggest(text, for: id)
+        case .prepare, .refine, .check, .ignore, .cancel: break
         }
     }
 

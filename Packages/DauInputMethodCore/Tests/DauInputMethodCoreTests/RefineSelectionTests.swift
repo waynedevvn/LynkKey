@@ -131,24 +131,20 @@ struct RefineSelectionTests {
         }
     }
 
-    @Test("keys while the panel is open, and the answer taken once")
-    func session() throws {
-        let selection = RefineTarget.document(try read(document("Em gữi|")))
-        var session = RefineSession()
-        #expect(session.decide(.endWord, keyCode: KeyRouter.keyReturn) == .pass)
-        #expect(session.end() == nil)
-        let first = session.begin(selection)
-        let id = session.begin(selection)
-        #expect(session.decide(.endWord, keyCode: KeyRouter.keyReturn) == .accept)
-        #expect(session.decide(.endWord, keyCode: KeyRouter.keyKeypadEnter) == .accept)
-        #expect(session.decide(.ignore, keyCode: KeyRouter.keyEscape) == .cancel)
-        #expect(session.decide(.endWord, keyCode: KeyRouter.keyTab) == .closeAndPass)
-        #expect(session.decide(.character("a"), keyCode: 0) == .closeAndPass)
-        #expect(session.decide(.backspace, keyCode: KeyRouter.keyDelete) == .closeAndPass)
-        #expect(session.take(first) == nil)
-        #expect(session.take(UUID()) == nil)
-        #expect(session.take(id) == selection)
-        #expect(session.take(id) == nil)
-        #expect(session.decide(.endWord, keyCode: KeyRouter.keyReturn) == .pass)
+    @Test("the original and back, and nothing once the text has changed")
+    func applied() throws {
+        let document = FakeDocument("a b\nhe go hom")
+        document.cursor = 13
+        let selection = try read(document)
+        #expect(selection.replace(with: "he goes home", in: document))
+        var applied = AppliedText(selection, new: "he goes home")
+        let back = applied.swap(in: document)
+        #expect(back && document.text == "a b\nhe go hom")
+        let again = applied.swap(in: document)
+        #expect(again)
+        #expect(document.text == "a b\nhe goes home")
+        document.text = "a b\nhe went home"
+        let gone = applied.swap(in: document)
+        #expect(!gone && document.text == "a b\nhe went home")
     }
 }

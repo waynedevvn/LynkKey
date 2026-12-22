@@ -1,3 +1,4 @@
+import DauShared
 import Foundation
 
 /// The request sent for an action: fixed instructions, and the text as JSON data.

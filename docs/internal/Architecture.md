@@ -305,14 +305,12 @@ Phần này theo D18. Dưới đây là mọi điểm vào và cách bộ gõ x�
 
 ### Viết cùng AI
 
-Luật ở D46. `DauInputController.refineKey` nhận ⌃⇧R (`RefineShortcut`), chốt từ đang gõ, rồi `RefineSelection.read` đọc vùng chọn hoặc đoạn văn quanh con trỏ. App có thể trả nil cho vùng vượt quá phần nó cho thấy, nên hàm này dò phần dài nhất đọc được ở mỗi bên. `RefineLink` gửi `RefineMessage.begin` qua `RefinePort` (`CFMessagePort`, tên bắt đầu bằng App Group) và mở `DauRefine.app` mà không đưa nó lên trước.
+Luật ở D46. Bộ gõ có mọi giao diện; app phụ `DauRefine.app` không có cửa sổ, chỉ chạy công cụ AI (`AIRunner`) và thoát 180 giây sau yêu cầu cuối. Hai bên gửi `RefineMessage` qua `RefinePort` (`CFMessagePort`, tên bắt đầu bằng App Group); bộ gõ chỉ nhận câu trả lời cho đúng mã đang chờ. Mọi lần gửi chạy trên một hàng đợi riêng, vì macOS chỉ xếp hàng một tin cho mỗi cổng.
 
-- App phụ (`Apps/DauRefine`) hiện bảng không nhận bàn phím, gọi công cụ AI qua `AIRunner` (`Packages/DauRefine`) và thoát khi bảng đóng; khi có báo lỗi hay gợi ý từ thì ở lại 180 giây sau lần kiểm cuối. Return và Esc vẫn tới bộ gõ, bộ gõ chuyển tiếp (`RefineSession`); phím khác đóng bảng và đi như thường.
-- Trong terminal (`TypingSession.terminal`), `TerminalComposer.line` thay cho lần đọc, và `replaceLine` xoá dòng bằng ký tự xoá rồi gõ lại.
-- Bộ gõ chỉ thay chữ một lần, cho đúng mã yêu cầu đang chờ, và chỉ khi chữ còn y nguyên (`RefineSelection.replace`).
-- **Nút cạnh vùng chọn** (`SelectionButton`): nghe nhấn và nhả chuột của app khác, rồi hỏi app vùng chọn một, hai lần. `FloatingPanel` đặt `canHide = false`, vì macOS chạy bộ gõ ở trạng thái ẩn và app ẩn không hiện cửa sổ nào.
-- **Báo lỗi và gợi ý từ** (`WritingWatch`): 0,6 giây sau phím cuối, `checkWriting` đọc đoạn văn ngoài `KeyReentry`, để phím tới giữa lúc đọc vẫn được xử lý như thường. App phụ (`WritingChecker`) kiểm chính tả, hỏi công cụ AI, rồi trả `found` hay `suggestion`. Phím, click, đổi app và đổi cài đặt đều huỷ lần đang chờ.
-- Mọi lần gửi chạy trên một hàng đợi riêng, vì macOS chỉ xếp hàng một tin cho mỗi cổng: gửi trên main thread thì app phụ bận sẽ làm khựng việc gõ.
+- **Sửa và dịch** (`RefineFlow`): `RefineSelection.read` đọc vùng chọn hoặc đoạn văn quanh con trỏ, dò phần dài nhất app cho đọc. Chữ mới vào bằng một `insertText`; `AppliedText` giữ bản gốc để hoàn tác, và không làm gì khi chữ đã khác. Trong terminal, `TerminalComposer.line` thay cho lần đọc và `replaceLine` xoá dòng rồi gõ lại.
+- **Báo lỗi và gợi ý từ** (`WritingWatch`, app phụ `WritingChecker`): 0,6 giây sau phím cuối, `checkWriting` đọc đoạn văn ngoài `KeyReentry`, để phím tới giữa lúc đọc vẫn được xử lý như thường.
+- **Gạch chân** (`WordMarks`, `MistakeList`): một cửa sổ trong suốt, chuột đi xuyên qua. Ô chữ của AppKit trả `firstRect` cao hơn một dòng (macOS 26.5), nên lấy con trỏ làm mốc: `attributes(forCharacterIndex: 0)` đúng ở cả AppKit và Chromium. Chromium không trả `firstRect`, nên `CaretTrail` ghi chỗ con trỏ ở hai đầu mỗi từ khi gõ; chữ dán vào hay có sẵn thì không có vị trí. `characterIndex(for:tracking:inMarkedRange:)` làm sập tiến trình khi tham số cuối là nil.
+- **Cửa sổ của bộ gõ** (`FloatingPanel`): đặt `canHide = false`, vì macOS chạy bộ gõ ở trạng thái ẩn. Không dùng `NSPopover`, vì bấm vào nó làm app mất con trỏ.
 
 ### Đổi nguồn đầu vào không qua `activateServer`
 

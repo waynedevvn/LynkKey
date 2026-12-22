@@ -1,3 +1,4 @@
+import DauShared
 import SwiftUI
 
 /// The round button beside text the user has just selected (D46).
@@ -10,17 +11,16 @@ struct SelectionButtonView: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "sparkles")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.tint)
                 .frame(width: Self.size, height: Self.size)
-                .background(Circle().fill(Color.accentColor))
+                .glassBackground(Circle(), interactive: true)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .help(title)
         .accessibilityLabel(title)
         // Room for the shadow.
-        .padding(4)
-        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+        .padding(6)
     }
 }

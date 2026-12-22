@@ -2,15 +2,12 @@ import AppKit
 import DauShared
 import os
 
-// The refine helper: started by the input method when the user asks, gone once its panel closes.
+// The refine helper: runs the AI tools for the input method, which never goes online (N2). It has no
+// window, and quits when it has not been asked for a while.
 
 let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauRefine", category: "refine")
 let application = NSApplication.shared
-application.setActivationPolicy(.accessory)
-
-#if DEBUG
-    RefineCapture.runIfRequested()
-#endif
+application.setActivationPolicy(.prohibited)
 
 guard let appGroup = SettingsStore.appGroupIdentifier() else {
     logger.fault("event=refine-no-app-group")

@@ -11,9 +11,10 @@ let package = Package(
     products: [
         .library(name: "DauRefine", targets: ["DauRefine"])
     ],
+    dependencies: [.package(path: "../DauShared")],
     targets: [
-        .target(name: "DauRefine"),
-        .testTarget(name: "DauRefineTests", dependencies: ["DauRefine"]),
+        .target(name: "DauRefine", dependencies: ["DauShared"]),
+        .testTarget(name: "DauRefineTests", dependencies: ["DauRefine", "DauShared"]),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -1,30 +1,19 @@
 import AppKit
 import DauRefine
 import DauShared
-import SwiftUI
 
-/// Receives the input method's requests, shows the panel, and quits once it closes.
+/// Receives the input method's requests, runs the AI tool, and quits when nothing more comes.
 @MainActor
 final class RefineController {
     private let appGroup: String
     private let runner = AIRunner()
     private var port: RefinePort?
-    private var panel: RefinePanel?
-    private var model: RefineModel?
-    private var request: UUID?
+    private var asked: (id: UUID, task: Task<Void, Never>)?
     private var idle: Task<Void, Never>?
     private lazy var checker = WritingChecker { [weak self] in self?.tell($0) }
-    /// Whether the panel shows what `checker` found.
-    private var showsFound = false
-    /// Set by the first check: the helper then stays for the next pause.
-    private var checks = false
-    /// How long the helper stays after the last check, in seconds.
-    private static let checkStandby = 180
-    /// How long a tool started ahead waits, in seconds.
-    private static let standby = 60
 
-    /// The last action used, never its text.
-    private static let actionKey = "lastAction"
+    /// How long the helper, and a tool started ahead, wait for the next request, in seconds.
+    private static let standby = 180
 
     /// Nil when the port is taken: another helper is already there.
     init?(appGroup: String) {
@@ -33,126 +22,80 @@ final class RefineController {
             self?.receive($0)
         }
         guard port != nil else { return nil }
+        waitIdle()
     }
 
     private func receive(_ message: RefineMessage) {
+        waitIdle()
         switch message {
-        case .prepare where model == nil:
-            prepare()
-        case .begin(let request):
-            begin(request)
-        case .show(let notice):
-            request = nil
-            show(RefineModel(notice: notice), at: nil)
-        case .accept(let id) where id == request:
-            model?.accept()
-        case .cancel(let id) where id == request:
-            quit()
+        case .prepare:
+            Task { await asking.prepare(1) }
+        case .refine(let request, let action):
+            refine(request, action)
+        case .check(let request, let help):
+            checker.check(request, help, app: Self.name(of: request.app), asking: asking)
+        case .ignore(let mistake):
+            checker.refuse(mistake)
         case .cancel(let id):
             checker.cancel(id)
-        case .check(let request, let help):
-            checks = true
-            waitIdle(Self.checkStandby)
-            checker.check(
-                request, help, app: Self.name(of: request.app),
-                asking: Checking(runner: runner, tool: Self.tool, language: Self.shownLanguage))
-        case .open(let id):
-            guard let found = checker.open(id) else {
-                tell(.closed(id: id))
-                if model == nil { waitIdle(Self.standby) }
-                return
-            }
-            begin(found.request, found.input, known: found.answer)
-            showsFound = true
-        case .replaced(let id, let ok) where id == request:
-            if ok { quit() } else { model?.replaced(ok: false) }
-        case .prepare, .accept, .replaced, .replace, .closed, .found, .suggestion:
+            if asked?.id == id { asked?.task.cancel() }
+        case .answer, .failed, .found, .suggestion:
             break
         }
     }
 
-    /// Starts the AI tool before the user asks, and quits when nobody does.
-    private func prepare() {
-        // Outlasts `idle`, so that `quit` is what ends the tool and waits for its folder to go.
-        Task { await runner.prepare(Self.tool, standby: .seconds(Self.standby * 2)) }
-        waitIdle(checks ? Self.checkStandby : Self.standby)
+    private func refine(_ request: RefineRequest, _ action: RefineAction) {
+        asked?.task.cancel()
+        let (runner, asking) = (runner, asking)
+        let input = RefineInput(
+            app: Self.name(of: request.app), before: request.before, selection: request.selection,
+            after: request.after)
+        let task = Task {
+            let message: RefineMessage
+            do throws(RefineError) {
+                let answer = try await runner.run(
+                    action, input, with: asking.tool, notesIn: asking.language)
+                message = Self.answer(answer, to: request, action)
+            } catch .cancelled {
+                return
+            } catch {
+                message = .failed(id: request.id, Self.problem(error))
+            }
+            tell(message)
+            await asking.prepare(1)
+        }
+        asked = (request.id, task)
     }
 
-    private func waitIdle(_ seconds: Int) {
+    static func answer(
+        _ answer: RefineAnswer, to request: RefineRequest, _ action: RefineAction
+    ) -> RefineMessage {
+        // `TextChanges` keeps the spaces around the original, which models drop.
+        let new = TextChanges(from: request.selection, to: answer.text).text
+        guard action == .correct else { return .answer(id: request.id, text: new, changes: []) }
+        let reasons = answer.reasons.map {
+            RefineAnswer.Reason(before: $0.after, after: $0.before, reason: $0.reason)
+        }
+        return .answer(
+            id: request.id, text: new,
+            changes: TextChanges(from: new, to: request.selection, reasons: reasons).mistakes)
+    }
+
+    private static func problem(_ error: RefineError) -> RefineProblem {
+        switch error {
+        case .noTool: .noTool
+        case .signedOut(let tool): .signedOut(tool.name)
+        case .timedOut, .cancelled, .failed: .failed
+        }
+    }
+
+    private func waitIdle() {
         idle?.cancel()
         idle = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled, let self, model == nil else { return }
-            leave()
+            try? await Task.sleep(for: .seconds(Self.standby))
+            guard !Task.isCancelled else { return }
+            self?.leave()
         }
-    }
-
-    private static func name(of app: String) -> String {
-        NSRunningApplication.runningApplications(withBundleIdentifier: app).first?.localizedName
-            ?? app
-    }
-
-    private static var tool: AITool? {
-        (SettingsStore.appGroup()?.load() ?? .defaults).aiTool.flatMap(AITool.init(rawValue:))
-    }
-
-    private func begin(_ new: RefineRequest) {
-        begin(
-            new,
-            RefineInput(
-                app: Self.name(of: new.app), before: new.before, selection: new.selection,
-                after: new.after),
-            known: nil)
-    }
-
-    /// - Parameter known: corrections found already; nil asks for the last action used.
-    private func begin(_ new: RefineRequest, _ input: RefineInput, known: RefineAnswer?) {
-        request = new.id
-        let asking = Asking(
-            runner: runner, tool: Self.tool, language: Self.shownLanguage)
-        let model = RefineModel(
-            input: input, action: known == nil ? Self.lastAction : .correct, known: known,
-            asking: asking,
-            // With the AI switch off, only spelling was checked, and nothing may be sent.
-            offersAI: (SettingsStore.appGroup()?.load() ?? .defaults).aiRefine,
-            remember: { Self.lastAction = $0 },
-            replace: { [weak self] in self?.tell(.replace(id: new.id, text: $0)) })
-        show(model, at: new.anchor)
-    }
-
-    private func show(_ model: RefineModel, at caret: CGRect?) {
-        self.model?.close()
-        panel?.close()
-        showsFound = false
-        self.model = model
-        let view = RefineView(
-            model: model,
-            copy: { text in
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(text, forType: .string)
-            },
-            close: { [weak self] in self?.quit() })
-        panel = RefinePanel(view, caret: caret)
-        panel?.show()
-    }
-
-    private func tell(_ message: RefineMessage) {
-        RefinePort.send(message, to: RefinePort.inputMethodName(appGroup: appGroup))
-    }
-
-    /// Closes the panel, and quits unless the text is checked at every pause.
-    private func quit() {
-        if showsFound, let model { checker.refuse(model.untaken) }
-        showsFound = false
-        model?.close()
-        panel?.close()
-        if let request { tell(.closed(id: request)) }
-        guard checks else {
-            leave()
-            return
-        }
-        (model, panel, request) = (nil, nil, nil)
-        waitIdle(Self.checkStandby)
     }
 
     /// Quits once the copies an AI tool saved are deleted.
@@ -160,26 +103,29 @@ final class RefineController {
         port?.close()
         port = nil
         Task {
-            await model?.settle()
             await runner.finishCleanup()
             await Task.detached { RefinePort.flush() }.value
             exit(0)
         }
     }
 
-    nonisolated static var shownLanguage: RefineLanguage {
-        Bundle.main.preferredLocalizations.first == "vi" ? .vietnamese : .english
+    private func tell(_ message: RefineMessage) {
+        RefinePort.send(message, to: RefinePort.inputMethodName(appGroup: appGroup))
     }
 
-    private static var lastAction: RefineAction {
-        get {
-            UserDefaults.standard.data(forKey: actionKey)
-                .flatMap { try? JSONDecoder().decode(RefineAction.self, from: $0) } ?? .correct
-        }
-        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: actionKey) }
+    private static func name(of app: String) -> String {
+        NSRunningApplication.runningApplications(withBundleIdentifier: app).first?.localizedName
+            ?? app
     }
 
-    private struct Checking: WritingAsking {
+    private var asking: Asking {
+        let settings = SettingsStore.appGroup()?.load() ?? .defaults
+        return Asking(
+            runner: runner, tool: settings.aiTool.flatMap(AITool.init(rawValue:)),
+            language: Bundle.main.preferredLocalizations.first == "vi" ? .vietnamese : .english)
+    }
+
+    private struct Asking: WritingAsking {
         let runner: AIRunner
         let tool: AITool?
         let language: RefineLanguage
@@ -191,19 +137,8 @@ final class RefineController {
             try await runner.next(input, with: tool)
         }
         func prepare(_ count: Int) async {
-            await runner.prepare(tool, count: count, standby: .seconds(checkStandby * 2))
-        }
-    }
-
-    private struct Asking: RefineAsking {
-        let runner: AIRunner
-        let tool: AITool?
-        let language: RefineLanguage
-
-        func ask(
-            _ action: RefineAction, _ input: RefineInput
-        ) async throws(RefineError) -> RefineAnswer {
-            try await runner.run(action, input, with: tool, notesIn: language)
+            // Outlasts the helper, so that `leave` ends the tool and waits for its folder to go.
+            await runner.prepare(tool, count: count, standby: .seconds(standby * 2))
         }
     }
 }

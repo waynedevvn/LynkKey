@@ -1,3 +1,4 @@
+import DauShared
 import SwiftUI
 
 /// What Dấu shows by the caret when the user pauses (D46): the number of mistakes, and the words
@@ -12,13 +13,11 @@ struct WritingHintView: View {
             if let suggestion {
                 HStack(spacing: 7) {
                     Text(verbatim: suggestion)
-                        .foregroundStyle(.secondary)
                         .lineLimit(1)
-                    Text(verbatim: "Tab")
-                        .font(.system(size: 10, weight: .medium))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(.quaternary))
+                    Image(systemName: "arrow.right.to.line")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(Text(verbatim: "Tab"))
                 }
                 .font(.system(size: 13))
                 .modifier(Chip())
@@ -26,7 +25,7 @@ struct WritingHintView: View {
             if count > 0 {
                 Button(action: open) {
                     HStack(spacing: 6) {
-                        Circle().fill(.red).frame(width: 7, height: 7)
+                        Image(systemName: "text.magnifyingglass").foregroundStyle(.red)
                         Text(
                             "\(count) mistakes",
                             comment: "By the caret while writing: how many mistakes were found.")
@@ -40,17 +39,15 @@ struct WritingHintView: View {
         }
         .fixedSize()
         // Room for the shadow.
-        .padding(5)
+        .padding(7)
     }
 
     private struct Chip: ViewModifier {
         func body(content: Content) -> some View {
             content
-                .padding(.horizontal, 10)
-                .frame(height: 25)
-                .background(Capsule().fill(Color(nsColor: .windowBackgroundColor)))
-                .overlay(Capsule().strokeBorder(.separator, lineWidth: 0.5))
-                .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
+                .padding(.horizontal, 11)
+                .frame(height: 26)
+                .glassBackground(Capsule(), interactive: true)
         }
     }
 }
