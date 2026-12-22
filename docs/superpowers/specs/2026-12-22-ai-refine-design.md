@@ -4,9 +4,22 @@ Trang này là thiết kế của tính năng AI trong fork của Dấu, dành c
 
 ## Mục đích
 
-Dấu giúp viết đúng và hay hơn ngay trong ô đang soạn, như Grammarly, cho cả tiếng Việt lẫn tiếng Anh. Phần AI dùng Claude hoặc Codex đã cài và đăng nhập trên máy, không cần khoá API hay dịch vụ khác.
+Dấu giúp viết đúng và hay hơn ngay trong ô đang soạn, như Grammarly, cho cả tiếng Việt lẫn tiếng Anh. Phần AI dùng công cụ người dùng đã cài và đăng nhập trên máy (Claude, Antigravity, Codex, DeepSeek), không cần khoá API hay dịch vụ khác.
 
 **Không làm:** gạch chân dưới chữ ở mọi app và xin quyền Trợ năng (N4), tự gửi chữ khi người dùng chưa bật, gọi Google Translate hay API riêng, lưu lịch sử.
+
+## Công cụ AI
+
+| Công cụ | Lệnh | Một câu sửa lỗi | Chữ người dùng có bị lưu trên máy không | Đã thử thật |
+|---|---|---|---|---|
+| Claude | `claude` | 5–8 giây | Không | có |
+| Antigravity | `agy` | khoảng 11 giây | Có, trong thư mục riêng của nó. Dấu xoá đúng hội thoại đó ngay sau khi có câu trả lời, kể cả khi bị ngắt | có |
+| Codex | `codex` | 16–30 giây | Không | có |
+| DeepSeek | `dsh` | chưa đo | Tài liệu cho biết `dsh` giữ phiên trên máy; chưa đo lưu gì và ở đâu | **chưa**, viết theo tài liệu |
+
+- Thứ tự trong bảng là thứ tự Dấu chọn sẵn. Dấu tìm trong các thư mục cài đặt thường gặp rồi hỏi shell của người dùng.
+- Lệnh xoá của Antigravity 1.6.2 (`conversations clean`) để lại nguyên văn trong `brain/<mã>`, nên Dấu xoá cả thư mục đó, chỉ theo đúng mã mà lần gọi trả về. Sau khi xoá, không file nào vừa đổi trong 37 file còn chứa chữ thử (đo ngày 22/12/2026). Dấu bị dừng đột ngột giữa chừng thì bản lưu còn lại.
+- DeepSeek chỉ hiện trong danh sách sau khi được thử thật và biết nó lưu gì.
 
 ## Ba chặng
 
@@ -14,9 +27,9 @@ Mỗi chặng dùng được riêng và có kế hoạch riêng. Kế hoạch c�
 
 | Chặng | Người dùng thấy | Chạy bằng | Mặc định |
 |---|---|---|---|
-| 1. Bấm phím | ⌃⇧R trong ô đang soạn: sửa lỗi, viết lại, dịch | Claude hoặc Codex | một công tắc, tắt |
-| 2. Tự kiểm lỗi | Ngừng gõ thì hiện nút nhỏ "3 gợi ý"; bấm để xem từng lỗi, loại lỗi, lý do và thay | Chính tả: bộ kiểm của macOS, trên máy, hiện ngay. Ngữ pháp và từ dùng sai ngữ cảnh: Claude hoặc Codex, theo câu vừa viết xong | Chính tả và ngữ pháp là hai công tắc, đều tắt; phần ngữ pháp bật theo từng app |
-| 3. Gợi ý từ tiếp theo | Ngừng gõ sau dấu cách thì hiện 1–5 từ tiếp theo; **Tab** để nhận, gõ tiếp để bỏ qua | Claude giữ chạy sẵn; máy chỉ có Codex thì không có chặng này | một công tắc, tắt, bật theo từng app |
+| 1. Bấm phím | ⌃⇧R trong ô đang soạn: sửa lỗi, viết lại, dịch | công cụ AI đã chọn | một công tắc, tắt |
+| 2. Tự kiểm lỗi | Ngừng gõ thì hiện nút nhỏ "3 gợi ý"; bấm để xem từng lỗi, loại lỗi, lý do và thay | Chính tả: bộ kiểm của macOS, trên máy, hiện ngay. Ngữ pháp và từ dùng sai ngữ cảnh: công cụ AI đã chọn, theo câu vừa viết xong | Chính tả và ngữ pháp là hai công tắc, đều tắt; phần ngữ pháp bật theo từng app |
+| 3. Gợi ý từ tiếp theo | Ngừng gõ sau dấu cách thì hiện 1–5 từ tiếp theo; **Tab** để nhận, gõ tiếp để bỏ qua | Claude giữ chạy sẵn; công cụ khác cần đo có đủ nhanh không rồi mới mở | một công tắc, tắt, bật theo từng app |
 
 Luật chung của chặng 2 và 3:
 
@@ -48,15 +61,16 @@ Tôi đã gửi báo cáo hôm qua nhưng [mà] chưa thấy anh phản hồi[ ,
 
 - **Dịch** chọn chiều theo đoạn chữ: tiếng Việt sang tiếng Anh, còn lại sang tiếng Việt. Menu của nút đổi được chiều. Bản dịch chọn nghĩa, xưng hô và giọng theo tên app và chữ xung quanh; bảng ghi một câu ngắn về lựa chọn đó.
 - Bảng mở ở việc dùng lần trước, lần đầu là "Sửa lỗi".
-- Tính năng **tắt mặc định**. Công tắc nằm ở Cài đặt › Gõ thông minh, kèm câu: "Khi bạn dùng, Dấu gửi đoạn đang soạn và chữ xung quanh tới Claude hoặc Codex."
+- Tính năng **tắt mặc định**. Công tắc nằm ở Cài đặt › Gõ thông minh, kèm câu: "Khi bạn dùng, Dấu gửi đoạn đang soạn và chữ xung quanh tới Claude." (tên theo công cụ đang chọn).
+- Dưới công tắc là hàng **"Dùng AI của"**: danh sách các công cụ Dấu tìm thấy trên máy, người dùng chọn một. Lần đầu Dấu chọn sẵn công cụ đầu tiên theo bảng ở mục "Công cụ AI". Công cụ đã chọn mà bị gỡ thì Dấu báo và để người dùng chọn lại, không tự chuyển sang công ty khác.
 
 | Tình huống | Bảng hiện |
 |---|---|
 | Ô trống hoặc app không cho đọc chữ | phím đi tiếp tới app; mục menu hiện "Không đọc được chữ ở đây" |
 | App chỉ cho đọc một phần đoạn văn | bảng hiện đúng phần đọc được, và chỉ thay phần đó |
 | Quá 4.000 ký tự | "Đoạn này quá dài" |
-| Không có Claude lẫn Codex | "Chưa thấy Claude hoặc Codex" |
-| Chưa đăng nhập | "Hãy đăng nhập Claude" (hoặc Codex) |
+| Không có công cụ nào, hoặc công cụ đã chọn bị gỡ | "Chưa thấy công cụ AI nào", hoặc "Chưa thấy Codex" kèm nút "Chọn công cụ khác" |
+| Chưa đăng nhập | "Hãy đăng nhập Claude" (theo tên công cụ) |
 | Quá 60 giây, lỗi khác | "Chưa làm được" và nút "Thử lại" |
 | Chữ gốc đã đổi trong lúc chờ | không thay; "Chữ đã thay đổi" và nút "Sao chép" |
 
@@ -71,14 +85,14 @@ Tôi đã gửi báo cáo hôm qua nhưng [mà] chưa thấy anh phản hồi[ ,
 ## Thành phần
 
 - **Bộ gõ:** đọc vùng chọn hoặc đoạn văn chứa con trỏ, tối đa 600 đơn vị UTF-16 trước và sau nó, nhận Return và Esc khi bảng mở, thay chữ. Trước khi thay, bộ gõ đọc lại: chữ ở vùng sẽ thay phải y như lúc gửi, và con trỏ hay vùng chọn không được đổi.
-- **`DauRefine.app`** (trong Dấu.app, không có biểu tượng Dock): hiện bảng, chạy `claude` hoặc `codex`, thoát khi bảng đóng. Bảng không chiếm focus.
+- **`DauRefine.app`** (trong Dấu.app, không có biểu tượng Dock): hiện bảng, chạy công cụ AI đã chọn, thoát khi bảng đóng và bản lưu của Antigravity đã xoá. Bảng không chiếm focus.
 - **Hai bên nói chuyện** qua cổng thông điệp có tên bắt đầu bằng App Group. Nội dung chỉ đi trong bộ nhớ. Mỗi yêu cầu có mã ngẫu nhiên; bộ gõ chỉ nhận một lần thay, đúng mã đang chờ.
 - **Danh sách chỗ sửa** do Dấu tự so hai đoạn chữ, không tin danh sách AI trả; AI chỉ cho lý do.
 
 ## Riêng tư và an toàn
 
-- Nội dung không vào log, `UserDefaults` hay file. Claude chạy không lưu phiên, Codex chạy `--ephemeral`.
-- AI chạy không có công cụ, không đọc cấu hình dự án, trong một thư mục tạm rỗng. Chữ gửi đi là dữ liệu, không phải lệnh.
+- Nội dung không vào log, `UserDefaults` hay file. Claude chạy không lưu phiên, Codex chạy `--ephemeral`, bản lưu của Antigravity bị xoá ngay sau mỗi lần gọi (mục "Công cụ AI").
+- AI chạy không có công cụ (Antigravity: bị cấm dùng mọi công cụ), không đọc cấu hình dự án, trong một thư mục tạm rỗng. Chữ gửi đi là dữ liệu, không phải lệnh.
 - Không làm gì khi một ô mật khẩu đang được chọn.
 - Giới hạn đã chấp nhận: tiến trình khác của cùng người dùng có thể mạo danh cổng, cùng mức với giới hạn của D37.
 - Chính tả kiểm trên máy, không gửi gì. Chặng 2 (ngữ pháp) và chặng 3 tự gửi chữ khi người dùng đã bật cho app đó; câu ở công tắc nói rõ điều này.
@@ -93,7 +107,7 @@ Tôi đã gửi báo cáo hôm qua nhưng [mà] chưa thấy anh phản hồi[ ,
 
 ## Số đo làm căn cứ
 
-Đo ngày 22/12/2026, macOS 26.5, một lượt mỗi ca, môi trường rỗng như khi app gọi: Claude 2.1.355 (`haiku`) sửa một câu mất 2,4–7,6 giây, dịch bốn câu ngắn 2,6–4,4 giây; Codex 0.177.3 sửa một câu mất 16–27 giây và khoảng 20.000 token. Vì vậy Dấu dùng Claude trước, không có thì dùng Codex.
+Đo ngày 22/12/2026, macOS 26.5, một lượt mỗi ca, môi trường rỗng như khi app gọi: Claude 2.1.355 (`haiku`) sửa một câu mất 2,4–7,6 giây, dịch bốn câu ngắn 2,6–4,4 giây; Codex 0.177.3 sửa một câu mất 16–27 giây và khoảng 20.000 token. 
 
 Cho chặng 2 và 3, cùng ngày, chip M4 Pro, một lượt:
 

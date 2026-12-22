@@ -66,6 +66,9 @@ jobs:
       - name: Shared package tests
         run: swift test --package-path Packages/DauShared
 
+      - name: Refine tests
+        run: swift test --package-path Packages/DauRefine
+
       - name: Input method tests
         run: swift test --package-path Packages/DauInputMethodCore
 
