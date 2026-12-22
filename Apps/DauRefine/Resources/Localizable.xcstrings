@@ -1,0 +1,431 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add “%@”" : {
+      "comment" : "Refine panel: one change. %@ = the words added.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm “%@”"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Refine panel button: closes the panel without replacing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua"
+          }
+        }
+      }
+    },
+    "Clearer" : {
+      "comment" : "Refine action: rewrite so it is clear.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearer"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rõ hơn"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "comment" : "Refine panel button: closes the panel when there is nothing to replace.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "comment" : "Refine panel button: copies the new text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép"
+          }
+        }
+      }
+    },
+    "Correct" : {
+      "comment" : "Refine action: spelling and grammar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa lỗi"
+          }
+        }
+      }
+    },
+    "Dấu can’t read the text here" : {
+      "comment" : "Refine panel: the field is empty or the app does not show its text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu can’t read the text here"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được chữ ở đây"
+          }
+        }
+      }
+    },
+    "Fix spacing" : {
+      "comment" : "Refine panel: one change that only touches spaces.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix spacing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa dấu cách"
+          }
+        }
+      }
+    },
+    "Formal" : {
+      "comment" : "Refine action: a formal tone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trang trọng"
+          }
+        }
+      }
+    },
+    "Friendly" : {
+      "comment" : "Refine action: a friendly tone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friendly"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thân thiện"
+          }
+        }
+      }
+    },
+    "No AI tool found" : {
+      "comment" : "Refine panel: Claude, Codex and the others are not installed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI tool found"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thấy công cụ AI nào"
+          }
+        }
+      }
+    },
+    "No mistakes found" : {
+      "comment" : "Refine panel: the answer changes nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mistakes found"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thấy lỗi"
+          }
+        }
+      }
+    },
+    "Remove “%@”" : {
+      "comment" : "Refine panel: one change. %@ = the words dropped.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ “%@”"
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "comment" : "Refine panel button: puts the new text in place of the old.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay"
+          }
+        }
+      }
+    },
+    "Shorter" : {
+      "comment" : "Refine action: make it shorter.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorter"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rút gọn"
+          }
+        }
+      }
+    },
+    "Sign in to %@ first" : {
+      "comment" : "Refine panel. %@ = the AI tool, e.g. Claude.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to %@ first"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy đăng nhập %@"
+          }
+        }
+      }
+    },
+    "That didn’t work" : {
+      "comment" : "Refine panel: the AI tool failed or took too long.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa làm được"
+          }
+        }
+      }
+    },
+    "The text has changed" : {
+      "comment" : "Refine panel: the text in the app changed while the panel was open, so nothing was replaced.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text has changed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ đã thay đổi"
+          }
+        }
+      }
+    },
+    "This text is too long" : {
+      "comment" : "Refine panel: more than 4,000 characters.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text is too long"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn này quá dài"
+          }
+        }
+      }
+    },
+    "To English" : {
+      "comment" : "Refine panel: direction of the translation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To English"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sang tiếng Anh"
+          }
+        }
+      }
+    },
+    "To Vietnamese" : {
+      "comment" : "Refine panel: direction of the translation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Vietnamese"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sang tiếng Việt"
+          }
+        }
+      }
+    },
+    "Translate" : {
+      "comment" : "Refine action: translate.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "comment" : "Refine panel button: asks again after a failure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "Working…" : {
+      "comment" : "Refine panel, while the AI works.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xử lý…"
+          }
+        }
+      }
+    },
+    "“%@” → “%@”" : {
+      "comment" : "Refine panel: one change. First %@ = the words before, second %@ = the words after.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” → “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” → “%@”"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -142,7 +142,7 @@ if [[ -n $archive ]]; then
   done
 fi
 if (( signed )); then
-  signed_code=("$app" "$im" "$app/Contents/Frameworks/Sparkle.framework")
+  signed_code=("$app" "$im" "$app/Contents/Library/Helpers/DauRefine.app" "$app/Contents/Frameworks/Sparkle.framework")
   signed_code+=("$app"/Contents/Frameworks/Sparkle.framework/Versions/B/**/*.(app|xpc)(N^@) "$app"/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate(N))
   for code in $signed_code; do check_signature "$code"; done
   auth=$(codesign -dvv "$app" 2>&1)

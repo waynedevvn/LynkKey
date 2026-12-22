@@ -40,6 +40,10 @@ public struct DauSettings: Sendable, Codable, Equatable {
     /// `EngineOptions`.
     public var addMarksToTypedWords: Bool
     public var advanced: Advanced
+    /// The refine panel opens with its shortcut (D46).
+    public var aiRefine: Bool
+    /// The AI tool the user chose (`AITool.rawValue`); nil takes the first one installed.
+    public var aiTool: String?
     /// Per-app rules (D5, D13), at most one per bundle ID, in display order.
     public private(set) var appRules: [AppRule]
 
@@ -50,6 +54,8 @@ public struct DauSettings: Sendable, Codable, Equatable {
         autoRestore: Bool = true,
         addMarksToTypedWords: Bool = true,
         advanced: Advanced = .off,
+        aiRefine: Bool = false,
+        aiTool: String? = nil,
         appRules: [AppRule] = []
     ) {
         self.typingMethod = typingMethod
@@ -58,6 +64,8 @@ public struct DauSettings: Sendable, Codable, Equatable {
         self.autoRestore = autoRestore
         self.addMarksToTypedWords = addMarksToTypedWords
         self.advanced = advanced
+        self.aiRefine = aiRefine
+        self.aiTool = aiTool
         self.appRules = Self.merged(appRules)
     }
 
@@ -130,7 +138,7 @@ public struct DauSettings: Sendable, Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
-        case advanced, appRules
+        case advanced, aiRefine, aiTool, appRules
     }
 
     public init(from decoder: any Decoder) throws {
@@ -148,6 +156,8 @@ public struct DauSettings: Sendable, Codable, Equatable {
             autoRestore: value(.autoRestore, d.autoRestore),
             addMarksToTypedWords: value(.addMarksToTypedWords, d.addMarksToTypedWords),
             advanced: value(.advanced, d.advanced),
+            aiRefine: value(.aiRefine, d.aiRefine),
+            aiTool: value(.aiTool, d.aiTool),
             appRules: rules
         )
     }
@@ -178,6 +188,8 @@ public struct DauSettings: Sendable, Codable, Equatable {
         try c.encode(autoRestore, forKey: .autoRestore)
         try c.encode(addMarksToTypedWords, forKey: .addMarksToTypedWords)
         try c.encode(advanced, forKey: .advanced)
+        try c.encode(aiRefine, forKey: .aiRefine)
+        try c.encodeIfPresent(aiTool, forKey: .aiTool)
         try c.encode(appRules, forKey: .appRules)
     }
 }

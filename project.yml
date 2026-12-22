@@ -34,6 +34,8 @@ packages:
     path: Packages/DauShared
   DauInputMethodCore:
     path: Packages/DauInputMethodCore
+  DauRefine:
+    path: Packages/DauRefine
   # Exact pin: Package.resolved is git-ignored, so project.yml is the only record of the
   # version (2.11.0); bump it on purpose, never by a floating range. Only the host app
   # links it (D7); the input method never does (N2: no network code in the input method).
@@ -180,6 +182,13 @@ targets:
         copy:
           destination: wrapper
           subpath: Contents/Library/Input Methods
+      # The refine helper: started by the input method, never by the user.
+      - target: DauRefineHelper
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/Helpers
 
   DauInputMethod:
     type: application
@@ -225,6 +234,26 @@ targets:
       - package: DauShared
       - package: DauInputMethodCore
       - sdk: InputMethodKit.framework
+
+  DauRefineHelper:
+    type: application
+    platform: macOS
+    sources:
+      - path: Apps/DauRefine/Sources
+      - path: Apps/DauRefine/Resources
+    settings:
+      base:
+        PRODUCT_NAME: DauRefine
+        PRODUCT_MODULE_NAME: DauRefineApp
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).refine
+        INFOPLIST_FILE: Apps/DauRefine/Info.plist
+        # No App Sandbox: it runs the AI tool the user installed. See the entitlements file.
+        CODE_SIGN_ENTITLEMENTS: Apps/DauRefine/DauRefine.entitlements
+        # Ships only inside Dau.app, as the input method does.
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: DauRefine
+      - package: DauShared
 
 schemes:
   Dau:

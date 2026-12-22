@@ -69,6 +69,9 @@ jobs:
       - name: Refine tests
         run: swift test --package-path Packages/DauRefine
 
+      - name: Refine helper tests
+        run: swift test --package-path Apps/DauRefine/Tests
+
       - name: Input method tests
         run: swift test --package-path Packages/DauInputMethodCore
 

@@ -89,8 +89,27 @@ struct DauSettingsCodingTests {
         let json = String(decoding: try encoder.encode(DauSettings.defaults), as: UTF8.self)
         #expect(
             json == """
-                {"addMarksToTypedWords":true,"advanced":"off","appRules":[],"autoRestore":true,\
-                "freeMarking":true,"tonePlacement":"modern","typingMethod":"telex"}
+                {"addMarksToTypedWords":true,"advanced":"off","aiRefine":false,"appRules":[],\
+                "autoRestore":true,"freeMarking":true,"tonePlacement":"modern","typingMethod":"telex"}
                 """)
+    }
+}
+
+@Suite("Refine settings (D46)")
+struct RefineSettingsTests {
+    @Test("off without a saved value; the chosen tool survives, a wrong type is dropped")
+    func coding() throws {
+        func decode(_ json: String) throws -> DauSettings {
+            try JSONDecoder().decode(DauSettings.self, from: Data(json.utf8))
+        }
+        #expect(try decode("{}").aiRefine == false)
+        #expect(try decode("{}").aiTool == nil)
+        #expect(
+            try decode(#"{"aiRefine":"yes","aiTool":3,"typingMethod":"vni"}"#).typingMethod == .vni)
+        var settings = DauSettings.defaults
+        settings.aiRefine = true
+        settings.aiTool = "antigravity"
+        let saved = try JSONEncoder().encode(settings)
+        #expect(try JSONDecoder().decode(DauSettings.self, from: saved) == settings)
     }
 }
