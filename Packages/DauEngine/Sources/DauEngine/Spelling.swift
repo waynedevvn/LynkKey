@@ -99,6 +99,17 @@ enum Spelling {
 
     // MARK: Checks
 
+    /// D31 "Chữ viết tắt": the letters after which a later d still makes "đ" ("dcd" → "đc"). Not v
+    /// or t: "DVD" and "DTD" are words. Two d in a row need no such list
+    /// (`VietEngine.keepsTypedStroke`).
+    static let beforeLateD: [UInt8] = Array("ckh".utf8)
+
+    /// `w` is "đ" and one of those letters or, while typing, may become it with a later d.
+    static func isAbbreviation(_ w: Word, _ mode: SpellMode) -> Bool {
+        w.base[0] == Ch.d && w.mod[1] == Mod.none && w.tone == Tone.none
+            && beforeLateD.contains(w.base[1]) && (w.mod[0] == Mod.stroke || mode != .full)
+    }
+
     /// Whether `w` is acceptable in `mode`. `allowZFWJ` adds z, f, w, j as initials.
     static func check(_ w: Word, _ mode: SpellMode, allowZFWJ: Bool) -> Bool {
         let n = w.count
@@ -108,6 +119,7 @@ enum Spelling {
             let c = w.code(0)
             if c == Code.aBreve || c == Code.aHat || c == Code.dStroke { return true }
         }
+        if n == 2 && isAbbreviation(w, mode) { return true }
         var v = -1
         var i = 0
         while i < n {

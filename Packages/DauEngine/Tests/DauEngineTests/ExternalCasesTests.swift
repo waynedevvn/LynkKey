@@ -329,7 +329,16 @@ struct ExternalCasesTests {
                     }
                     if options.autoRestore {
                         let valid = validSyllable(word, allowZFWJ: allowZFWJ)
-                        if !valid && Array(word) != raw {
+                        // D4 "Chữ viết tắt bắt đầu bằng dd": it stays as shown.
+                        let strokes: [[Unicode.Scalar]] = [["d", "d"], ["d", "9"]]
+                        let keepsStroke =
+                            !pre.word.hasVowel
+                            && strokes.contains(
+                                raw.prefix(2).map {
+                                    $0.properties.lowercaseMapping.unicodeScalars.first!
+                                })
+                            && Array(word) == shown
+                        if !valid && !keepsStroke && Array(word) != raw {
                             f.fail(
                                 "boundary-restore",
                                 "word \(String(String.UnicodeScalarView(word))) neither valid (D31) nor the keys since the restore point \(String(String.UnicodeScalarView(raw))) (D4)"

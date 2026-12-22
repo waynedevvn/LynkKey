@@ -534,10 +534,14 @@ public struct VietEngine: Sendable {
     }
 
     /// Telex d / VNI 9 → đ on the initial d: right after it, or anywhere after a vowel
-    /// with free marking (D28: "did" → "đi"). Again undoes it.
+    /// with free marking (D28: "did" → "đi"), or after the consonant of an abbreviation (D31:
+    /// "dcd" → "đc"). Again undoes it.
     func dKey(_ w: inout Word) -> Outcome {
         guard w.count >= 1, w.base[0] == Ch.d else { return .none }
-        let eligible = w.count == 1 || (options.freeMarking && w.hasVowel)
+        let eligible =
+            w.count == 1
+            || (options.freeMarking
+                && (w.hasVowel || (w.count == 2 && Spelling.beforeLateD.contains(w.base[1]))))
         guard eligible else { return .none }
         if w.mod[0] == Mod.stroke {
             w.mod[0] = Mod.none
@@ -571,6 +575,19 @@ public struct VietEngine: Sendable {
         return action
     }
 
+    /// D4 "Chữ viết tắt bắt đầu bằng dd": the first two keys made the "đ" of a word without a
+    /// vowel ("đc", "đhqg"). No English word is written so, and the typist asked for "đ": it is
+    /// kept. Not with a vowel: "address" retyped from its first d would become "ađress".
+    private var keepsTypedStroke: Bool {
+        guard word.count > 0, !word.hasVowel, word.base[0] == Ch.d, word.mod[0] == Mod.stroke,
+            raw.length >= 2,
+            let first = Letters.decompose(raw.value(at: 0)),
+            let second = Letters.decompose(raw.value(at: 1))
+        else { return false }
+        return first.base == Ch.d && first.mod == Mod.none
+            && (second.base == Ch.d && second.mod == Mod.none || second.base == UInt8(ascii: "9"))
+    }
+
     /// The text the word leaves when it ends now: as shown, expanded (D21) or restored (D4).
     var wordEndText: TextBuffer {
         var output = screen
@@ -589,7 +606,8 @@ public struct VietEngine: Sendable {
                 }
             }
         }
-        if !expandedWord && !Spelling.check(word, .full, allowZFWJ: allowZFWJ)
+        if !expandedWord && !keepsTypedStroke
+            && !Spelling.check(word, .full, allowZFWJ: allowZFWJ)
             && options.autoRestore
         {
             output = restoreText

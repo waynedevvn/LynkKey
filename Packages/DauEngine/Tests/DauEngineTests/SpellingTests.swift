@@ -45,7 +45,7 @@ struct SpellingTests {
         Case("traw", "tră"), Case("traw ", "traw "), Case("trawngf ", "trằng "),
         Case("caan ", "cân "), Case("traa ", "traa "), Case("hoaw ", "hoaw "),
         Case("uaa ", "uaa "), Case("ddaa ", "ddaa "), Case("ddaw.", "ddaw."),
-        Case("aab ", "aab "), Case("aaz ", "aaz "), Case("dds ", "dds "),
+        Case("aab ", "aab "), Case("aaz ", "aaz "), Case("dds ", "đs "),
     ])
     func breveAndCircumflexNeedFinal(_ c: Case) { expectTyped(c.keys, c.expected) }
 

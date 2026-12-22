@@ -147,6 +147,7 @@ Dấu không làm macro (macOS đã có Thay thế văn bản), viết hoa đầ
 
 ### D4. Từ nước ngoài
 
+- **Chữ viết tắt bắt đầu bằng dd:** hai phím đầu của từ là "dd" (VNI: `d9`) và từ không có nguyên âm thì từ đó không khôi phục: `ddc` → "đc", `ddkm` → "đkm", `DDHQG` → "ĐHQG". Không có từ tiếng Anh nào viết như vậy, nên không cần danh sách chữ viết tắt. Từ có nguyên âm vẫn theo luật chung, vì gõ lại phần đuôi của "address" sẽ ra "ađress". Vài từ tin học ("ddr", "ddl") muốn giữ chữ gốc thì gõ đúp (`dddr` → "ddr").
 Dấu dùng một quy tắc duy nhất cho từ nước ngoài.
 
 - Khi kết thúc từ, từ không phải âm tiết tiếng Việt hợp lệ (D31 (Âm tiết tiếng Việt hợp lệ)) được khôi phục đúng như phím đã gõ ("windows").
@@ -526,6 +527,7 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 - Vần kết thúc bằng p, t, c, ch chỉ mang sắc hoặc nặng, nên không có dấu thanh là không hợp lệ ("bak" với gõ tắt phụ âm vẫn giữ "bak").
 - ă, â không đứng cuối âm tiết ("traw" khôi phục thành "traw").
 - **Chữ cái đứng một mình:** từ chỉ gồm đúng một chữ ă hoặc â (có hoặc không có dấu thanh) hoặc một chữ đ được giữ khi kết thúc từ, hoa hay thường như nhau (`DD/c` → "Đ/c"). Muốn giữ chữ gốc thì gõ đúp phím (D26: `aaa` → "aa"). Từ dài hơn một chữ không đổi. Với D20, chữ "a" hoặc "d" có sẵn sát con trỏ rồi gõ `a`, `w` hoặc `d` cũng là từ một chữ, nên ra "â", "ă", "đ".
+- **Chữ viết tắt có d gõ sau:** phím d gõ sau "dc", "dk", "dh" cũng cho "đc", "đk", "đh" (`dcd` → "đc"), theo D28. d gõ sau v, t thì không nhận vì "DVD", "DTD" là từ. Hai chữ d gõ liền theo D4, ý "Chữ viết tắt bắt đầu bằng dd".
 - Phím dấu gõ ngay sau "qu" được nhận như sau "gi" ("qusa" → "quá"). "qui" vẫn không hợp lệ, vì chính tả chuẩn chỉ có "quy".
 - b, m, p, v đi với âm đệm o, u là hợp lệ (buýt, voan), nên "more" → "moẻ" theo D4.
 - **Nới cho địa danh:** k được đứng trước mọi nguyên âm (Kon Tum), "kr" được làm phụ âm đầu (Krông Pắc) và k được làm âm cuối **chỉ sau ă**, với cùng ràng buộc dấu như c (Đắk Lắk). Dấu không dùng danh sách ngoại lệ, cùng tinh thần với D4.
