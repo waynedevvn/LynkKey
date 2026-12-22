@@ -674,7 +674,7 @@ final class DauInputController: IMKInputController {
 
     /// Where `range` is on the screen, one rectangle per line it stands on.
     @MainActor
-    private func lines(of range: NSRange, in client: IMKTextInput) -> [CGRect] {
+    private func lines(of range: NSRange, in client: IMKTextInput, most: Int = 3) -> [CGRect] {
         if tellsPlaces != false, let caret = caretRect(in: client) {
             let here = NSRange(location: client.selectedRange().location, length: 0)
             let told = client.firstRect(forCharacterRange: here, actualRange: nil)
@@ -682,19 +682,73 @@ final class DauInputController: IMKInputController {
             // not answer it: the caret, which both tell right, shows by how much.
             tellsPlaces = told.height > 0 && abs(told.minX - caret.minX) < 3
             if tellsPlaces == true {
-                return lines(of: range, in: client, lower: told.minY - caret.minY)
+                return lines(of: range, in: client, lower: told.minY - caret.minY, most: most)
             }
         }
         return trail.rect(of: range).map { [$0] } ?? []
     }
 
+    /// The words of a text as the app draws them; empty when it does not tell where each is and in
+    /// what font, as Chromium does not.
+    @MainActor
+    func textWords(_ range: NSRange) -> [TextShimmer.Word] {
+        guard let client = client() as? IMKTextInput,
+            !lines(of: range, in: client, most: 1).isEmpty, tellsPlaces == true,
+            let text = client.attributedSubstring(from: range), text.length == range.length
+        else { return [] }
+        var words: [TextShimmer.Word] = []
+        let string = text.string as NSString
+        string.enumerateSubstrings(
+            in: NSRange(location: 0, length: string.length), options: .byComposedCharacterSequences
+        ) { character, place, _, _ in
+            guard let character, character.contains(where: { !$0.isWhitespace }) else { return }
+            if let last = words.last, last.range.location + last.range.length == place.location {
+                words[words.count - 1].range.length += place.length
+            } else {
+                words.append(TextShimmer.Word(range: place))
+            }
+        }
+        guard words.count <= TextShimmer.most else { return [] }
+        #if DEBUG
+            let start = PerfLog.now()
+            let count = words.count
+            defer {
+                let ms = Double(PerfLog.now() - start) / 1_000_000
+                settingsLogger.notice(
+                    "event=text-words count=\(count, privacy: .public) ms=\(ms, privacy: .public)")
+            }
+        #endif
+        for index in words.indices {
+            let place = words[index].range
+            let there = NSRange(location: range.location + place.location, length: place.length)
+            // A word broken over two lines has two rectangles, and is not drawn.
+            let rects = lines(of: there, in: client, most: 2)
+            guard rects.count == 1,
+                let font = text.attribute(.font, at: place.location, effectiveRange: nil) as? NSFont
+            else { continue }
+            words[index].line = NSAttributedString(
+                string: string.substring(with: place), attributes: [.font: font])
+            words[index].font = font
+            words[index].rect = rects[0]
+        }
+        return words.filter { $0.line != nil && $0.fits }
+    }
+
+    /// Where a whole text is, for the light that runs over it; empty when the app does not tell.
+    @MainActor
+    func textLines(_ range: NSRange) -> [CGRect] {
+        guard let client = client() as? IMKTextInput else { return [] }
+        let told = lines(of: range, in: client, most: 40)
+        return told.isEmpty ? trail.lines(of: range) : told
+    }
+
     @MainActor
     private func lines(
-        of range: NSRange, in client: IMKTextInput, lower shift: CGFloat
+        of range: NSRange, in client: IMKTextInput, lower shift: CGFloat, most: Int
     ) -> [CGRect] {
         var rects: [CGRect] = []
         var rest = range
-        while rest.length > 0, rects.count < 3 {
+        while rest.length > 0, rects.count < most {
             var actual = NSRange(location: NSNotFound, length: 0)
             let rect = client.firstRect(forCharacterRange: rest, actualRange: &actual)
             guard rect.width > 0, rect.height > 0, rect.height < 1_000 else { break }

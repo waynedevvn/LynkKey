@@ -32,6 +32,16 @@ struct CaretTrailTests {
         #expect(trail.rect(of: NSRange(location: 4, length: 8)) == nil)
     }
 
+    @Test("the lines a text stands on")
+    func lines() {
+        #expect(
+            trail().lines(of: NSRange(location: 0, length: 12)) == [
+                CGRect(x: 10, y: 100, width: 61, height: 20),
+                CGRect(x: 10, y: 80, width: 31, height: 20),
+            ])
+        #expect(trail().lines(of: NSRange(location: 20, length: 5)).isEmpty)
+    }
+
     @Test("a field that grows upwards takes the lines before with it")
     func grows() {
         let trail = trail(secondLine: 100)

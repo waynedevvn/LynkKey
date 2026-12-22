@@ -10,6 +10,10 @@ enum RefineFlow {
         case document(RefineSelection)
         /// The line typed in a terminal, whose text no input method can read (D43).
         case line(String)
+
+        var range: NSRange? {
+            if case .document(let selection) = self { selection.range } else { nil }
+        }
     }
 
     private struct Job {
@@ -59,6 +63,7 @@ enum RefineFlow {
         job = nil
         popover.close()
         bar?.hide()
+        TextShimmer.stop()
         if old.stage == .working { RefineLink.send(.cancel(id: old.id)) }
         if old.applied != nil { WordMarks.clear() }
     }
@@ -96,11 +101,16 @@ enum RefineFlow {
         var request = new.request
         request.id = new.id
         show(.working)
+        if let range = new.applied?.range ?? new.target.range {
+            TextShimmer.wait(
+                controller.textWords(range), lines: controller.textLines(range))
+        }
         RefineLink.open(.refine(request, action), for: controller)
     }
 
     static func answer(_ id: UUID, _ text: String, _ changes: [Mistake]) {
         guard var new = job, new.id == id, let controller else { return }
+        TextShimmer.stop()
         var done = false
         controller.edit { client in
             switch new.target {
@@ -118,30 +128,44 @@ enum RefineFlow {
             }
         }
         guard done else {
+            TextShimmer.stop()
             show(.notice("The text has changed"))
             return
         }
         new.changes = changes
         job = new
+        if let range = new.applied?.range {
+            TextShimmer.reveal(
+                controller.textWords(range), lines: controller.textLines(range),
+                changes: changes.map { NSRange(location: $0.location, length: $0.length) })
+        } else {
+            TextShimmer.stop()
+        }
         mark()
         show(.shown(changes: changes.count, original: false))
+        if new.action == .correct, changes.isEmpty { closeSoon(new.id) }
+    }
+
+    /// Nothing was wrong: the news needs no answer.
+    private static func closeSoon(_ id: UUID) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            MainActor.assumeIsolated { if job?.id == id { close() } }
+        }
     }
 
     static func failed(_ id: UUID, _ problem: RefineProblem) {
         guard job?.id == id else { return }
+        TextShimmer.stop()
         show(.failed(problem))
     }
 
     private static func act(_ act: ResultBarView.Act) {
         switch act {
-        case .cancel, .done: close()
-        case .revert: revert()
-        case .original: swap()
+        case .close: close()
+        case .swap: swap()
         case .again:
             if case .shown(_, original: true)? = job?.stage { swap() }
             if let action = job?.action { choose(action) }
-        case .previous: WordMarks.step(-1)
-        case .next: WordMarks.step(1)
         }
     }
 
@@ -192,7 +216,7 @@ enum RefineFlow {
     private static func show(_ stage: ResultBarView.Stage) {
         guard let job else { return }
         self.job?.stage = stage
-        let view = ResultBarView(action: job.action, stage: stage, steps: WordMarks.isShown) {
+        let view = ResultBarView(action: job.action, stage: stage) {
             act($0)
         }
         let bar = bar ?? FloatingPanel(view)

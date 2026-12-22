@@ -44,5 +44,19 @@ public struct CaretTrail: Equatable {
             height: start.rect.height)
     }
 
+    /// The lines the noted part of `range` stands on.
+    public func lines(of range: NSRange) -> [CGRect] {
+        var lines: [CGRect] = []
+        for note in notes
+        where note.position >= range.location && note.position <= range.location + range.length {
+            if let last = lines.last, abs(last.minY - note.rect.minY) < 2 {
+                lines[lines.count - 1] = last.union(note.rect)
+            } else {
+                lines.append(note.rect)
+            }
+        }
+        return lines
+    }
+
     public mutating func clear() { notes = [] }
 }

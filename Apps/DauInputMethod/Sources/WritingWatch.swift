@@ -48,7 +48,7 @@ enum WritingWatch {
         generation += 1
         guard let old = asked else { return }
         asked = nil
-        panel?.hide()
+        panel?.hide(atOnce: true)
         RefineLink.send(.cancel(id: old.id))
     }
 
@@ -93,7 +93,7 @@ enum WritingWatch {
         guard let asked else { return }
         let view = WritingHintView(count: asked.count, suggestion: asked.suggestion) { open() }
         guard asked.count > 0 || asked.suggestion != nil else {
-            panel?.hide()
+            panel?.hide(atOnce: true)
             return
         }
         let panel = panel ?? FloatingPanel(view)

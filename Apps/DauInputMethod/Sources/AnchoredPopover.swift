@@ -24,10 +24,10 @@ final class AnchoredPopover {
                 .environment(\.controlActiveState, .key))
         let panel = panel ?? FloatingPanel(view)
         self.panel = panel
-        panel.show(view, in: place.frame)
+        panel.show(view, in: place.frame, from: place.tip)
     }
 
-    func close() { panel?.hide() }
+    func close(atOnce: Bool = false) { panel?.hide(atOnce: atOnce) }
 }
 
 /// The side of the bubble its arrow is on.
@@ -51,6 +51,17 @@ struct BubblePlace {
     /// Of the arrow's tip along its side, from the left or the top.
     let offset: CGFloat
     let frame: CGRect
+
+    /// The tip of the arrow, within `frame`.
+    var tip: UnitPoint {
+        switch side {
+        case .right:
+            UnitPoint(x: 1 - Self.margin / frame.width, y: (Self.margin + offset) / frame.height)
+        case .top: UnitPoint(x: (Self.margin + offset) / frame.width, y: Self.margin / frame.height)
+        case .bottom:
+            UnitPoint(x: (Self.margin + offset) / frame.width, y: 1 - Self.margin / frame.height)
+        }
+    }
 
     init(size: CGSize, at rect: CGRect, edge: NSRectEdge, in area: CGRect) {
         let arrow = BubbleShape.arrow

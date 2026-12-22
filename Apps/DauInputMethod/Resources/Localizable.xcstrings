@@ -1,37 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld changes" : {
-      "comment" : "Bar above the text the AI worked on.",
+    "%lld fixed" : {
+      "comment" : "Bar above the text the AI worked on. %lld = corrected words.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld change"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld changes"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld fixed"
           }
         },
         "vi" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld chỗ sửa"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sửa %lld chỗ"
           }
         }
       }
@@ -71,19 +53,19 @@
         }
       }
     },
-    "Cancel" : {
+    "Close" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancel"
+            "value" : "Close"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Huỷ"
+            "value" : "Đóng"
           }
         }
       }
@@ -101,23 +83,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ngắn gọn"
-          }
-        }
-      }
-    },
-    "Done" : {
-      "comment" : "Bar above the text the AI worked on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xong"
           }
         }
       }
@@ -224,23 +189,6 @@
         }
       }
     },
-    "Next" : {
-      "comment" : "Bar above the text the AI worked on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sau"
-          }
-        }
-      }
-    },
     "No AI tool found" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
@@ -292,23 +240,6 @@
         }
       }
     },
-    "Previous" : {
-      "comment" : "Bar above the text the AI worked on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trước"
-          }
-        }
-      }
-    },
     "Professional" : {
       "comment" : "Writing menu action.",
       "localizations" : {
@@ -339,6 +270,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sửa lỗi"
+          }
+        }
+      }
+    },
+    "Redo" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm lại"
           }
         }
       }
@@ -377,23 +325,6 @@
         }
       }
     },
-    "Revert" : {
-      "comment" : "Bar above the text the AI worked on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revert"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoàn tác"
-          }
-        }
-      }
-    },
     "Rewrite" : {
       "comment" : "Writing menu action.",
       "localizations" : {
@@ -407,23 +338,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viết lại"
-          }
-        }
-      }
-    },
-    "Show Original" : {
-      "comment" : "Bar above the text the AI worked on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Original"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xem bản gốc"
           }
         }
       }
@@ -577,6 +491,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "comment" : "Bar above the text the AI worked on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tác"
           }
         }
       }

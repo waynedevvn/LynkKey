@@ -18,9 +18,6 @@ enum WordMarks {
     private static var monitor: Any?
     private static let popover = AnchoredPopover()
     private static let overlay = Overlay()
-    private static var stepped: UUID?
-
-    static var isShown: Bool { !places.isEmpty }
 
     /// - Returns: whether the app told where at least one of the words is.
     @discardableResult
@@ -60,7 +57,7 @@ enum WordMarks {
     static func key(types: Bool) {
         guard !list.marks.isEmpty else { return }
         generation += 1
-        popover.close()
+        popover.close(atOnce: true)
         guard types, let caret else {
             self.caret = nil
             hide()
@@ -88,13 +85,13 @@ enum WordMarks {
     }
 
     private static func draw() {
-        overlay.show(
-            places.flatMap { place in
-                let spelling =
-                    list.marks.first { $0.id == place.id }?.mistake.isSpelling ?? false
-                let kind: Line.Kind = applied ? .changed : spelling ? .spelling : .grammar
-                return place.rects.map { Line(rect: $0, kind: kind) }
-            })
+        let lines = places.flatMap { place in
+            let spelling = list.marks.first { $0.id == place.id }?.mistake.isSpelling ?? false
+            let kind: Line.Kind = applied ? .changed : spelling ? .spelling : .grammar
+            return place.rects.map { Line(rect: $0, kind: kind) }
+        }
+        // The light over a new text passes first.
+        overlay.show(lines, after: applied && !PanelMotion.reduces ? TextShimmer.time * 0.85 : 0)
     }
 
     private static func refresh(after wait: TimeInterval) {
@@ -149,19 +146,10 @@ enum WordMarks {
         }
     }
 
-    /// Goes to the next or the previous word and shows it.
-    static func step(_ way: Int) {
-        let ids = places.map(\.id)
-        guard !ids.isEmpty else { return }
-        let now = stepped.flatMap { ids.firstIndex(of: $0) } ?? (way > 0 ? -1 : ids.count)
-        show(ids[(now + way + ids.count) % ids.count])
-    }
-
     private static func show(_ id: UUID) {
         guard let mark = list.marks.first(where: { $0.id == id }),
             let rect = places.first(where: { $0.id == id })?.rects.first
         else { return }
-        stepped = id
         let view = WordView(
             mistake: mark.mistake, applied: applied, others: list.marks.count - 1
         ) { act($0, on: mark) }
@@ -216,7 +204,7 @@ enum WordMarks {
             contentView = lines
         }
 
-        func show(_ new: [Line]) {
+        func show(_ new: [Line], after wait: TimeInterval) {
             guard let first = new.first?.rect else {
                 orderOut(nil)
                 return
@@ -227,7 +215,15 @@ enum WordMarks {
                 Line(rect: $0.rect.offsetBy(dx: -all.minX, dy: -all.minY), kind: $0.kind)
             }
             lines.needsDisplay = true
+            guard !isVisible else { return }
+            alphaValue = 0
             orderFrontRegardless()
+            let fade = CAKeyframeAnimation(keyPath: "alphaValue")
+            fade.duration = wait + 0.25
+            fade.values = [0, 0, 1]
+            fade.keyTimes = [0, NSNumber(value: wait / fade.duration), 1]
+            animations = ["alphaValue": fade]
+            animator().alphaValue = 1
         }
     }
 
