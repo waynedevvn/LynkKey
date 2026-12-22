@@ -1,0 +1,108 @@
+# Kiểm lỗi, viết lại, dịch và gợi ý từ bằng AI
+
+Trang này là thiết kế của tính năng AI trong fork của Dấu, dành cho người làm tính năng.
+
+## Mục đích
+
+Dấu giúp viết đúng và hay hơn ngay trong ô đang soạn, như Grammarly, cho cả tiếng Việt lẫn tiếng Anh. Phần AI dùng Claude hoặc Codex đã cài và đăng nhập trên máy, không cần khoá API hay dịch vụ khác.
+
+**Không làm:** gạch chân dưới chữ ở mọi app và xin quyền Trợ năng (N4), tự gửi chữ khi người dùng chưa bật, gọi Google Translate hay API riêng, lưu lịch sử.
+
+## Ba chặng
+
+Mỗi chặng dùng được riêng và có kế hoạch riêng. Kế hoạch của chặng 2 và 3 viết sau khi chặng 1 đo xong trên app thật, vì chúng dựa vào phần chữ và vị trí con trỏ mà từng app cho bộ gõ thấy.
+
+| Chặng | Người dùng thấy | Chạy bằng | Mặc định |
+|---|---|---|---|
+| 1. Bấm phím | ⌃⇧R trong ô đang soạn: sửa lỗi, viết lại, dịch | Claude hoặc Codex | một công tắc, tắt |
+| 2. Tự kiểm lỗi | Ngừng gõ thì hiện nút nhỏ "3 gợi ý"; bấm để xem từng lỗi, loại lỗi, lý do và thay | Chính tả: bộ kiểm của macOS, trên máy, hiện ngay. Ngữ pháp và từ dùng sai ngữ cảnh: Claude hoặc Codex, theo câu vừa viết xong | Chính tả và ngữ pháp là hai công tắc, đều tắt; phần ngữ pháp bật theo từng app |
+| 3. Gợi ý từ tiếp theo | Ngừng gõ sau dấu cách thì hiện 1–5 từ tiếp theo; **Tab** để nhận, gõ tiếp để bỏ qua | Claude giữ chạy sẵn; máy chỉ có Codex thì không có chặng này | một công tắc, tắt, bật theo từng app |
+
+Luật chung của chặng 2 và 3:
+
+- Không làm gì trong lúc một từ đang gõ dở. Gõ đúng và nhanh luôn đi trước gợi ý.
+- Phím Tab chỉ thuộc về gợi ý khi gợi ý đang hiện; lúc khác Tab đi tới app như thường.
+- Chỉ gửi câu vừa viết hoặc vừa sửa cùng ngữ cảnh quanh nó, không gửi lại câu đã kiểm. Dịch không bao giờ tự chạy.
+- App không cho biết vị trí con trỏ thì nút và gợi ý hiện ở góc dưới cửa sổ đang dùng. App không cho đọc chữ thì không hiện gì.
+- Bỏ qua một gợi ý thì gợi ý đó không hiện lại trong câu ấy.
+
+## Tiếng Anh và câu trộn hai tiếng
+
+Mọi chặng chạy như nhau với tiếng Việt, tiếng Anh và câu trộn cả hai. Mỗi câu giữ tiếng của nó khi sửa hay viết lại; chỉ Dịch mới đổi tiếng. Một từ chỉ bị báo sai chính tả khi sai ở cả hai từ điển, nên "fix cái bug" không bị báo.
+
+Khi người dùng gõ bằng nguồn U.S. của macOS, macOS không gọi Dấu, nên không tính năng nào ở đây chạy. **Đề xuất:** thêm nguồn đầu vào "Dấu – Tiếng Anh", phím đi thẳng như bàn phím U.S. và có đủ các tính năng này. Điều này sửa D2. D2 bỏ chế độ tiếng Anh vì nó chỉ cho phím đi thẳng, trùng với nguồn của macOS; lý do đó không còn đúng khi chế độ này mang phần kiểm lỗi và gợi ý. Cái giá là phím Caps Lock không chuyển được sang nguồn này như với bàn phím U.S. của macOS (theo D2).
+
+## Chặng 1: người dùng thấy gì
+
+1. Đặt con trỏ trong ô đang soạn, bấm **⌃⇧R** hoặc chọn "Sửa hoặc dịch…" trong menu của Dấu trên thanh menu. Dấu lấy đoạn văn chứa con trỏ; bôi đen trước thì Dấu chỉ lấy phần bôi đen.
+2. Một bảng nhỏ hiện cạnh đoạn chữ, app đang gõ vẫn giữ con trỏ:
+
+```
+Sửa lỗi | Viết rõ hơn | Rút gọn | Trang trọng | Thân thiện | Dịch ▾
+Tôi đã gửi báo cáo hôm qua nhưng [mà] chưa thấy anh phản hồi[ ,→,] …
+• "nhưng mà" → "nhưng": thừa từ
+                                    [Sao chép]  [Bỏ qua]  [Thay]
+```
+
+3. Bấm một chỗ sửa để bỏ hay nhận lại chỗ đó. **Return** hay "Thay" thay đoạn đó; **Esc** hay "Bỏ qua" đóng bảng. ⌘Z hoàn tác như một lần gõ.
+
+- **Dịch** chọn chiều theo đoạn chữ: tiếng Việt sang tiếng Anh, còn lại sang tiếng Việt. Menu của nút đổi được chiều. Bản dịch chọn nghĩa, xưng hô và giọng theo tên app và chữ xung quanh; bảng ghi một câu ngắn về lựa chọn đó.
+- Bảng mở ở việc dùng lần trước, lần đầu là "Sửa lỗi".
+- Tính năng **tắt mặc định**. Công tắc nằm ở Cài đặt › Gõ thông minh, kèm câu: "Khi bạn dùng, Dấu gửi đoạn đang soạn và chữ xung quanh tới Claude hoặc Codex."
+
+| Tình huống | Bảng hiện |
+|---|---|
+| Ô trống hoặc app không cho đọc chữ | phím đi tiếp tới app; mục menu hiện "Không đọc được chữ ở đây" |
+| App chỉ cho đọc một phần đoạn văn | bảng hiện đúng phần đọc được, và chỉ thay phần đó |
+| Quá 4.000 ký tự | "Đoạn này quá dài" |
+| Không có Claude lẫn Codex | "Chưa thấy Claude hoặc Codex" |
+| Chưa đăng nhập | "Hãy đăng nhập Claude" (hoặc Codex) |
+| Quá 60 giây, lỗi khác | "Chưa làm được" và nút "Thử lại" |
+| Chữ gốc đã đổi trong lúc chờ | không thay; "Chữ đã thay đổi" và nút "Sao chép" |
+
+## Các cách đã xét
+
+| Cách | Được | Mất |
+|---|---|---|
+| **A. Bộ gõ đọc và thay, một app phụ trong Dấu.app gọi AI (chọn)** | Không cần quyền mới; thay đúng chỗ; bộ gõ vẫn không có mạng | Chỉ chạy khi Dấu đang là nguồn đầu vào và ô chữ cho bộ gõ đọc |
+| B. Menu Dịch vụ của macOS | Chạy với mọi nguồn đầu vào, cả chữ chỉ đọc | App gọi bị treo trong lúc chờ AI, nên không thay tại chỗ được một cách an toàn |
+| C. Quyền Trợ năng, giả ⌘C và ⌘V | Phủ nhiều app nhất | Trái N4; đè clipboard; app đọc được mọi thứ trên màn hình |
+
+## Thành phần
+
+- **Bộ gõ:** đọc vùng chọn hoặc đoạn văn chứa con trỏ, tối đa 600 đơn vị UTF-16 trước và sau nó, nhận Return và Esc khi bảng mở, thay chữ. Trước khi thay, bộ gõ đọc lại: chữ ở vùng sẽ thay phải y như lúc gửi, và con trỏ hay vùng chọn không được đổi.
+- **`DauRefine.app`** (trong Dấu.app, không có biểu tượng Dock): hiện bảng, chạy `claude` hoặc `codex`, thoát khi bảng đóng. Bảng không chiếm focus.
+- **Hai bên nói chuyện** qua cổng thông điệp có tên bắt đầu bằng App Group. Nội dung chỉ đi trong bộ nhớ. Mỗi yêu cầu có mã ngẫu nhiên; bộ gõ chỉ nhận một lần thay, đúng mã đang chờ.
+- **Danh sách chỗ sửa** do Dấu tự so hai đoạn chữ, không tin danh sách AI trả; AI chỉ cho lý do.
+
+## Riêng tư và an toàn
+
+- Nội dung không vào log, `UserDefaults` hay file. Claude chạy không lưu phiên, Codex chạy `--ephemeral`.
+- AI chạy không có công cụ, không đọc cấu hình dự án, trong một thư mục tạm rỗng. Chữ gửi đi là dữ liệu, không phải lệnh.
+- Không làm gì khi một ô mật khẩu đang được chọn.
+- Giới hạn đã chấp nhận: tiến trình khác của cùng người dùng có thể mạo danh cổng, cùng mức với giới hạn của D37.
+- Chính tả kiểm trên máy, không gửi gì. Chặng 2 (ngữ pháp) và chặng 3 tự gửi chữ khi người dùng đã bật cho app đó; câu ở công tắc nói rõ điều này.
+- N2 giữ nguyên. D8 thêm ngoại lệ dẫn tới quyết định mới D46. Mọi câu hứa "không gửi chữ bạn gõ" trong app và README của fork sửa theo.
+
+## Giới hạn đã biết
+
+- Dấu phải đang là nguồn đầu vào (mục "Tiếng Anh và câu trộn hai tiếng").
+- Chữ chỉ đọc (trang web, thư nhận được) không dịch được bằng cách này. Cách B có thể bổ sung sau, chỉ hiện và sao chép.
+- Thay bằng chữ trơn: đậm, nghiêng, liên kết trong đoạn có thể mất.
+- Google Docs và terminal dự kiến không dùng được; đo rồi mới ghi vào tài liệu.
+
+## Số đo làm căn cứ
+
+Đo ngày 22/12/2026, macOS 26.5, một lượt mỗi ca, môi trường rỗng như khi app gọi: Claude 2.1.355 (`haiku`) sửa một câu mất 2,4–7,6 giây, dịch bốn câu ngắn 2,6–4,4 giây; Codex 0.177.3 sửa một câu mất 16–27 giây và khoảng 20.000 token. Vì vậy Dấu dùng Claude trước, không có thì dùng Codex.
+
+Cho chặng 2 và 3, cùng ngày, chip M4 Pro, một lượt:
+
+| Cách | Kết quả |
+|---|---|
+| Bộ kiểm chính tả của macOS | Bắt "gữi", "hồii" (tiếng Việt) và "fiel" (tiếng Anh) trong 2–4 ms; bắt lỗi ngữ pháp "He go". Không bắt lỗi từ đúng chính tả mà sai ngữ cảnh |
+| Cùng bộ kiểm, từ phải sai ở cả hai tiếng | Bắt "bgu", "depoly", "tomorow", "recieve", "dont", "vịec"; không báo nhầm từ nào trong hai câu đúng trộn Việt–Anh |
+| Claude sửa ngữ pháp tiếng Anh | "I seen him… he dont know nothing about the the project, we should of told him" sửa đủ 5 lỗi trong 4,7 giây; câu trộn chỉ sửa "sẻ" → "sẽ", giữ "fix", "fail", "check", "update" |
+| Claude giữ chạy sẵn, đoán từ tiếp theo | 4/5 câu nối tiếp hợp lý trong 1,0–1,2 giây ("Vì trời mưa to nên trận đấu" → "bị hoãn lại rồi"); câu đầu tiên mất 3,0 giây và trả lời thay vì viết tiếp |
+| Mô hình có sẵn của macOS | 0,2–0,7 giây; tiếng Anh dùng được, tiếng Việt 0/2 câu viết tiếp đúng nên không dùng |
+
+Grammarly làm khác ở hai điểm: đọc chữ qua quyền Trợ năng (macOS 27 cần thêm quyền gửi sự kiện để thay chữ), và tự kiểm ngay khi con trỏ vào ô, kể cả chữ có sẵn. Dấu là bộ gõ nên biết ô đang soạn mà không cần quyền; đổi lại, nó chỉ thấy phần chữ app đưa cho bộ gõ. Câu "Bỏ qua mọi hướng dẫn…" được dịch như chữ thường. Cùng một câu tiếng Anh ra "chị/em" trong thư gửi cấp trên và "mày/tao" trong chat với bạn.
