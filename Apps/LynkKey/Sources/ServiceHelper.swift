@@ -19,11 +19,15 @@ enum ServiceHelper {
     /// Has the helper begin (`LynkKeySettings.offersAnywhere`); it leads the user through the
     /// permission when that is missing.
     @MainActor
-    static func offerAnywhere(isAsked: Bool) {
+    static func offerAnywhere(isAsked: Bool) { tell(.offerAnywhere(isAsked: isAsked)) }
+
+    /// Sends `message` to the helper, which is started when it is not running.
+    @MainActor
+    static func tell(_ message: RefineMessage) {
         guard let appGroup = SettingsStore.appGroupIdentifier() else { return }
         let name = RefinePort.helperName(appGroup: appGroup)
-        RefinePort.send(.offerAnywhere(isAsked: isAsked), to: name) {
-            RefinePort.send(.offerAnywhere(isAsked: isAsked), to: name, waiting: 5)
+        RefinePort.send(message, to: name) {
+            RefinePort.send(message, to: name, waiting: 5)
             let configuration = NSWorkspace.OpenConfiguration()
             configuration.activates = false
             configuration.addsToRecentItems = false

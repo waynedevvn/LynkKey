@@ -6,7 +6,7 @@ import LynkKeyRefine
 /// the other app and waits for it: never on the main thread.
 enum OtherApp {
     /// Chromium and Electron build what they tell only once asked, within seconds.
-    private static let wakeTime: TimeInterval = 6
+    private static let wakeTime: TimeInterval = 3
     private static let mostElements = 6000
     private static let mostTime: TimeInterval = 3
 

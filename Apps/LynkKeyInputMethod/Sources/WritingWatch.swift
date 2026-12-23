@@ -20,11 +20,17 @@ enum WritingWatch {
         /// Those the app does not tell the places of.
         var unplaced: [Mistake] = []
         var suggestion: String?
+        /// Of the whole text.
+        var versions: [String] = []
     }
 
     private weak static var controller: LynkKeyInputController?
     private static var asked: Asked?
     private static var panel: FloatingPanel<WritingHintView>?
+    private static var versionsPanel: FloatingPanel<VersionsView>?
+    private static var question: FloatingPanel<ChatQuestionView>?
+    /// Apps the question was shown in and got no answer: not again until the next launch.
+    private static var askedApps: Set<String> = []
     /// Tells the latest pause from the timers of older ones.
     private static var generation = 0
 
@@ -50,6 +56,8 @@ enum WritingWatch {
         guard let old = asked else { return }
         asked = nil
         panel?.hide(atOnce: true)
+        versionsPanel?.hide(atOnce: true)
+        question?.hide(atOnce: true)
         RefineLink.send(.cancel(id: old.id))
     }
 
@@ -77,15 +85,71 @@ enum WritingWatch {
         show()
     }
 
-    /// The words shown and where they go, once; nil when none are shown.
-    static func takeSuggestion() -> (text: String, selection: RefineSelection)? {
-        guard let asked, let text = asked.suggestion else { return nil }
+    static func offer(_ versions: [String], for id: UUID) {
+        guard let asked, asked.id == id, !versions.isEmpty else { return }
+        self.asked?.versions = versions
+        panel?.hide(atOnce: true)
+        let view = VersionsView(versions: versions) { version in
+            guard
+                let (asked, controller) = Self.asked.flatMap({ asked in
+                    Self.controller.map { (asked, $0) }
+                })
+            else { return }
+            stop()
+            controller.use(version, for: asked.selection)
+        }
+        let panel = versionsPanel ?? FloatingPanel(view)
+        versionsPanel = panel
+        panel.show(
+            view,
+            at: CGPoint(
+                x: asked.place.minX - VersionsView.margin,
+                y: asked.place.minY + VersionsView.margin - 6),
+            lineHeight: asked.place.height - 2 * VersionsView.margin + 12)
+        stopLater(asked.id, after: versionsLife)
+    }
+
+    /// Asks once whether the service may read in this chat app by itself.
+    static func askAboutChat(in app: String, _ service: String) {
+        guard let asked, askedApps.insert(app).inserted, let controller else { return }
+        let name =
+            NSRunningApplication.runningApplications(withBundleIdentifier: app).first?.localizedName
+            ?? app
+        let view = ChatQuestionView(app: name, service: service) { isAllowed in
+            stop()
+            controller.letServiceRead(isAllowed, in: app)
+            if isAllowed { wait(for: controller) }
+        }
+        let panel = question ?? FloatingPanel(view)
+        question = panel
+        panel.show(
+            view,
+            at: CGPoint(
+                x: asked.place.minX - VersionsView.margin,
+                y: asked.place.minY + VersionsView.margin - 6),
+            lineHeight: asked.place.height - 2 * VersionsView.margin + 12)
+        stopLater(asked.id, after: versionsLife)
+    }
+
+    /// Time to read three sentences, in seconds.
+    private static let versionsLife: TimeInterval = 20
+
+    private static func stopLater(_ id: UUID, after life: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + life) {
+            MainActor.assumeIsolated { if asked?.id == id { stop() } }
+        }
+    }
+
+    /// The words shown and where they go, once; nil when none are shown. `isWhole` when they take
+    /// the place of the whole text.
+    static func takeSuggestion() -> (text: String, selection: RefineSelection, isWhole: Bool)? {
+        guard let asked, let text = asked.versions.first ?? asked.suggestion else { return nil }
         stop()
-        return (text, asked.selection)
+        return (text, asked.selection, !asked.versions.isEmpty)
     }
 
     private static func show() {
-        guard let asked else { return }
+        guard let asked, asked.versions.isEmpty else { return }
         let view = WritingHintView(
             mistake: asked.unplaced.first, others: max(0, asked.unplaced.count - 1),
             suggestion: asked.suggestion
@@ -101,7 +165,9 @@ enum WritingWatch {
             lineHeight: asked.place.height)
         let id = asked.id
         DispatchQueue.main.asyncAfter(deadline: .now() + life) {
-            MainActor.assumeIsolated { if self.asked?.id == id { stop() } }
+            MainActor.assumeIsolated {
+                if self.asked?.id == id, self.asked?.versions.isEmpty == true { stop() }
+            }
         }
     }
 

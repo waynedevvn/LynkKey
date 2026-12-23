@@ -330,6 +330,22 @@
         }
       }
     },
+    "Also in the menu bar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also in the menu bar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có cả trên thanh menu."
+          }
+        }
+      }
+    },
     "App" : {
       "comment" : "Problem report window: the app that typed wrong (popup).",
       "localizations" : {
@@ -546,6 +562,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chọn ứng dụng khác…"
+          }
+        }
+      }
+    },
+    "Choose Area…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Area…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn vùng…"
           }
         }
       }
@@ -767,6 +799,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bấm **Thử lại**, rồi bấm **%@** khi %@ hỏi."
+          }
+        }
+      }
+    },
+    "Click the button beside it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the button beside it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm nút hiện bên cạnh."
+          }
+        }
+      }
+    },
+    "Click the button beside it. In any app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the button beside it. In any app."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm nút hiện bên cạnh. Ở mọi ứng dụng."
           }
         }
       }
@@ -1135,38 +1199,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kéo Lynk Key vào thư mục **%@**."
-          }
-        }
-      }
-    },
-    "For pictures. Draw a box around the text." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For pictures. Draw a box around the text."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dùng cho ảnh. Bạn khoanh vùng có chữ."
-          }
-        }
-      }
-    },
-    "In every app. You allow it once." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In every app. You allow it once."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện ở mọi ứng dụng. Bạn cho phép một lần."
           }
         }
       }
@@ -1760,22 +1792,6 @@
         }
       }
     },
-    "Messages, web pages, menus, in any app." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Messages, web pages, menus, in any app."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tin nhắn, trang web, thực đơn, trong mọi ứng dụng."
-          }
-        }
-      }
-    },
     "Missing Text" : {
       "comment" : "Problem report window: kind of problem, letters were lost.",
       "localizations" : {
@@ -2144,6 +2160,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang bật nguồn đầu vào tiếng Việt khác: %@. Bạn có thể bỏ bớt trong %@ cho gọn danh sách."
+          }
+        }
+      }
+    },
+    "Press Tab to take them. In chats, better ways to say it too." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Tab to take them. In chats, better ways to say it too."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm Tab để nhận. Trong chat còn có cách viết hay hơn."
           }
         }
       }
@@ -2600,6 +2632,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Các bước thiết lập"
+          }
+        }
+      }
+    },
+    "Shortcuts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím tắt"
           }
         }
       }
@@ -3177,51 +3225,50 @@
         }
       }
     },
-    "Translate an area of the screen" : {
+    "Translate a part of the screen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Translate an area of the screen"
+            "value" : "Translate a part of the screen"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dịch một vùng màn hình"
+            "value" : "Dịch một phần màn hình"
           }
         }
       }
     },
-    "Translate anything you select" : {
+    "Translate a picture or part of the screen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Translate anything you select"
+            "value" : "Translate a picture or part of the screen"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dịch bất cứ chữ nào bạn bôi đen"
+            "value" : "Dịch ảnh hoặc một phần màn hình"
           }
         }
       }
     },
-    "Translate button beside selected text" : {
-      "comment" : "Home, While you read.",
+    "Translate what I select" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Translate button beside selected text"
+            "value" : "Translate what I select"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nút dịch cạnh chữ bôi đen"
+            "value" : "Dịch chữ tôi bôi đen"
           }
         }
       }
@@ -4449,23 +4496,6 @@
         }
       }
     },
-    "Press Tab to take them." : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press Tab to take them."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bấm Tab để nhận."
-          }
-        }
-      }
-    },
     "Help with selected text" : {
       "comment" : "Main window.",
       "localizations" : {
@@ -4479,23 +4509,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trợ giúp chữ bôi đen"
-          }
-        }
-      }
-    },
-    "A button appears beside it. Or press ⌃⇧R." : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A button appears beside it. Or press ⌃⇧R."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Có nút hiện bên cạnh. Hoặc nhấn ⌃⇧R."
           }
         }
       }

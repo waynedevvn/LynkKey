@@ -225,33 +225,28 @@ public struct AIRunner: Sendable {
         return reading
     }
 
-    /// Messages the user could send next in `conversation`.
+    /// Other ways to say the message the user is writing.
     ///
-    /// - Parameters:
-    ///   - draft: what the user has begun to write.
-    ///   - wish: what they want to say, in any language; may be empty.
-    public func answers(
-        in conversation: Conversation, app: String, draft: String, wish: String,
-        with account: Account, personal: Personal = Personal()
-    ) async throws(RefineError) -> ReplyChoices {
+    /// - Parameter conversation: what is above the field; nil when it is not known.
+    public func versions(
+        of draft: String, in conversation: Conversation?, app: String, with account: Account,
+        personal: Personal = Personal()
+    ) async throws(RefineError) -> [String] {
+        // The AI of this Mac rewrites too freely (`run`).
         guard case .service(let service, let key) = account else { throw .noService }
         guard let key else { throw .wrongKey }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        let input = Conversation.Input(
-            app: app, conversation: conversation.script, draft: draft, request: wish,
-            name: personal.name)
+        let input = Versions.Input(
+            app: app, conversation: conversation?.script ?? "", draft: draft, name: personal.name)
         guard let data = try? encoder.encode(input) else { throw .failed }
-        let voice = personal.prompt(for: .reply(to: "", note: wish))
         let answer = try await client.ask(
             """
-            \(Conversation.system)
-            \(voice)INPUT: \(String(decoding: data, as: UTF8.self))
-            LANGUAGE of all 3 messages: \(conversation.language(draft: draft))
+            \(Versions.system)
+            \(personal.prompt(for: .natural))INPUT: \(String(decoding: data, as: UTF8.self))
             """,
             service, key: key)
-        guard let choices = ReplyChoices(answer) else { throw .failed }
-        return choices
+        return Versions.read(answer, of: draft)
     }
 
     private func reply(

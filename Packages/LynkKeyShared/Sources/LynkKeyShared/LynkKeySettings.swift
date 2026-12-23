@@ -53,6 +53,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public var suggestNext: Bool
     /// Bundle IDs of the apps whose text the AI service may read without being asked.
     public var aiApps: [String]
+    /// Those where the user said no when asked in the app itself (D48).
+    public private(set) var refusedApps: [String]
     /// How the user writes, in their words or as a sample: the AI writes that way (D46).
     public var voice: String
     /// The user's name in chats, which tells their messages from the others' (D48).
@@ -81,6 +83,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         checkGrammar: Bool = true,
         suggestNext: Bool = true,
         aiApps: [String] = [],
+        refusedApps: [String] = [],
         voice: String = "",
         chatName: String = "",
         offersAnywhere: Bool = true,
@@ -101,6 +104,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         self.checkGrammar = checkGrammar
         self.suggestNext = suggestNext
         self.aiApps = aiApps
+        self.refusedApps = refusedApps
         self.voice = voice
         self.chatName = chatName
         self.offersAnywhere = offersAnywhere
@@ -122,6 +126,12 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     /// it, else the AI of this Mac (nil), which sends nothing.
     public func reader(in app: String) -> AIService? {
         aiApps.contains(app) ? aiService : nil
+    }
+
+    public mutating func letServiceRead(_ isAllowed: Bool, in app: String) {
+        aiApps.removeAll { $0 == app }
+        refusedApps.removeAll { $0 == app }
+        if isAllowed { aiApps.append(app) } else { refusedApps.append(app) }
     }
 
     /// The AI service in use; nil is the AI of this Mac.
@@ -226,7 +236,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
         case advanced, aiRefine, aiServices, aiServiceID, checkSpelling, checkGrammar, suggestNext,
-            aiApps
+            aiApps, refusedApps
         case appRules, voice, chatName, offersAnywhere, ownWords, ownMenuBarIcon
     }
 
@@ -252,6 +262,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
             checkGrammar: value(.checkGrammar, d.checkGrammar),
             suggestNext: value(.suggestNext, d.suggestNext),
             aiApps: Array(value(.aiApps, d.aiApps).prefix(Self.maxAppRules)),
+            refusedApps: Array(value(.refusedApps, d.refusedApps).prefix(Self.maxAppRules)),
             voice: String(value(.voice, d.voice).prefix(Self.maxVoice)),
             chatName: String(value(.chatName, d.chatName).prefix(Self.maxChatName)),
             offersAnywhere: value(.offersAnywhere, d.offersAnywhere),
@@ -295,6 +306,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         try c.encode(checkGrammar, forKey: .checkGrammar)
         try c.encode(suggestNext, forKey: .suggestNext)
         try c.encode(aiApps, forKey: .aiApps)
+        try c.encode(refusedApps, forKey: .refusedApps)
         try c.encode(voice, forKey: .voice)
         try c.encode(chatName, forKey: .chatName)
         try c.encode(offersAnywhere, forKey: .offersAnywhere)

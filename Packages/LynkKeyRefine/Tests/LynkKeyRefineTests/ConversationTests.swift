@@ -73,20 +73,6 @@ struct ConversationTests {
         #expect(talk.lines.map(\.text) == ["xem trang này nhé", "dòng sau"])
     }
 
-    @Test("the answer is in the language of the conversation, whatever the request is in")
-    func language() {
-        let talk = Conversation(lines: [
-            .init(speaker: .user, text: "ok để mình hỏi nhé"),
-            .init(speaker: .other, text: "Great. Tom might join, is that ok?"),
-            .init(speaker: .other, text: "also can you book the table for Friday?"),
-        ])
-        #expect(talk.language(draft: "") == "English")
-        #expect(talk.language(draft: "để mình đặt bàn") == "Vietnamese")
-        #expect(talk.language(draft: "ok") == "English")
-        let japanese = Conversation(lines: [.init(speaker: .other, text: "明日の会議は何時ですか？")])
-        #expect(japanese.language(draft: "") == "Japanese")
-    }
-
     @Test("only the latest messages of a long one, and no forged speakers")
     func long() {
         let many = (0..<400).map { number in

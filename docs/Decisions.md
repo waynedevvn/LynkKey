@@ -61,7 +61,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D45](#d45-trang-web) | Trang web | Trang chủ tĩnh ở lynkkey.e18.us, có ô gõ thử Telex và nút tải luôn trỏ vào bản mới nhất. |
 | [D46](#d46-viết-cùng-ai) | Viết cùng AI | Sửa lỗi, viết lại, dịch và soạn thảo tại chỗ. Mặc định dùng AI của máy này; người dùng thêm dịch vụ bằng khoá API. Tắt mặc định |
 | [D47](#d47-đọc-cùng-ai) | Đọc cùng AI | Bôi đen chữ ở bất kỳ app nào rồi nhấn ⌃⇧D: Lynk Key dịch, giải thích theo loại nội dung và viết giúp câu trả lời. |
-| [D48](#d48-xem-ứng-dụng-khác) | Xem ứng dụng khác | Viết câu trả lời theo cuộc trò chuyện đang hiện, và nút dịch cạnh chữ bôi đen ở mọi app. Cần quyền Trợ năng, chỉ app phụ có, từ chối vẫn gõ bình thường. |
+| [D48](#d48-xem-ứng-dụng-khác) | Xem ứng dụng khác | Khi chat, gợi ý vài cách viết câu đang gõ theo cuộc trò chuyện; nút dịch cạnh chữ bôi đen ở mọi app. Cần quyền Trợ năng, chỉ app phụ có, từ chối vẫn gõ bình thường. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -114,7 +114,7 @@ Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 - Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
 - Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
 - Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
-- Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, cho nút dịch và phần trả lời theo cuộc trò chuyện (D48 (Xem ứng dụng khác)), và gõ chữ vẫn chạy đủ khi người dùng từ chối.
+- Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, cho nút dịch và phần gợi ý khi chat (D48 (Xem ứng dụng khác)), và gõ chữ vẫn chạy đủ khi người dùng từ chối.
 
 ### N5. Chỉ hứa điều đã kiểm chứng
 
@@ -740,12 +740,13 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D47. Đọc cùng AI
 
-- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi nhấn ⌃⇧D, hoặc chọn "Dịch với Lynk" trong menu Dịch vụ. Bảng kết quả hiện cạnh con trỏ; bấm ra ngoài hay nhấn Esc thì đóng, còn cuộn trang thì bảng ở lại để đọc cạnh bản gốc.
+- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi bấm nút hiện bên cạnh (D48), chọn "Dịch với Lynk" trong menu Dịch vụ, hoặc nhấn ⌃⇧D. Bảng kết quả hiện cạnh con trỏ; bấm ra ngoài hay nhấn Esc thì đóng, còn cuộn trang thì bảng ở lại để đọc cạnh bản gốc.
 - **Không cần quyền nào:** chữ bôi đen tới app phụ qua Services của macOS (`NSServices` trong Info.plist của `LynkKeyRefine.app`). macOS tự mở app phụ khi cần. App chủ đăng ký app phụ với macOS mỗi lần mở (`ReadingShortcut`).
 - **Loại nội dung quyết định điều đáng nói** (`Reading`): tin nhắn có từ lóng được giải thích và ô để trả lời; thực đơn là từng món, món đó là gì và giá; tin rao bán nêu giá, tình trạng, điều kiện và điều còn phải hỏi; bài báo có ý chính trước bản dịch.
 - **Trả lời giúp:** người dùng gõ ý của mình bằng tiếng nào cũng được, Lynk Key viết câu trả lời bằng tiếng của người gửi, đúng giọng của họ. Lynk Key chỉ đưa câu để sao chép, không tự gửi.
-- **Dịch ảnh:** ⌃⇧S để khoanh một vùng màn hình, "Dịch ảnh với Lynk" cho file ảnh trong Finder, hoặc "Dịch thứ đã chép" trên thanh menu. Máy Mac đọc chữ trong ảnh (Vision); chỉ chữ đọc được mới tới dịch vụ AI, ảnh không rời máy.
+- **Dịch ảnh:** nút "Chọn vùng…" ở trang chính, nút trên thanh menu hay ⌃⇧S để khoanh một vùng màn hình, "Dịch ảnh với Lynk" cho file ảnh trong Finder, hoặc "Dịch thứ đã chép" trên thanh menu. Máy Mac đọc chữ trong ảnh (Vision); chỉ chữ đọc được mới tới dịch vụ AI, ảnh không rời máy.
 - **Quyền chỉ xin khi cần, và có người dẫn:** khoanh vùng màn hình cần quyền Quay màn hình, thứ duy nhất phần này phải xin. Thiếu quyền thì app phụ mở đúng trang của Cài đặt hệ thống và đứng cạnh với từng bước (`PermissionGuide`), tự nhận ra khi quyền đã bật rồi làm tiếp việc người dùng vừa yêu cầu. Quyền thuộc app phụ; phần gõ chữ không có quyền nào (N2, N4).
+- **Việc nào cũng làm được bằng chuột.** Trang chính chỉ nói cách dùng bằng nút; phím tắt nằm ở thẻ Nâng cao cho người thích dùng.
 - **Tiếng Việt dịch sang tiếng Anh, mọi tiếng khác dịch sang tiếng Việt.**
 - **Ai dịch:** dịch vụ AI người dùng đã kết nối (D46). Chưa có thì máy dịch của macOS 26 dịch ngay trên máy, miễn phí, sau khi người dùng tải ngôn ngữ một lần; máy dịch này không giải thích và không trả lời giúp được.
 - Chữ chỉ được gửi khi người dùng nhấn phím tắt hay chọn mục dịch. Nội dung không vào log, cài đặt hay file. Câu lệnh nằm trong chữ được dịch chỉ được dịch, không được làm theo.
@@ -758,17 +759,19 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D48. Xem ứng dụng khác
 
-- **Trả lời theo cuộc trò chuyện:** dưới một cuộc trò chuyện, bảng của ⌃⇧R có "Trả lời cuộc trò chuyện này". Trong app chat (`ChatApps`), bấm vào ô đang trống cũng hiện một nút làm việc đó. Lynk đọc các tin đang hiện, viết ba câu khác nhau để chọn, rồi đặt câu được chọn vào ô. Chữ đang viết dở được viết tiếp; ý gõ ở dòng yêu cầu được nói lại bằng ngôn ngữ của cuộc trò chuyện. Lynk không tự gửi tin.
+- **Gợi ý cách viết khi chat:** trong app chat (`ChatApps`), người dùng ngừng gõ thì Lynk đưa tối đa ba cách nói chính câu họ đang viết (`Versions`), dựa trên cuộc trò chuyện phía trên. Câu viết dở được viết cho trọn. Tab nhận câu đầu, bấm chuột chọn câu bất kỳ, gõ tiếp thì bảng mất. Phần này thay cho gợi ý từ tiếp theo trong app chat.
+- **Lynk không trả lời thay người dùng.** Ba cách viết giữ ý, giọng và đại từ của họ: câu hỏi vẫn là câu hỏi, lời từ chối vẫn là lời từ chối.
+- **Hỏi một lần ở từng app chat:** câu đang viết và các tin đang hiện sẽ tự được gửi tới dịch vụ AI mỗi lần ngừng gõ, nên lần đầu ở mỗi app Lynk hỏi "Gợi ý cách viết hay hơn trong …?" và nói rõ điều đó. Đồng ý thì app vào danh sách ở thẻ "Viết cùng AI" (`LynkKeySettings.reader`), từ chối thì không hỏi lại. Chưa có dịch vụ thì không có phần này.
 - **Ai nói câu nào** (`Conversation`): theo tên app cho biết, không thì theo bên trái hay bên phải. Cả hai đều không có thì AI được báo là không rõ. Người dùng ghi tên của mình trong chat ở thẻ "Viết cùng AI" để Lynk nhận ra tin của họ trong nhóm.
-- **Nút dịch cạnh chữ bôi đen ở mọi ứng dụng**, bật mặc định. Nút chỉ hiện ở chỗ người dùng không sửa được chữ, vì trong ô đang viết đã có nút của D46. Bấm nút thì mở bảng của D47.
-- **Hai phần này cần quyền Trợ năng, và chỉ app phụ có quyền.** Cài xong, khi cửa sổ chính hiện ra, một bảng nói quyền dùng để làm gì; người dùng bấm thì bảng mới mở Cài đặt hệ thống và dẫn từng bước như D47. Bấm "Để sau" thì công tắc tự tắt và Lynk không hỏi lại, mọi phần khác vẫn chạy.
-- **Chữ chỉ được đọc khi người dùng bấm.** Trước đó app phụ chỉ hỏi vùng bôi đen nằm ở đâu. Các tin của cuộc trò chuyện đi tới dịch vụ AI của người dùng, không vào log, cài đặt hay file. Câu lệnh nằm trong tin không được làm theo.
+- **Nút dịch cạnh chữ bôi đen ở mọi ứng dụng**, bật mặc định. Nút chỉ hiện ở chỗ người dùng không sửa được chữ, vì trong ô đang viết đã có nút của D46. Bấm nút thì mở bảng của D47. Chữ chỉ được đọc khi người dùng bấm; trước đó app phụ chỉ hỏi vùng bôi đen nằm ở đâu.
+- **Hai phần này cần quyền Trợ năng, và chỉ app phụ có quyền.** Cài xong, khi cửa sổ chính hiện ra, một bảng nói quyền dùng để làm gì; người dùng bấm thì bảng mới mở Cài đặt hệ thống và dẫn từng bước như D47. Bấm "Để sau" thì công tắc tự tắt và Lynk không hỏi lại. Không có quyền thì gợi ý trong chat chỉ dựa trên câu đang viết.
+- Tin đọc được không vào log, cài đặt hay file. Câu lệnh nằm trong tin không được làm theo.
 
 **Hệ quả đã chấp nhận:** tin đọc được gồm cả chữ của người khác. Claude, Chrome và các app cùng loại cần vài giây cho lần đọc đầu, nên khi nút dịch đang bật, app phụ báo trước cho app ngay lúc người dùng chuyển sang nó. Chrome khi đó chạy như lúc có trình đọc màn hình, nặng hơn một chút. App tự vẽ chữ mà không cho macOS biết thì không dùng được. Tiến trình khác của cùng người dùng có thể nhờ app phụ đọc cuộc trò chuyện của app đang ở trước, nhưng câu trả lời chỉ về cổng của bộ gõ, cùng mức với giới hạn ở D46.
 
-**Vì sao:** câu trả lời đúng phụ thuộc vào điều vừa được nói, còn bộ gõ chỉ thấy ô đang viết. Bắt người dùng bôi đen từng tin thì lâu hơn tự gõ.
+**Vì sao:** cách nói hợp nhất phụ thuộc vào điều vừa được nói, còn bộ gõ chỉ thấy ô đang viết. Người dùng muốn câu của mình hay hơn, không muốn máy nói thay.
 
-**Số đo** (23/12/2026, macOS 26.5): đọc cửa sổ mất 0,05 giây ở Telegram, 0,06 giây ở Discord, 2,2 giây ở Claude lần đầu. Viết ba câu mất 1,3 tới 3,5 giây với dịch vụ dùng DeepSeek, trên chín đoạn trò chuyện mẫu.
+**Số đo** (23/12/2026, macOS 26.5): đọc cửa sổ mất 0,05 giây ở Telegram, 0,06 giây ở Discord, 2,2 giây ở Claude lần đầu. Ba cách viết mất 0,9 tới 1,7 giây với dịch vụ dùng DeepSeek, trên mười câu viết dở trong các đoạn trò chuyện mẫu.
 
 ## Đã biết nhưng không làm
 

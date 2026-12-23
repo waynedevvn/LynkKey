@@ -96,7 +96,7 @@ enum SelectionButton {
         log(
             "mouse-up selects=\(selects ? 1 : 0) clicks=\(clicks) field=\(controller == nil ? 0 : 1)"
         )
-        guard selects else { return offerReply(generation) }
+        guard selects else { return }
         copies = NSPasteboard.general.changeCount
         check(0, at: point, clicks: clicks, generation)
     }
@@ -139,22 +139,8 @@ enum SelectionButton {
         }
     }
 
-    /// A click into the empty field of a chat: the user is about to answer.
-    private static func offerReply(_ number: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            MainActor.assumeIsolated {
-                guard number == generation, !RefineFlow.isOpen,
-                    let caret = controller?.emptyChatField()
-                else { return }
-                show(.overStart(caret), replies: true)
-            }
-        }
-    }
-
-    private static func show(_ spot: SelectionSpot, replies: Bool = false) {
-        let view = button(replies: replies)
-        let panel = panel ?? FloatingPanel(view)
-        panel.set(view)
+    private static func show(_ spot: SelectionSpot) {
+        let panel = panel ?? makePanel()
         self.panel = panel
         let (margin, size) = (SelectionButtonView.margin, SelectionButtonView.size)
         var spot = spot
@@ -185,19 +171,15 @@ enum SelectionButton {
         }
     }
 
-    private static func button(replies: Bool) -> SelectionButtonView {
-        let title =
-            replies
-            ? String(localized: "Reply in This Chat")
-            : String(
-                localized: "Refine or Translate…",
-                comment: "VoiceOver, the button beside selected text.")
-        return SelectionButtonView(
-            title: title, symbol: replies ? "arrowshape.turn.up.left.fill" : "sparkles"
-        ) {
-            let controller = controller
-            hide()
-            if replies { controller?.replyHere() } else { controller?.refineSelection() }
-        }
+    private static func makePanel() -> FloatingPanel<SelectionButtonView> {
+        let title = String(
+            localized: "Refine or Translate…",
+            comment: "VoiceOver, the button beside selected text.")
+        return FloatingPanel(
+            SelectionButtonView(title: title) {
+                let controller = controller
+                hide()
+                controller?.refineSelection()
+            })
     }
 }

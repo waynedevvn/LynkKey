@@ -52,7 +52,7 @@ enum RefineFlow {
 
     static func open(
         _ target: Target, _ request: RefineRequest, at place: CGRect,
-        for new: LynkKeyInputController, replies: Bool = false
+        for new: LynkKeyInputController
     ) {
         close()
         WordMarks.clear()
@@ -60,15 +60,13 @@ enum RefineFlow {
         var offer = RefineOffer(
             text: request.selection, isSelected: target.isSelected,
             hasService: SettingsStore.inputMethod.load().aiService != nil,
-            hasCopied: hasCopiedText,
-            isChat: ChatApps.contains(request.app) || HiddenText.mayBe(in: request.app))
+            hasCopied: hasCopiedText)
         // A terminal's line is changed as a whole, and is no place for a letter.
         if case .line = target { offer.replies = false }
         job = Job(
             id: request.id, target: target, text: request, place: place, offer: offer,
             request: AskLine(options: new.askOptions))
         (menu.request, menu.showsMore) = ("", false)
-        if replies { return choose(.replyHere(note: "")) }
         RefineLink.prepare(for: new)
         showMenu()
     }
@@ -78,8 +76,6 @@ enum RefineFlow {
         popover.show(
             RefineMenuView(offer: offer, state: menu) { choice in
                 switch choice {
-                case .action(.replyHere):
-                    choose(.replyHere(note: RefineFlow.job?.request.finished() ?? ""))
                 case .action(let action): choose(action)
                 case .typed: askTyped()
                 case .copied(let job): useCopied(job)
@@ -265,7 +261,7 @@ enum RefineFlow {
             askTyped()
             return true
         // An empty line has nothing to correct.
-        case _ where KeyRouter.isReturn(keyCode, route) && offer.first.isEmpty: return true
+        case _ where KeyRouter.isReturn(keyCode, route) && offer.words == 0: return true
         case _ where keyCode == KeyRouter.keyEscape && !isEmpty: job?.request.clear()
         default: return false
         }
@@ -336,15 +332,6 @@ enum RefineFlow {
         if action == .readerView, let view = ReaderView(text) {
             job?.stage = .card
             popover.show(ReaderCardView(view: view), at: place)
-            return
-        }
-        if case .replyHere = action, let choices = ReplyChoices(text) {
-            job?.stage = .card
-            popover.show(
-                ReplyChoicesView(choices: choices) {
-                    popover.close()
-                    replace(with: $0, [])
-                }, at: place)
             return
         }
         let words = text.split(whereSeparator: \.isNewline)
@@ -454,8 +441,6 @@ enum RefineFlow {
 
     static func failed(_ id: UUID, _ problem: RefineProblem) {
         guard job?.id == id else { return }
-        // The helper shows what to do.
-        if problem == .needsPermission { return close() }
         TextShimmer.stop()
         show(.failed(problem))
     }

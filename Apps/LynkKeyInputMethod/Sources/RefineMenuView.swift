@@ -162,41 +162,6 @@ struct OtherWordsView: View {
     }
 }
 
-/// Messages to send next; a click writes one in the field, to change or send.
-struct ReplyChoicesView: View {
-    let choices: ReplyChoices
-    let choose: (String) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            (choices.name.map { Text("Reply to \($0)") } ?? Text("Reply"))
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 12)
-                .padding(.top, 3)
-                .padding(.bottom, 4)
-            ForEach(choices.replies, id: \.self) { reply in
-                Button {
-                    choose(reply)
-                } label: {
-                    Text(verbatim: reply)
-                        .font(.system(size: 13))
-                        .lineLimit(4)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                }
-                .buttonStyle(LitButtonStyle(corner: 8))
-            }
-        }
-        .foregroundStyle(PanelInk.text)
-        .padding(8)
-        .frame(width: 330)
-    }
-}
-
 /// How a reader would take the text.
 struct ReaderCardView: View {
     let view: ReaderView

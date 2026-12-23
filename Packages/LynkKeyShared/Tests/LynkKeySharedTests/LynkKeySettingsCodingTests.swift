@@ -91,7 +91,7 @@ struct LynkKeySettingsCodingTests {
             json == """
                 {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":true,\
                 "aiServices":[],"appRules":[],"autoRestore":true,"chatName":"","checkGrammar":true,"checkSpelling":true,\
-                "freeMarking":true,"offersAnywhere":true,"ownMenuBarIcon":true,"ownWords":[],"suggestNext":true,\
+                "freeMarking":true,"offersAnywhere":true,"ownMenuBarIcon":true,"ownWords":[],"refusedApps":[],"suggestNext":true,\
                 "tonePlacement":"modern",\
                 "typingMethod":"telex","voice":""}
                 """)
@@ -166,6 +166,10 @@ struct RefineSettingsTests {
             aiServices: [service("a")], aiServiceID: "a", aiApps: ["notes"])
         #expect(settings.reader(in: "notes")?.id == "a")
         #expect(settings.reader(in: "mail") == nil)
+        settings.letServiceRead(true, in: "chat")
+        #expect(settings.reader(in: "chat")?.id == "a")
+        settings.letServiceRead(false, in: "chat")
+        #expect(settings.reader(in: "chat") == nil && settings.refusedApps == ["chat"])
         settings.removeService("a")
         #expect(settings.reader(in: "notes") == nil)
         (settings.checkSpelling, settings.checkGrammar, settings.suggestNext) = (

@@ -42,19 +42,4 @@ struct RefineOfferTests {
         #expect(RefineOffer.next(after: .shorten) == [.friendly, .formal])
         #expect(RefineOffer.next(after: .correct).isEmpty)
     }
-
-    @Test(
-        "under a conversation, answering it is offered: first in an empty field, second to a draft")
-    func chat() {
-        func offer(_ text: String, isSelected: Bool = false, hasService: Bool = true) -> RefineOffer
-        {
-            RefineOffer(
-                text: text, isSelected: isSelected, hasService: hasService, hasCopied: false,
-                isChat: true)
-        }
-        #expect(offer("").first == [.replyHere(note: "")])
-        #expect(offer("Dạ em sẽ gửi").first.prefix(2) == [.correct, .replyHere(note: "")])
-        #expect(!offer("Dạ em sẽ gửi", isSelected: true).first.contains(.replyHere(note: "")))
-        #expect(offer("", hasService: false).first.isEmpty)
-    }
 }

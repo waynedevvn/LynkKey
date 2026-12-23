@@ -72,8 +72,6 @@ final class RefineController {
         case .readScreen: reading?.readScreen()
         case .readCopied: reading?.readCopied()
         case .offerAnywhere(let isAsked): offerAnywhere(isAsked: isAsked)
-        case .refine(let request, .replyHere(let note)):
-            answerHere(request, note)
         case .refine(let request, let action):
             refine(request, action)
         case .check(let request, let help):
@@ -85,7 +83,7 @@ final class RefineController {
         case .cancel(let id):
             checker.cancel(id)
             if asked?.id == id { asked?.task.cancel() }
-        case .answer, .failed, .found, .suggestion:
+        case .answer, .failed, .found, .suggestion, .versions:
             break
         }
     }
@@ -107,38 +105,6 @@ final class RefineController {
                 message = .failed(id: request.id, error.problem(asking.name))
             }
             tell(message)
-        }
-        asked = (request.id, task)
-    }
-
-    private func answerHere(_ request: RefineRequest, _ note: String) {
-        asked?.task.cancel()
-        let asking = asking
-        let name = Self.name(of: request.app)
-        let task = Task {
-            guard await Permission.selection.isGranted() else {
-                tell(.failed(id: request.id, .needsPermission))
-                reading?.lead(through: .selection) { _ in }
-                return
-            }
-            // The app the request names, and only while it is the one the user is in.
-            guard let front = NSWorkspace.shared.frontmostApplication,
-                front.bundleIdentifier == request.app
-            else { return tell(.failed(id: request.id, .noConversation)) }
-            let (pid, user) = (front.processIdentifier, asking.personal.name)
-            let talk = await Task.detached { OtherApp.conversation(in: pid, user: user) }.value
-            guard !Task.isCancelled else { return }
-            guard let talk else { return tell(.failed(id: request.id, .noConversation)) }
-            do throws(RefineError) {
-                let choices = try await runner.answers(
-                    in: talk, app: name, draft: request.selection, wish: note,
-                    with: asking.account, personal: asking.personal)
-                tell(.answer(id: request.id, text: choices.text, changes: []))
-            } catch .cancelled {
-                return
-            } catch {
-                tell(.failed(id: request.id, error.problem(asking.name)))
-            }
         }
         asked = (request.id, task)
     }
@@ -202,7 +168,11 @@ final class RefineController {
     private var asking: Asking { asking { $0.aiService } }
 
     /// For what is read without being asked.
-    private func asking(whileWritingIn app: String) -> Asking { asking { $0.reader(in: app) } }
+    private func asking(whileWritingIn app: String) -> Asking {
+        var asking = asking { $0.reader(in: app) }
+        asking.app = app
+        return asking
+    }
 
     private func asking(_ choose: (LynkKeySettings) -> AIService?) -> Asking {
         let settings = SettingsStore.appGroup()?.load() ?? .defaults
@@ -219,6 +189,8 @@ final class RefineController {
         let name: String
         let account: AIRunner.Account
         let personal: Personal
+        /// The bundle ID of the app being written in.
+        var app = ""
 
         func run(
             _ action: RefineAction, _ input: RefineInput
@@ -232,6 +204,26 @@ final class RefineController {
         func next(_ input: RefineInput) async throws(RefineError) -> String? {
             try await runner.next(input, with: account)
         }
+        func versions(_ input: RefineInput) async throws(RefineError) -> [String] {
+            try await runner.versions(
+                of: input.selection.trimmingCharacters(in: .whitespacesAndNewlines),
+                in: await conversation(), app: input.app, with: account, personal: personal)
+        }
+
+        /// What is above the field; nil without the permission, or when the app does not tell. Read
+        /// only from the app the text came from, while it is in front.
+        private func conversation() async -> Conversation? {
+            guard await Permission.selection.isGranted(),
+                let front = await MainActor.run(body: {
+                    NSWorkspace.shared.frontmostApplication.flatMap {
+                        $0.bundleIdentifier == app ? $0.processIdentifier : nil
+                    }
+                })
+            else { return nil }
+            let name = personal.name
+            return await Task.detached { OtherApp.conversation(in: front, user: name) }.value
+        }
+
         func prepare() async { await runner.prepare(account) }
     }
 }

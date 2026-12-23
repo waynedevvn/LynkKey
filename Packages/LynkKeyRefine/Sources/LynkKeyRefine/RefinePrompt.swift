@@ -28,7 +28,7 @@ public enum RefinePrompt {
 
     private static func rules(_ action: RefineAction) -> String {
         switch action {
-        case .otherWords, .readerView, .replyHere: "Reply with those lines and nothing else."
+        case .otherWords, .readerView: "Reply with those lines and nothing else."
         case .summarize, .keyPoints, .compose, .ask, .reply:
             "Keep names and numbers. Sound like a native writer. Reply with the text and nothing else: no title, no note, no Markdown."
         default:
@@ -81,8 +81,6 @@ public enum RefinePrompt {
                 greeting and a closing in mail. \(hasNote ? "\"request\" is what the person wants to say: say all of it, turned into their own words to the sender, and add no other fact or promise." : "The person has not said what to answer. Never say yes, no, when, or that something is done: for a question or a request, write that they will check and answer soon; else thank or acknowledge.") \
                 Call the sender as the message lets you. Never use a placeholder such as [name].
                 """
-        // Asked by `AIRunner.answers`, with the conversation.
-        case .replyHere: return ""
         case .otherWords:
             return
                 "Give up to 5 other words or phrases that can stand in place of the selection between before and after: same language, meaning, tone and grammar, the best first, one a line."

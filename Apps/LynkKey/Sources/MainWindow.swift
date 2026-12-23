@@ -176,17 +176,18 @@ struct HomeTab: View {
                 isOn: $model.settings.pointsOutMistakes)
             SwitchRow(
                 tile: Tile(.nextWords, .blue), title: Text("Suggest the next words"),
-                detail: Text("Press Tab to take them."), isOn: $model.settings.suggestNext)
+                detail: Text("Press Tab to take them. In chats, better ways to say it too."),
+                isOn: $model.settings.suggestNext)
             SwitchRow(
                 tile: Tile(.selection, .purple), title: Text("Help with selected text"),
-                detail: Text("A button appears beside it. Or press ⌃⇧R."),
+                detail: Text("Click the button beside it."),
                 isOn: $model.settings.aiRefine)
         }
 
         Section("While you read") {
             SwitchRow(
-                tile: Tile(.selection, .teal), title: Text("Translate button beside selected text"),
-                detail: Text("In every app. You allow it once."),
+                tile: Tile(.translate, .orange), title: Text("Translate what I select"),
+                detail: Text("Click the button beside it. In any app."),
                 isOn: Binding {
                     settings.offersAnywhere
                 } set: { isOn in
@@ -194,22 +195,14 @@ struct HomeTab: View {
                     if isOn { ServiceHelper.offerAnywhere(isAsked: true) }
                 })
             SettingRow(
-                tile: Tile(.translate, .orange), title: Text("Translate anything you select"),
-                detail: Text("Messages, web pages, menus, in any app.")
+                tile: Tile(.area, .pink), title: Text("Translate a picture or part of the screen"),
+                detail: Text("Also in the menu bar.")
             ) {
-                HStack(spacing: 4) {
-                    ForEach(ReadingShortcut.keys, id: \.self) { Keycap($0) }
+                Button("Choose Area…") {
+                    // This window may cover what the user wants to read.
+                    NSApp.hide(nil)
+                    ServiceHelper.tell(.readScreen)
                 }
-                .accessibilityElement(children: .combine)
-            }
-            SettingRow(
-                tile: Tile(.area, .pink), title: Text("Translate an area of the screen"),
-                detail: Text("For pictures. Draw a box around the text.")
-            ) {
-                HStack(spacing: 4) {
-                    ForEach(ReadingShortcut.areaKeys, id: \.self) { Keycap($0) }
-                }
-                .accessibilityElement(children: .combine)
             }
         }
 
@@ -263,7 +256,7 @@ extension RefineProblem {
         case .noCredit: "This account is out of credit."
         case .offline: "Can’t reach the service."
         case .noService: "Turn on Apple Intelligence, or connect a service."
-        case .failed, .needsPermission, .noConversation: "That didn’t work."
+        case .failed: "That didn’t work."
         }
     }
 }
@@ -334,6 +327,12 @@ struct AdvancedTab: View {
         }
         .sheet(isPresented: $isAddingRule) { AddAppRuleSheet() }
 
+        Section("Shortcuts") {
+            shortcut("Help with selected text", ["⌃", "⇧", "R"])
+            shortcut("Translate what I select", ReadingShortcut.keys)
+            shortcut("Translate a part of the screen", ReadingShortcut.areaKeys)
+        }
+
         Section("Help") {
             if let updates {
                 @Bindable var updates = updates
@@ -355,6 +354,13 @@ struct AdvancedTab: View {
                 Button("Uninstall…") { actions?.confirmUninstall(in: NSApp.keyWindow) }
                     .disabled(actions == nil || actions?.isUninstalling == true)
             }
+        }
+    }
+
+    private func shortcut(_ title: LocalizedStringKey, _ keys: [String]) -> some View {
+        SettingRow(title: Text(title)) {
+            HStack(spacing: 4) { ForEach(keys, id: \.self) { Keycap($0) } }
+                .accessibilityElement(children: .combine)
         }
     }
 

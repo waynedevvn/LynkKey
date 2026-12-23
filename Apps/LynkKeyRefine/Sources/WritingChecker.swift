@@ -6,6 +6,7 @@ import LynkKeyShared
 protocol WritingAsking: Sendable {
     func correct(_ input: RefineInput) async throws(RefineError) -> RefineAnswer
     func next(_ input: RefineInput) async throws(RefineError) -> String?
+    func versions(_ input: RefineInput) async throws(RefineError) -> [String]
 }
 
 /// Looks at the paragraph being written each time the user pauses (D46). Spelling is checked on
@@ -40,6 +41,15 @@ final class WritingChecker {
                     let words = try? await asking.next(input)
                     if let words, asked?.request.id == request.id {
                         send(.suggestion(id: request.id, text: words))
+                    }
+                })
+        }
+        if help.versions {
+            running.append(
+                Task {
+                    let versions = (try? await asking.versions(input)) ?? []
+                    if !versions.isEmpty, asked?.request.id == request.id {
+                        send(.versions(id: request.id, versions))
                     }
                 })
         }

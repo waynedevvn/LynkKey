@@ -18,6 +18,9 @@ private actor FakeTool: WritingAsking {
         return RefineAnswer(text: answer)
     }
     func next(_: RefineInput) async throws(RefineError) -> String? { words }
+    func versions(_ input: RefineInput) async throws(RefineError) -> [String] {
+        words.map { [$0] } ?? []
+    }
 }
 
 @Suite("Checking while the user writes (D46)")
@@ -55,6 +58,21 @@ struct WritingCheckerTests {
         guard case .found(_, let mistakes)? = sent.messages.last else { return }
         #expect(mistakes.map(\.isSpelling) == [true, false])
         #expect(sent.messages.count == 2)
+    }
+
+    @Test("other ways to say it come for the text asked about, none when there are none")
+    func versions() async {
+        let checker = checker()
+        let asked = request("mai em nghỉ")
+        checker.check(
+            asked, WritingHelp(versions: true), app: "A",
+            asking: FakeTool("", next: "Mai em xin nghỉ"))
+        await checker.settle()
+        #expect(sent.messages == [.versions(id: asked.id, ["Mai em xin nghỉ"])])
+        checker.check(
+            request("mai em nghỉ"), WritingHelp(versions: true), app: "A", asking: FakeTool(""))
+        await checker.settle()
+        #expect(sent.messages.count == 1)
     }
 
     @Test("the same text is not asked about again, and a refused change does not come back")

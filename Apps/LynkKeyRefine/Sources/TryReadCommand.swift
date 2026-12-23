@@ -23,11 +23,10 @@
             /// Who ("me", "them", "?" or a name) and what.
             var lines: [[String]]
             var draft: String
-            var wish: String
         }
 
-        /// `--try-answers`: `[Talk]` on stdin, asked at the same time.
-        private static func answer() {
+        /// `--try-versions`: `[Talk]` on stdin, asked at the same time.
+        private static func writeVersions() {
             let data = FileHandle.standardInput.readDataToEndOfFile()
             guard let talks = try? JSONDecoder().decode([Talk].self, from: data),
                 let service = SettingsStore.appGroup()?.load().aiService
@@ -45,14 +44,12 @@
                                     speaker: ["me": .user, "them": .other, "?": .unknown][line[0]]
                                         ?? .named(line[0]), text: line[1])
                             }
-                            var text =
-                                "\(talk.lines.last?[1] ?? "") | nháp: \(talk.draft) | ý: \(talk.wish)"
+                            var text = talk.draft
                             do throws(RefineError) {
-                                let choices = try await runner.answers(
-                                    in: Conversation(lines: lines), app: talk.app,
-                                    draft: talk.draft, wish: talk.wish, with: account)
-                                text += "\n   → \(choices.name ?? "?")"
-                                for reply in choices.replies { text += "\n   • \(reply)" }
+                                let versions = try await runner.versions(
+                                    of: talk.draft, in: Conversation(lines: lines), app: talk.app,
+                                    with: account)
+                                for version in versions { text += "\n   • \(version)" }
                             } catch { text += "\n   LỖI \(error)" }
                             return (index, "[\(index + 1)] \(ContinuousClock.now - start) \(text)")
                         }
@@ -116,7 +113,7 @@
             if arguments.dropFirst().first == "--try-window" {
                 return readWindows(arguments.dropFirst(2))
             }
-            if arguments.dropFirst().first == "--try-answers" { return answer() }
+            if arguments.dropFirst().first == "--try-versions" { return writeVersions() }
             if arguments.dropFirst().first == "--try-guide" { return showGuide(arguments.last) }
             guard arguments.dropFirst().first == "--try-read" else { return }
             let input = String(

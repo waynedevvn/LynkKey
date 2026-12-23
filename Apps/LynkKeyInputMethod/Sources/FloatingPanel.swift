@@ -98,7 +98,7 @@ final class FloatingPanel<Content: View> {
             from: below ? .topLeading : .bottomLeading)
     }
 
-    func set(_ content: Content) {
+    private func set(_ content: Content) {
         host.rootView = PanelMoving(motion: motion, content: content)
     }
 

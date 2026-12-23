@@ -126,8 +126,7 @@ struct ResultBarView: View {
         case .failed(.wrongKey(let name)): Text("The key for \(name) doesn’t work")
         case .failed(.noCredit(let name)): Text("\(name) is out of credit")
         case .failed(.offline): Text("No connection")
-        case .failed(.noConversation): Text("Can’t see a conversation here")
-        case .failed(.failed), .failed(.needsPermission): Text("That didn’t work")
+        case .failed(.failed): Text("That didn’t work")
         case .notice(let text), .hint(let text): Text(text)
         case .card: Text(verbatim: "")
         }

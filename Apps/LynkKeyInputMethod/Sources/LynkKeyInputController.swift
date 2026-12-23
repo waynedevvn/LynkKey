@@ -551,22 +551,6 @@ final class LynkKeyInputController: IMKInputController {
             endsText: length != NSNotFound && length > 0 && end >= length, right: window.maxX)
     }
 
-    /// The caret of an empty field under a conversation, where an answer may be wanted.
-    @MainActor
-    func emptyChatField() -> CGRect? {
-        guard isActive, ChatApps.contains(clientApp), settings.aiService != nil,
-            !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput,
-            case .failure(.nothingToRead) = RefineSelection.read(TimedClient(client)),
-            RefineSelection.blank(TimedClient(client)) != nil
-        else { return nil }
-        return caretRect(in: client)
-    }
-
-    @MainActor
-    func replyHere() {
-        outsideKey { [self] in startRefine(sender: client(), fromButton: false, replies: true) }
-    }
-
     @MainActor
     func refineSelection() {
         outsideKey { [self] in startRefine(sender: client(), fromButton: true) }
@@ -645,7 +629,7 @@ final class LynkKeyInputController: IMKInputController {
             !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput,
             case .success(let selection) = RefineSelection.read(
                 TimedClient(client), reach: RefineSelection.checkReach),
-            isCurrent(), let help = selection.help(writingHelp)
+            isCurrent(), let help = selection.help(wanted(writingHelp))
         else { return }
         let place = place(at: selection.caret, in: client)
         guard isCurrent() else { return }
@@ -655,9 +639,43 @@ final class LynkKeyInputController: IMKInputController {
                 id: UUID(), app: clientApp, before: selection.before, selection: selection.text,
                 after: selection.after, caret: selection.caretInText),
             selection, at: place)
+        if asksAboutChat, let service = settings.aiService,
+            selection.help(WritingHelp(versions: true)) != nil
+        {
+            WritingWatch.askAboutChat(in: clientApp, service.name)
+        }
     }
 
-    /// Tab, while words are suggested, types them.
+    /// In a chat, whole sentences take the place of the next words, where the user let the service
+    /// read by itself.
+    private func wanted(_ help: WritingHelp) -> WritingHelp {
+        var help = help
+        help.versions =
+            help.next && ChatApps.contains(clientApp) && settings.reader(in: clientApp) != nil
+        return help
+    }
+
+    private var asksAboutChat: Bool {
+        settings.suggestNext && settings.aiService != nil && ChatApps.contains(clientApp)
+            && !settings.aiApps.contains(clientApp) && !settings.refusedApps.contains(clientApp)
+    }
+
+    /// The answer to `ChatQuestionView`.
+    @MainActor
+    func letServiceRead(_ isAllowed: Bool, in app: String) {
+        let store = SettingsStore.inputMethod
+        var new = store.load()
+        new.letServiceRead(isAllowed, in: app)
+        save(new, to: store)
+    }
+
+    /// Puts a version in place of the message it was made of.
+    @MainActor
+    func use(_ version: String, for selection: RefineSelection) {
+        edit { client in _ = selection.replace(with: version, in: client) }
+    }
+
+    /// Tab, while words are suggested, types them; in a chat, it takes the first version.
     private func takeSuggestion(_ event: NSEvent, sender: Any?) -> Bool {
         guard writingHelp?.next == true, event.keyCode == KeyRouter.keyTab,
             event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift]),
@@ -665,6 +683,9 @@ final class LynkKeyInputController: IMKInputController {
             let next = onMain(.refine, { WritingWatch.takeSuggestion() }) ?? nil
         else { return false }
         session.reset(sender: sender)
+        if next.isWhole {
+            return next.selection.replace(with: next.text, in: TimedClient(client))
+        }
         return next.selection.insert(next.text, in: TimedClient(client))
     }
 
@@ -905,16 +926,14 @@ final class LynkKeyInputController: IMKInputController {
     /// Reads the text and opens the menu; false when the shortcut belongs to the app: the switch
     /// is off, a password field is in use, or there is nothing to read.
     @discardableResult
-    private func startRefine(
-        sender: Any?, fromButton: Bool, replies: Bool = false
-    ) -> Bool {
+    private func startRefine(sender: Any?, fromButton: Bool) -> Bool {
         guard settings.aiRefine, !IsSecureEventInputEnabled(),
             let client = sender as? IMKTextInput
         else { return false }
         nonisolated(unsafe) let controller = self
         nonisolated(unsafe) let text = client
         @MainActor func place(_ position: Int) -> CGRect {
-            fromButton || replies ? SelectionButton.place : controller.place(at: position, in: text)
+            fromButton ? SelectionButton.place : controller.place(at: position, in: text)
         }
         func request(_ before: String, _ selection: String, _ after: String) -> RefineRequest {
             RefineRequest(
@@ -962,7 +981,7 @@ final class LynkKeyInputController: IMKInputController {
                 RefineFlow.open(
                     .document(blank), asked,
                     at: place(blank.range.location),
-                    for: controller, replies: replies)
+                    for: controller)
             }
         case .failure(let failure):
             guard fromButton || failure == .tooLong else { return false }
@@ -1015,6 +1034,7 @@ final class LynkKeyInputController: IMKInputController {
         case .failed(let id, let problem): RefineFlow.failed(id, problem)
         case .found(let id, let mistakes): WritingWatch.found(mistakes, for: id)
         case .suggestion(let id, let text): WritingWatch.suggest(text, for: id)
+        case .versions(let id, let versions): WritingWatch.offer(versions, for: id)
         case .prepare, .refine, .check, .ignore, .cancel, .readScreen, .readCopied,
             .offerAnywhere:
             break

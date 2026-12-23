@@ -6,10 +6,6 @@ public enum RefineProblem: Codable, Equatable, Sendable {
     case wrongKey(String)
     case noCredit(String)
     case offline
-    /// The user is being asked for a permission, by the helper itself.
-    case needsPermission
-    /// The app shows no conversation the helper can read.
-    case noConversation
     case failed
 }
 
@@ -42,6 +38,8 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     /// The mistakes in the text of request `id`; may come again with a better list.
     case found(id: UUID, [Mistake])
     case suggestion(id: UUID, text: String)
+    /// Other ways to say the whole text of request `id`.
+    case versions(id: UUID, [String])
 }
 
 /// One correction of a text (D46).
@@ -72,11 +70,16 @@ public struct WritingHelp: Codable, Equatable, Sendable {
     /// These two send the text to the AI service.
     public var grammar: Bool
     public var next: Bool
+    /// Other ways to say a chat message, with what is above it as context (D48).
+    public var versions: Bool
 
-    public init(spelling: Bool = false, grammar: Bool = false, next: Bool = false) {
+    public init(
+        spelling: Bool = false, grammar: Bool = false, next: Bool = false, versions: Bool = false
+    ) {
         self.spelling = spelling
         self.grammar = grammar
         self.next = next
+        self.versions = versions
     }
 
     public var isEmpty: Bool { self == WritingHelp() }
