@@ -10,15 +10,14 @@ public static partial class Selection
 {
     private const ushort KeyC = 0x43, KeyV = 0x56, KeyControl = 0x11;
 
-    [StructLayout(LayoutKind.Sequential)]
+    /// <summary>INPUT of 64-bit Windows with a key in it; the mouse input it can also hold is
+    /// larger.</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 40)]
     private struct KeyInput
     {
-        public uint Type;
-        public ushort Key, Scan;
-        public uint Flags, Time;
-        public IntPtr Extra;
-        // The room of a mouse input, the largest kind.
-        private readonly long _rest;
+        [FieldOffset(0)] public uint Type;
+        [FieldOffset(8)] public ushort Key;
+        [FieldOffset(12)] public uint Flags;
     }
 
     [LibraryImport("user32.dll")]
