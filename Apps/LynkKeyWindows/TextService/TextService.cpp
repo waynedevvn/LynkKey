@@ -140,8 +140,8 @@ bool isOldField(ITfContext* context) {
     return !field || !GetClassNameW(field, name, ARRAYSIZE(name)) || wcscmp(name, L"Chrome_") != 0;
 }
 
-// The one that is on in this thread.
-thread_local TextService* current = nullptr;
+// Those that are on in this thread: Windows may turn on one for itself beside the app's.
+thread_local TextService* firstOn = nullptr;
 
 template <typename Interface>
 void drop(Interface*& object) {
@@ -195,6 +195,7 @@ STDMETHODIMP TextService::Activate(ITfThreadMgr* manager, TfClientId client) {
 }
 
 STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, DWORD) {
+    if (manager_) Deactivate();
     manager_ = manager;
     manager_->AddRef();
     client_ = client;
@@ -231,7 +232,8 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
         0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, module, nullptr);
     if (relay_)
         SetWindowLongPtrW(relay_, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&TextService::relay));
-    current = this;
+    nextOn_ = firstOn;
+    firstOn = this;
     hook_ = SetWindowsHookExW(WH_GETMESSAGE, watchMessages, nullptr, GetCurrentThreadId());
     options_ = writtenOptions();
     typing_.setOptions(options_);
@@ -244,7 +246,12 @@ STDMETHODIMP TextService::Deactivate() {
     relay_ = nullptr;
     if (hook_) UnhookWindowsHookEx(hook_);
     hook_ = nullptr;
-    if (current == this) current = nullptr;
+    for (TextService** one = &firstOn; *one; one = &(*one)->nextOn_) {
+        if (*one != this) continue;
+        *one = nextOn_;
+        break;
+    }
+    nextOn_ = nullptr;
     if (!manager_) return S_OK;
     ITfKeystrokeMgr* keys = nullptr;
     if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
@@ -429,10 +436,23 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
     return 0;
 }
 
+// A button of the mouse went down.
+void TextService::click(MSG& message) {
+    // D20: a click forgets the last word.
+    if (!composition_) leaveWord();
+    if (!context_ || !isOldField(context_)) return;
+    // A field of the old kind keeps an open word and the caret after it. The word ends, and the
+    // click comes once the field has it.
+    run(context_, Work::leave, 0);
+    if (!relay_ || message.message != WM_LBUTTONDOWN || message.hwnd != GetFocus()) return;
+    afterWord(kClickAfterWord, message.wParam, message.lParam);
+    message.message = WM_NULL;
+}
+
 // What the text service is not asked about, on its thread only.
 LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM info) {
     MSG* message = reinterpret_cast<MSG*>(info);
-    if (code != HC_ACTION || !current) return CallNextHookEx(nullptr, code, isRemoved, info);
+    if (code != HC_ACTION) return CallNextHookEx(nullptr, code, isRemoved, info);
     if (message->message == WM_CHAR && !isDown(VK_CONTROL) &&
         isVietnameseLayout(GetKeyboardLayout(0))) {
         // Passwords and apps that turn input methods off get their characters straight from the
@@ -445,17 +465,7 @@ LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM i
         isRemoved == PM_REMOVE &&
         (message->message == WM_LBUTTONDOWN || message->message == WM_RBUTTONDOWN ||
          message->message == WM_MBUTTONDOWN)) {
-        // D20: a click forgets the last word.
-        if (!current->composition_) current->leaveWord();
-        // A field of the old kind keeps an open word and the caret after it. The word ends, and the
-        // click comes once the field has it.
-        const bool isOpen = current->context_ && isOldField(current->context_);
-        if (isOpen) current->run(current->context_, Work::leave, 0);
-        if (isOpen && current->relay_ && message->message == WM_LBUTTONDOWN &&
-            message->hwnd == GetFocus()) {
-            current->afterWord(kClickAfterWord, message->wParam, message->lParam);
-            message->message = WM_NULL;
-        }
+        for (TextService* one = firstOn; one; one = one->nextOn_) one->click(*message);
     }
     return CallNextHookEx(nullptr, code, isRemoved, info);
 }
