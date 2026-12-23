@@ -71,7 +71,7 @@ struct LynkKeyApp: App {
             }
         #endif
         actions.startLaunchReconcile()
-        if actions.installer.isOwnerCopy { ReadingShortcut.register() }
+        if actions.installer.isOwnerCopy { ServicesMenu.register() }
     }
 
     /// The first tab, or the last for the captures that need it.

@@ -12,10 +12,12 @@ final class ReadingDesk {
         case read(Reading, byThisMac: Bool)
         /// The translator of this Mac has not the languages yet.
         case needsLanguages
-        /// The picture has no text, or nothing was copied.
-        case nothing(isPicture: Bool)
+        case nothing(Missing)
         case failed(RefineProblem)
     }
+
+    /// Why there is no text to read.
+    enum Missing { case inPicture, copied, selected }
 
     enum Answer: Equatable {
         case none, writing
@@ -61,17 +63,16 @@ final class ReadingDesk {
             let found = (try? await PictureText.read(picture)) ?? ""
             guard !Task.isCancelled else { return }
             if found.isEmpty {
-                state = .nothing(isPicture: true)
+                state = .nothing(.inPicture)
             } else {
                 open(found, in: "a picture")
             }
         }
     }
 
-    /// There is nothing to read in the clipboard.
-    func openEmpty() {
+    func openEmpty(_ missing: Missing) {
         close()
-        state = .nothing(isPicture: false)
+        state = .nothing(missing)
     }
 
     func read() {

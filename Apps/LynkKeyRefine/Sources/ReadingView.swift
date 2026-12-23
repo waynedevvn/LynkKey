@@ -38,11 +38,9 @@ struct ReadingView: View {
                     Button("Download…") { downloads = true }
                     Button("Add AI…", action: addAI)
                 }
-            case .nothing(let isPicture):
-                offer(
-                    isPicture
-                        ? "There is no text in this picture." : "Copy a text or a picture first."
-                ) { EmptyView() }
+            case .nothing(.inPicture): offer("There is no text in this picture.") { EmptyView() }
+            case .nothing(.copied): offer("Copy a text or a picture first.") { EmptyView() }
+            case .nothing(.selected): offer("Select some text first.") { EmptyView() }
             case .failed(let problem):
                 offer(problem.words) {
                     if case .noService = problem {

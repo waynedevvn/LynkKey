@@ -56,11 +56,6 @@
 			</array>
 			<key>NSRequiredContext</key>
 			<dict/>
-			<key>NSKeyEquivalent</key>
-			<dict>
-				<key>default</key>
-				<string>^$d</string>
-			</dict>
 		</dict>
 		<dict>
 			<key>NSMenuItem</key>

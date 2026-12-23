@@ -71,6 +71,7 @@ final class RefineController {
             Task { await asking.prepare() }
         case .readScreen: reading?.readScreen()
         case .readCopied: reading?.readCopied()
+        case .readSelection: reading?.readSelection()
         case .offerAnywhere(let isAsked): offerAnywhere(isAsked: isAsked)
         case .refine(let request, let action):
             refine(request, action)

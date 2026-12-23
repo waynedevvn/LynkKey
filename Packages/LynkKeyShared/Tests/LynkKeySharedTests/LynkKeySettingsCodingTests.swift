@@ -82,6 +82,13 @@ struct LynkKeySettingsCodingTests {
         #expect(!json.contains("\"mode\""))
     }
 
+    /// Their own keys are tested in `KeyShortcutTests`.
+    private func shortcuts() throws -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return String(decoding: try encoder.encode(Shortcuts.standard), as: UTF8.self)
+    }
+
     @Test("encoded keys are stable (read by the input method)")
     func stableKeys() throws {
         let encoder = JSONEncoder()
@@ -91,7 +98,8 @@ struct LynkKeySettingsCodingTests {
             json == """
                 {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":true,\
                 "aiServices":[],"appRules":[],"autoRestore":true,"chatName":"","checkGrammar":true,"checkSpelling":true,\
-                "freeMarking":true,"offersAnywhere":true,"ownMenuBarIcon":true,"ownWords":[],"refusedApps":[],"suggestNext":true,\
+                "freeMarking":true,"offersAnywhere":true,"ownMenuBarIcon":true,"ownWords":[],"refusedApps":[],\
+                "shortcuts":\(try shortcuts()),"suggestNext":true,\
                 "suggestVersions":true,\
                 "tonePlacement":"modern",\
                 "typingMethod":"telex","voice":""}

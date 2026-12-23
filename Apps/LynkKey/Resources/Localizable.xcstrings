@@ -296,6 +296,22 @@
         }
       }
     },
+    "Add ⌃" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add ⌃"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần có ⌃"
+          }
+        }
+      }
+    },
     "Advanced" : {
       "comment" : "Smart Typing: collapsible group of advanced options.",
       "localizations" : {
@@ -309,6 +325,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nâng cao"
+          }
+        }
+      }
+    },
+    "Already used above" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already used above"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng cho việc khác"
           }
         }
       }
@@ -803,6 +835,22 @@
         }
       }
     },
+    "Click one, then press the new keys. Delete turns it off." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click one, then press the new keys. Delete turns it off."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm vào một phím tắt rồi nhấn phím mới. Nhấn Xoá để tắt."
+          }
+        }
+      }
+    },
     "Click the button beside it." : {
       "localizations" : {
         "en" : {
@@ -1199,6 +1247,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kéo Lynk Key vào thư mục **%@**."
+          }
+        }
+      }
+    },
+    "Kept by macOS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept by macOS"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do macOS quản lý"
           }
         }
       }
@@ -2164,6 +2228,22 @@
         }
       }
     },
+    "Press keys…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press keys…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn phím…"
+          }
+        }
+      }
+    },
     "Press Tab to take them." : {
       "localizations" : {
         "en" : {
@@ -2445,6 +2525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Báo ứng dụng gõ lỗi"
+          }
+        }
+      }
+    },
+    "Restore Defaults" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Defaults"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục mặc định"
           }
         }
       }

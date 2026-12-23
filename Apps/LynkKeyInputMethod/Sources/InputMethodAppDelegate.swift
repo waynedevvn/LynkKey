@@ -26,7 +26,7 @@ final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         launchedAt = ProcessInfo.processInfo.systemUptime
         _ = MenuBarPanel.shared
-        ScreenShortcut.register()
+        GlobalShortcuts.start()
         // The helper watches for selected text as long as it runs (D48).
         if SettingsStore.inputMethod.load().offersAnywhere { RefineLink.ask(.prepare) }
         let ownPID = ProcessInfo.processInfo.processIdentifier

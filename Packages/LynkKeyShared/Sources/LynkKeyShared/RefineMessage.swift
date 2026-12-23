@@ -26,6 +26,8 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     case readScreen
     /// Tell what the text or the picture the user copied says.
     case readCopied
+    /// Tell what the text selected in the app in front says.
+    case readSelection
     /// `LynkKeySettings.offersAnywhere` is on: ask for the permission if it is missing. `isAsked`
     /// when the user has just turned it on.
     case offerAnywhere(isAsked: Bool)

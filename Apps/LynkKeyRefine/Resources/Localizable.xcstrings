@@ -364,6 +364,22 @@
         }
       }
     },
+    "Select some text first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select some text first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bôi đen chữ trước."
+          }
+        }
+      }
+    },
     "That didn’t work." : {
       "localizations" : {
         "en" : {

@@ -909,9 +909,10 @@ final class LynkKeyInputController: IMKInputController {
         if onMain(.refine, { RefineFlow.key(key, keyCode: code) }) == true {
             return true
         }
-        guard RefineShortcut.matches(keyCode: event.keyCode, modifiers: event.modifierFlags) else {
-            return false
-        }
+        guard
+            settings.shortcuts[.help]?.matches(keyCode: event.keyCode, flags: event.modifierFlags)
+                == true
+        else { return false }
         return startRefine(sender: sender, fromButton: false)
     }
 
@@ -1053,7 +1054,7 @@ final class LynkKeyInputController: IMKInputController {
         case .suggestion(let id, let text): WritingWatch.suggest(text, for: id)
         case .versions(let id, let versions): WritingWatch.offer(versions, for: id)
         case .prepare, .refine, .check, .ignore, .cancel, .readScreen, .readCopied,
-            .offerAnywhere:
+            .readSelection, .offerAnywhere:
             break
         }
     }

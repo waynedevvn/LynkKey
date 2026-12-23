@@ -740,18 +740,19 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D47. Đọc cùng AI
 
-- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi bấm nút hiện bên cạnh (D48), chọn "Dịch với Lynk" trong menu Dịch vụ, hoặc nhấn ⌃⇧D. Bảng kết quả hiện cạnh con trỏ; bấm ra ngoài hay nhấn Esc thì đóng, còn cuộn trang thì bảng ở lại để đọc cạnh bản gốc.
-- **Không cần quyền nào:** chữ bôi đen tới app phụ qua Services của macOS (`NSServices` trong Info.plist của `LynkKeyRefine.app`). macOS tự mở app phụ khi cần. App chủ đăng ký app phụ với macOS mỗi lần mở (`ReadingShortcut`).
+- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi bấm nút hiện bên cạnh (D48), chọn "Dịch với Lynk" trong menu Dịch vụ, hoặc nhấn ⌃⇧D (`GlobalShortcuts`). Bảng kết quả hiện cạnh con trỏ; bấm ra ngoài hay nhấn Esc thì đóng, còn cuộn trang thì bảng ở lại để đọc cạnh bản gốc.
+- **Menu Dịch vụ không cần quyền nào:** chữ bôi đen tới app phụ qua Services của macOS (`NSServices` trong Info.plist của `LynkKeyRefine.app`). macOS tự mở app phụ khi cần. App chủ đăng ký app phụ với macOS mỗi lần mở (`ReadingShortcut`).
 - **Loại nội dung quyết định điều đáng nói** (`Reading`): tin nhắn có từ lóng được giải thích và ô để trả lời; thực đơn là từng món, món đó là gì và giá; tin rao bán nêu giá, tình trạng, điều kiện và điều còn phải hỏi; bài báo có ý chính trước bản dịch.
 - **Trả lời giúp:** người dùng gõ ý của mình bằng tiếng nào cũng được, Lynk Key viết câu trả lời bằng tiếng của người gửi, đúng giọng của họ. Lynk Key chỉ đưa câu để sao chép, không tự gửi.
 - **Dịch ảnh:** nút "Chọn vùng…" ở trang chính, nút trên thanh menu hay ⌃⇧S để khoanh một vùng màn hình, "Dịch ảnh với Lynk" cho file ảnh trong Finder, hoặc "Dịch thứ đã chép" trên thanh menu. Máy Mac đọc chữ trong ảnh (Vision); chỉ chữ đọc được mới tới dịch vụ AI, ảnh không rời máy.
 - **Quyền chỉ xin khi cần, và có người dẫn:** khoanh vùng màn hình cần quyền Quay màn hình, thứ duy nhất phần này phải xin. Thiếu quyền thì app phụ mở đúng trang của Cài đặt hệ thống và đứng cạnh với từng bước (`PermissionGuide`), tự nhận ra khi quyền đã bật rồi làm tiếp việc người dùng vừa yêu cầu. Quyền thuộc app phụ; phần gõ chữ không có quyền nào (N2, N4).
-- **Việc nào cũng làm được bằng chuột.** Trang chính chỉ nói cách dùng bằng nút; phím tắt nằm ở thẻ Nâng cao cho người thích dùng.
+- **Việc nào cũng làm được bằng chuột.** Trang chính chỉ nói cách dùng bằng nút.
+- **Phím tắt đổi được** ở thẻ "Phím tắt" (`Shortcuts`): bấm vào rồi nhấn phím mới, Xoá để tắt, phím trùng hay phím gõ ra chữ thì bị từ chối. Phím phải có ⌃, vì tổ hợp chỉ có ⌘ thuộc về app đang dùng. Lynk tự đăng ký phím với macOS thay vì để macOS giữ như phím của menu Dịch vụ: đổi phím của menu Dịch vụ thì app đang mở không nhận phím mới. Phím dịch chữ vì vậy cần quyền Trợ năng (D48); app không cho biết chữ bôi đen thì app phụ nhấn ⌘C thay người dùng rồi trả bộ nhớ tạm về như cũ (`CopyKey`).
 - **Tiếng Việt dịch sang tiếng Anh, mọi tiếng khác dịch sang tiếng Việt.**
 - **Ai dịch:** dịch vụ AI người dùng đã kết nối (D46). Chưa có thì máy dịch của macOS 26 dịch ngay trên máy, miễn phí, sau khi người dùng tải ngôn ngữ một lần; máy dịch này không giải thích và không trả lời giúp được.
 - Chữ chỉ được gửi khi người dùng nhấn phím tắt hay chọn mục dịch. Nội dung không vào log, cài đặt hay file. Câu lệnh nằm trong chữ được dịch chỉ được dịch, không được làm theo.
 
-**Hệ quả đã chấp nhận:** app không có menu Dịch vụ thì phím tắt không lấy được chữ.
+**Hệ quả đã chấp nhận:** từ chối quyền Trợ năng thì phím dịch chữ không dùng được, menu Dịch vụ vẫn dùng được.
 
 **Vì sao:** người dùng gặp tiếng nước ngoài ở chữ của người khác nhiều hơn ở chữ của mình. Services là đường duy nhất cho mọi app mà không phải xin quyền Trợ năng (N4), nên vẫn là cách mặc định.
 

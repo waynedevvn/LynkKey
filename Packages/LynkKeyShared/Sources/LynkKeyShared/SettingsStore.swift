@@ -113,6 +113,19 @@ public struct SettingsStore: @unchecked Sendable {
         notify_post(changeNotificationName)
     }
 
+    /// The user begins to type a new shortcut, or is done: until then no shortcut does its job.
+    public func postRecording(_ isOn: Bool) { notify_post(recordingName(isOn)) }
+
+    public func observeRecording(
+        _ isOn: Bool, _ handler: @escaping @Sendable () -> Void
+    ) -> SettingsChangeObserver? {
+        SettingsChangeObserver(name: recordingName(isOn), queue: .main, handler: handler)
+    }
+
+    private func recordingName(_ isOn: Bool) -> String {
+        changeNotificationName + (isOn ? ".recordingBegan" : ".recordingEnded")
+    }
+
     /// Calls `handler` on `queue` after each change while the returned object lives; nil
     /// when the system refuses the registration.
     public func observeChanges(

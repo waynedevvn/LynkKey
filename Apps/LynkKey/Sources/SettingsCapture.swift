@@ -42,6 +42,7 @@
                 ("1-home", .home, none, false), ("2-home-service", .home, on, false),
                 ("3-ai", .ai, none, false), ("4-ai-add", .ai, none, true),
                 ("5-ai-service", .ai, on, false), ("6-advanced", .advanced, on, false),
+                ("7-shortcuts", .shortcuts, on, false),
             ]
             for (name, tab, settings, adds) in states {
                 for appearance in [NSAppearance.Name.aqua, .darkAqua] {

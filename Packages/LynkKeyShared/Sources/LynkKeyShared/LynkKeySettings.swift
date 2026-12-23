@@ -66,6 +66,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public var offersAnywhere: Bool
     /// Names and terms that are right as the user writes them.
     public var ownWords: [String]
+    public var shortcuts: Shortcuts
     /// Lynk Key's icon in place of the system's input menu (D2).
     public var ownMenuBarIcon: Bool
     /// Per-app rules (D5, D13), at most one per bundle ID, in display order.
@@ -91,6 +92,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         chatName: String = "",
         offersAnywhere: Bool = true,
         ownWords: [String] = [],
+        shortcuts: Shortcuts = .standard,
         ownMenuBarIcon: Bool = true,
         appRules: [AppRule] = []
     ) {
@@ -113,6 +115,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         self.chatName = chatName
         self.offersAnywhere = offersAnywhere
         self.ownWords = ownWords
+        self.shortcuts = shortcuts
         self.ownMenuBarIcon = ownMenuBarIcon
         self.appRules = Self.merged(appRules)
     }
@@ -243,7 +246,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
         case advanced, aiRefine, aiServices, aiServiceID, checkSpelling, checkGrammar, suggestNext,
             suggestVersions, aiApps, refusedApps
-        case appRules, voice, chatName, offersAnywhere, ownWords, ownMenuBarIcon
+        case appRules, voice, chatName, offersAnywhere, ownWords, shortcuts,
+            ownMenuBarIcon
     }
 
     public init(from decoder: any Decoder) throws {
@@ -274,6 +278,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
             chatName: String(value(.chatName, d.chatName).prefix(Self.maxChatName)),
             offersAnywhere: value(.offersAnywhere, d.offersAnywhere),
             ownWords: Array(value(.ownWords, d.ownWords).prefix(Self.maxOwnWords)),
+            shortcuts: value(.shortcuts, d.shortcuts),
             ownMenuBarIcon: value(.ownMenuBarIcon, d.ownMenuBarIcon),
             appRules: rules
         )
@@ -319,6 +324,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         try c.encode(chatName, forKey: .chatName)
         try c.encode(offersAnywhere, forKey: .offersAnywhere)
         try c.encode(ownWords, forKey: .ownWords)
+        try c.encode(shortcuts, forKey: .shortcuts)
         try c.encode(ownMenuBarIcon, forKey: .ownMenuBarIcon)
         try c.encode(appRules, forKey: .appRules)
     }

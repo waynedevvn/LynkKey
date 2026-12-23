@@ -2,16 +2,18 @@ import AppKit
 import LynkKeyShared
 import SwiftUI
 
-/// The app's one window, in three tabs: what everyone uses, the AI, and what few ever change.
+/// The app's one window, in four tabs: what everyone uses, the AI, the shortcuts, and what few ever
+/// change.
 /// Made of the system's own controls, which take on the look of the macOS they run on (D9).
 struct MainWindow: View {
     enum Tab: String, CaseIterable, Identifiable {
-        case home, ai, advanced
+        case home, ai, shortcuts, advanced
         var id: String { rawValue }
         var title: LocalizedStringResource {
             switch self {
             case .home: "Home"
             case .ai: "Writing with AI"
+            case .shortcuts: "Shortcuts"
             case .advanced: "Advanced"
             }
         }
@@ -29,6 +31,7 @@ struct MainWindow: View {
             switch tab {
             case .home: HomeTab { tab = .ai }
             case .ai: AITab(adds: $addsService)
+            case .shortcuts: ShortcutsTab()
             case .advanced: AdvancedTab()
             }
         }
@@ -309,15 +312,6 @@ struct AdvancedTab: View {
             SwitchRow(
                 title: Text("One icon in the menu bar"), detail: Text("Hides the one of macOS."),
                 isOn: $model.settings.ownMenuBarIcon)
-            SettingRow(title: Text("Switch Vietnamese and English")) {
-                ShortcutValue(reading: InputSourceShortcut.read())
-                Button("Change…") { SystemSettings.openKeyboard() }
-            }
-            DisclosureGroup("Shortcuts") {
-                shortcut("Help with selected text", ["⌃", "⇧", "R"])
-                shortcut("Translate what I select", ReadingShortcut.keys)
-                shortcut("Translate a part of the screen", ReadingShortcut.areaKeys)
-            }
             SettingRow(
                 title: Text("Wrong text in an app?"),
                 detail: Text("Try underlining while you type there.")
@@ -354,13 +348,6 @@ struct AdvancedTab: View {
                 Button("Uninstall…") { actions?.confirmUninstall(in: NSApp.keyWindow) }
                     .disabled(actions == nil || actions?.isUninstalling == true)
             }
-        }
-    }
-
-    private func shortcut(_ title: LocalizedStringKey, _ keys: [String]) -> some View {
-        SettingRow(title: Text(title)) {
-            HStack(spacing: 4) { ForEach(keys, id: \.self) { Keycap($0) } }
-                .accessibilityElement(children: .combine)
         }
     }
 

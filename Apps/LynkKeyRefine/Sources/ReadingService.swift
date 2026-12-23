@@ -53,7 +53,27 @@ final class ReadingService: NSObject {
         } else if let picture = Self.picture(on: pasteboard) {
             open(picture)
         } else {
-            show { desk.openEmpty() }
+            show { desk.openEmpty(.copied) }
+        }
+    }
+
+    /// The shortcut: what is selected in the app in front. Asks for the permission when it is
+    /// missing, as the menu of services, which needs none, was not used.
+    func readSelection() {
+        guard let front = NSWorkspace.shared.frontmostApplication, front != .current else { return }
+        let app = front.processIdentifier
+        inUse(true)
+        Task {
+            guard await Permission.selection.isGranted() else {
+                return lead(through: .selection) { _ in }
+            }
+            var text = await Task.detached { OtherApp.selectedText(in: app) }.value
+            if text == nil { text = await CopyKey.selectedText() }
+            if let text, text.contains(where: { !$0.isWhitespace }) {
+                open(text)
+            } else {
+                show { desk.openEmpty(.selected) }
+            }
         }
     }
 
