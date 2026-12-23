@@ -21,6 +21,5 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 4. M11: D13 coi gõ sai ở một app là lỗi phải sửa, nhưng D11 (Terminal hiện lại chữ đã xoá) vẫn ghi lỗi đó là hệ quả đã chấp nhận; ca này cần đo cách sửa ở app thật rồi sửa, hoặc ghi số đo cạnh hệ quả đó trong `Decisions.md`.
 5. M11: lúc Lynk Key giữ chữ sau phím tắt, phím khác ký tự tới khi Lynk Key đang gọi vào app thì đi trước chữ đang giữ (suy luận từ mã, chưa đo; [`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 4). Cần đo để sửa hay xếp mức.
 6. `scripts/selftest/settings-window/` và [`UIChecks.md`](UIChecks.md) còn đo cửa sổ có sidebar; cửa sổ ba thẻ (D9) cần phép kiểm mới hoặc bỏ phép kiểm này. Ảnh `Settings*` trong [`docs/canvas`](../canvas/README.md) cũng là của cửa sổ đó.
-7. Cài lại sau khi gỡ (macOS bật ngay, không hỏi): `LynkSource.chooseIfOther` trả -50 trong tiến trình vừa cài, nên Lynk Key đã bật mà chưa được chọn. Mở lại app thì chọn được (đo ngày 23/12/2026, 0.1.0 beta 5, macOS 26.5).
 
 Việc mở của các mốc sau và việc chưa gắn mốc nằm ở [`Roadmap.md`](Roadmap.md). Google Docs thay tại chỗ sai là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10). Lỗi gõ mức 3 của D13 nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11.

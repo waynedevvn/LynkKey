@@ -187,6 +187,7 @@ Cách làm đó dựa vào những điều sau:
 - Mục ẩn dọn được. Cài lại đúng bundle ID thì nguồn bật ngay, không hỏi. Bấm "–" khi đó thì cả mục cha và mode biến mất, không cần tiến trình bộ gõ đang chạy. [Máy/bản thử, 04/11/2026] msime thấy "–" không có tác dụng khi tiến trình bộ gõ bị chặn khởi động (PR #3775). [Ngoài]
 - Bỏ bundle rồi xoá bộ đệm của System Settings thì TIS thôi liệt kê và "+" sạch. Chỉ bỏ bundle thì "+" còn một dòng không tên. [Máy/bản thử, 04/11/2026] Gỡ bằng Lynk Key thật mà không xoá bộ đệm (02/11/2026) thì "+" còn một dòng trống tới lần đăng xuất. [Máy/Lynk Key]
 - Bộ đệm riêng của các app khác vẫn nhớ bộ gõ đã gỡ; hậu quả chưa đo (mục 10.7).
+- Cài lại khi mục ẩn còn đủ thì tiến trình đang chạy lúc đặt bundle trở lại không chọn được nguồn đó (`TISSelectInputSource` trả -50, vẫn vậy sau 4 giây), còn một tiến trình mới chọn được ngay. [Máy/Lynk Key, 23/12/2026, macOS 26.5, hai lượt] Vì vậy app tự mở lại sau lần cài như thế (`LynkSource.reopenApp`).
 - Bấm "–" ở "Lynk – English" thì chỉ mục đó biến mất, nhưng danh sách trên màn hình giấu cả hai dòng tới khi mở lại System Settings. [Máy/Lynk Key, 23/12/2026] Vì các ca này, app không dựa vào "–" nữa.
 
 ### 5.2 Vì sao app không tự bỏ được mục

@@ -72,7 +72,7 @@ Artboard: [OnboardingEnableWaiting](../canvas/OnboardingEnableWaiting.png).
 
 - Trong lúc `enable()` chờ mục lưu của Lynk Key, thẻ trạng thái có vòng xoay.
 - "Thử lại" huỷ lần chờ đang chạy rồi bật lại. macOS hỏi lại.
-- Khi macOS ghi mục lưu, app đóng System Settings, trở lên trước, chọn Lynk Key làm nguồn đang dùng và sang thẳng bước 3. Màn "Đã bật" chỉ hiện khi Lynk Key được bật ở nơi khác, như bằng "+" trong System Settings.
+- Khi macOS ghi mục lưu, app đóng System Settings, trở lên trước, chọn Lynk Key làm nguồn đang dùng và sang thẳng bước 3. Khi cài lại mà macOS bật ngay không hỏi, app tự mở lại và vào thẳng cửa sổ chính. Màn "Đã bật" chỉ hiện khi Lynk Key được bật ở nơi khác, như bằng "+" trong System Settings.
 
 #### Đã bật
 

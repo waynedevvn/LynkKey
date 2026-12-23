@@ -1210,6 +1210,6 @@ extension OnboardingFlow {
         await enable()
         guard step == .enable, status.isEnabled else { return }
         next()
-        LynkSource.chooseIfOther()
+        if !LynkSource.chooseIfOther() { LynkSource.reopenApp() }
     }
 }
