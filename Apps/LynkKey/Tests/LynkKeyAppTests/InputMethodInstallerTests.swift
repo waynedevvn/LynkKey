@@ -909,3 +909,27 @@ struct InputMethodInstallerTests {
         #expect(checked.count == 2 && checked[1].path == files.installedURL.path)
     }
 }
+
+struct StoredInputSourcesTests {
+    private let id = "com.example.im"
+
+    private func entry(_ mode: String? = nil, of bundleID: String = "com.example.im") -> [String:
+        Any]
+    {
+        var entry = ["Bundle ID": bundleID]
+        if let mode { entry["Input Mode"] = mode }
+        return entry
+    }
+
+    @Test func modesCountWhileTheInputMethodItselfIsListed() {
+        let entries = [entry(), entry("com.example.im.vi"), entry("other.vi", of: "other")]
+        #expect(
+            SystemTextInputSources.enabledIDs(of: id, in: entries) == [id, "com.example.im.vi"])
+    }
+
+    /// What "–" on the Vietnamese mode leaves while the English one is on as well.
+    @Test func aModeLeftBehindWithoutTheInputMethodIsNotEnabled() {
+        #expect(
+            SystemTextInputSources.enabledIDs(of: id, in: [entry("com.example.im.en")]).isEmpty)
+    }
+}

@@ -1017,9 +1017,18 @@ final class SystemTextInputSources: TextInputSources {
                 "AppleEnabledThirdPartyInputSources" as CFString, domain)
                 as? [[String: Any]]
         else { return [] }
-        return Set(
+        return enabledIDs(of: bundleID, in: entries)
+    }
+
+    /// None without the parent's own entry: "–" on one mode removes the parent and leaves the
+    /// other mode's entry behind, which System Settings no longer shows and nobody can remove.
+    nonisolated static func enabledIDs(of bundleID: String, in entries: [[String: Any]]) -> Set<
+        String
+    > {
+        let ids = Set(
             entries.filter { $0["Bundle ID"] as? String == bundleID }
                 .map { $0["Input Mode"] as? String ?? bundleID })
+        return ids.contains(bundleID) ? ids : []
     }
 
     private func list(_ filter: [String: Any], includeDisabled: Bool) -> [TISInputSource] {

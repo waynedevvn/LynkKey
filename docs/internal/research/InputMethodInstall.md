@@ -180,13 +180,14 @@ Ngoài ra, một app gọi TIS lúc bất kỳ có thể dựng lại bộ đệ
 
 Theo D16 (Bảo trì và gỡ cài đặt), `SystemInputMethodInstaller` gỡ theo các bước sau:
 1. Sau khi người dùng xác nhận, app mở thẳng danh sách Input Sources của System Settings (`prepareUninstall()`). App không tự chuyển bàn phím và không gọi `TISDisableInputSource`.
-2. App chờ tới khi `com.apple.inputsources` không còn mục nào của Lynk Key (`waitUntilRemovedFromInputSources()`), tức là khi người dùng đã bỏ "Lynk – Tiếng Việt" bằng "–".
+2. App chờ tới khi `com.apple.inputsources` không còn mục cha của Lynk Key (`waitUntilRemovedFromInputSources()`), tức là khi người dùng đã bỏ "Lynk – Tiếng Việt" bằng "–".
 3. Sau đó `finishUninstall` chuyển `~/Library/Input Methods/LynkKeyInputMethod.app` vào Thùng rác và yêu cầu bộ gõ thoát. Bộ gõ chỉ thoát khi bundle của nó đã rời chỗ cũ (`InputMethodLifecycle`). Bước này cũng xoá bộ đệm `IntlDataCache.le*` của System Settings để "+" không còn dòng không tên. Nếu người dùng chọn, bước này xoá cả dữ liệu App Group.
 4. Nếu Lynk Key đã cài mà không có trong nguồn đầu vào thì app gỡ luôn, không mở System Settings.
 
 Các bước trên dựa vào những điều sau:
 - Nút "–" bấm được cả khi Lynk Key đang được chọn. Sau khi bỏ, macOS tự chuyển sang U.S. [Máy/Lynk Key, 04/11/2026, qua trợ năng] Vì vậy app không chọn trước một bàn phím khác. Sheet chỉ nhắc chọn bàn phím khác khi nút "–" bị mờ, để phòng bản macOS chưa đo (D16).
 - Bundle phải còn tới khi mục cha hết khỏi `com.apple.inputsources`. Nếu xoá bundle trước thì mục thành ẩn. Mục ẩn không hiện ở menu, "+", danh sách bên trái hay ⌃Space, nên người dùng không bỏ được. [Máy/bản thử, 04/11/2026]
+- Bấm "–" ở "Lynk – Tiếng Việt" khi "Lynk – English" cũng đang bật thì mục cha và mode tiếng Việt biến mất, còn mục của mode tiếng Anh ở lại mà System Settings không hiện. [Máy/Lynk Key, 23/12/2026, macOS 26.5] Vì vậy app chỉ coi một mode là đang bật khi mục cha còn đó (`enabledIDs(of:in:)`).
 - Mục ẩn dọn được. Cài lại đúng bundle ID thì nguồn bật ngay, không hỏi. Bấm "–" khi đó thì cả mục cha và mode biến mất, không cần tiến trình bộ gõ đang chạy. [Máy/bản thử, 04/11/2026] msime thấy "–" không có tác dụng khi tiến trình bộ gõ bị chặn khởi động (PR #3775). [Ngoài]
 - Bỏ bundle rồi xoá bộ đệm của System Settings thì TIS thôi liệt kê và "+" sạch. Chỉ bỏ bundle thì "+" còn một dòng không tên. [Máy/bản thử, 04/11/2026] Gỡ bằng Lynk Key thật mà không xoá bộ đệm (02/11/2026) thì "+" còn một dòng trống tới lần đăng xuất. [Máy/Lynk Key]
 - Bộ đệm riêng của các app khác vẫn nhớ bộ gõ đã gỡ; hậu quả chưa đo (mục 10.7).
