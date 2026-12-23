@@ -7,6 +7,7 @@ import SwiftUI
 @MainActor
 final class AnywhereButton {
     private var monitor: Any?
+    private var activations: NSObjectProtocol?
     private var gesture = SelectionGesture()
     private var panel: NSPanel?
     private var app: pid_t = 0
@@ -35,11 +36,32 @@ final class AnywhereButton {
             let (type, clicks) = (event.type, event.clickCount)
             MainActor.assumeIsolated { self?.mouse(type, clicks) }
         }
+        followFrontApp()
+    }
+
+    /// The first answer of a browser takes seconds: it is asked as soon as the user comes to it.
+    private func followFrontApp() {
+        if let front = NSWorkspace.shared.frontmostApplication { Self.prepare(front) }
+        activations = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { note in
+            let key = NSWorkspace.applicationUserInfoKey
+            guard let app = note.userInfo?[key] as? NSRunningApplication else { return }
+            Self.prepare(app)
+        }
+    }
+
+    private nonisolated static func prepare(_ app: NSRunningApplication) {
+        let pid = app.processIdentifier
+        guard app != .current else { return }
+        Task.detached { OtherApp.prepare(pid) }
     }
 
     func stop() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
+        if let activations { NSWorkspace.shared.notificationCenter.removeObserver(activations) }
+        activations = nil
         hide()
     }
 

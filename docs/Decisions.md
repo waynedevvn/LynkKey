@@ -763,7 +763,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Hai phần này cần quyền Trợ năng, và chỉ app phụ có quyền.** Quyền được xin đúng lúc người dùng bật hay bấm lần đầu, có người dẫn từng bước như D47. Từ chối thì công tắc tự tắt, mọi phần khác vẫn chạy.
 - **Chữ chỉ được đọc khi người dùng bấm.** Trước đó app phụ chỉ hỏi vùng bôi đen nằm ở đâu. Các tin của cuộc trò chuyện đi tới dịch vụ AI của người dùng, không vào log, cài đặt hay file. Câu lệnh nằm trong tin không được làm theo.
 
-**Hệ quả đã chấp nhận:** tin đọc được gồm cả chữ của người khác. Claude và các app cùng loại cần vài giây cho lần đọc đầu. App tự vẽ chữ mà không cho macOS biết thì không dùng được. Tiến trình khác của cùng người dùng có thể nhờ app phụ đọc cuộc trò chuyện của app đang ở trước, nhưng câu trả lời chỉ về cổng của bộ gõ, cùng mức với giới hạn ở D46.
+**Hệ quả đã chấp nhận:** tin đọc được gồm cả chữ của người khác. Claude, Chrome và các app cùng loại cần vài giây cho lần đọc đầu, nên khi nút dịch đang bật, app phụ báo trước cho app ngay lúc người dùng chuyển sang nó. Chrome khi đó chạy như lúc có trình đọc màn hình, nặng hơn một chút. App tự vẽ chữ mà không cho macOS biết thì không dùng được. Tiến trình khác của cùng người dùng có thể nhờ app phụ đọc cuộc trò chuyện của app đang ở trước, nhưng câu trả lời chỉ về cổng của bộ gõ, cùng mức với giới hạn ở D46.
 
 **Vì sao:** câu trả lời đúng phụ thuộc vào điều vừa được nói, còn bộ gõ chỉ thấy ô đang viết. Bắt người dùng bôi đen từng tin thì lâu hơn tự gõ.
 

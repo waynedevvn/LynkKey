@@ -67,6 +67,12 @@ enum OtherApp {
         }
     }
 
+    /// Has an app that tells nothing yet begin to, so that it is ready for the first selection.
+    static func prepare(_ pid: pid_t) {
+        let app = element(pid)
+        if child(app, kAXFocusedUIElementAttribute) == nil { wake(app) }
+    }
+
     // MARK: - Elements
 
     private static let markers = "AXSelectedTextMarkerRange"
@@ -112,9 +118,15 @@ enum OtherApp {
         return app
     }
 
-    /// Electron's own switch; Chromium begins when it is asked for anything.
+    /// Electron has a switch of its own; Chrome waits for the one screen readers set.
     private static func wake(_ app: AXUIElement) {
-        AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        let isElectron =
+            AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+            == .success
+        if !isElectron {
+            AXUIElementSetAttributeValue(
+                app, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+        }
     }
 
     private static func value(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
