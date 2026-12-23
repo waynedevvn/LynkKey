@@ -143,7 +143,11 @@ final class WritingChecker {
                         Self.words(mistake.before).count == 1
                         && Self.words(mistake.after).isEmpty
                         && Self.particles.contains(Self.words(mistake.before).joined())
-                    return !isOwn && !addsAtEnd && !isTaste && !isEnd && !dropsParticle
+                    let isStretched = Self.words(mistake.before).contains {
+                        SpellingCheck.isStretched(String($0))
+                    }
+                    return !isOwn && !isStretched && !addsAtEnd && !isTaste && !isEnd
+                        && !dropsParticle
                         && !refused.contains(Self.key(mistake.before, mistake.after))
                         && !(Self.isMark(mistake.before) && Self.isMark(mistake.after))
                 }))

@@ -536,6 +536,10 @@ struct DictionarySweepTests {
         /// A key typed twice undid a transform and left no mark, so the restore baseline
         /// is the text shown then (D4 "Mốc khôi phục", D26; "coffee" → "cofee").
         case doubleKey
+        /// "ddt": the đ of an abbreviation is kept (D4).
+        case abbreviation
+        /// "torii": a syllable with a mark and its last key again (D4 "Chữ kéo dài").
+        case stretched
         /// Auto restore off: the word stays as shown (D30, D33).
         case leftAsShown
         case invariantBroken
@@ -561,9 +565,20 @@ struct DictionarySweepTests {
         if ExternalCasesTests.validSyllable(out[...], allowZFWJ: options.advanced == .allowZFWJ) {
             return (.vietnamese, outString)
         }
+        if word.hasPrefix("dd"), outString.hasPrefix("đ"), !word.contains(where: "aeiouy".contains)
+        {
+            return (.abbreviation, outString)
+        }
         let unchangedAtBoundary = pre.overflow || out == pre.shown
         if baselineMoved && (unchangedAtBoundary || out == Array(pre.restoreText)) {
             return (.doubleKey, outString)
+        }
+        let syllable = out.reversed().drop { $0 == out.last }.reversed() + [out[out.count - 1]]
+        if word.dropLast().last == word.last, syllable.count < out.count,
+            ExternalCasesTests.validSyllable(
+                syllable[...], allowZFWJ: options.advanced == .allowZFWJ)
+        {
+            return (.stretched, outString)
         }
         if !options.autoRestore && unchangedAtBoundary { return (.leftAsShown, outString) }
         return (.invariantBroken, outString)

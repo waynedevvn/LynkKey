@@ -36,6 +36,9 @@ public struct VietEngine: Sendable {
     var overflowShown = 0
     /// D18: keeps a hostile count or an endless word from overflowing `overflowShown`.
     static let overflowShownLimit = 1 << 20
+    /// D4 "Chữ kéo dài": how many letters `screen` has after the syllable in `word`, all its last
+    /// one again. 0 for any other word.
+    var stretch = 0
     /// D20: the next key is the first one after `seed(displayed:)`.
     var seedPending = false
 
@@ -74,6 +77,7 @@ public struct VietEngine: Sendable {
         lockedBySpelling = false
         overflow = false
         overflowShown = 0
+        stretch = 0
         seedPending = false
     }
 
@@ -119,6 +123,7 @@ public struct VietEngine: Sendable {
             if overflowShown <= 0 { reset() }
             return
         }
+        if stretch > 0 { return shortenStretch() }
         if word.count == 0 || screen != render(word) {
             // A seeded word still in the app's decomposed text: Delete may take a
             // letter whole or mark by mark, so the next key reads the word again (D20).
@@ -237,6 +242,12 @@ public struct VietEngine: Sendable {
     }
 
     mutating func handleLetter(_ v: UInt32, _ info: LetterInfo) -> Action {
+        if stretch > 0 { return continueStretch(v, info) }
+        if let action = beginStretch(v, info) { return action }
+        return handleSyllableKey(v, info)
+    }
+
+    private mutating func handleSyllableKey(_ v: UInt32, _ info: LetterInfo) -> Action {
         let seeded = seedPending
         seedPending = false
         // Transforms never change a letter's case (D34).
@@ -551,6 +562,104 @@ public struct VietEngine: Sendable {
         return .applied
     }
 
+    // MARK: - Stretched words (D4 "Chữ kéo dài")
+
+    /// Letters that can end a syllable and that no Telex or VNI key is.
+    private static let endings: [UInt8] = Array("aceghimnoptuy".utf8)
+
+    /// Whether `v` is the letter `base` as a key gives it, without a mark.
+    @inline(__always)
+    private static func isKey(_ v: UInt32, _ base: UInt8) -> Bool {
+        guard v < 0x80, let info = Letters.decompose(v) else { return false }
+        return info.base == base
+    }
+
+    /// `v` repeats the key before it, and the keys before the repeated ones make a syllable with a
+    /// mark: the word is that syllable, stretched ("choiwf" + "iii" → "chờiiii"). It is found from the
+    /// keys, as a repeated a, e or o undoes a mark on the screen ("treex" + "eee"). Nil for any other
+    /// word.
+    private mutating func beginStretch(_ v: UInt32, _ info: LetterInfo) -> Action? {
+        let base = info.base
+        let keys = replaced.count > 0 ? replaced.oldest : raw
+        guard keys.length > 1, VietEngine.isKey(keys.value(at: keys.length - 1), base),
+            options.autoRestore, keys.length < VietEngine.rawCapacity,
+            VietEngine.isKey(v, base), VietEngine.endings.contains(base)
+        else { return nil }
+        var start = keys.length - 1
+        while start > 0, VietEngine.isKey(keys.value(at: start - 1), base) { start -= 1 }
+        var engine = VietEngine(options: options)
+        for i in 0..<start {
+            guard let key = Unicode.Scalar(keys.value(at: i)) else { return nil }
+            _ = engine.handle(key)
+        }
+        if !engine.canStretch(base) {
+            // The first of the keys ends the syllable: "chowf" + "i".
+            guard let key = Unicode.Scalar(keys.value(at: start)) else { return nil }
+            _ = engine.handle(key)
+            start += 1
+            guard engine.canStretch(base) else { return nil }
+        }
+        let count = keys.length + 1 - start
+        // English ends in two of these after such a syllable too ("referee").
+        if base == Ch.a || base == Ch.e || base == Ch.o, count < 3 { return nil }
+        // It may still become another syllable: "dduu" + "w" is "đưu".
+        var plain = self
+        _ = plain.handleSyllableKey(v, info)
+        guard plain.isLocked || plain.overflow else { return nil }
+
+        var typed = keys
+        typed.append(v)
+        var shown = engine.screen
+        for i in start..<typed.length { shown.append(typed.value(at: i)) }
+        let action = VietEngine.diff(from: screen, to: shown, typed: v)
+        reset()
+        word = engine.word
+        screen = shown
+        raw = typed
+        stretch = count
+        lockedBySpelling = true
+        return action
+    }
+
+    /// The word is a whole syllable with a mark that ends in the letter `base`.
+    private func canStretch(_ base: UInt8) -> Bool {
+        guard !overflow, stretch == 0, !isLocked, word.count > 0,
+            word.base[word.count - 1] == base, VietEngine.carriesMark(screen),
+            Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ)
+        else { return false }
+        // "Wii", "wuuu": a w at the start is as likely a w.
+        return word.origin[0] != Origin.loneW || word.tone != Tone.none
+    }
+
+    private mutating func continueStretch(_ v: UInt32, _ info: LetterInfo) -> Action {
+        let isSame = VietEngine.isKey(v, word.base[word.count - 1])
+        if isSame, raw.length < VietEngine.rawCapacity, screen.length < VietEngine.rawCapacity {
+            raw.append(v)
+            screen.append(v)
+            stretch += 1
+            return .passThrough
+        }
+        // Another letter: not a stretched word after all ("roommate"). With no room left for its
+        // keys, the word stays as shown.
+        if isSame { raw = screen }
+        stretch = 0
+        return startOverflow(v)
+    }
+
+    /// ⌫ (D32): the text shown becomes the restore baseline.
+    private mutating func shortenStretch() {
+        stretch -= 1
+        var shown = TextBuffer()
+        for i in 0..<(screen.length - 1) { shown.append(screen.value(at: i)) }
+        if stretch > 0 {
+            screen = shown
+            raw = shown
+        } else {
+            seed(displayed: (0..<shown.count).map { shown[$0] })
+            seedPending = false
+        }
+    }
+
     // MARK: - Word end
 
     mutating func finishWord(appending key: UInt32?) -> Action {
@@ -590,6 +699,7 @@ public struct VietEngine: Sendable {
 
     /// The text the word leaves when it ends now: as shown, expanded (D21) or restored (D4).
     var wordEndText: TextBuffer {
+        if stretch > 0 { return screen }
         var output = screen
         let allowZFWJ = options.advanced == .allowZFWJ
         var expandedWord = false
@@ -620,7 +730,7 @@ public struct VietEngine: Sendable {
     /// including the one that key left; the input method remembers this engine and, once ⌫
     /// leaves fewer letters, applies keys to it. nil when the word end drops no baseline.
     public var lettersThroughDroppedDouble: Int? {
-        guard !overflow, word.count > 0, rawDoubleLetters > 0 else { return nil }
+        guard !overflow, stretch == 0, word.count > 0, rawDoubleLetters > 0 else { return nil }
         let restored = restoreText
         guard restored != raw, restored != screen, wordEndText == restored else { return nil }
         return rawDoubleLetters
@@ -629,7 +739,7 @@ public struct VietEngine: Sendable {
     /// Ending the word now leaves it as typed because it is not a valid syllable (D4), whether
     /// or not that changes the text shown.
     public var wordEndRestores: Bool {
-        guard options.autoRestore, !overflow, word.count > 0,
+        guard options.autoRestore, !overflow, stretch == 0, word.count > 0,
             !Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ)
         else { return false }
         return wordEndText == restoreText

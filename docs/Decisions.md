@@ -155,6 +155,7 @@ Lynk Key không làm macro (macOS đã có Thay thế văn bản), viết hoa đ
 Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 
 - Khi kết thúc từ, từ không phải âm tiết tiếng Việt hợp lệ (D31 (Âm tiết tiếng Việt hợp lệ)) được khôi phục đúng như phím đã gõ ("windows").
+- **Chữ kéo dài:** một âm tiết hợp lệ có dấu mà phím của chữ cuối được nhấn lặp lại thì giữ nguyên dấu, dài bao nhiêu cũng được: "choiwfiii" ra "chờiiii", "khoongggg" ra "khôngggg". Phải lặp ít nhất hai phím, hoặc ba phím với a, e, o, vì tiếng Anh cũng viết đôi các chữ đó ("referee"). Luật tính theo phím đã nhấn, không theo chữ hiện ra, nên "cheese" vẫn ra "cheese", và a, e, o lặp lại không gỡ dấu như gõ đúp (D26): "treexeee" ra "trễeee". Còn có thể thành âm tiết khác thì chưa tính ("dduuw" ra "đưu"). Sau chữ lặp còn chữ khác thì từ được khôi phục ngay ("roommate"). Từ bắt đầu bằng "w" thành "ư" mà không có dấu thanh thì không tính ("Wii"). ⌫ bớt từng chữ lặp, hết thì từ lại thêm dấu được. Đo trên gần 300 nghìn từ tiếng Anh: 5 từ hiếm bị đổi ("torii").
 - Từ vừa là tiếng Anh vừa là tiếng Việt hợp lệ thì tiếng Việt thắng ("car" → "cả"). Muốn giữ chữ gốc thì gõ đúp phím dấu theo chuẩn Telex ("carr" → "car").
 - Lynk Key không dùng từ điển tiếng Anh.
 - **Ranh giới từ:** mọi ký tự kết thúc từ có in ra (Space, Enter, Tab và **mọi** dấu câu, ký hiệu, kể cả `! ? ( ) "`) kích hoạt kiểm tra và khôi phục như nhau, trừ Enter và Tab ở ô chọn rồi gõ (ý dưới).
@@ -542,7 +543,7 @@ Backspace bỏ chữ cuối đang hiển thị cùng mọi dấu trên chữ đ�
 
 ### D33. Độ dài từ
 
-Từ dài hơn âm tiết dài nhất (7 chữ cái, như "nghiêng") được khôi phục ngay về chuỗi phím đã gõ nếu đã biến đổi, không chờ kết thúc từ. Lynk Key chèn nguyên mọi phím còn lại tới hết từ.
+Từ dài hơn âm tiết dài nhất (7 chữ cái, như "nghiêng") được khôi phục ngay về chuỗi phím đã gõ nếu đã biến đổi, không chờ kết thúc từ, trừ chữ kéo dài (D4 (Từ nước ngoài)). Lynk Key chèn nguyên mọi phím còn lại tới hết từ.
 
 - Khi công tắc "Tự khôi phục từ không phải tiếng Việt" tắt, engine chỉ ngừng biến đổi mà không khôi phục (D30).
 - Xoá hết từ bằng Backspace thì trạng thái chèn nguyên chấm dứt.
@@ -669,7 +670,7 @@ Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùn
 
 - **Rex và Ghostty gõ bằng ký tự xoá** (`TerminalComposer`): Lynk Key nhận hai app theo bundle ID và gửi phím vừa gõ, đủ số ký tự xoá (U+007F) rồi chữ mới trong một `insertText` tại con trỏ, như "o⌫⌫ô". Chữ gửi không bao giờ bắt đầu bằng ký tự điều khiển, vì Ghostty bỏ chữ như vậy trong lúc xử lý phím. Return và Tab đi cùng phần khôi phục của từ trước nó, để shell đọc đúng lệnh. Cách này không cần quyền Trợ năng. Người dùng chọn gạch chân cho app đó thì gạch chân thắng (D5).
   - Rex: người dùng gõ tay đúng trong Claude Code (22/12/2026, Rex 1.0.1, macOS 26.5). Ghostty chưa đo với cách gửi này.
-  - Chương trình nhận ký tự xoá như phím thường (vim ở chế độ lệnh, less) sẽ hiểu sai. D20 không chạy, vì terminal không cho đọc chữ.
+  - Chương trình nhận ký tự xoá như phím thường (vim ở chế độ lệnh, less) sẽ hiểu sai. Terminal không cho đọc chữ, nên D20 chạy trên dòng Lynk Key nhớ từ lần Return, phím tắt hay phím di chuyển gần nhất: ⌫ lùi vào từ trước thì gõ tiếp từ đó ("gi␣⌫f" ra "gì"). Từ gõ trước lần nhớ đó thì không thêm dấu được.
 
 - **Warp mang nhãn "Đề xuất"** (D13); Ghostty còn giữ nhãn tới khi đo xong cách gửi ký tự xoá. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo.
 - **App mà terminal chỉ là một ô** (VS Code, Cursor, app Claude, WebStorm) không được gắn nhãn vì terminal, vì bật gạch chân cho cả app thì mọi ô mất D20 chỉ để chữa một ô.

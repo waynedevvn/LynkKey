@@ -25,6 +25,7 @@ public enum SpellingCheck {
         let vietnameseText = text.unicodeScalars.contains(where: isVietnamese)
         return misspelled(text, "vi").compactMap { range in
             let word = (text as NSString).substring(with: range)
+            guard !isStretched(word) else { return nil }
             let marked = word.unicodeScalars.contains(where: isVietnamese)
             if marked {
                 guard word.first?.isUppercase != true else { return nil }
@@ -44,6 +45,13 @@ public enum SpellingCheck {
             }
             return nil
         }
+    }
+
+    /// Whether `word` ends in a letter written three times or more, as in chats ("chờiii"): it is
+    /// meant that way.
+    public static func isStretched(_ word: String) -> Bool {
+        guard let last = word.lowercased().last, last.isLetter else { return false }
+        return word.lowercased().reversed().prefix { $0 == last }.count >= 3
     }
 
     /// `text` with every mistake corrected, as an AI tool would answer.

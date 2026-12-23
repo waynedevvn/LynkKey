@@ -73,4 +73,12 @@ struct SpellingCheckTests {
         let mistake = try #require(SpellingCheck.mistakes(in: "👍 chị sem nhé").first)
         #expect(mistake.range.location == 7 && mistake.range.length == 3)
     }
+
+    @Test("words stretched in a chat are no mistakes")
+    @MainActor
+    func stretched() {
+        #expect(SpellingCheck.mistakes(in: "chờiiii ơiiii trễ quáaaa").isEmpty)
+        #expect(SpellingCheck.isStretched("Khôngggg"))
+        #expect(!SpellingCheck.isStretched("roommate") && !SpellingCheck.isStretched("see"))
+    }
 }
