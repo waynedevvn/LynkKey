@@ -7,6 +7,9 @@ enum ReadingShortcut {
     /// ⌃⇧D, as in the helper's Info.plist. The user can change it in System Settings.
     static let keys = ["⌃", "⇧", "D"]
 
+    /// ⌃⇧S, which the input method registers (`ScreenShortcut`).
+    static let areaKeys = ["⌃", "⇧", "S"]
+
     static func register() {
         let helper = Bundle.main.bundleURL.appendingPathComponent(
             "Contents/Library/Helpers/LynkKeyRefine.app")

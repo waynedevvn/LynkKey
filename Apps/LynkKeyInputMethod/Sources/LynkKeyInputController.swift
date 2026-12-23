@@ -980,7 +980,7 @@ final class LynkKeyInputController: IMKInputController {
         case .failed(let id, let problem): RefineFlow.failed(id, problem)
         case .found(let id, let mistakes): WritingWatch.found(mistakes, for: id)
         case .suggestion(let id, let text): WritingWatch.suggest(text, for: id)
-        case .prepare, .refine, .check, .ignore, .cancel: break
+        case .prepare, .refine, .check, .ignore, .cancel, .readScreen, .readCopied: break
         }
     }
 

@@ -22,6 +22,10 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     case ignore(Mistake)
     /// The answer is no longer wanted.
     case cancel(id: UUID)
+    /// Let the user draw an area of the screen, and tell what it says (D47).
+    case readScreen
+    /// Tell what the text or the picture the user copied says.
+    case readCopied
 
     // Helper → input method.
     /// The new text. `changes` are its places that differ, each with the old words as `after`;

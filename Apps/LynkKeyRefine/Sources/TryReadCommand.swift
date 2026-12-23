@@ -1,12 +1,25 @@
 #if DEBUG
-    import Foundation
+    import AppKit
     import LynkKeyRefine
     import LynkKeyShared
 
     /// Debug only: `LynkKeyRefine --try-read` reads texts on stdin, parted by lines of "---", and
     /// prints what each says, through the service in use.
     enum TryReadCommand {
+        /// `--try-guide screen|selection`: the guide to a permission, asking macOS for nothing.
+        private static func showGuide(_ name: String?) {
+            MainActor.assumeIsolated {
+                NSApplication.shared.setActivationPolicy(.accessory)
+                let guide = PermissionGuide(for: name == "screen" ? .screen : .selection) { _ in
+                    exit(0)
+                }
+                guide.preview()
+                withExtendedLifetime(guide) { NSApplication.shared.run() }
+            }
+        }
+
         static func runIfRequested(_ arguments: [String] = CommandLine.arguments) {
+            if arguments.dropFirst().first == "--try-guide" { return showGuide(arguments.last) }
             guard arguments.dropFirst().first == "--try-read" else { return }
             let input = String(
                 decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)

@@ -99,6 +99,23 @@
         }
       }
     },
+    "Copy a text or a picture first." : {
+      "comment" : "Nothing to translate is in the clipboard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy a text or a picture first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn sao chép chữ hoặc ảnh trước nhé."
+          }
+        }
+      }
+    },
     "Download…" : {
       "comment" : "Opens macOS's own window to download a language.",
       "localizations" : {
@@ -129,6 +146,55 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ý chính"
+          }
+        }
+      }
+    },
+    "Let Lynk Key read the screen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let Lynk Key read the screen"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho Lynk Key đọc màn hình"
+          }
+        }
+      }
+    },
+    "Let Lynk Key see selected text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let Lynk Key see selected text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho Lynk Key thấy chữ bôi đen"
+          }
+        }
+      }
+    },
+    "Lynk Key goes on by itself" : {
+      "comment" : "Step 3: nothing is left to do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk Key goes on by itself"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk Key tự làm tiếp"
           }
         }
       }
@@ -167,6 +233,38 @@
         }
       }
     },
+    "Not in the list? Drag this icon into it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in the list? Drag this icon into it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thấy tên? Kéo biểu tượng này vào danh sách."
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để sau"
+          }
+        }
+      }
+    },
     "Offer" : {
       "comment" : "Title of the panel: something for sale or rent.",
       "localizations" : {
@@ -184,6 +282,55 @@
         }
       }
     },
+    "Only the area you pick, only when you ask." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the area you pick, only when you ask."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ vùng bạn chọn, chỉ khi bạn yêu cầu."
+          }
+        }
+      }
+    },
+    "Open Again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại"
+          }
+        }
+      }
+    },
+    "Open System Settings" : {
+      "comment" : "Step 1 of turning a permission on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt hệ thống"
+          }
+        }
+      }
+    },
     "Reading…" : {
       "comment" : "While the AI reads the selected text.",
       "localizations" : {
@@ -197,6 +344,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang đọc…"
+          }
+        }
+      }
+    },
+    "So a button appears beside text you select anywhere." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So a button appears beside text you select anywhere."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để nút dịch hiện cạnh chữ bạn bôi đen ở mọi nơi."
           }
         }
       }
@@ -229,6 +392,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dịch vụ không nhận khoá này."
+          }
+        }
+      }
+    },
+    "There is no text in this picture." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no text in this picture."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh này không có chữ."
           }
         }
       }
@@ -326,6 +505,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "Turn on the switch beside Lynk Key" : {
+      "comment" : "Step 2 of turning a permission on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on the switch beside Lynk Key"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật công tắc cạnh Lynk Key"
           }
         }
       }

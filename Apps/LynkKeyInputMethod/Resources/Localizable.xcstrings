@@ -273,6 +273,23 @@
         }
       }
     },
+    "Translate Area" : {
+      "comment" : "Panel in the menu bar: the user draws an area to translate.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate Area"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch vùng chọn"
+          }
+        }
+      }
+    },
     "Simple Telex" : {
       "comment" : "Input menu: typing method name (D29).",
       "localizations" : {
@@ -473,6 +490,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VNI"
+          }
+        }
+      }
+    },
+    "Translate Copied" : {
+      "comment" : "Panel in the menu bar: translates the text or picture in the clipboard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate Copied"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch thứ đã chép"
           }
         }
       }

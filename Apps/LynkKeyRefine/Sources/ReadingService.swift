@@ -35,11 +35,80 @@ final class ReadingService: NSObject {
         open(text)
     }
 
+    /// The same for a picture, and for a file of one in Finder.
+    @objc func readPicture(
+        _ pasteboard: NSPasteboard, userData: String,
+        error: AutoreleasingUnsafeMutablePointer<NSString>
+    ) {
+        if let picture = Self.picture(on: pasteboard) { open(picture) }
+    }
+
+    /// The user copied a text or a picture and asks for it in Lynk Key's panel.
+    func readCopied() {
+        let pasteboard = NSPasteboard.general
+        if let text = pasteboard.string(forType: .string),
+            text.contains(where: { !$0.isWhitespace })
+        {
+            open(text)
+        } else if let picture = Self.picture(on: pasteboard) {
+            open(picture)
+        } else {
+            show { desk.openEmpty() }
+        }
+    }
+
+    /// The user draws an area of the screen; led through the permission first when it is missing.
+    func readScreen() {
+        guard guide == nil, !isPicking else { return }
+        isPicking = true
+        inUse(true)
+        Task {
+            if await Permission.screen.isGranted() { return await pickArea() }
+            NSApp.setActivationPolicy(.accessory)
+            guide = PermissionGuide(for: .screen) { [weak self] isGranted in
+                self?.guide = nil
+                Task { isGranted ? await self?.pickArea() : self?.stopPicking() }
+            }
+            guide?.start()
+        }
+    }
+
+    private func pickArea() async {
+        guard let picture = await ScreenArea.pick() else { return stopPicking() }
+        isPicking = false
+        open(picture)
+    }
+
+    private func stopPicking() {
+        isPicking = false
+        if !panel.isOpen { panel.onClose() }
+    }
+
+    private var isPicking = false
+    private var guide: PermissionGuide?
+
+    private static func picture(on pasteboard: NSPasteboard) -> CGImage? {
+        let files = pasteboard.readObjects(
+            forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
+        if let file = files?.first as? URL, let data = try? Data(contentsOf: file) {
+            return ScreenArea.picture(data)
+        }
+        return [NSPasteboard.PasteboardType.png, .tiff].lazy
+            .compactMap { pasteboard.data(forType: $0) }.first.flatMap(ScreenArea.picture)
+    }
+
     private func open(_ text: String) {
+        let app = NSWorkspace.shared.menuBarOwningApplication?.localizedName ?? ""
+        show { desk.open(text, in: app) }
+    }
+
+    private func open(_ picture: CGImage) { show { desk.open(picture) } }
+
+    private func show(_ content: () -> Void) {
         inUse(true)
         // Windows of a prohibited app do not take the keyboard.
         NSApp.setActivationPolicy(.accessory)
-        desk.open(text, in: NSWorkspace.shared.menuBarOwningApplication?.localizedName ?? "")
+        content()
         panel.open()
     }
 

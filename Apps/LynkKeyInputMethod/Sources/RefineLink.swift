@@ -16,8 +16,13 @@ enum RefineLink {
     /// Sends `message` to the helper, which is started only when it is not running; `controller`
     /// gets the answers.
     static func open(_ message: RefineMessage, for controller: LynkKeyInputController) {
-        guard let appGroup else { return }
         listen(for: controller)
+        ask(message)
+    }
+
+    /// The same for a message that brings no answer back.
+    static func ask(_ message: RefineMessage) {
+        guard let appGroup else { return }
         let name = RefinePort.helperName(appGroup: appGroup)
         RefinePort.send(message, to: name) {
             RefinePort.send(message, to: name, waiting: startWait) {

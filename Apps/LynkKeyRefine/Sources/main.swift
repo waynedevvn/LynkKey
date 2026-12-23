@@ -6,6 +6,7 @@ import os
 // holds the keys of the AI services. It has no window, and quits when it has not been asked for a while.
 
 AIServiceCommand.runIfRequested()
+Permission.runIfRequested()
 #if DEBUG
     TryJobsCommand.runIfRequested()
     TryReadCommand.runIfRequested()

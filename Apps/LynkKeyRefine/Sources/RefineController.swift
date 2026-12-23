@@ -36,6 +36,8 @@ final class RefineController {
         switch message {
         case .prepare:
             Task { await asking.prepare() }
+        case .readScreen: reading?.readScreen()
+        case .readCopied: reading?.readCopied()
         case .refine(let request, let action):
             refine(request, action)
         case .check(let request, let help):

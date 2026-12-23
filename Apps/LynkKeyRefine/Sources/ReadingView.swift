@@ -38,6 +38,11 @@ struct ReadingView: View {
                     Button("Download…") { downloads = true }
                     Button("Add AI…", action: addAI)
                 }
+            case .nothing(let isPicture):
+                offer(
+                    isPicture
+                        ? "There is no text in this picture." : "Copy a text or a picture first."
+                ) { EmptyView() }
             case .failed(let problem):
                 offer(problem.words) {
                     if case .noService = problem {

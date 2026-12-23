@@ -1123,6 +1123,22 @@
         }
       }
     },
+    "For pictures. Draw a box around the text." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For pictures. Draw a box around the text."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng cho ảnh. Bạn khoanh vùng có chữ."
+          }
+        }
+      }
+    },
     "Lynk Key can open GitHub or copy the report once it has read the log." : {
       "localizations" : {
         "en" : {
@@ -3110,6 +3126,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Lynk Key sao chép nhật ký lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào ô “Nhật ký lỗi của Lynk Key”."
+          }
+        }
+      }
+    },
+    "Translate an area of the screen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate an area of the screen"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch một vùng màn hình"
           }
         }
       }

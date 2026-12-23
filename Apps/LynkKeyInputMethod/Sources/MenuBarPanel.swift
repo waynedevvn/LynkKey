@@ -46,7 +46,9 @@ final class MenuBarPanel: NSObject {
     }
     private let state = MenuBarState()
     private lazy var panel = FloatingPanel(
-        MenuBarView(state: state, openSettings: { [weak self] in self?.openSettings() }))
+        MenuBarView(
+            state: state, read: { [weak self] in self?.read($0) },
+            openSettings: { [weak self] in self?.openSettings() }))
     private var isOpen = false
     private var clicks: Any?
     private let systemMenu = SystemInputMenu(defaults: SettingsStore.inputMethod.defaults)
@@ -176,7 +178,9 @@ final class MenuBarPanel: NSObject {
         let frame = CGRect(
             x: x, y: place.minY - 6 - size.height, width: size.width, height: size.height)
         panel.show(
-            MenuBarView(state: state, openSettings: { [weak self] in self?.openSettings() }),
+            MenuBarView(
+                state: state, read: { [weak self] in self?.read($0) },
+                openSettings: { [weak self] in self?.openSettings() }),
             in: frame.insetBy(dx: -MenuBarView.margin, dy: -MenuBarView.margin),
             from: UnitPoint(x: (place.midX - frame.minX) / size.width, y: 0))
         isOpen = true
@@ -194,6 +198,11 @@ final class MenuBarPanel: NSObject {
         if let clicks { NSEvent.removeMonitor(clicks) }
         clicks = nil
         panel.hide()
+    }
+
+    private func read(_ message: RefineMessage) {
+        close()
+        RefineLink.ask(message)
     }
 
     private func openSettings() {
@@ -308,11 +317,12 @@ final class MenuBarState {
 
 /// Large controls in glass groups, after Control Center.
 struct MenuBarView: View {
-    static let size = CGSize(width: 300, height: 268)
+    static let size = CGSize(width: 300, height: 320)
     /// Room for the shadow.
     static let margin: CGFloat = 20
 
     let state: MenuBarState
+    let read: (RefineMessage) -> Void
     let openSettings: () -> Void
 
     var body: some View {
@@ -353,6 +363,10 @@ struct MenuBarView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             .background(Self.fill, in: Self.group)
+            HStack(spacing: 10) {
+                translation(.area, "Translate Area", .readScreen)
+                translation(.copied, "Translate Copied", .readCopied)
+            }
             Button(action: openSettings) {
                 HStack(spacing: 10) {
                     LynkGlyph(settings.aiService == nil ? .thisMac : .service, size: 18)
@@ -380,6 +394,26 @@ struct MenuBarView: View {
         .panelBackground(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .padding(Self.margin)
         .environment(\.controlActiveState, .key)
+    }
+
+    private func translation(
+        _ glyph: LynkGlyph.Name, _ name: LocalizedStringKey, _ message: RefineMessage
+    ) -> some View {
+        Button {
+            read(message)
+        } label: {
+            HStack(spacing: 8) {
+                LynkGlyph(glyph, size: 17)
+                Text(name).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            .padding(.horizontal, 11)
+            .frame(maxWidth: .infinity)
+            .frame(height: 42)
+            .background(Self.fill, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private static let fill = AnyShapeStyle(.primary.opacity(0.08))

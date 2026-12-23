@@ -12,6 +12,8 @@ final class ReadingDesk {
         case read(Reading, byThisMac: Bool)
         /// The translator of this Mac has not the languages yet.
         case needsLanguages
+        /// The picture has no text, or nothing was copied.
+        case nothing(isPicture: Bool)
         case failed(RefineProblem)
     }
 
@@ -49,6 +51,27 @@ final class ReadingDesk {
         self.app = app
         note = ""
         read()
+    }
+
+    func open(_ picture: CGImage) {
+        open("", in: "a picture")
+        task?.cancel()
+        state = .reading
+        task = Task {
+            let found = (try? await PictureText.read(picture)) ?? ""
+            guard !Task.isCancelled else { return }
+            if found.isEmpty {
+                state = .nothing(isPicture: true)
+            } else {
+                open(found, in: "a picture")
+            }
+        }
+    }
+
+    /// There is nothing to read in the clipboard.
+    func openEmpty() {
+        close()
+        state = .nothing(isPicture: false)
     }
 
     func read() {

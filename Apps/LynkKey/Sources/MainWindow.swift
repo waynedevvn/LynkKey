@@ -159,7 +159,7 @@ struct HomeTab: View {
             VStack(spacing: 4) {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
-                    .frame(width: 72, height: 72)
+                    .frame(width: 56, height: 56)
                     .accessibilityHidden(true)
                 Text(verbatim: "Lynk Key").font(.title2.weight(.semibold))
                 Subtitle(Text("Type Vietnamese and write better")).fontWeight(.regular)
@@ -190,6 +190,15 @@ struct HomeTab: View {
             ) {
                 HStack(spacing: 4) {
                     ForEach(ReadingShortcut.keys, id: \.self) { Keycap($0) }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            SettingRow(
+                tile: Tile(.area, .pink), title: Text("Translate an area of the screen"),
+                detail: Text("For pictures. Draw a box around the text.")
+            ) {
+                HStack(spacing: 4) {
+                    ForEach(ReadingShortcut.areaKeys, id: \.self) { Keycap($0) }
                 }
                 .accessibilityElement(children: .combine)
             }

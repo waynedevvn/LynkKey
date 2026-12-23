@@ -25,6 +25,7 @@ final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         launchedAt = ProcessInfo.processInfo.systemUptime
         _ = MenuBarPanel.shared
+        ScreenShortcut.register()
         let ownPID = ProcessInfo.processInfo.processIdentifier
         let event = Self.currentLaunchEvent()
         let origin = LaunchPolicy.origin(of: event, ownPID: ownPID)

@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Translate Picture with Lynk Key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate Picture with Lynk Key"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch ảnh với Lynk Key"
+          }
+        }
+      }
+    },
     "Translate with Lynk Key" : {
       "extractionState" : "manual",
       "localizations" : {
