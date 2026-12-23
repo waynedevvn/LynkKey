@@ -39,8 +39,10 @@ public enum AIServiceRequest: Codable, Equatable, Sendable {
     /// Tries the service, with `key` or else the key kept, and keeps `key` when it works. An empty
     /// model takes the first of `preferring` that the service has.
     case save(AIService, key: String?, preferring: [String])
-    /// The models the service offers.
-    case models(AIService)
+    /// The models the service offers, with `key` or else the key kept.
+    case models(AIService, key: String?)
+    /// Corrects a text the user tries in the window, with the settings in use.
+    case correct(String)
     case remove(id: String)
 }
 
@@ -48,6 +50,7 @@ public enum AIServiceReply: Codable, Equatable, Sendable {
     /// The service as it works, with its model.
     case saved(AIService)
     case models([String])
+    case corrected(String, changes: Int)
     case removed
     case failed(RefineProblem)
 }

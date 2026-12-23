@@ -5,7 +5,7 @@ import Testing
 @testable import LynkKey
 
 // The Settings window's key-path bindings read off the main thread, as SwiftUI's
-// asynchronous rendering reads them (`ReleaseChannelRow.body`); a window that is never shown
+// asynchronous rendering reads them (`UpdatesModel.channel`); a window that is never shown
 // renders on the main thread only.
 
 /// `binding`'s value read on a new thread.
@@ -19,48 +19,50 @@ func readOffMain<Value: Sendable>(_ binding: Binding<Value>) async -> Value {
 @MainActor
 @Suite("Settings window bindings off the main thread")
 struct SettingsBindingTests {
-    @Test("the sidebar selection: read off the main thread; nil never clears the page")
-    func sidebarSelection() async {
-        let state = SettingsWindowState(.apps)
-        let binding = SettingsSidebar.selection(state)
-        #expect(await readOffMain(binding) == .apps)
-        binding.wrappedValue = .updates
-        #expect(state.section == .updates)
-        binding.wrappedValue = nil
-        #expect(state.section == .updates)
+    @Test("the update channel: read off the main thread, set by the early versions switch")
+    func earlyVersions() async {
+        let channels = ReleaseChannels(store: FakeChannelStore())
+        channels.appcastLoaded(itemChannels: Feed.withStable)
+        let updates = UpdatesModel(backend: FakeUpdater(), channels: channels)
+        @Bindable var bindable = updates
+        #expect(await readOffMain($bindable.getsEarlyVersions) == false)
+        $bindable.getsEarlyVersions.wrappedValue = true
+        #expect(updates.channel == .beta)
     }
 
-    @Test("the uninstall sheet's isPresented: read off the main thread, follows the sheet state")
-    func uninstallSheet() async {
-        let actions = InputMethodActions(
-            installer: FakeInputMethodInstaller(.installed(version: nil)),
-            openKeyboardSettings: {}, openInputSources: {},
-            shortcut: { .unknown }, englishLayout: { nil })
-        let binding = SettingsWindow.uninstallSheetPresented(actions)
-        #expect(await readOffMain(binding) == false)
-        actions.showUninstallSheetForCapture(true, lynkKeyIsSelected: false)
-        #expect(await readOffMain(binding) == true)
-        #expect(await readOffMain(SettingsWindow.uninstallSheetPresented(nil)) == false)
+    @Test("the apps the AI may read: one switch an app, in the order chosen")
+    func aiApps() {
+        var settings = LynkKeySettings()
+        settings[aiReads: "b"] = true
+        settings[aiReads: "a"] = true
+        settings[aiReads: "b"] = true
+        #expect(settings.aiApps == ["a", "b"])
+        settings[aiReads: "a"] = false
+        #expect(settings.aiApps == ["b"])
+        settings.pointsOutMistakes = true
+        #expect(settings.checkSpelling && settings.checkGrammar)
+    }
+}
+
+@Suite("Whose key it is")
+struct ServicePresetTests {
+    @Test(
+        "told by how it begins, or not at all",
+        arguments: [
+            ("sk-ant-api03-x", ServicePreset.claude), (" sk-or-v1-x", .openRouter),
+            ("AIzaSyx", .gemini), ("sk-proj-x", .openAI), ("sk-0123456789abcdef", nil), ("", nil),
+        ])
+    func guess(key: String, preset: ServicePreset?) {
+        #expect(ServicePreset.guess(key) == preset)
     }
 
-    @Test("an app rule's underline popup: read off the main thread, keeps the rule's source")
-    func appRuleUnderline() async {
-        let suite = "lynkkey.tests.appruleunderline"
-        let defaults = UserDefaults(suiteName: suite) ?? .standard
-        defaults.removePersistentDomain(forName: suite)
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let model = SettingsModel(
-            store: SettingsStore(defaults: defaults, suiteName: suite),
-            compatibility: .empty)
-        let rule = AppRule(bundleID: "com.example.editor", underline: true, source: .suggested)
-        model.settings.acceptSuggestion(rule)
-        let binding = AppRuleRow.underline(of: rule, in: model)
-        #expect(await readOffMain(binding) == true)
-        binding.wrappedValue = false
-        #expect(
-            model.settings.rule(for: rule.bundleID)
-                == AppRule(
-                    bundleID: "com.example.editor", underline: false, source: .suggested))
-        #expect(await readOffMain(binding) == false)
+    @Test("every known service has an address text may go to, and a model")
+    func complete() {
+        for preset in ServicePreset.allCases {
+            let service = AIService(
+                name: preset.name, address: preset.address, model: preset.models.first ?? "")
+            #expect(service.url != nil && !service.model.isEmpty)
+            #expect(ServicePreset.of(service) == preset)
+        }
     }
 }

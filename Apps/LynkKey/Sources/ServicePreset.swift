@@ -30,7 +30,7 @@ enum ServicePreset: String, CaseIterable, Identifiable {
     /// Small and fast ones, the best first: a sentence needs no more, and each pause asks.
     var models: [String] {
         switch self {
-        case .deepseek: ["deepseek-flash"]
+        case .deepseek: ["deepseek-flash", "deepseek-v4-pro"]
         case .openAI: ["gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-mini"]
         case .claude: ["claude-haiku-5-5", "claude-haiku-4-5"]
         case .gemini: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"]
@@ -53,33 +53,5 @@ enum ServicePreset: String, CaseIterable, Identifiable {
 
     static func of(_ service: AIService) -> ServicePreset? {
         allCases.first { $0.address == service.address }
-    }
-}
-
-/// The first letter of a service on a tile: the companies' own marks are not ours to use.
-struct ServiceTile: View {
-    let service: AIService
-    var size: CGFloat = 26
-
-    var body: some View {
-        Text(verbatim: String(service.name.prefix(1)).uppercased())
-            .font(.system(size: size * 0.5, weight: .semibold, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(
-                tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-            )
-            .accessibilityHidden(true)
-    }
-
-    private var tint: Color {
-        switch ServicePreset.of(service) {
-        case .deepseek: .blue
-        case .openAI: .green
-        case .claude: .orange
-        case .gemini: .indigo
-        case .openRouter: .purple
-        case nil: .gray
-        }
     }
 }

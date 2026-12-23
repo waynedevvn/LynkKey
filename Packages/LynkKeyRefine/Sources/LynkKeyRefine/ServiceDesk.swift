@@ -16,8 +16,11 @@ public struct ServiceDesk: Sendable {
         case .remove(let id):
             keys.remove(id)
             return .removed
-        case .models(let service):
-            guard let key = keys.key(for: service) else { return .failed(.wrongKey(service.name)) }
+        case .correct: return .failed(.failed)
+        case .models(let service, let new):
+            guard let key = Self.typed(new) ?? keys.key(for: service) else {
+                return .failed(.wrongKey(service.name))
+            }
             do throws(RefineError) {
                 return .models(Self.writing(try await client.models(service, key: key)))
             } catch {
@@ -31,9 +34,8 @@ public struct ServiceDesk: Sendable {
     private func save(
         _ service: AIService, _ new: String?, _ preferring: [String]
     ) async -> AIServiceReply {
-        let typed = new?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard service.url != nil else { return .failed(.failed) }
-        guard let key = typed.isEmpty ? keys.key(for: service) : typed else {
+        guard let key = Self.typed(new) ?? keys.key(for: service) else {
             return .failed(.wrongKey(service.name))
         }
         var service = service
@@ -50,6 +52,11 @@ public struct ServiceDesk: Sendable {
         }
         guard keys.keep(key, for: service) else { return .failed(.failed) }
         return .saved(service)
+    }
+
+    private static func typed(_ key: String?) -> String? {
+        let key = key?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return key.isEmpty ? nil : key
     }
 
     /// The first of `preferring` the service has, else its first; Gemini puts "models/" before.

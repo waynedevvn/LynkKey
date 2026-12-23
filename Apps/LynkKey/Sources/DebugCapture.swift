@@ -462,7 +462,7 @@
             try? FileManager.default.createDirectory(
                 at: directory, withIntermediateDirectories: true)
             Task { @MainActor in
-                // The window opens with the Updates & Support page (`UpdatesSupportView`).
+                // The window opens with the Advanced tab (`MainWindow`).
                 require(
                     await poll(timeout: .seconds(10)) { ReportWindowController.current != nil },
                     "report window")

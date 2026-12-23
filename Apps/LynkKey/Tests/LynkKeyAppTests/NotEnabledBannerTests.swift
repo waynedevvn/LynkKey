@@ -5,7 +5,7 @@ import Testing
 
 @testable import LynkKey
 
-/// `NotEnabledBanner` in each state, through the real split view laid out in a window that
+/// `NotEnabledBanner` in each state, through the real window laid out in a window that
 /// is never shown; the pages' `layoutProbe`s report where each view is.
 @MainActor
 @Suite("Not-enabled banner")
@@ -15,8 +15,8 @@ struct NotEnabledBannerTests {
         var frames: [String: CGRect] = [:]
     }
 
-    /// Lays out `section` of the Settings window and returns the frames its probes report.
-    func layout(_ section: SettingsSection, enabled: Bool?, actions: InputMethodActions? = nil)
+    /// Lays out `tab` of the window and returns the frames its probes report.
+    func layout(_ tab: MainWindow.Tab, enabled: Bool?, actions: InputMethodActions? = nil)
         -> [String: CGRect]
     {
         let suite = "lynkkey.tests.banner"
@@ -24,23 +24,23 @@ struct NotEnabledBannerTests {
         defaults.removePersistentDomain(forName: suite)
         let model = SettingsModel(store: SettingsStore(defaults: defaults, suiteName: suite))
         let probes = Probes()
-        let environment = SettingsEnvironment(
-            model: model, inputSource: InputSourceStatus(fixed: enabled), actions: actions,
-            layoutProbe: { name, frame in probes.frames[name] = frame.isNull ? nil : frame },
-            openWindow: nil)
-        let state = SettingsWindowState(section)
-        let controller = SettingsSplitViewController(
-            sidebar: SettingsSidebarRoot(state: state, environment: environment),
-            detail: SettingsDetailRoot(state: state, environment: environment))
+        let host = NSHostingController(
+            rootView: MainWindow(tab: tab)
+                .environment(model)
+                .environment(InputSourceStatus(fixed: enabled))
+                .environment(\.inputMethodActions, actions)
+                .environment(\.layoutProbe) { name, frame in
+                    probes.frames[name] = frame.isNull ? nil : frame
+                })
         let window = NSWindow(
             contentRect: CGRect(origin: .zero, size: SettingsScene.defaultSize),
             styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
-        window.contentViewController = controller
+        window.contentViewController = host
         for _ in 0..<20 {
             RunLoop.main.run(until: Date().addingTimeInterval(0.03))
-            controller.view.layoutSubtreeIfNeeded()
+            host.view.layoutSubtreeIfNeeded()
         }
         let frames = probes.frames
         window.contentViewController = nil
@@ -50,7 +50,7 @@ struct NotEnabledBannerTests {
     /// The banner probe `banner` is above every other view the page reports; at least one
     /// other view must report, or the order says nothing.
     func expectBannerFirst(
-        _ frames: [String: CGRect], _ banner: String, on section: SettingsSection
+        _ frames: [String: CGRect], _ banner: String, on section: MainWindow.Tab
     ) {
         let banners = frames.keys.filter { $0.hasPrefix("banner") }
         #expect(banners == [banner], "\(section): banner probes \(banners.sorted())")
@@ -66,8 +66,8 @@ struct NotEnabledBannerTests {
 
     @Test(
         "not enabled: the banner is the first card of every page",
-        arguments: SettingsSection.allCases)
-    func firstOnEveryPage(_ section: SettingsSection) {
+        arguments: MainWindow.Tab.allCases)
+    func firstOnEveryPage(_ section: MainWindow.Tab) {
         expectBannerFirst(layout(section, enabled: false), "banner.idle", on: section)
     }
 
@@ -75,7 +75,7 @@ struct NotEnabledBannerTests {
         "enabled, or a state that cannot be read (N5): no banner",
         arguments: [true, nil] as [Bool?])
     func hidden(_ enabled: Bool?) {
-        for section in SettingsSection.allCases {
+        for section in MainWindow.Tab.allCases {
             let frames = layout(section, enabled: enabled)
             #expect(
                 frames.keys.filter { $0.hasPrefix("banner") }.isEmpty,
@@ -101,7 +101,7 @@ struct NotEnabledBannerTests {
         }
         #expect(actions.banner == .working)
         expectBannerFirst(
-            layout(.typing, enabled: false, actions: actions), "banner.working", on: .typing)
+            layout(.home, enabled: false, actions: actions), "banner.working", on: .home)
         installer.release = .notEnabled
         _ = await run.value
     }
@@ -113,7 +113,7 @@ struct NotEnabledBannerTests {
         let actions = actions(installer)
         _ = await actions.enableFromBanner()
         #expect(actions.banner == .notEnabled)
-        for section in SettingsSection.allCases {
+        for section in MainWindow.Tab.allCases {
             expectBannerFirst(
                 layout(section, enabled: false, actions: actions), "banner.notEnabled", on: section)
         }
@@ -127,10 +127,10 @@ struct NotEnabledBannerTests {
         #expect(actions.banner == .enabled)
         // The status has caught up (Lynk Key is on); the confirmation stays until "Hide".
         expectBannerFirst(
-            layout(.typing, enabled: true, actions: actions), "banner.enabled", on: .typing)
+            layout(.home, enabled: true, actions: actions), "banner.enabled", on: .home)
         actions.dismissBanner()
         #expect(
-            layout(.typing, enabled: true, actions: actions).keys.filter { $0.hasPrefix("banner") }
+            layout(.home, enabled: true, actions: actions).keys.filter { $0.hasPrefix("banner") }
                 .isEmpty)
     }
 }

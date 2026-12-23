@@ -279,23 +279,6 @@
         }
       }
     },
-    "Add marks to typed words" : {
-      "comment" : "Smart Typing toggle (D20).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add marks to typed words"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm dấu cho từ đã gõ"
-          }
-        }
-      }
-    },
     "Add to input sources" : {
       "comment" : "Onboarding step 2 hint (sidebar).",
       "localizations" : {
@@ -330,23 +313,6 @@
         }
       }
     },
-    "Allow consonants z, f, w, j" : {
-      "comment" : "Advanced toggle (D22, D23).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow consonants z, f, w, j"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho phép phụ âm z, f, w, j"
-          }
-        }
-      }
-    },
     "Also delete settings and app rules" : {
       "comment" : "Checkbox in the uninstall confirmation alert.",
       "localizations" : {
@@ -377,23 +343,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ứng dụng"
-          }
-        }
-      }
-    },
-    "App rules" : {
-      "comment" : "Apps page section header: rules stored for single apps.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App rules"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quy tắc riêng"
           }
         }
       }
@@ -445,40 +394,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beta"
-          }
-        }
-      }
-    },
-    "Beta: the latest builds, for trying out and giving feedback. Stable: finished releases only. If you switch to Stable, Lynk Key keeps the version you have until a newer stable release comes out." : {
-      "comment" : "Description of the release channel row once the appcast has a stable release (D7): Sparkle never installs an older build.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta: the latest builds, for trying out and giving feedback. Stable: finished releases only. If you switch to Stable, Lynk Key keeps the version you have until a newer stable release comes out."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta: bản mới nhất, để dùng thử và góp ý. Chính thức: chỉ bản đã chốt. Chuyển sang Chính thức thì Lynk Key giữ bản đang dùng tới khi có bản chính thức mới hơn."
-          }
-        }
-      }
-    },
-    "Beta: the latest builds, for trying out and giving feedback. There is no stable release yet; once there is, you can choose the Stable channel." : {
-      "comment" : "Description of the release channel row while the appcast has no stable release (D7).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta: the latest builds, for trying out and giving feedback. There is no stable release yet; once there is, you can choose the Stable channel."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta: bản mới nhất, để dùng thử và góp ý. Chưa có bản chính thức nào; khi có, bạn chọn được kênh Chính thức."
           }
         }
       }
@@ -907,23 +822,6 @@
         }
       }
     },
-    "Collapse" : {
-      "comment" : "VoiceOver hint of the Advanced button while expanded.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapse"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thu gọn"
-          }
-        }
-      }
-    },
     "Completed" : {
       "comment" : "VoiceOver value of a finished onboarding step.",
       "localizations" : {
@@ -937,23 +835,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã xong"
-          }
-        }
-      }
-    },
-    "Consonant shortcuts" : {
-      "comment" : "Advanced toggle (D21).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consonant shortcuts"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gõ tắt phụ âm"
           }
         }
       }
@@ -1612,40 +1493,6 @@
         }
       }
     },
-    "Foreign words" : {
-      "comment" : "Smart Typing page section header: typing foreign words among Vietnamese.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foreign words"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gõ lẫn từ nước ngoài"
-          }
-        }
-      }
-    },
-    "Free mark placement" : {
-      "comment" : "Typing page toggle: the mark keys can be typed anywhere after the vowel.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free mark placement"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đặt dấu tự do"
-          }
-        }
-      }
-    },
     "Hide" : {
       "comment" : "Banner button: hides the confirmation.",
       "localizations" : {
@@ -1850,23 +1697,6 @@
         }
       }
     },
-    "Input method not installed" : {
-      "comment" : "Updates & Support header card on a development build (D25): no input method in ~/Library/Input Methods.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Input method not installed"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa cài bộ gõ"
-          }
-        }
-      }
-    },
     "Input Method Quit Unexpectedly" : {
       "localizations" : {
         "en" : {
@@ -1879,40 +1709,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bộ gõ thoát đột ngột"
-          }
-        }
-      }
-    },
-    "Input source shortcut" : {
-      "comment" : "Typing page row label: macOS's shortcut to switch input sources.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Input source shortcut"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phím tắt chuyển nguồn đầu vào"
-          }
-        }
-      }
-    },
-    "Installed input method: %@" : {
-      "comment" : "Updates & Support header card on a development build (D25). %@ = the installed input method's commit, plus Debug when it is a Debug build, e.g. a1b2c3d or a1b2c3d, Debug (not translated).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installed input method: %@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bộ gõ đã cài: %@"
           }
         }
       }
@@ -2052,40 +1848,6 @@
         }
       }
     },
-    "No app rules yet. Click + to add one." : {
-      "comment" : "Apps page: empty rule list.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No app rules yet. Click + to add one."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa có quy tắc riêng. Bấm + để thêm."
-          }
-        }
-      }
-    },
-    "No matching apps." : {
-      "comment" : "Apps page: the search matches no rule.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No matching apps."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không có ứng dụng nào khớp."
-          }
-        }
-      }
-    },
     "None in the last 7 days." : {
       "comment" : "Problem report window, under “Input Method Quit Unexpectedly”: no crash report.",
       "localizations" : {
@@ -2167,23 +1929,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
-          }
-        }
-      }
-    },
-    "On this Mac only" : {
-      "comment" : "Under “Check spelling while writing”: no text is sent (D8).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On this Mac only"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chỉ kiểm trên máy này"
           }
         }
       }
@@ -2357,23 +2102,6 @@
         }
       }
     },
-    "Or a word Lynk Key typed came out wrong. You review the report before it’s sent." : {
-      "comment" : "Subtitle of the “Wrong text in an app” row.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or a word Lynk Key typed came out wrong. You review the report before it’s sent."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hay một từ Lynk Key gõ ra không đúng. Bạn xem lại nội dung báo lỗi trước khi gửi."
-          }
-        }
-      }
-    },
     "Or add it yourself: %@ › **%@** › **+** › %@ › **Lynk Key**, then click **%@**." : {
       "comment" : "%@ in order: System Settings › Keyboard › Input Sources; Edit…; Vietnamese; Add — macOS's own names (D38).",
       "localizations" : {
@@ -2442,23 +2170,6 @@
         }
       }
     },
-    "Privacy" : {
-      "comment" : "Sidebar search keyword for the privacy note.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quyền riêng tư"
-          }
-        }
-      }
-    },
     "Problem" : {
       "comment" : "Problem report window: kind of problem (segmented control).",
       "localizations" : {
@@ -2472,23 +2183,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lỗi gặp phải"
-          }
-        }
-      }
-    },
-    "Put the cursor right after a word, then type a mark key. Not available in apps with an “Underline” rule." : {
-      "comment" : "Subtitle of the add-marks toggle. “Underline” = the app rule option of that name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Put the cursor right after a word, then type a mark key. Not available in apps with an “Underline” rule."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đặt con trỏ ngay sau từ rồi gõ phím dấu. Không áp dụng ở ứng dụng có quy tắc “Có gạch chân”."
           }
         }
       }
@@ -2661,23 +2355,6 @@
         }
       }
     },
-    "Remove Lynk Key from this Mac" : {
-      "comment" : "Support row label (D16).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Lynk Key from this Mac"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gỡ Lynk Key khỏi máy"
-          }
-        }
-      }
-    },
     "Remove Rule" : {
       "comment" : "Context menu item and VoiceOver action on an app rule.",
       "localizations" : {
@@ -2762,23 +2439,6 @@
         }
       }
     },
-    "Restore non-Vietnamese words" : {
-      "comment" : "Smart Typing toggle: words that are not Vietnamese go back to the keys typed (D4).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore non-Vietnamese words"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tự khôi phục từ không phải tiếng Việt"
-          }
-        }
-      }
-    },
     "Running" : {
       "comment" : "Chip on another input method that is running.",
       "localizations" : {
@@ -2843,23 +2503,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tìm trong Ứng dụng"
-          }
-        }
-      }
-    },
-    "Search apps" : {
-      "comment" : "Placeholder of the Apps page toolbar search field.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search apps"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tìm ứng dụng"
           }
         }
       }
@@ -2983,23 +2626,6 @@
         }
       }
     },
-    "Settings sections" : {
-      "comment" : "VoiceOver name of the sidebar of the Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings sections"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mục cài đặt"
-          }
-        }
-      }
-    },
     "Setup steps" : {
       "comment" : "VoiceOver name of the onboarding step list.",
       "localizations" : {
@@ -3064,23 +2690,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bỏ qua"
-          }
-        }
-      }
-    },
-    "Smart Typing" : {
-      "comment" : "Settings sidebar section and page title: automatic restore of foreign words, marks on typed words, advanced options.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smart Typing"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thông minh"
           }
         }
       }
@@ -3255,23 +2864,6 @@
         }
       }
     },
-    "Switch Vietnamese ↔ English" : {
-      "comment" : "Typing page section header: the macOS shortcut that switches input sources.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch Vietnamese ↔ English"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chuyển tiếng Việt ↔ tiếng Anh"
-          }
-        }
-      }
-    },
     "Telex" : {
       "comment" : "Typing method name.",
       "localizations" : {
@@ -3285,40 +2877,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telex"
-          }
-        }
-      }
-    },
-    "Text may come out wrong in apps labeled “Suggested” unless underline is on. Choose “Underline” only if an app garbles text as you type." : {
-      "comment" : "Description of the Suggested section. “Suggested” and “Underline” = the chip and the rule option of those names.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text may come out wrong in apps labeled “Suggested” unless underline is on. Choose “Underline” only if an app garbles text as you type."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ứng dụng có nhãn “Đề xuất” có thể gõ sai chữ nếu không bật gạch chân. Chỉ chọn “Có gạch chân” khi một ứng dụng bị lỗi chữ lúc gõ."
-          }
-        }
-      }
-    },
-    "Text may come out wrong without underline" : {
-      "comment" : "Subtitle of a suggested app.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text may come out wrong without underline"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Có thể sai chữ nếu không gạch chân"
           }
         }
       }
@@ -3625,23 +3183,6 @@
         }
       }
     },
-    "Tone mark placement" : {
-      "comment" : "Typing page row label: where the tone mark goes in a syllable.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tone mark placement"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vị trí dấu thanh"
-          }
-        }
-      }
-    },
     "Try Again" : {
       "comment" : "Button: asks macOS again.",
       "localizations" : {
@@ -3761,40 +3302,6 @@
         }
       }
     },
-    "Turn On Underline" : {
-      "comment" : "Button on a suggested app: stores an underline rule (D13).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn On Underline"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bật gạch chân"
-          }
-        }
-      }
-    },
-    "Turn on underline for %@" : {
-      "comment" : "VoiceOver label of Turn On Underline. %@ = app name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn on underline for %@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bật gạch chân cho %@"
-          }
-        }
-      }
-    },
     "Type here" : {
       "comment" : "Placeholder of the test field.",
       "localizations" : {
@@ -3808,23 +3315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gõ ở đây"
-          }
-        }
-      }
-    },
-    "Type mark keys anywhere after the vowel" : {
-      "comment" : "Subtitle of the free mark placement toggle.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type mark keys anywhere after the vowel"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gõ phím dấu ở bất kỳ đâu sau nguyên âm"
           }
         }
       }
@@ -3876,23 +3366,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Có gạch chân"
-          }
-        }
-      }
-    },
-    "Underline while typing in %@" : {
-      "comment" : "VoiceOver label of an app rule's menu. %@ = app name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Underline while typing in %@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gạch chân khi gõ trong %@"
           }
         }
       }
@@ -3961,23 +3434,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cập nhật & hỗ trợ"
-          }
-        }
-      }
-    },
-    "Uses the macOS shortcut; change it in %@" : {
-      "comment" : "Subtitle of the shortcut row. %@ = macOS path, e.g. System Settings › Keyboard (D38).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uses the macOS shortcut; change it in %@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dùng chung phím tắt của macOS, đổi trong %@"
           }
         }
       }
@@ -4080,23 +3536,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khi bạn bấm “Bật Lynk Key”"
-          }
-        }
-      }
-    },
-    "When you open Lynk Key, at most once a day. Lynk Key asks you before installing." : {
-      "comment" : "Subtitle of “Automatically check for updates” (D7).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you open Lynk Key, at most once a day. Lynk Key asks you before installing."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi bạn mở Lynk Key, tối đa mỗi ngày một lần. Lynk Key hỏi bạn trước khi cài."
           }
         }
       }
@@ -4457,40 +3896,6 @@
         }
       }
     },
-    "Refine and translate" : {
-      "comment" : "Smart Typing page: switch of the AI refine feature.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refine and translate"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sửa và dịch"
-          }
-        }
-      }
-    },
-    "Use AI from" : {
-      "comment" : "Smart Typing page: picker of the AI tool.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use AI from"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dùng AI của"
-          }
-        }
-      }
-    },
     "Add…" : {
       "comment" : "Smart Typing page: opens the input sources in System Settings.",
       "localizations" : {
@@ -4504,91 +3909,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thêm…"
-          }
-        }
-      }
-    },
-    "Writing in English" : {
-      "comment" : "Smart Typing page: row about the English input source.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Writing in English"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi viết tiếng Anh"
-          }
-        }
-      }
-    },
-    "Add the source “Lynk – English” and use it instead of U.S." : {
-      "comment" : "Under “Writing in English”. “Lynk – English” is the source’s name (InfoPlist.xcstrings); U.S. is macOS’s keyboard.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add the source “Lynk – English” and use it instead of U.S."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm nguồn “Lynk – Tiếng Anh” và dùng thay cho U.S."
-          }
-        }
-      }
-    },
-    "While you write" : {
-      "comment" : "Writing with AI page, section title.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While you write"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi đang viết"
-          }
-        }
-      }
-    },
-    "Check spelling" : {
-      "comment" : "Writing with AI page, switch.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check spelling"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Báo lỗi chính tả"
-          }
-        }
-      }
-    },
-    "Check grammar" : {
-      "comment" : "Writing with AI page, switch.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check grammar"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Báo lỗi ngữ pháp"
           }
         }
       }
@@ -4610,74 +3930,6 @@
         }
       }
     },
-    "Apps AI can read" : {
-      "comment" : "Writing with AI page, section title above a list of apps.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps AI can read"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ứng dụng AI được đọc"
-          }
-        }
-      }
-    },
-    "When you pause in these apps, what you are writing goes to %@." : {
-      "comment" : "Writing with AI page, under “Apps AI can read”. %@ = the AI tool's name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you pause in these apps, what you are writing goes to %@."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi bạn ngừng gõ trong các ứng dụng này, đoạn đang viết được gửi tới %@."
-          }
-        }
-      }
-    },
-    "No apps yet. Click + to add one." : {
-      "comment" : "Writing with AI page, empty list of apps.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No apps yet. Click + to add one."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa có ứng dụng nào. Bấm + để thêm."
-          }
-        }
-      }
-    },
-    "Remove App" : {
-      "comment" : "Writing with AI page: takes the app off the list.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove App"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xoá ứng dụng"
-          }
-        }
-      }
-    },
     "General" : {
       "comment" : "Settings window.",
       "localizations" : {
@@ -4695,244 +3947,6 @@
         }
       }
     },
-    "AI Services" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI Services"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dịch vụ AI"
-          }
-        }
-      }
-    },
-    "Your Style" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your Style"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phong cách riêng"
-          }
-        }
-      }
-    },
-    "Ready" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sẵn sàng"
-          }
-        }
-      }
-    },
-    "Not turned on" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not turned on"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa bật"
-          }
-        }
-      }
-    },
-    "For the few apps where text comes out wrong." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For the few apps where text comes out wrong."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dành cho vài ứng dụng gõ ra sai chữ."
-          }
-        }
-      }
-    },
-    "Lynk Key knows Vietnamese spelling, so you type less." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk Key knows Vietnamese spelling, so you type less."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk Key hiểu chính tả tiếng Việt để bạn gõ nhàn hơn."
-          }
-        }
-      }
-    },
-    "A word that isn’t Vietnamese stays as you typed it" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A word that isn’t Vietnamese stays as you typed it"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Từ không phải tiếng Việt giữ nguyên như bạn gõ"
-          }
-        }
-      }
-    },
-    "“%@” is also Vietnamese, so it gives “%@”. For “%@”, type “%@”." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” is also Vietnamese, so it gives “%2$@”. For “%3$@”, type “%4$@”."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” cũng là tiếng Việt nên ra “%2$@”. Muốn có “%3$@” thì gõ “%4$@”."
-          }
-        }
-      }
-    },
-    "Word start: f → ph, j → gi (VNI also w → qu) · Word end: g → ng, h → nh, k → ch. Turns off Allow consonants z, f, w, j." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Word start: f → ph, j → gi (VNI also w → qu) · Word end: g → ng, h → nh, k → ch. Turns off Allow consonants z, f, w, j."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đầu từ: f → ph, j → gi (VNI thêm w → qu) · Cuối từ: g → ng, h → nh, k → ch. Bật mục này thì tắt Cho phép phụ âm z, f, w, j."
-          }
-        }
-      }
-    },
-    "For loanwords and names. In Telex, w at the start of a word stays ư. Turns off Consonant shortcuts." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For loanwords and names. In Telex, w at the start of a word stays ư. Turns off Consonant shortcuts."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho từ mượn và tên riêng. Với Telex, w ở đầu từ vẫn thành ư. Bật mục này thì tắt Gõ tắt phụ âm."
-          }
-        }
-      }
-    },
-    "For loanwords and names. Turns off Consonant shortcuts." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For loanwords and names. Turns off Consonant shortcuts."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho từ mượn và tên riêng. Bật mục này thì tắt Gõ tắt phụ âm."
-          }
-        }
-      }
-    },
-    "Correct, rewrite, translate and write, right where you type." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correct, rewrite, translate and write, right where you type."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sửa lỗi, viết lại, dịch và soạn thảo ngay chỗ bạn đang gõ."
-          }
-        }
-      }
-    },
-    "Open the menu" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the menu"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mở bảng chọn"
-          }
-        }
-      }
-    },
-    "Or select text and click the button beside it" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or select text and click the button beside it"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoặc bôi đen chữ rồi bấm nút bên cạnh"
-          }
-        }
-      }
-    },
     "This Mac" : {
       "comment" : "Settings window.",
       "localizations" : {
@@ -4946,57 +3960,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Máy Mac này"
-          }
-        }
-      }
-    },
-    "When you pause in these apps. Nothing leaves this Mac." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you pause in these apps. Nothing leaves this Mac."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi bạn ngừng gõ trong các ứng dụng này. Chữ không rời khỏi máy."
-          }
-        }
-      }
-    },
-    "Choose who corrects, rewrites and translates for you." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose who corrects, rewrites and translates for you."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chọn AI sửa, viết lại và dịch cho bạn."
-          }
-        }
-      }
-    },
-    "Free, works offline. Corrects and suggests words only." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free, works offline. Corrects and suggests words only."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miễn phí, không cần mạng. Chỉ sửa lỗi và gợi ý từ."
           }
         }
       }
@@ -5052,23 +4015,6 @@
         }
       }
     },
-    "Add Service…" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Service…"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm dịch vụ…"
-          }
-        }
-      }
-    },
     "Nothing leaves this Mac." : {
       "comment" : "Settings window.",
       "localizations" : {
@@ -5086,23 +4032,6 @@
         }
       }
     },
-    "%@ gets the text you work on, the text around it and the app’s name." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ gets the text you work on, the text around it and the app’s name."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ nhận đoạn chữ bạn xử lý, chữ xung quanh và tên ứng dụng."
-          }
-        }
-      }
-    },
     "Service" : {
       "comment" : "Settings window.",
       "localizations" : {
@@ -5116,23 +4045,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dịch vụ"
-          }
-        }
-      }
-    },
-    "Other…" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other…"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khác…"
           }
         }
       }
@@ -5235,57 +4147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã lưu"
-          }
-        }
-      }
-    },
-    "Add AI Service" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add AI Service"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm dịch vụ AI"
-          }
-        }
-      }
-    },
-    "Your key stays in this Mac’s Keychain." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your key stays in this Mac’s Keychain."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khoá được cất trong Keychain của máy này."
-          }
-        }
-      }
-    },
-    "Get a Key…" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Get a Key…"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lấy khoá…"
           }
         }
       }
@@ -5409,91 +4270,6 @@
         }
       }
     },
-    "That didn’t work. Check the details." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That didn’t work. Check the details."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa được. Hãy kiểm tra lại thông tin."
-          }
-        }
-      }
-    },
-    "What the AI writes for you sounds like you." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What the AI writes for you sounds like you."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Để chữ AI viết giống giọng của bạn."
-          }
-        }
-      }
-    },
-    "How you write" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How you write"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cách bạn viết"
-          }
-        }
-      }
-    },
-    "Short and friendly, no exclamation marks. Or paste a message you wrote." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Short and friendly, no exclamation marks. Or paste a message you wrote."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ví dụ: ngắn gọn, thân thiện, xưng mình gọi bạn. Hoặc dán một tin nhắn bạn đã viết."
-          }
-        }
-      }
-    },
-    "Used to rewrite and to write from your notes." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Used to rewrite and to write from your notes."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dùng khi viết lại và khi viết từ ý của bạn."
-          }
-        }
-      }
-    },
     "New word" : {
       "comment" : "Settings window.",
       "localizations" : {
@@ -5507,57 +4283,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Từ mới"
-          }
-        }
-      }
-    },
-    "A name or a term" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A name or a term"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tên riêng hay thuật ngữ"
-          }
-        }
-      }
-    },
-    "Your words" : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your words"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Từ của bạn"
-          }
-        }
-      }
-    },
-    "Never pointed out, never changed." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Never pointed out, never changed."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không bị báo lỗi, không bị sửa."
           }
         }
       }
@@ -5579,57 +4304,6 @@
         }
       }
     },
-    "What you type never leaves this Mac. The part that sees your keys can’t go online. Open source, GPLv3." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you type never leaves this Mac. The part that sees your keys can’t go online. Open source, GPLv3."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chữ bạn gõ không rời khỏi máy này. Phần nhận phím không có quyền vào mạng. Mã nguồn mở, GPLv3."
-          }
-        }
-      }
-    },
-    "Text goes to %@ when you ask, and when you pause in the apps you chose; nothing else does. The part that sees your keys can’t go online. Open source, GPLv3." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text goes to %@ when you ask, and when you pause in the apps you chose; nothing else does. The part that sees your keys can’t go online. Open source, GPLv3."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chữ chỉ được gửi tới %@ khi bạn yêu cầu và khi bạn ngừng gõ trong các ứng dụng đã chọn. Phần nhận phím không có quyền vào mạng. Mã nguồn mở, GPLv3."
-          }
-        }
-      }
-    },
-    "Text goes to %@ only when you ask. The part that sees your keys can’t go online. Open source, GPLv3." : {
-      "comment" : "Settings window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text goes to %@ only when you ask. The part that sees your keys can’t go online. Open source, GPLv3."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chữ chỉ được gửi tới %@ khi bạn yêu cầu. Phần nhận phím không có quyền vào mạng. Mã nguồn mở, GPLv3."
-          }
-        }
-      }
-    },
     "Back" : {
       "comment" : "Settings window.",
       "localizations" : {
@@ -5647,19 +4321,1005 @@
         }
       }
     },
-    "Forward" : {
-      "comment" : "Settings window.",
+    "Home" : {
+      "comment" : "Main window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forward"
+            "value" : "Home"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiến tới"
+            "value" : "Trang chính"
+          }
+        }
+      }
+    },
+    "Try typing here…" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try typing here…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ thử ở đây…"
+          }
+        }
+      }
+    },
+    "Correct" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa lỗi"
+          }
+        }
+      }
+    },
+    "No mistakes" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mistakes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có lỗi"
+          }
+        }
+      }
+    },
+    "%lld fixed" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld fixed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sửa %lld chỗ"
+          }
+        }
+      }
+    },
+    "Point out my mistakes" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point out my mistakes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi cho tôi"
+          }
+        }
+      }
+    },
+    "Underlined as you write. Click a word to correct it." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underlined as you write. Click a word to correct it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gạch chân ngay khi viết. Bấm vào từ để sửa."
+          }
+        }
+      }
+    },
+    "Press Tab to take them." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Tab to take them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm Tab để nhận."
+          }
+        }
+      }
+    },
+    "Help with selected text" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help with selected text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trợ giúp chữ bôi đen"
+          }
+        }
+      }
+    },
+    "A button appears beside it. Or press ⌃⇧R." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A button appears beside it. Or press ⌃⇧R."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có nút hiện bên cạnh. Hoặc nhấn ⌃⇧R."
+          }
+        }
+      }
+    },
+    "Using %@" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng %@"
+          }
+        }
+      }
+    },
+    "Using the AI of this Mac" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using the AI of this Mac"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng AI của máy này"
+          }
+        }
+      }
+    },
+    "Free and private. Connect a service to translate and rewrite too." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free and private. Connect a service to translate and rewrite too."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miễn phí, riêng tư. Kết nối dịch vụ để dịch và viết lại."
+          }
+        }
+      }
+    },
+    "Corrects, rewrites, translates and writes for you." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrects, rewrites, translates and writes for you."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa lỗi, viết lại, dịch và soạn thảo cho bạn."
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence, or connect a service." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Apple Intelligence, or connect a service."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bật Apple Intelligence hoặc kết nối dịch vụ."
+          }
+        }
+      }
+    },
+    "That didn’t work." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa làm được."
+          }
+        }
+      }
+    },
+    "Place tone marks" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place tone marks"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vị trí dấu thanh"
+          }
+        }
+      }
+    },
+    "Mark keys anywhere in the word" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark keys anywhere in the word"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ phím dấu ở đâu trong từ cũng được"
+          }
+        }
+      }
+    },
+    "Leave foreign words as typed" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave foreign words as typed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ nguyên từ nước ngoài"
+          }
+        }
+      }
+    },
+    "Add marks to a finished word" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add marks to a finished word"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm dấu cho từ đã gõ xong"
+          }
+        }
+      }
+    },
+    "Extra consonants" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra consonants"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phụ âm mở rộng"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt"
+          }
+        }
+      }
+    },
+    "f → ph, g → ng…" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "f → ph, g → ng…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "f → ph, g → ng…"
+          }
+        }
+      }
+    },
+    "Keep z, f, w, j" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep z, f, w, j"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ z, f, w, j"
+          }
+        }
+      }
+    },
+    "One icon in the menu bar" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One icon in the menu bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ một biểu tượng trên thanh menu"
+          }
+        }
+      }
+    },
+    "Hides the one of macOS." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides the one of macOS."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn biểu tượng của macOS."
+          }
+        }
+      }
+    },
+    "Switch Vietnamese and English" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Vietnamese and English"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển tiếng Việt và tiếng Anh"
+          }
+        }
+      }
+    },
+    "Wrong text in an app?" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong text in an app?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có ứng dụng gõ sai chữ?"
+          }
+        }
+      }
+    },
+    "Choose App…" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose App…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn ứng dụng…"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
+          }
+        }
+      }
+    },
+    "Get early versions" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get early versions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhận bản thử sớm"
+          }
+        }
+      }
+    },
+    "Something wrong?" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something wrong?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gặp trục trặc?"
+          }
+        }
+      }
+    },
+    "Free, works offline. Corrects and suggests words." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free, works offline. Corrects and suggests words."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miễn phí, không cần mạng. Sửa lỗi và gợi ý từ."
+          }
+        }
+      }
+    },
+    "%@ gets the text you ask about, the text around it and the app’s name." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gets the text you ask about, the text around it and the app’s name."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nhận đoạn chữ bạn yêu cầu, chữ xung quanh và tên ứng dụng."
+          }
+        }
+      }
+    },
+    "Add a Service" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a Service"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm dịch vụ"
+          }
+        }
+      }
+    },
+    "Where %@ may read as I write" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where %@ may read as I write"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nơi %@ được đọc khi tôi viết"
+          }
+        }
+      }
+    },
+    "Elsewhere it only sees text you ask about." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elsewhere it only sees text you ask about."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nơi khác thì chỉ thấy chữ bạn yêu cầu."
+          }
+        }
+      }
+    },
+    "Write like me" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write like me"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết giống tôi"
+          }
+        }
+      }
+    },
+    "Say how you write, or paste a message of yours." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say how you write, or paste a message of yours."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tả cách bạn viết, hoặc dán một tin nhắn của bạn."
+          }
+        }
+      }
+    },
+    "Short and friendly…" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short and friendly…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngắn gọn, thân thiện…"
+          }
+        }
+      }
+    },
+    "My words" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My words"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ của tôi"
+          }
+        }
+      }
+    },
+    "Names and terms that are never wrong." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names and terms that are never wrong."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên riêng và thuật ngữ không bao giờ bị báo sai."
+          }
+        }
+      }
+    },
+    "URL" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        }
+      }
+    },
+    "Get a key from %@" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a key from %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lấy khoá ở %@"
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối"
+          }
+        }
+      }
+    },
+    "Try underlining while you type there." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try underlining while you type there."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử gạch chân khi gõ ở đó."
+          }
+        }
+      }
+    },
+    "Page" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trang"
+          }
+        }
+      }
+    },
+    "Typing Method" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typing Method"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểu gõ"
+          }
+        }
+      }
+    },
+    "Edit…" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa…"
+          }
+        }
+      }
+    },
+    "Add a Service…" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a Service…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm dịch vụ…"
+          }
+        }
+      }
+    },
+    "Edit Service" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Service"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa dịch vụ"
+          }
+        }
+      }
+    },
+    "Try an Example" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try an Example"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử một ví dụ"
+          }
+        }
+      }
+    },
+    "Choose Apps…" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Apps…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn ứng dụng…"
+          }
+        }
+      }
+    },
+    "No app yet, so no grammar and no next words." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app yet, so no grammar and no next words."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chọn ứng dụng nên chưa báo ngữ pháp hay gợi ý từ."
+          }
+        }
+      }
+    },
+    "Open an app to see it here." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open an app to see it here."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở một ứng dụng để thấy nó ở đây."
+          }
+        }
+      }
+    },
+    "Done" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
+        }
+      }
+    },
+    "English words keep their letters." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English words keep their letters."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ tiếng Anh giữ nguyên chữ đã gõ."
+          }
+        }
+      }
+    },
+    "Put the cursor after it and type the mark." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put the cursor after it and type the mark."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt con trỏ sau từ rồi gõ phím dấu."
+          }
+        }
+      }
+    },
+    "%@ gives %@." : {
+      "comment" : "Main window: the keys typed and the word they give.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gives %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ra %@."
           }
         }
       }

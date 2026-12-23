@@ -154,18 +154,19 @@ struct RefineSettingsTests {
         #expect(try JSONDecoder().decode(LynkKeySettings.self, from: saved) == settings)
     }
 
-    @Test("text goes to the AI by itself only in the apps turned on, with AI on")
+    @Test("a service reads by itself only in the apps turned on; the AI of this Mac everywhere")
     func writingHelp() {
+        let all = WritingHelp(spelling: true, grammar: true, next: true)
         var settings = LynkKeySettings(
-            aiRefine: true, aiServices: [service("a")], aiServiceID: "a", checkSpelling: true,
-            checkGrammar: true, suggestNext: true,
-            aiApps: ["a"])
-        #expect(
-            settings.writingHelp(in: "a") == WritingHelp(spelling: true, grammar: true, next: true))
+            aiServices: [service("a")], aiServiceID: "a", checkSpelling: true, checkGrammar: true,
+            suggestNext: true, aiApps: ["a"])
+        #expect(settings.writingHelp(in: "a") == all)
         #expect(settings.writingHelp(in: "b") == WritingHelp(spelling: true))
-        settings.aiRefine = false
-        #expect(settings.writingHelp(in: "a") == WritingHelp(spelling: true))
-        settings.checkSpelling = false
+        settings.removeService("a")
+        #expect(settings.writingHelp(in: "b") == all)
+        (settings.checkSpelling, settings.checkGrammar, settings.suggestNext) = (
+            false, false, false
+        )
         #expect(settings.writingHelp(in: "a") == nil)
     }
 }

@@ -35,7 +35,8 @@ public enum RefinePrompt {
         case .clarify:
             return "Rewrite it so it is clear and flows well, in the same tone. \(keep)"
         case .shorten:
-            return "Make it shorter without losing a fact or a request. \(keep)"
+            return
+                "Cut it to about half its length: say the point at once, drop openings such as \"I am writing to let you know\" and what the reader can do without. Lose no fact, name, time or request. \(keep)"
         case .formal:
             return
                 "Rewrite it in a polite, professional tone; in Vietnamese, with the pronouns the context calls for. \(keep)"
@@ -52,10 +53,10 @@ public enum RefinePrompt {
             return "Say what matters in it in one or two sentences, in its own language."
         case .keyPoints:
             return
-                "List its key points in its own language, one a line, each beginning with \"• \"."
+                "List its key points in its own language, the most important first, at most 5, one a line, each beginning with \"• \". A point is a few words, not the sentence copied; leave out what is mere background."
         case .compose:
             return
-                "The selection is a note on what the person wants to write, perhaps with a message to answer. Write the finished text they would send, in the language of the note unless it asks for another. Fit the app: short in a chat, with a greeting and a closing in mail. Use only what the note and the context say, and put [ ] where something needed is missing."
+                "The selection is a note on what the person wants to write, perhaps with a message to answer. Write the finished text they would send, in the language the note asks for. When it asks for none: an answer is in the language of the message answered, so an English message quoted in a Vietnamese note gets an English answer; anything else is in the language of the note. Fit the app: short in a chat, with a greeting and a closing in mail. Use only what the note and the context say, and never put a blank or a placeholder such as [name]: without a name to greet, write \"Hi,\" in English or \"Chào anh/chị,\" in Vietnamese, and end after the closing words."
         case .otherWords:
             return
                 "Give up to 5 other words or phrases that can stand in place of the selection between before and after: same language, meaning, tone and grammar, the best first, one a line."

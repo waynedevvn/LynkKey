@@ -247,6 +247,23 @@ struct InputMethodInstallerTests {
         #expect(rig.settings.log.isEmpty)
     }
 
+    @Test("enable: with only Vietnamese on, English is turned on too, and only once")
+    func enableEnglish() async throws {
+        let english = imID + ".en"
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
+        rig.files.embedded = InputMethodBundleInfo(
+            bundleID: imID, version: "2", shortVersion: "0.2.0", modeIDs: [modeID, english])
+        rig.tis.all.append(
+            .init(
+                entry: InputSourceEntry(
+                    id: english, bundleID: imID, isMode: true, name: "Lynk – Tiếng Anh"),
+                enabled: false))
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(rig.tis.log == ["register", "enable \(english)"])
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(rig.tis.log.filter { $0 == "enable \(english)" }.count == 1)
+    }
+
     @Test("enable: not installed throws; nothing touched")
     func enableNotInstalled() async {
         let rig = Rig()

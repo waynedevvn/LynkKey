@@ -929,111 +929,40 @@ final class LynkKeyInputController: IMKInputController {
         #endif
     }
 
+    /// The system draws this menu with plain titles only: one way out of it, and everything else in
+    /// Lynk Key's own panel (`MenuBarPanel`).
     private func buildMenu() -> NSMenu? {
-        let current = settings.typingMethod
-        let helps = settings.aiRefine && (settings.checkGrammar || settings.suggestNext)
-        let app = clientApp
-        let on = settings.aiApps.contains(app)
-        return onMain(.menu) { () -> NSMenu in
-            // The system puts these under its own "Lynk Key" heading and ends the input menu
-            // with its "Open Keyboard Settings…": no heading of ours, no item of ours for
-            // Keyboard settings (N1; artboard Main).
+        onMain(.menu) { () -> NSMenu in
             let menu = NSMenu()
             menu.autoenablesItems = false
-            let methods: [(String, LynkKeySettings.TypingMethod, Selector)] = [
-                (
-                    String(localized: "Telex", comment: "Input menu: typing method name."), .telex,
-                    #selector(selectTelex(_:))
-                ),
-                (
-                    String(localized: "VNI", comment: "Input menu: typing method name."), .vni,
-                    #selector(selectVNI(_:))
-                ),
-                (
-                    String(
-                        localized: "Simple Telex", comment: "Input menu: typing method name (D29)."),
-                    .simpleTelex, #selector(selectSimpleTelex(_:))
-                ),
-            ]
-            for (title, method, action) in methods {
-                let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-                item.state = method == current ? .on : .off
-                menu.addItem(item)
-            }
-            menu.addItem(.separator())
-            if helps,
-                let name = NSRunningApplication.runningApplications(
-                    withBundleIdentifier: app
-                ).first?.localizedName
-            {
-                let item = NSMenuItem(
+            menu.addItem(
+                NSMenuItem(
                     title: String(
-                        localized: "Let AI Read What You Write in \(name)",
-                        comment:
-                            "Input menu, with a checkmark: AI checks and suggestions in this app. %@ = the app's name."
-                    ),
-                    action: #selector(toggleAIApp(_:)), keyEquivalent: "")
-                item.state = on ? .on : .off
-                item.image = Self.menuImage("sparkles")
-                menu.addItem(item)
-            }
-            let open = NSMenuItem(
-                title: String(
-                    localized: "Lynk Key Settings…",
-                    comment: "Input menu: opens the Lynk Key app (Settings window)."),
-                action: #selector(openHostApp(_:)), keyEquivalent: "")
-            open.image = Self.menuImage("gearshape")
-            menu.addItem(open)
+                        localized: "Open Lynk Key…",
+                        comment: "Input menu: opens Lynk Key's panel of switches."),
+                    action: #selector(openPanel(_:)), keyEquivalent: ""))
+            menu.addItem(
+                NSMenuItem(
+                    title: String(
+                        localized: "Lynk Key Settings…",
+                        comment: "Input menu: opens the Lynk Key app (Settings window)."),
+                    action: #selector(openHostApp(_:)), keyEquivalent: ""))
             return menu
         }
     }
 
-    private static func menuImage(_ symbol: String) -> NSImage? {
-        NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-    }
-
     // IMK calls menu actions on the controller with an info dictionary as the argument
     // (kIMKCommandMenuItemName, kIMKCommandClientName); it is not needed here.
-    @objc func toggleAIApp(_ sender: Any?) {
-        nonisolated(unsafe) let controller = self
-        _ = onMain(.refine) { controller.toggleAIApp() }
+    @objc func openPanel(_ sender: Any?) {
+        _ = onMain(.refine) { MenuBarPanel.shared.openAtPointer() }
     }
+
     /// The word is one of the user's own from now on.
     @MainActor
     func learn(_ word: String) {
         let store = SettingsStore.inputMethod
         var new = store.load()
         new.learn(word)
-        save(new, to: store)
-    }
-    private func toggleAIApp() {
-        let store = SettingsStore.inputMethod
-        var new = store.load()
-        if new.aiApps.contains(clientApp) {
-            new.aiApps.removeAll { $0 == clientApp }
-        } else {
-            new.aiApps.append(clientApp)
-        }
-        save(new, to: store)
-    }
-    @objc func selectTelex(_ sender: Any?) { selectOnMain(.telex) }
-    @objc func selectVNI(_ sender: Any?) { selectOnMain(.vni) }
-    @objc func selectSimpleTelex(_ sender: Any?) { selectOnMain(.simpleTelex) }
-
-    /// Menu actions run on the main thread only (D18); anywhere else they do nothing.
-    private func selectOnMain(_ method: LynkKeySettings.TypingMethod) {
-        // The non-Sendable controller enters the @MainActor closure; `onMain` runs the
-        // closure only when already on the main thread.
-        nonisolated(unsafe) let controller = self
-        _ = onMain(.selectMethod) { controller.setTypingMethod(method) }
-    }
-
-    /// Writes through the shared store, so the Settings app (and every other controller)
-    /// reloads from the change notification.
-    private func setTypingMethod(_ method: LynkKeySettings.TypingMethod) {
-        let store = SettingsStore.inputMethod
-        var new = store.load()
-        new.typingMethod = method
         save(new, to: store)
     }
 
@@ -1074,7 +1003,6 @@ final class LynkKeyInputController: IMKInputController {
     /// observers are delivered on the main queue, so any of these is a broken invariant.
     private enum OffMainSite: String, Sendable {
         case menu
-        case selectMethod = "select-method"
         case openHostApp = "open-host-app"
         case refine
         case frontmostApp = "frontmost-app"

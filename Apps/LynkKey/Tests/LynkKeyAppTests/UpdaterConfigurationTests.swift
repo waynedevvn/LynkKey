@@ -35,11 +35,8 @@ struct UpdaterConfigurationTests {
             !UpdaterConfiguration.isConfigured(info: ["SUFeedURL": 1, "SUPublicEDKey": "abc="]))
     }
 
-    @Test("the test runner, like a development build, has no updater and no update search words")
+    @Test("the test runner, like a development build, has no updater")
     func thisBuild() {
         #expect(!UpdaterConfiguration.isConfiguredForThisApp)
-        let words = SettingsSection.updates.keywordResources.map(\.key)
-        #expect(!words.contains("Check for Updates…"))
-        #expect(words.contains("Report a Problem…"))
     }
 }

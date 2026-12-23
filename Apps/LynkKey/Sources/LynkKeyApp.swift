@@ -73,14 +73,14 @@ struct LynkKeyApp: App {
         actions.startLaunchReconcile()
     }
 
-    /// "Typing", or "Updates & Support" for the captures that show that page.
-    private static var initialSection: SettingsSection {
+    /// The first tab, or the last for the captures that need it.
+    private static var initialTab: MainWindow.Tab {
         #if DEBUG
             if DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil {
-                return .updates
+                return .advanced
             }
         #endif
-        return .typing
+        return .home
     }
 
     /// The onboarding flow on the real services, and whether it opens at launch.
@@ -122,7 +122,7 @@ struct LynkKeyApp: App {
 
     var body: some Scene {
         Window(Text("Lynk Key Settings"), id: SettingsScene.id) {
-            SettingsWindow(initialSection: LynkKeyApp.initialSection)
+            MainWindow(tab: LynkKeyApp.initialTab)
                 .environment(model)
                 .environment(inputSource)
                 .environment(\.inputMethodActions, actions)
@@ -139,13 +139,14 @@ struct LynkKeyApp: App {
                     LynkKeyApp.checkInstalled(actions)
                 }
         }
+        // The title would take the room of the tabs; it stays set for VoiceOver.
+        .windowStyle(.hiddenTitleBar)
+        .windowToolbarStyle(.unified)
         .defaultSize(SettingsScene.defaultSize)
-        // The content's min and max frame bound the window (`SettingsWindow`).
+        // The content's min and max frame bound the window (`MainWindow`).
         .windowResizability(.contentSize)
         .commands {
             AppCommands(model: model, updates: updates)
-            // No `SidebarCommands`: the sidebar is fixed (D9). Edit › Find › Find… reaches the
-            // sidebar search (`SettingsSplitViewController.performFindPanelAction(_:)`).
             TextEditingCommands()
         }
 

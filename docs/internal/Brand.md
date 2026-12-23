@@ -11,8 +11,8 @@ Quyết định gốc về tên là D24 (Tên và định danh), về nhận di�
 
 ## Biểu tượng trong app
 
-- Ô biểu tượng của sidebar và đầu trang (`SymbolTile`) dùng SF Symbols trắng trên nền màu hệ thống sáng dần lên trên, như System Settings.
-- Dịch vụ AI hiện bằng chữ cái đầu trên ô màu, không dùng logo của các công ty.
+- `LynkGlyph` là bộ biểu tượng của Lynk Key: một nét tròn đều trong ô 24 đơn vị, một điểm nhấn theo màu nhấn của macOS. Biểu tượng vẽ bằng path nên sắc ở mọi cỡ, và dùng chung cho cửa sổ, bảng trên thanh menu và bảng chọn việc.
+- Dịch vụ AI không dùng logo của các công ty.
 
 ## Biểu tượng thanh menu
 
@@ -24,4 +24,4 @@ Quyết định gốc về tên là D24 (Tên và định danh), về nhận di�
 
 ## Ảnh chụp cửa sổ
 
-- `LynkKey --capture-settings <thư mục>` (bản Debug) chụp mọi trang Cài đặt, sáng và tối, không đọc hay đổi cài đặt của người dùng.
+- `LynkKey --capture-settings <thư mục>` (bản Debug) chụp mọi thẻ của cửa sổ chính, sáng và tối, không đọc hay đổi cài đặt của người dùng.

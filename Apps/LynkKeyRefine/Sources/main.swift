@@ -6,6 +6,9 @@ import os
 // holds the keys of the AI services. It has no window, and quits when it has not been asked for a while.
 
 AIServiceCommand.runIfRequested()
+#if DEBUG
+    TryJobsCommand.runIfRequested()
+#endif
 
 let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LynkKeyRefine", category: "refine")
 let application = NSApplication.shared

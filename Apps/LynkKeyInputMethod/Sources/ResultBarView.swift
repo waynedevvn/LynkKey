@@ -31,7 +31,7 @@ struct ResultBarView: View {
             .padding(.leading, 11)
             .padding(.trailing, 5)
             if canAskAgain {
-                round(RewriteGlyph(), Text("Try Again"), .again)
+                round(LynkGlyph(.rewrite, size: 15), Text("Try Again"), .again)
             }
             if case .shown(let changes, let original) = stage, action != .correct || changes > 0 {
                 Button {
@@ -66,7 +66,7 @@ struct ResultBarView: View {
         case .shown(_, original: true): OriginalGlyph()
         case .shown where action == .correct:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-        case .shown: action?.glyph
+        case .shown: action.map { LynkGlyph($0.glyph, size: 15) }
         case .card: EmptyView()
         case .failed, .notice:
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)

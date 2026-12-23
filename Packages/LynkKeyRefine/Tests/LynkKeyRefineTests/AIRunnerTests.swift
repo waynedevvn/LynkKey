@@ -215,7 +215,8 @@ struct AIRunnerTests {
         new.model = "models/quick"
         #expect(reply == .saved(new))
         #expect(keys.key(for: new) == "sk-2")
-        #expect(await desk.answer(.models(new)) == .models(["models/slow", "models/quick"]))
+        #expect(
+            await desk.answer(.models(new, key: nil)) == .models(["models/slow", "models/quick"]))
         #expect(await desk.answer(.remove(id: new.id)) == .removed)
         #expect(keys.key(for: new) == nil)
     }

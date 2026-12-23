@@ -168,6 +168,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     private let caches: InputSourceCaches
     /// Deletes the App Group data (settings, app rules); true on success.
     private let deleteSharedData: @MainActor () -> Bool
+    private let giveBackInputMenu: @MainActor () -> Void
     private let pause: @MainActor (Duration) async -> Void
     private let openInputSources: @MainActor () -> Void
 
@@ -191,6 +192,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         processes: InputMethodProcesses,
         settings: SystemSettingsControl, caches: InputSourceCaches,
         deleteSharedData: @escaping @MainActor () -> Bool,
+        giveBackInputMenu: @escaping @MainActor () -> Void = {},
         openInputSources: @escaping @MainActor () -> Void = { SystemSettings.openInputSources() },
         pause: @escaping @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
@@ -201,6 +203,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         self.settings = settings
         self.caches = caches
         self.deleteSharedData = deleteSharedData
+        self.giveBackInputMenu = giveBackInputMenu
         self.openInputSources = openInputSources
         self.pause = pause
     }
@@ -214,7 +217,8 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             processes: SystemInputMethodProcesses(),
             settings: SystemSettingsProcess(),
             caches: UserInputSourceCaches.standard(),
-            deleteSharedData: SharedData.delete)
+            deleteSharedData: SharedData.delete,
+            giveBackInputMenu: { SystemInputMenu().giveBack() })
     }
 
     func status() -> InputMethodStatus {
@@ -278,6 +282,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 
         if isEnabled(mode, of: bundleID) {
             installLogger.notice("event=enable-already-stored")
+            enableEnglish(embedded)
             refreshStaleCaches()
             return .enabled
         }
@@ -286,7 +291,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         // extension afresh (InputMethodInstall.md section 2.1).
         await quitSystemSettings()
 
-        // The parent only; macOS stores the mode with it.
+        // The parent only; macOS stores with it the modes that are on by default, which are both.
         let storedBefore = sources.storedEnabledIDs(bundleID: bundleID)
         if !storedBefore.contains(bundleID) {
             let status = sources.enable(bundleID)
@@ -300,6 +305,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             try Task.checkCancellation()
             if isEnabled(mode, of: bundleID) {
                 installLogger.notice("event=enable-stored waited=\(waited.components.seconds)s")
+                enableEnglish(embedded)
                 refreshStaleCaches()
                 return .enabled
             }
@@ -309,6 +315,17 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         }
         installLogger.notice("event=enable-timeout waited=\(waited.components.seconds)s")
         return .notEnabled
+    }
+
+    /// English comes with Vietnamese (D2): macOS calls Lynk Key only while a source of its own is
+    /// selected, so with ABC there is no help with English. Off here means the user had only
+    /// Vietnamese turned on.
+    private func enableEnglish(_ embedded: InputMethodBundleInfo) {
+        guard let mode = embedded.englishModeID, !isEnabled(mode, of: embedded.bundleID) else {
+            return
+        }
+        let status = sources.enable(mode)
+        installLogger.notice("event=enable-english status=\(status)")
     }
 
     func installedIsGenuine() -> Bool {
@@ -397,6 +414,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         installLogger.notice(
             "event=uninstall-cache-cleared removed=\(cache.removed) failed=\(cache.failed)")
 
+        giveBackInputMenu()
         if deleteSettings {
             report.dataDeleted = deleteSharedData()
         }

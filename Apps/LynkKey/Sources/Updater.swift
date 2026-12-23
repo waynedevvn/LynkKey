@@ -186,11 +186,19 @@ final class UpdatesModel {
         backend.checkForUpdates()
     }
 
-    /// The selection of "Release channel", for a key-path binding (`ReleaseChannelRow.body`).
+    /// The channel in use.
+    /// SwiftUI may read a binding off the main thread, where a closure made on it traps: only
+    /// key-path bindings are used.
     /// Beta before the first appcast load, when the row is hidden.
     var channel: ReleaseChannel {
         get { channels.channel ?? .beta }
         set { chooseChannel(newValue) }
+    }
+
+    /// `channel` as the window asks it.
+    var getsEarlyVersions: Bool {
+        get { channel == .beta }
+        set { channel = newValue ? .beta : .stable }
     }
 
     func chooseChannel(_ choice: ReleaseChannel) {

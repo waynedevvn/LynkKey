@@ -15,14 +15,4 @@ struct LocalizationTests {
         #expect(Catalog.text("Lynk Key Settings", "en") == "Lynk Key Settings")
         #expect(Catalog.text("Lynk Key Settings", "vi") != "Lynk Key Settings")
     }
-
-    @Test("section titles and search words have a Vietnamese text of their own")
-    func sectionWords() {
-        for section in SettingsSection.allCases {
-            for resource in [section.titleResource] + section.keywordResources
-            where !["Telex", "VNI"].contains(resource.key) {
-                #expect(Catalog.text(resource.key, "vi") != resource.key, "\(resource.key)")
-            }
-        }
-    }
 }

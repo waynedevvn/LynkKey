@@ -314,7 +314,7 @@ final class InputMethodActions {
         return outcome
     }
 
-    /// The uninstall sheet's `isPresented`, for a key-path binding (`ReleaseChannelRow.body`);
+    /// The uninstall sheet's `isPresented`, for a key-path binding (`UpdatesModel.channel`);
     /// the system closing the sheet (Esc) cancels the removal.
     var uninstallSheetPresented: Bool {
         get { isShowingUninstallSheet }

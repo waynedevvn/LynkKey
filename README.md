@@ -10,8 +10,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/canvas/SettingsDark.png">
-    <img src="docs/canvas/SettingsTyping.png" width="720" alt="Cửa sổ Cài đặt của Lynk Key, trang Gõ phím: xem trước &quot;hoaf binhf, tieengs Vieetj&quot; thành &quot;hoà bình, tiếng Việt&quot;">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/window-dark.png">
+    <img src="docs/images/window-light.png" width="560" alt="Cửa sổ Lynk Key, thẻ Trang chính: ô gõ thử, kiểu gõ và ba công tắc báo lỗi, gợi ý từ, trợ giúp chữ bôi đen">
   </picture>
 </p>
 

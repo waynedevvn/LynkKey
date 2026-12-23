@@ -100,9 +100,10 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public static let defaults = LynkKeySettings()
 
     /// What to do by itself while the user writes in `app` (D46); nil for nothing. Text goes to
-    /// the AI service only in the apps the user turned on.
+    /// an AI service only in the apps the user turned on.
     public func writingHelp(in app: String) -> WritingHelp? {
-        let sends = aiRefine && aiApps.contains(app)
+        // Nothing leaves the Mac without a service, so there is nothing to ask first.
+        let sends = aiService == nil || aiApps.contains(app)
         let help = WritingHelp(
             spelling: checkSpelling, grammar: checkGrammar && sends, next: suggestNext && sends)
         return help.isEmpty ? nil : help

@@ -358,23 +358,15 @@ Cơ chế này dùng khi thay bộ gõ (D37) và khi gỡ (D16 (Bảo trì và g
 
 Entitlement của app chủ chỉ có App Group; hardened runtime bật và app không có sandbox (D37). App chỉ **đọc** tuỳ chọn hệ thống (`com.apple.symbolichotkeys`, `com.apple.HIToolbox`) để biết phím tắt chuyển nguồn đầu vào và phím 🌐 (N4 (Không tự đổi cài đặt hệ thống)). `scripts/selftest/app-group.sh` kiểm App Group. Điểm vào của app là `main.swift`.
 
-### Cửa sổ Cài đặt
+### Cửa sổ chính
 
-- Cửa sổ chính của app là một scene SwiftUI `Window` (app không dùng scene `Settings`). ⌘, mở lại cửa sổ này. Cỡ cửa sổ và giới hạn cỡ theo System Settings, đặt trong `SettingsScene` (`SettingsWindow.swift`). Chiều rộng tối đa giữ cột chi tiết dưới ngưỡng mà ở đó `Form(.grouped)` bắt đầu giới hạn độ rộng thẻ và căn giữa.
-- Ngôn ngữ giao diện theo danh sách ngôn ngữ của macOS (D41 (Ngôn ngữ giao diện)). Tham số `-AppleLanguages` vẫn chọn được ngôn ngữ khi chạy kiểm.
-- **Bố cục** (D9 (Giao diện), sidebar cố định):
-  - Nội dung của scene là `SettingsSplitViewController`, một `NSSplitViewController` do app tạo và bọc bằng `NSViewControllerRepresentable`. Mục sidebar có `canCollapse` và `canCollapseFromWindowResize` tắt, độ dày tối thiểu bằng độ dày tối đa và đường chia không có vùng kéo chuột.
-  - Trạng thái chung của hai cột (`SettingsWindowState`: mục đang hiện, chuỗi tìm) là một đối tượng `@Observable`.
-  - Sidebar và trang là view SwiftUI trong hai `NSHostingController`. Môi trường của scene chuyển vào hai cột bằng `SettingsEnvironment`, kể cả `openWindow`.
-- **Sidebar** là một `List` kiểu `.sidebar` với 5 mục `Label`.
-  - Ô tìm là một `NSSearchField` cỡ lớn ở đầu cột, theo lề chuẩn của sidebar, vì `searchable` cho sidebar chỉ có trong `NavigationSplitView`.
-  - Danh sách nhận tiêu điểm khi mở cửa sổ (`FocusState` đặt khi danh sách hiện, vì `defaultFocus` không có tác dụng trong hosting controller này).
-  - Edit › Find › Find… (⌘F, từ `TextEditingCommands` trong `LynkKeyApp`) đưa tiêu điểm vào ô tìm; split view controller xử lý `performFindPanelAction`.
-  - Ô icon vẽ theo SVG của mockup, bằng màu hệ thống.
-- **Thanh công cụ và tiêu đề:** cửa sổ không có cụm Lùi/Tiến (D9). Tiêu đề là `navigationTitle`. Tiêu đề và các nút của trang lấy từ `NSHostingController` của cột trang và đưa lên cửa sổ bằng `sceneBridgingOptions`; cột sidebar không đưa gì lên. Ô tìm của sidebar nhảy tới mục khớp đầu tiên khi mục đang hiện không còn khớp (`SettingsWindowState.showFirstMatch`). Cửa sổ không có lệnh ẩn hay hiện sidebar: app không dùng `SidebarCommands` và hành động `toggleSidebar` của AppKit bị tắt. Mục Ứng dụng có ô tìm (`.searchable(placement: .toolbar)`) ở mép phải, sau một `ToolbarSpacer(.flexible)`; nút "+" và "−" của mục này nằm ở đáy thẻ "Quy tắc riêng" (`ListEditBar`), không nằm trên thanh. Các mục khác không có mục nào trên thanh; chúng đặt một `ToolbarSpacer(.flexible)` để SwiftUI không bỏ thanh công cụ (`PageSearch`, macOS 26+; lý do và số đo nằm ở [`docs/internal/research/SwiftUIWindowAPI.md`](research/SwiftUIWindowAPI.md) mục 3).
-- **Trang:** `SettingsPage` = `Form(.grouped)` với các `Section`, control hệ thống và thông số mặc định. Những mảnh nội dung riêng của mockup (thẻ xem trước, chip, nhãn "Mới", phím, ô banner) nằm trong các section. Form tự cuộn và lấp đầy cột chi tiết. Trên macOS 26+, `scrollEdgeEffectStyle(.hard, for: .top)` che nội dung cuộn dưới header. Thanh cuộn theo cài đặt hệ thống (`docs/internal/UIChecks.md`).
-- **Control bọc:** `SegmentedPicker` bọc `NSSegmentedControl`. Control này dùng ở cửa sổ onboarding, vì `Picker(.segmented)` trên macOS 14–15 giữ độ rộng nội tại mà không trải theo khung. Control này cũng dùng ở hàng "Kênh phát hành", vì `.disabled` của SwiftUI không tắt được một đoạn, còn AppKit có `setEnabled(_:forSegment:)`. Các hàng khác của cửa sổ Cài đặt dùng `Picker(.segmented)` (trên macOS 26+ kèm `buttonSizing(.flexible)`).
-- **Sheet thêm quy tắc** (`AddAppRuleSheet`) theo sheet của System Settings. Hàng đầu gồm tiêu đề và ô tìm `NSSearchField`. Danh sách ứng dụng là một `List(selection:)` có chiều cao cố định, nằm trong `GroupBox` ngoài Form, vì `List` lồng trong `Form(.grouped)` không cuộn được; nhờ vậy phần "Khi đang gõ" (thẻ của một `Form(.grouped)`) luôn nằm trong tầm nhìn. Các nút nằm trên `toolbar` (`cancellationAction`, `confirmationAction`; "Chọn ứng dụng khác…" là `.automatic`).
+- Cửa sổ là một scene SwiftUI `Window` (`MainWindow`; app không dùng scene `Settings`), và ⌘, mở lại nó. Ngôn ngữ theo danh sách ngôn ngữ của macOS (D41 (Ngôn ngữ giao diện)).
+- Ba thẻ là một `Picker(.segmented)` ở `ToolbarItem(placement: .principal)`. Mỗi thẻ (`HomeTab`, `AITab`, `AdvancedTab`) là các `Section` trong cùng một `Form(.grouped)`, control hệ thống với thông số mặc định (D9 (Giao diện)).
+- Binding tới một model là binding theo key path, không phải `Binding(get:set:)`: SwiftUI có thể đọc binding ngoài luồng chính, nơi closure tạo trên main actor làm app dừng.
+- `ServiceHelper` chạy app phụ với `--ai-service` cho mọi việc cần khoá hay mạng: thử và cất khoá, tải danh sách mô hình, sửa câu trong ô gõ thử.
+- `SystemInputMenu` ẩn và hiện menu nguồn đầu vào của macOS (`com.apple.TextInputMenu`). `MenuBarPanel` của bộ gõ theo dõi khoá đó và chỉ có biểu tượng khi menu bị ẩn.
+- `SegmentedPicker` bọc `NSSegmentedControl` cho cửa sổ onboarding, vì `Picker(.segmented)` trên macOS 14–15 không trải theo khung.
+- Sheet thêm quy tắc (`AddAppRuleSheet`): danh sách ứng dụng là một `List(selection:)` có chiều cao cố định ngoài Form, vì `List` lồng trong `Form(.grouped)` không cuộn được.
 
 ### Onboarding
 
@@ -463,11 +455,11 @@ Sau ba bước đó, `InputMethodActions.uninstall` chuyển chính LynkKey.app 
 
 ### Cập nhật và báo lỗi
 
-Phần này là trang Cập nhật & hỗ trợ (`UpdatesSupportView`); hành vi của trang tả ở `docs/internal/UI.md`.
+Phần này nằm ở thẻ Nâng cao (`AdvancedTab`); hành vi tả ở `docs/internal/UI.md`.
 
 - **Có updater hay không:** `UpdaterConfiguration.isConfigured` đọc Info.plist của app. App chỉ tạo updater khi có cả `SUFeedURL` (https) lẫn `SUPublicEDKey`, mà hai khoá này chỉ có ở bản phát hành (mục "Build"). `LynkKeyApp.init` luôn gọi `SparkleUpdater.startIfConfigured` lúc khởi động; hàm này tự kiểm `UpdaterConfiguration.isConfiguredForThisApp` và trả nil khi thiếu khoá. Mọi bản khác không tạo gì của Sparkle (D7).
 - **Sparkle:** `SparkleUpdaterBackend` giữ một `SPUStandardUpdaterController`, tức cửa sổ chuẩn của Sparkle, không có user driver riêng. Lịch kiểm tra và việc hỏi trước khi cài lấy từ các khoá `SU…` trong Info.plist (mục "Build"). Chỉ file `SparkleUpdater.swift` import Sparkle. Gói test của app chủ bỏ file này ra.
-- **Trang:** `UpdatesModel` (`@Observable`, môi trường `\.updates`, chuyển vào hai cột qua `SettingsEnvironment`) theo dõi `canCheckForUpdates`, `lastUpdateCheckDate` và `automaticallyChecksForUpdates` của `SPUUpdater` bằng KVO, qua giao thức `UpdaterBackend`; test dùng một bản giả của giao thức này. Công tắc ghi thẳng vào Sparkle.
+- **Trang:** `UpdatesModel` (`@Observable`, môi trường `\.updates`) theo dõi `canCheckForUpdates`, `lastUpdateCheckDate` và `automaticallyChecksForUpdates` của `SPUUpdater` bằng KVO, qua giao thức `UpdaterBackend`; test dùng một bản giả của giao thức này. Công tắc ghi thẳng vào Sparkle.
 - **Sau khi cài bản mới:** Sparkle mở lại LynkKey.app ở chỗ nó vừa cài. Lần mở đó là bản chủ, vì mã băm chữ ký trùng với bản trong Applications, nên `reconcileAtLaunch` → `SystemInputMethodInstaller.reconcile` thay bộ gõ đã cài bằng bản nhúng mới (D37, mục "Cài, bật, thay, gỡ bộ gõ"). Không có bước mở lại riêng.
 - **Báo lỗi:** `ReportWindowController` mở cửa sổ báo lỗi, chỉ một bản, bằng AppKit (`NSWindowController` chứa `NSHostingController` của `ReportView`). Cửa sổ dùng AppKit vì SwiftUI không có cách hỏi trước khi đóng cửa sổ, và scene của SwiftUI tự mở lại ở lần chạy sau, còn API tắt việc đó cần macOS 15 (D1). Bản nháp `ReportDraft` thuộc controller, không thuộc view, nên đóng cửa sổ Cài đặt không làm mất nó; luật đóng và trạng thái "đã mở GitHub" nằm ở `ReportDraftState`, kiểu thuần có test. `ReportDiagnostics.read` đọc báo cáo crash rồi đọc nhật ký với hạn chờ (`readLog(timeout:_:)` chạy lời đọc chặn trên luồng riêng); `ReportLogLine.merge` gộp dòng lặp và `withoutPrivateValues` bỏ giá trị `folder=`. `ProblemReport` dựng URL issue mới của `waynedevvn/LynkKey` theo issue form `.github/ISSUE_TEMPLATE/typing-problem.yml`; tham số query theo `id` của từng trường, và test `IssueFormTests` giữ hai danh sách này khớp nhau. `ProblemReport.openPlan` chọn giữa mở thẳng URL và sao chép nhật ký vào clipboard trước khi mở URL không có nhật ký, theo `maxURLLength`. `NSWorkspace.open` mở URL trong trình duyệt (D8). `PreviousAppTracker` (bắt đầu trong `LynkKeyApp`) nhớ ứng dụng thường gần nhất trước Lynk Key qua `NSWorkspace.didActivateApplicationNotification` và chỉ giữ trong bộ nhớ.
 
@@ -491,7 +483,6 @@ Phần này là `SystemUINames` (D38 (Chữ trên giao diện)).
 
 - Mỗi target có `Localizable.xcstrings` và `InfoPlist.xcstrings`. Ngôn ngữ gốc là tiếng Anh, khoá là câu tiếng Anh viết thẳng trong mã (`Text("…")`, `String(localized:)`) và tiếng Việt là bản dịch (D41).
 - `scripts/check-l10n/check.sh` kiểm mọi khoá có đủ bản `en` và `vi` đã dịch, cùng các `%@`/`%lld`.
-- Ô tìm của sidebar so với chữ đang hiện (`SettingsSection.matches`), nên người dùng tìm được bằng ngôn ngữ đang dùng.
 
 ### Danh sách tương thích, bộ gõ cũ
 

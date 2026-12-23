@@ -21,32 +21,21 @@ extension RefineAction {
         }
     }
 
-    /// Drawn as the system's Writing Tools draw theirs; two of those are no public symbol.
-    @ViewBuilder var glyph: some View {
+    var glyph: LynkGlyph.Name {
         switch self {
-        case .correct: Image(systemName: "text.magnifyingglass")
-        case .clarify: RewriteGlyph()
-        case .shorten: ConciseGlyph()
-        case .formal: Image(systemName: "briefcase")
-        case .friendly: Image(systemName: "face.smiling")
-        case .expand: Image(systemName: "text.append")
-        case .natural: Image(systemName: "leaf")
-        case .summarize: Image(systemName: "text.line.first.and.arrowtriangle.forward")
-        case .keyPoints: Image(systemName: "list.bullet")
-        case .compose: Image(systemName: "square.and.pencil")
-        case .otherWords: Image(systemName: "arrow.left.arrow.right")
-        case .readerView: Image(systemName: "eye")
-        case .translate: Image(systemName: "character.bubble")
-        }
-    }
-}
-
-/// A pencil inside a turning arrow.
-struct RewriteGlyph: View {
-    var body: some View {
-        ZStack {
-            Image(systemName: TurningArrow.clockwise)
-            Image(systemName: "pencil").font(.system(size: 7.5, weight: .bold)).offset(y: 0.8)
+        case .correct: .mistakes
+        case .clarify: .rewrite
+        case .shorten: .concise
+        case .formal: .formal
+        case .friendly: .friendly
+        case .expand: .expand
+        case .natural: .natural
+        case .summarize: .summary
+        case .keyPoints: .keyPoints
+        case .compose: .compose
+        case .otherWords: .otherWords
+        case .readerView: .reader
+        case .translate: .translate
         }
     }
 }
@@ -63,40 +52,11 @@ struct OriginalGlyph: View {
 }
 
 private enum TurningArrow {
-    static var clockwise: String { name("clockwise") }
     static var counterclockwise: String { name("counterclockwise") }
     private static func name(_ way: String) -> String {
         if #available(macOS 15, *) { return "arrow.trianglehead.\(way)" }
         return "arrow.\(way)"
     }
-}
-
-/// Two lines pressed together from above and below. Drawn as an image: glass dims plain shapes.
-private struct ConciseGlyph: View {
-    private static let image: NSImage = {
-        let image = NSImage(size: CGSize(width: 16, height: 16), flipped: false) { _ in
-            NSColor.black.setFill()
-            for y in [6.0, 9.1] {
-                NSBezierPath(
-                    roundedRect: CGRect(x: 0.3, y: y, width: 15.4, height: 1.5), xRadius: 0.75,
-                    yRadius: 0.75
-                ).fill()
-            }
-            for (base, tip) in [(15.0, 12.0), (1.6, 4.6)] {
-                let arrow = NSBezierPath()
-                arrow.move(to: CGPoint(x: 5.9, y: base))
-                arrow.line(to: CGPoint(x: 10.1, y: base))
-                arrow.line(to: CGPoint(x: 8, y: tip))
-                arrow.close()
-                arrow.fill()
-            }
-            return true
-        }
-        image.isTemplate = true
-        return image
-    }()
-
-    var body: some View { Image(nsImage: Self.image).renderingMode(.template) }
 }
 
 /// Lights up under the pointer. The numbers are those of the system's Writing Tools.

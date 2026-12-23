@@ -27,7 +27,7 @@ expect_eq "tên ô" "$(has "$page" '<b>Ô &amp; nhập</b>x&lt;y</p>')" yes
 expect_eq "phần head giữ nguyên" "$(has "$page" '<link rel="x">')" yes
 
 page="$(page_open T K)"
-expect_eq "có biểu tượng" "$(has "$page" '<path id="acute"')" yes
+expect_eq "có biểu tượng" "$(has "$page" '<path id="key"')" yes
 expect_eq "không script, không nạp file, không gì trước ô nhận focus" \
   "$(print -r -- "$page" | grep -ciE '<script|<link|<img|src=|href=|<a |<button|<input|tabindex|@import|url\((ht|f)')" 0
 

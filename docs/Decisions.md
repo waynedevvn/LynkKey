@@ -130,10 +130,11 @@ Lynk Key chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal 
 
 ### D2. Chuyển Việt/Anh
 
-- Lynk Key có hai input mode: "Tiếng Việt", và "Tiếng Anh" cho mọi phím đi thẳng tới app như bàn phím U.S. Chế độ tiếng Anh tắt cho tới khi người dùng tự thêm.
-- Chế độ tiếng Anh có mặt vì phần viết cùng AI (D46 (Viết cùng AI)): macOS chỉ gọi Lynk Key khi một nguồn của Lynk Key đang được chọn. Người không dùng phần đó gõ tiếng Anh bằng nguồn tiếng Anh của macOS (U.S., ABC).
+- Lynk Key có hai input mode: "Tiếng Việt", và "Tiếng Anh" cho mọi phím đi thẳng tới app như bàn phím U.S. Bật Lynk Key là bật cả hai; người dùng bỏ được từng chế độ trong System Settings.
+- Chế độ tiếng Anh có mặt vì phần viết cùng AI (D46 (Viết cùng AI)): macOS chỉ gọi Lynk Key khi một nguồn của Lynk Key đang được chọn. Dùng U.S. hay ABC thì không có phần đó. Cách duy nhất để chạy ở nguồn khác là quyền Trợ năng, mà Lynk Key không xin (N4).
 - Người dùng chuyển nguồn bằng phím tắt nguồn đầu vào của macOS.
 - Chỉ báo dưới con trỏ do hệ thống hiển thị (N1 (Không làm lại việc hệ thống đã có)).
+- **Chỉ một biểu tượng trên thanh menu.** macOS vẽ menu nguồn đầu vào và không cho bộ gõ đặt bảng riêng ở đó. Khi người dùng ẩn menu của macOS, Lynk Key hiện biểu tượng của mình với bảng điều khiển; khi menu của macOS hiện thì Lynk Key không hiện gì. Công tắc ở thẻ "Nâng cao" đổi giữa hai cách (N4).
 - Lynk Key không có phím chuyển riêng, không có thông báo nổi và không phát âm thanh.
 - Từ tiếng Anh lẫn trong câu tiếng Việt do D4 xử lý.
 
@@ -233,19 +234,16 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 
 ### D9. Giao diện
 
-- Giao diện theo macOS hiện hành (mockup vẽ theo macOS 27). App dùng control hệ thống qua SwiftUI, cửa sổ Cài đặt có sidebar và không tự vẽ control (N1).
-- **Chuẩn đối chiếu:** app dùng thành phần của macOS với thông số mặc định. Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay hình dáng control thì theo **System Settings của macOS hiện hành**. Mockup quy định nội dung (mục nào, chữ gì, thứ tự, icon, màu hệ thống). App không chỉnh thông số của thành phần hệ thống để khớp pixel mockup.
-- Mọi thay đổi giao diện sửa artboard trên canvas trước. Artboard được duyệt rồi mới sửa mã. Mã xong thì đối chiếu lại với artboard.
-- **Màu:** app chỉ dùng màu hệ thống, không dùng mã hex, không có ngoại lệ. Ô icon sidebar dùng `systemBlue/systemPurple/systemOrange/systemGreen`, glyph trắng đặc. Nhãn "Mới" có nền `accentColor`. Banner "Lynk Key chưa được bật" dùng cam hệ thống.
-- Nút mở/thu "Nâng cao" được phép ghép từ nút hệ thống và chevron.
-- **Vỏ cửa sổ Cài đặt:** cửa sổ không có cụm Lùi/Tiến. Thanh công cụ cao như nhau trên mọi trang, kể cả trang không có nút. Tiêu đề trang là `navigationTitle` của hệ thống; app không tự vẽ tiêu đề và không ẩn tiêu đề cửa sổ qua `NSWindow`.
-- **Sidebar cố định như System Settings:** sidebar có độ rộng cố định, không kéo rộng hẹp, không thu gọn được và không có lệnh "Show/Hide Sidebar" (⌃⌘S). Con trỏ ở đường chia là mũi tên thường. Sidebar dựng bằng `NSSplitViewController` của chính app, chỉ dùng thuộc tính có tài liệu Apple, không với vào cấu trúc bên trong của SwiftUI.
+- Giao diện dùng thành phần của macOS với thông số mặc định, nên tự theo hình dáng của bản macOS đang chạy, kể cả Liquid Glass. App không tự vẽ nút, công tắc hay ô chọn (N1).
+- **Một cửa sổ, ba thẻ trên thanh công cụ:** "Trang chính" (gõ thử và ba công tắc chính), "Viết cùng AI" và "Nâng cao". Trang chính chỉ có thứ ai cũng dùng. Mỗi thẻ là một `Form(.grouped)`. Việc phụ, như thêm dịch vụ, mở trong một sheet.
+- **Kính chỉ ở lớp điều khiển:** app không đặt Liquid Glass vào phần nội dung, theo HIG mục Materials. Bảng nổi cạnh chữ dùng vật liệu của popover hệ thống.
+- **Màu:** app chỉ dùng màu hệ thống. Thứ đang bật mang màu nhấn người dùng chọn trong macOS. Nút, công tắc và nền không có dải màu; dải màu chỉ có ở biểu tượng app (D25 (Nhận diện)) và ở lượt sáng chạy qua chữ khi AI đang viết.
+- **Chữ:** nhãn nói kết quả người dùng nhận được, dòng phụ dài nhất một câu ngắn.
+- Thay đổi giao diện được duyệt trên ảnh chụp của app thật trước khi commit.
 
-**Hệ quả đã chấp nhận:** ô tìm và hàng đầu của sidebar lệch System Settings 1–2 pt vì dùng lề chuẩn. Trên macOS 14–25 (chưa kiểm, D1), thanh công cụ co lại ở trang không có nút, vì mục khoảng trống của hệ thống chỉ có từ macOS 26; app không thêm view giả để che.
+**Vì sao:** thành phần của hệ thống tự đúng khi macOS đổi, và người dùng đã biết cách dùng chúng. Ít thẻ và ít lựa chọn vì phần lớn tuỳ chọn đã đúng sẵn.
 
-**Vì sao:** chỉnh thông số cho khớp mockup vừa trái N1 vừa dễ vỡ khi macOS đổi. App chỉ tự ghép ở chỗ System Settings hay SwiftUI không có thành phần tương ứng, như hàng mở/thu và API khoá sidebar.
-
-**Xem thêm:** số đo ở [`SystemSettingsReference.md`](internal/research/SystemSettingsReference.md) và `scripts/selftest/settings-window/Reference.swift`; API ở [`SwiftUIWindowAPI.md`](internal/research/SwiftUIWindowAPI.md); cách dựng ở [`Architecture.md`](internal/Architecture.md) mục "Cửa sổ Cài đặt".
+**Xem thêm:** hành vi ở [`UI.md`](internal/UI.md), cách dựng ở [`Architecture.md`](internal/Architecture.md) mục "Cửa sổ chính".
 
 ### D10. Engine tự viết
 
@@ -439,7 +437,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 ### D25. Nhận diện
 
 - Biểu tượng là một phím trắng khoét chữ L với dấu sắc, trên nền chuyển từ xanh trời sang tím. Mọi bản dùng chung một biểu tượng.
-- App dùng phông, màu và biểu tượng của hệ thống (D9).
+- App dùng phông và màu của hệ thống (D9). Biểu tượng cho các việc viết là bộ riêng (`LynkGlyph`), một nét đều với một điểm nhấn theo màu nhấn của macOS.
 - **Dòng phiên bản cho biết loại bản** (D7): bản phát hành ghi số build ("Lynk Key 1.3.0 (6520)"), bản phát triển ghi commit ("Lynk Key 1.0.0 (a1b2c3d)"), bản Debug ghi thêm "Debug". Báo lỗi điền sẵn (D8) ghi cả hai. `scripts/dev/lynkkey-version.sh` in commit và cấu hình của từng bản đã cài.
 - Bundle ID (D37) và tên không đổi theo loại bản, vì đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS.
 
@@ -713,7 +711,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Khoá nằm trong Keychain và chỉ app phụ `LynkKeyRefine.app` đọc.** Khoá cất cùng địa chỉ của dịch vụ và chỉ dùng cho địa chỉ đó, vì tiến trình khác của người dùng sửa được cài đặt. Chữ chỉ đi qua https, hoặc http tới chính máy này; Lynk Key không theo chuyển hướng.
 - **Cụm từ hay viết sai** ("tựu chung", "sáng lạng"): từ điển trên máy tìm hai chữ đi liền không phải cụm từ nhưng nghe giống một cụm có thật. Với một dịch vụ, AI được hỏi riêng từng chỗ và quyết định; với AI của máy này, cụm của từ điển được dùng luôn.
 - **Phong cách riêng:** người dùng tả cách viết của mình hoặc dán một mẫu, dùng khi viết lại và viết từ ý. Từ riêng không bị báo và không bị sửa. Cả hai chỉ gửi kèm khi có yêu cầu.
-- **Các công tắc đều tắt mặc định.** Ngữ pháp và gợi ý từ tự đọc đoạn đang viết, nên chỉ chạy trong app người dùng đã bật ở trang "Viết cùng AI" hay ở menu. Trang "Dịch vụ AI" nói đúng thứ được gửi và gửi tới đâu.
+- **Các công tắc đều tắt mặc định.** Ngữ pháp và gợi ý từ tự đọc đoạn đang viết, nên chỉ gửi chữ cho một dịch vụ trong app người dùng đã bật ở thẻ "Viết cùng AI". AI của máy này chạy ở mọi app, vì chữ không rời máy. Thẻ đó nói đúng thứ được gửi và gửi tới đâu.
 - **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ hỏi AI. Hai bên trao đổi trong bộ nhớ. Nội dung không vào log, cài đặt hay file.
 - **Trong terminal của D43**, app không cho đọc chữ, nên Lynk Key lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
 - Lynk Key không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
@@ -740,7 +738,6 @@ Bộ gõ khác có các tính năng dưới đây, còn Lynk Key cố ý không 
 | `[ ]` thành ơ ư | OpenKey | D27 |
 | Phím chuyển Việt/Anh riêng (nhấn-nhả ⌃ hoặc ⇧), tiếng bíp khi chuyển | OpenKey | D2 |
 | Tạm tắt bộ gõ hoặc kiểm tra chính tả bằng nhấn-nhả ⌃/⌘ | OpenKey | D2, D30 |
-| Biểu tượng riêng trên thanh menu, mục "Thoát" | — | D2, N1 |
 | Thông báo nổi và âm thanh khi chuyển Việt/Anh | — | D2, N1 |
 | Thống kê gõ phím, telemetry | — | D8 |
 | Phát hành trên Mac App Store | — | D6, D37 |
@@ -765,7 +762,7 @@ Các cách làm dưới đây đã bị loại.
 - Chỉ coi chữ dạng phần đầu là bằng chứng app chậm sau khi client đã đưa ⌫ hay phím di chuyển trong lần kích hoạt, để chữ đã xoá không hiện lại trong Terminal của macOS. Luật này làm Firefox gõ sai khi trang bận, ngay từ đầu lần kích hoạt ([`UnseenEdits.md`](internal/research/UnseenEdits.md) mục 3.3).
 - Các cách cho Google Docs gõ được. Google Docs vẫn sai khi thay tại chỗ và là giới hạn đã biết ([`Compatibility.md`](internal/Compatibility.md) mục 5.10; nguyên nhân ở [`WebEditorInput.md`](internal/research/WebEditorInput.md)). Các cách đã loại:
   - Danh sách trang theo URL cần quyền Trợ năng (N4).
-  - Input mode "Tiếng Việt (gạch chân)" thứ hai trái D2, vốn chỉ cho một input mode.
+  - Input mode "Tiếng Việt (gạch chân)" thứ hai trái D2, vốn chỉ cho hai input mode Việt và Anh.
   - Quy tắc theo app ba trạng thái không tách được Google Docs với các tab khác trong cùng trình duyệt.
   - Mọi đường sửa thay tại chỗ ngay trong Google Docs trong tầm bộ gõ đã thử và không được.
   - Gạch chân cho mọi app làm mọi app mất D20. Telex của Apple chỉ gạch chân ở các app không áp vùng thay, như Chromium và Electron ([`IMKCapabilities.md`](internal/research/IMKCapabilities.md) mục 5).

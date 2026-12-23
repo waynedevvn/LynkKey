@@ -184,6 +184,12 @@ struct SystemUINames: Sendable {
         for (id, url) in tableURLs() {
             result[id] = LayoutNames.loadTable(from: url)
         }
+        // macOS 26 has the name under another key.
+        result[.systemSettingsInfo] = result[.systemSettingsInfo]?.mapValues { names in
+            names.merging(["CFBundleDisplayName": names["CFBundleName"]].compactMapValues { $0 }) {
+                own, _ in own
+            }
+        }
         // SystemFolderLocalizations: one `.strings` per language, keyed by the English name.
         var folders: Table = [:]
         let fm = FileManager.default

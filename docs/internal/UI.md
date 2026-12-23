@@ -4,9 +4,8 @@ Tài liệu này ghi hành vi, trạng thái và quy tắc của giao diện app
 
 ## Nguồn của từng phần
 
-- **Trông như thế nào:** hình dáng của giao diện nằm trên canvas mockup https://claude.ai/artifact/B2xhNxL3voGwTkXkFV72Ln, chia trang theo khu vực ("Thiết lập Lynk Key", "Cài đặt", "Khi gõ", "Nhận diện", "Trang web"), gồm mục, thứ tự, icon và trạng thái. Khi sửa, sửa canvas trước, mã sau (D9 (Giao diện)).
-  - Repo giữ một bản chụp chỉ đọc của canvas. Mục lục nằm ở [`docs/canvas/README.md`](../canvas/README.md), ảnh nằm ở `docs/canvas/<Tên>.png` và nguồn artboard nằm ở `docs/canvas/src/<Tên>.dc.html`; file nguồn này là nơi đọc nội dung artboard. Bản chụp sinh lại bằng `scripts/design/render-canvas.sh`.
-- **Bố cục, khoảng cách, control:** phần này theo System Settings của macOS hiện hành (D9). Số đo nằm ở [`docs/internal/research/SystemSettingsReference.md`](research/SystemSettingsReference.md), mức đạt nằm ở [`scripts/selftest/settings-window/Reference.swift`](../../scripts/selftest/settings-window/Reference.swift). Cách kiểm nằm ở [`docs/internal/UIChecks.md`](UIChecks.md).
+- **Trông như thế nào:** hình dáng của cửa sổ chính là ảnh do `LynkKey --capture-settings <thư mục>` chụp từ app thật (D9 (Giao diện)). Artboard của phần thiết lập lần đầu và cửa sổ báo lỗi nằm ở [`docs/canvas/README.md`](../canvas/README.md).
+- **Bố cục, khoảng cách, control:** thành phần của macOS với thông số mặc định (D9).
 - **Chữ:** chữ nằm trong String Catalog của mã (`Localizable.xcstrings`) và theo D41 (Ngôn ngữ giao diện). Canvas viết bằng tiếng Việt; câu mới giao cho mã kèm câu tiếng Anh làm khoá.
   - Tên giao diện của macOS (System Settings, Keyboard, Input Sources, Allow, Log Out, Applications, Thùng rác, tên bàn phím…) theo D38 (Chữ trên giao diện). Lynk Key ghi đúng như macOS của người dùng đang hiện, qua `SystemUINames` và `LayoutNames` (xem [`docs/internal/Architecture.md`](Architecture.md)).
   - Câu tiếng Việt không dùng chữ "app" mà nói "ứng dụng".
@@ -14,15 +13,10 @@ Tài liệu này ghi hành vi, trạng thái và quy tắc của giao diện app
 
 Khi các nguồn lệch nhau, `Decisions.md` quyết định. Người viết sửa bên sai cho khớp.
 
-## Menu nguồn đầu vào
+## Thanh menu của macOS
 
-Artboard: [Menu nguồn đầu vào](../canvas/Main.png).
-
-- Hệ thống vẽ menu này. Lynk Key không có status item riêng và chỉ có một input mode (D2 (Chuyển Việt/Anh)).
-- Bộ gõ chỉ thêm mục vào menu qua `menu()` của IMK:
-  - Các mục thêm vào là ba kiểu gõ (Telex, VNI, Telex đơn giản) và "Cài đặt Lynk Key…". Khi báo lỗi ngữ pháp hoặc gợi ý từ đang bật (D46 (Viết cùng AI)), menu có thêm một mục đánh dấu để bật hay tắt cho app đang dùng.
-  - Các mục này nằm dưới tiêu đề nhóm "Lynk Key" của hệ thống và không có tiêu đề riêng.
-  - Menu không có mục mở Cài đặt Bàn phím, vì hệ thống đã có "Open Keyboard Settings…" (N1 (Không làm lại việc hệ thống đã có)).
+- Menu nguồn đầu vào do hệ thống vẽ. Lynk Key chỉ thêm hai mục: "Mở Lynk Key…" và "Cài đặt Lynk Key…".
+- Khi menu đó bị ẩn, Lynk Key hiện biểu tượng của mình (D2 (Chuyển Việt/Anh)): chữ V, chữ E, hay biểu tượng app khi nguồn khác đang được chọn. Bấm vào thì mở một bảng gồm hai ngôn ngữ, kiểu gõ, ba công tắc của Trang chính và đường tới cửa sổ chính.
 
 ## Onboarding
 
@@ -34,7 +28,7 @@ Onboarding có ba bước theo D14 (Onboarding).
 - Mọi bước dùng chung một khung. Tiêu đề, mô tả và nội dung cuộn được; hàng nút cố định ở đáy và có đường kẻ phía trên khi nội dung bị che. Nội dung dài không tràn ra ngoài cửa sổ.
 - Phím tắt chuyển nguồn xuất hiện trong nhiều câu. Ở mọi câu nó theo các luật sau:
   - Phím tắt đọc từ cài đặt hệ thống, không viết cứng (N5 (Chỉ hứa điều đã kiểm chứng)).
-  - Phím tắt vẽ bằng keycap như ở trang Gõ phím, mỗi phím một keycap. Câu gợi ý ở bước 3 dùng keycap nhỏ theo cỡ chữ gợi ý.
+  - Phím tắt vẽ bằng keycap như ở thẻ Nâng cao, mỗi phím một keycap. Câu gợi ý ở bước 3 dùng keycap nhỏ theo cỡ chữ gợi ý.
   - Không có dòng phụ nào nói phím tắt "hiện đúng trên máy".
   - VoiceOver đọc cả câu. Phím tắt viết bằng chữ cho VoiceOver.
 - Onboarding không hứa macOS sẽ hỏi bao nhiêu lần, vì bấm "Thử lại" sau Don't Allow làm hộp thoại hiện lại (N5).
@@ -114,104 +108,45 @@ Artboard: [Onboarding](../canvas/Onboarding.png), [Lynk Key chưa là nguồn đ
 - Dưới câu gợi ý gõ thử có câu chỉ cách sửa dấu thanh gõ sai: phím bỏ dấu (z, với VNI là 0) hoặc gõ luôn phím dấu đúng để đổi. Câu này cần vì ⌫ xoá chữ cuối cùng mọi dấu trên chữ đó (D32). Ví dụ trong câu do engine tính, như câu gợi ý gõ thử (N5).
 - Nếu Lynk Key chưa phải nguồn đang dùng, màn có câu gợi ý cách chọn Lynk Key, kèm phím tắt thật bằng keycap nếu đọc được (N5).
 
-## Cửa sổ Cài đặt
+## Cửa sổ chính
 
-### Vỏ cửa sổ
+Cửa sổ có ba thẻ trên thanh công cụ (D9). Banner, khi có, đứng đầu mọi thẻ. Cửa sổ cao vừa đủ thẻ đang mở, nên không thẻ nào phải cuộn; danh sách dài nằm trong sheet.
 
-- Cửa sổ theo System Settings (D9): cụm Lùi/Tiến và tên trang ở thanh trên, sidebar cố định với ô tìm, hàng của app rồi tới các nhóm trang.
-- Hàng đầu sidebar là Lynk Key với trạng thái "Sẵn sàng" hay "Chưa bật", như hàng tài khoản của System Settings; nó mở trang Chung.
-- Trang mở đầu bằng một thẻ có biểu tượng, tên và một câu (`PaneHeader`). Lựa chọn ít thì hiện bằng hình nhỏ ở cuối hàng (`PictureChoice`), chi tiết của một hàng mở bằng nút ⓘ.
-- Edit › Find › Find… (⌘F) đưa con trỏ vào ô tìm của sidebar. Ô tìm khớp tên mục và mọi chữ nhìn thấy trong mục, không phân biệt chữ hoa, có dấu hay không, và coi "đ" như "d". Không mục nào khớp thì sidebar hiện trạng thái trống và trang đang mở giữ nguyên.
+### Trang chính
+
+- Ô gõ thử nhận chữ thật. Nút "Sửa lỗi" chạy đúng AI đang dùng rồi ghi số chỗ đã sửa; ô trống thì nút là "Thử một ví dụ" và điền một câu mẫu có lỗi.
+- Ba công tắc: báo lỗi (chính tả và ngữ pháp cùng lúc), gợi ý từ tiếp theo, trợ giúp chữ bôi đen (D46 (Viết cùng AI)).
+- Hàng cuối nói AI nào đang được dùng và mở thẻ Viết cùng AI.
+
+### Viết cùng AI
+
+- "Máy Mac này" luôn đứng đầu, rồi tới các dịch vụ đã thêm. Bấm một hàng là dùng nó; hàng đang dùng có dấu kiểm. Dòng dưới danh sách nói thứ được gửi và gửi tới đâu (D8).
+- Sheet thêm dịch vụ có Dịch vụ, URL, Khoá API và Mô hình. Chọn một dịch vụ quen thì URL và mô hình tự điền, ô nào cũng sửa được. Dán khoá thì app nhận ra khoá của ai khi phần đầu của khoá cho biết điều đó, rồi tải danh sách mô hình thật.
+- Khoá được thử thật trước khi lưu; lỗi hiện ngay trong sheet: khoá sai, hết tiền, không kết nối được. Khoá đã lưu không hiện lại.
+- Danh sách "Nơi … được đọc khi tôi viết" chỉ có khi đang dùng một dịch vụ và một trong hai công tắc đầu của Trang chính bật. Nó gồm các app đã chọn và các app đang mở.
+- "Viết giống tôi" nhận một câu tả hay một mẫu, tối đa 1.500 ký tự. "Từ của tôi" cũng nhận từ thêm bằng "Nhớ từ này" lúc bấm vào chữ có gạch chân.
+
+### Nâng cao
+
+- Cách gõ: vị trí dấu thanh, D4 (Từ nước ngoài), D20 (Thêm dấu cho từ đã gõ) và phụ âm mở rộng, trong đó gõ tắt loại trừ z, f, w, j (D22 (Gõ tắt loại trừ z, f, w, j)).
+- "Chỉ một biểu tượng trên thanh menu" ẩn hay hiện menu nguồn đầu vào của macOS (D2). Gỡ Lynk Key thì menu đó trở lại.
+- Hàng phím tắt hiện phím tắt hiện tại của hệ thống; "Đổi…" mở Cài đặt Bàn phím (N4). Chưa đặt hay không đọc được thì hàng nói đúng như vậy (N5).
+- "Có ứng dụng gõ sai chữ?" mở sheet chọn app để gạch chân khi gõ (D13 (Gạch chân là đường lui cuối cùng)). App đã chọn nằm ngay dưới, mỗi app có nút xoá. App trong danh sách tương thích mang nhãn "Đề xuất" trong sheet; Lynk Key không lưu gì trước khi người dùng bấm "Thêm".
+- Phần cập nhật chỉ có ở bản phát hành (D7 (Cập nhật và loại bản dựng)): lần kiểm tra cuối và nút kiểm tra. "Nhận bản thử sớm" chỉ hiện khi đã có bản chính thức để chọn. Cửa sổ tải và cài là của Sparkle.
+- Dòng cuối là phiên bản (D25) và nút gỡ (mục "Gỡ cài đặt").
 
 ### Thanh menu của app
 
 Artboard: [menu Lynk Key](../canvas/AppMenu.png), [menu Trợ giúp](../canvas/AppMenuHelp.png), [bảng About](../canvas/AboutPanel.png), [bảng About của bản phát triển](../canvas/AboutPanelDev.png).
 
 - Ngoài các điểm dưới đây (`AppCommands`), thanh menu là menu chuẩn của macOS (N1).
-- "Kiểm tra bản mới…" nằm ngay dưới mục About. Mục này chỉ có ở bản phát hành (D7) và mờ đi trong lúc Sparkle đang bận, như nút trên trang Cập nhật & hỗ trợ.
-- "Cài đặt…" (⌘,) mở cửa sổ Cài đặt.
+- "Kiểm tra bản mới…" nằm ngay dưới mục About. Mục này chỉ có ở bản phát hành (D7) và mờ đi trong lúc Sparkle đang bận, như nút ở thẻ Nâng cao.
+- "Cài đặt…" (⌘,) mở cửa sổ chính.
 - Menu Cửa sổ không có mục mở cửa sổ Cài đặt hay cửa sổ thiết lập, vì menu Lynk Key và menu Trợ giúp đã mở hai cửa sổ này.
-- Menu Trợ giúp có "Hướng dẫn thiết lập…" và "Báo lỗi…". "Báo lỗi…" mở cùng cửa sổ với nút trên trang Cập nhật & hỗ trợ.
+- Menu Trợ giúp có "Hướng dẫn thiết lập…" và "Báo lỗi…". "Báo lỗi…" mở cùng cửa sổ với nút ở thẻ Nâng cao.
 - **Bảng About** là bảng chuẩn của AppKit (D9), nên khoảng cách và cỡ chữ theo hệ thống. Phần trong ngoặc sau số phiên bản theo D25. Bảng có một câu giới thiệu cùng liên kết tới trang web và mã nguồn. Dòng bản quyền lấy từ `NSHumanReadableCopyright`.
 
-### Gõ phím
-
-Artboard: [Gõ phím](../canvas/SettingsTyping.png), [chưa đặt phím tắt](../canvas/SettingsTypingNoShortcut.png), [không đọc được phím tắt](../canvas/SettingsTypingShortcutUnknown.png).
-
-- Thẻ xem trước tính bằng engine thật và cập nhật ngay khi kiểu gõ hay vị trí dấu thay đổi.
-- Chuyển Việt ↔ Anh là chuyển nguồn đầu vào (D2). Vì vậy hàng phím tắt hiện phím tắt hiện tại của hệ thống. Nút "Đổi…" mở Cài đặt Bàn phím (N4).
-- Khi macOS không có phím tắt chuyển nguồn, hàng phím tắt ghi "Chưa đặt". Khi không đọc được phím tắt, hàng ghi "Không đọc được" và không đoán phím tắt mặc định (N5). Cả hai trường hợp vẫn có nút "Đổi…".
-
-### Thông minh
-
-Artboard: [Thông minh](../canvas/SettingsSmart.png), [mở "Nâng cao"](../canvas/SettingsSmartAdvanced.png).
-
-- Với "Tự khôi phục từ không phải tiếng Việt" (D4 (Từ nước ngoài)), ví dụ trong ghi chú phải khớp hành vi của engine: khi từ trùng nhau thì tiếng Việt thắng và gõ đúp phím dấu để giữ chữ gốc.
-- Với "Thêm dấu cho từ đã gõ" (D20 (Thêm dấu cho từ đã gõ)), ghi chú nêu phạm vi: tính năng không áp dụng ở ứng dụng có quy tắc gạch chân. Ghi chú không liệt kê app đã kiểm; số đo theo app ở `docs/internal/Compatibility.md`.
-- Nhóm "Nâng cao" thu gọn và tóm tắt số tuỳ chọn cùng trạng thái của chúng.
-  - "Gõ tắt phụ âm" và "Cho phép phụ âm z, f, w, j" loại trừ nhau: bật mục này thì mục kia tắt (D22 (Gõ tắt loại trừ z, f, w, j)).
-  - Với Telex, w ở đầu từ luôn thành ư, nên mục thứ hai chỉ có tác dụng với z, f, j (D23 (w → qu chỉ ở VNI)).
-  - Cả hai mục mặc định tắt (D15 (Cài đặt mặc định)).
-
-### Viết cùng AI
-
-- Trang gồm công tắc chung, cách mở bảng chọn, đường tới trang Dịch vụ AI, nhóm "Khi đang viết" và danh sách "Ứng dụng AI được đọc" (D46).
-- "Báo lỗi ngữ pháp" và "Gợi ý từ tiếp theo" mờ đi khi công tắc chung tắt. "Báo lỗi chính tả" không cần AI.
-- Danh sách ứng dụng chỉ hiện khi một trong hai công tắc đó bật; nó dùng thanh + và −, cách chọn hàng và sheet của trang Ứng dụng.
-- Hàng "Khi viết tiếng Anh" chỉ hiện khi nguồn "Lynk – Tiếng Anh" chưa được bật (D2).
-
-### Dịch vụ AI
-
-- "Máy Mac này" luôn đứng đầu. Chưa bật Apple Intelligence thì hàng mờ đi và có nút mở System Settings; máy không có thì hàng nói điều đó.
-- Bấm một hàng là dùng dịch vụ đó. Dòng dưới danh sách nói thứ được gửi và gửi tới đâu (D8).
-- Sheet thêm dịch vụ chỉ hỏi khoá; "Khác…" hỏi thêm tên và địa chỉ. Khoá được thử thật trước khi lưu, và lỗi hiện ngay trong sheet: khoá sai, hết tiền, không kết nối được. Mô hình tự chọn, đổi được sau bằng nút ⓘ.
-
-### Phong cách riêng
-
-- Ô "Cách bạn viết" nhận một câu tả hay một mẫu, tối đa 1.500 ký tự. "Từ của bạn" cũng nhận từ thêm bằng "Nhớ từ này" lúc bấm vào chữ có gạch chân.
-
-### Ứng dụng
-
-Artboard: [Ứng dụng](../canvas/SettingsApps.png), [đang chọn một quy tắc](../canvas/SettingsAppsSelected.png), [chưa có quy tắc riêng](../canvas/SettingsAppsEmpty.png).
-
-- Mục "Quy tắc riêng" chỉ chứa các quy tắc đã lưu. Đặt một quy tắc về "Không gạch chân" vẫn giữ quy tắc đó. Khi người dùng xoá quy tắc, ứng dụng đó trở lại mục "Đề xuất".
-- Thẻ "Quy tắc riêng" kết thúc bằng thanh nút + và −, ngăn nhau bằng một vạch dọc, như danh sách ứng dụng trong Quyền riêng tư & Bảo mật › Trợ năng của System Settings. Thanh luôn hiện, kể cả khi chưa có quy tắc. Nút + mở sheet thêm quy tắc. Nút − xoá quy tắc đang chọn và chỉ bật khi có một quy tắc được chọn.
-  - Bấm vào một hàng thì hàng đó được chọn và tô bằng màu chọn của hệ thống, không vẽ vòng tiêu điểm. Mỗi lần chỉ chọn một hàng. Quy tắc đang chọn bị xoá hoặc bị ô tìm ẩn đi thì không còn hàng nào được chọn.
-  - Ngoài nút −, người dùng còn xoá được quy tắc bằng menu chuột phải hoặc phím Delete khi hàng đang được chọn.
-- Mục "Đề xuất" chỉ hiện khi có ứng dụng trong danh sách tương thích (cờ `suggestUnderline`) đã được cài mà chưa có quy tắc.
-  - Quy tắc chỉ lưu khi người dùng bấm "Bật gạch chân"; quy tắc đó có nguồn là đề xuất và giữ nhãn "Đề xuất". Trước khi bấm, Lynk Key không lưu gì (D13 (Gạch chân là đường lui cuối cùng)).
-  - Dòng phụ giống nhau ở mọi hàng. Ghi chú trong danh sách tương thích dành cho người bảo trì và không hiện lên giao diện (N5).
-  - Ghi chú của mục chỉ nói khi nào nên chọn gạch chân và không hứa sửa được lỗi.
-- Ô tìm của trang lọc cả hai mục.
-
-#### Sheet thêm quy tắc (nút +)
-
-Artboard: [thêm quy tắc](../canvas/SettingsAppsAdd.png), [chưa chọn](../canvas/SettingsAppsAddEmpty.png).
-
-- Danh sách trong sheet gồm các ứng dụng chưa có quy tắc đã lưu. Ứng dụng nằm trong danh sách tương thích mang nhãn "Đề xuất" và giữ nhãn đó khi thêm.
-- Nút "Thêm" chỉ bật khi ứng dụng đang chọn còn nằm trong danh sách đang lọc. Nếu gõ tìm làm ẩn ứng dụng đang chọn, sheet bỏ chọn ứng dụng đó.
-
-### Cập nhật & hỗ trợ
-
-Artboard: [Cập nhật & hỗ trợ](../canvas/SettingsAbout.png).
-
-- **Phần cập nhật chỉ có ở bản phát hành**, tức bản có URL appcast và khoá công khai (D7 (Cập nhật và loại bản dựng)). Phần này gồm bốn thứ: dòng kiểm tra lần cuối và nút kiểm tra trong thẻ phiên bản, hàng công tắc tự động kiểm tra và hàng "Kênh phát hành". Bản phát triển không có thứ nào trong bốn thứ đó.
-  - Thông báo, tải và cài bản mới dùng cửa sổ của Sparkle (D7). Trang không vẽ trạng thái tải hay cài.
-  - Nút kiểm tra bị tắt trong lúc Sparkle đang kiểm tra hoặc đang có một phiên cập nhật.
-  - Nếu chưa kiểm lần nào, dòng kiểm tra lần cuối nói điều đó và không hiện giờ (N5).
-  - Công tắc đọc và ghi lựa chọn của chính Sparkle (`automaticallyChecksForUpdates`, mặc định bật theo Info.plist); Lynk Key không có khoá riêng cho nó.
-  - Câu dưới công tắc ("khi bạn mở Lynk Key, tối đa mỗi ngày một lần", "hỏi bạn trước khi cài") chưa được kiểm trên bản phát hành. Lượt chạy Sparkle cập nhật sẽ kiểm câu này (N5).
-  - Hàng "Kênh phát hành" (D7, ý "Kênh") là một nút chia đoạn Beta / Chính thức. Khi appcast chưa có bản chính thức, lựa chọn Chính thức vẫn hiện nhưng bị tắt. Dòng phụ nói chưa có bản chính thức nào. Khi appcast đã có, dòng phụ nói rằng chuyển sang Chính thức thì Lynk Key giữ bản đang dùng cho tới khi có bản chính thức mới hơn. Hàng này chỉ hiện sau lần tải appcast thành công đầu tiên, vì trước đó Lynk Key chưa biết đã có bản chính thức hay chưa (N5). Lúc hàng chưa hiện không có artboard riêng: trang giống artboard, chỉ thiếu hàng này.
-- Dòng phiên bản ở thẻ đầu trang và ở cuối sidebar theo D25. Bản phát hành ghi số build trong ngoặc ("Lynk Key 0.1.0 (6520)"), còn bản phát triển ghi commit.
-- Nút "Báo lỗi…" mở cửa sổ "Báo ứng dụng gõ lỗi" ở mọi loại bản (xem mục con bên dưới).
-- Nút gỡ cài đặt dùng kiểu `role: .destructive` của hệ thống (D9). Luồng gỡ tả ở mục "Gỡ cài đặt".
-- Chú thích về quyền riêng tư giữ đúng nội dung của D8 (Không telemetry) và N2 (Bộ gõ không có quyền mạng).
-- Cuối trang là mục "Người ủng hộ" (D39 (Ủng hộ dự án)); artboard [cuộn xuống](../canvas/SettingsAboutSupporters.png) vẽ mục này.
-  - Mục liệt kê tên người ủng hộ. Danh sách đi kèm bản Lynk Key đang chạy, nên app không tải gì qua mạng; chỉ người đã đồng ý mới được nêu tên.
-  - Mục không hiện số tiền và không xếp thứ tự theo số tiền.
-  - Hàng "Ủng hộ dự án" có nút "Ủng hộ…" mở mục Góp sức của trang web trong trình duyệt.
-
-#### Báo ứng dụng gõ lỗi
+### Báo ứng dụng gõ lỗi
 
 Artboard: [cửa sổ](../canvas/ReportWindow.png), [đang đọc lỗi](../canvas/ReportWindowLoading.png), [đọc nhật ký quá lâu](../canvas/ReportWindowTimeout.png), [không có lỗi](../canvas/ReportWindowEmpty.png), [không đọc được nhật ký](../canvas/ReportWindowUnreadable.png), [báo lỗi dài](../canvas/ReportWindowLong.png), [quá dài kể cả khi bỏ nhật ký](../canvas/ReportWindowTooLong.png), [đã mở GitHub](../canvas/ReportWindowOpened.png), [đóng khi chưa mở GitHub](../canvas/ReportWindowDiscard.png). Mẫu đã so với các app khác và lý do chọn ở [`ProblemReporting.md`](research/ProblemReporting.md) mục 10 và 11.
 
@@ -236,23 +171,11 @@ Artboard: [cửa sổ](../canvas/ReportWindow.png), [đang đọc lỗi](../canv
 - **"Xem các lỗi đã có người báo"** mở trang tìm issue của repo trong trình duyệt; app không tự kết nối mạng (N2, D8).
 - **Ô gợi ý ở đầu cửa sổ** là đường lui của D37 cho ứng dụng không chọn được Lynk Key: người dùng đăng xuất một lần. Tên mục menu trong ô là tên của macOS (D38).
 
-#### Bản phát triển
-
-Artboard: [bản phát triển](../canvas/SettingsAboutDev.png).
-
-- Biểu tượng và dòng phiên bản theo D25 (Nhận diện); các loại bản theo D7 (Cập nhật và loại bản dựng). Thẻ đầu trang dùng biểu tượng bản phát triển. Dòng phiên bản ở cuối sidebar giống tên và phiên bản ở thẻ đầu trang. Trang không có dòng ghi loại bản.
-- Dòng tiếp theo ghi bản của bộ gõ đã cài, là thứ thật sự xử lý phím. Bản này có thể khác bản app đang mở (D37).
-  - Commit và chữ ký đọc từ bundle trong `~/Library/Input Methods`, giống `scripts/dev/lynkkey-version.sh`.
-  - Nếu không có chữ ký thì dòng không ghi "Debug". Nếu không có cả commit lẫn "Debug" thì dòng ghi số phiên bản của bundle; nếu cũng không có số đó thì ghi "–" (N5). Nếu bộ gõ chưa được cài thì dòng ghi "Chưa cài bộ gõ".
-  - Dòng này chỉ hiện sau khi Lynk Key đọc xong.
-
 ### Banner
 
-Banner hiện ở đầu mọi mục Cài đặt.
+Banner hiện ở đầu mọi thẻ.
 
 #### Lynk Key chưa được bật
-
-Artboard: [SettingsNotEnabled](../canvas/SettingsNotEnabled.png), [SettingsBannerStates](../canvas/SettingsBannerStates.png).
 
 - Banner này hiện khi người dùng đã bỏ Lynk Key khỏi nguồn đầu vào. Nút "Bật lại" bật Lynk Key rồi đọc lại trạng thái (N4).
 - Trong lúc chờ người dùng bấm Allow, banner có vòng xoay. "Thử lại" huỷ lần chờ rồi bật lại.
@@ -261,8 +184,6 @@ Artboard: [SettingsNotEnabled](../canvas/SettingsNotEnabled.png), [SettingsBanne
 - Khi Lynk Key chưa được cài hoặc macOS chưa liệt kê Lynk Key, nút "Bật lại" mở cửa sổ thiết lập.
 
 #### Bộ gõ trên máy đã bị thay
-
-Artboard: [SettingsTampered](../canvas/SettingsTampered.png).
 
 - Banner này hiện theo cùng điều kiện với trường hợp bộ gõ bị thay ở màn "Lỗi cài" của onboarding. Lynk Key kiểm lúc mở app và mỗi lần app lên trước.
 - Banner có màu đỏ. Nút "Cài lại" chép bản gốc trong app, đã được kiểm chữ ký, đè lên bộ gõ trên máy.
@@ -303,7 +224,5 @@ Artboard này tả các trạng thái sau:
 - Trạng thái thêm dấu cho từ đã gõ theo D20.
 
 ## Chế độ tối
-
-Artboard: [SettingsDark](../canvas/SettingsDark.png).
 
 Cửa sổ Cài đặt và onboarding đều có chế độ tối, dùng màu hệ thống (D9).

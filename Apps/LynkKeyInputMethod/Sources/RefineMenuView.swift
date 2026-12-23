@@ -39,7 +39,7 @@ struct RefineMenuView: View {
                 line
                 PanelRow(
                     title: Text("Rewrite, Translate and More…"),
-                    glyph: Image(systemName: "sparkles"),
+                    glyph: LynkGlyph(.selection, size: 17),
                     action: addService
                 )
                 .padding(.horizontal, 8)
@@ -68,7 +68,7 @@ struct RefineMenuView: View {
             choose(action)
         } label: {
             VStack(spacing: 3) {
-                action.glyph.font(.system(size: 15.5, weight: .medium)).frame(height: 18)
+                LynkGlyph(action.glyph, size: 19)
                 Text(action.title).font(.system(size: 13, weight: .medium))
             }
             .frame(maxWidth: .infinity)
@@ -80,7 +80,9 @@ struct RefineMenuView: View {
     private func rows(_ actions: [RefineAction]) -> some View {
         VStack(spacing: 0) {
             ForEach(actions, id: \.self) { action in
-                PanelRow(title: Text(action.title), glyph: action.glyph) { choose(action) }
+                PanelRow(title: Text(action.title), glyph: LynkGlyph(action.glyph, size: 17)) {
+                    choose(action)
+                }
             }
         }
         .padding(.horizontal, 8)
