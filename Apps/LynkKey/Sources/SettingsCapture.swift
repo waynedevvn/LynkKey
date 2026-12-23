@@ -59,7 +59,7 @@
                             .environment(\.controlActiveState, .key)
                             .environment(InputSourceStatus(fixed: true, english: true)))
                     host.sceneBridgingOptions = [.toolbars]
-                    let window = NSWindow(contentViewController: host)
+                    let window = InUseWindow(contentViewController: host)
                     window.styleMask = [
                         .titled, .closable, .miniaturizable, .resizable, .fullSizeContentView,
                     ]
@@ -77,6 +77,16 @@
                 }
             }
             UserDefaults.standard.removePersistentDomain(forName: suite)
+        }
+
+        /// Draws its switches and buttons as in the window in use, without taking the focus.
+        private final class InUseWindow: NSWindow {
+            override var isKeyWindow: Bool { true }
+            override var isMainWindow: Bool { true }
+            @objc func hasKeyAppearance() -> Bool { true }
+            @objc func hasMainAppearance() -> Bool { true }
+            @objc func _hasActiveAppearance() -> Bool { true }
+            @objc func _hasKeyAppearance() -> Bool { true }
         }
 
         /// One per run, so two runs do not change each other's settings.

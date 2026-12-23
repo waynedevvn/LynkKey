@@ -23,6 +23,7 @@ lynkkey/
 ├─ Config/                     # xcconfig ký mã (Signing.xcconfig, Local.xcconfig.example)
 ├─ Resources/Brand/            # file nhận diện gốc (docs/internal/Brand.md)
 ├─ scripts/                    # script build, đo, phát hành: scripts/README.md
+├─ site/                       # trang chủ lynkkey.e18.us (D45 (Trang web))
 ├─ .github/                    # mẫu issue
 └─ docs/                       # mục lục: docs/README.md
 ```

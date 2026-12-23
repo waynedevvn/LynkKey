@@ -51,6 +51,7 @@ log_step "Chạy mọi test trên ${commit[1,8]}"
 suite format scripts/check-format/check.sh --all &
 suite comments scripts/check-comments/check.sh --all &
 suite l10n scripts/check-l10n/check.sh &
+(( $+commands[node] )) && suite site site/tests/telex.sh &
 suite scripts script_tests &
 suite shared swift test --package-path Packages/LynkKeyShared &
 suite refine swift test --package-path Packages/LynkKeyRefine &
@@ -63,7 +64,8 @@ wait
 suite engine swift test --package-path Packages/LynkKeyEngine
 
 failed=()
-for name in format comments l10n scripts shared refine helper core app engine build; do
+for name in format comments l10n site scripts shared refine helper core app engine build; do
+  if [[ ! -f $logs/$name.status ]]; then log_warn "$name: bỏ qua, máy không có node"; continue; fi
   if [[ $(<"$logs/$name.status") == 0 ]]; then log_ok "$name"
   else
     failed+=$name

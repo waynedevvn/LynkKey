@@ -58,7 +58,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Trong terminal đã biết (Rex, Ghostty), Lynk Key xoá chữ cũ bằng ký tự xoá, không gạch chân. Ở ô khác bỏ qua vùng thay chữ, người dùng tự bật gạch chân. |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
-| [D45](#d45-trang-web) | Trang web | Chưa có trang web; README và GitHub Releases giữ phần giới thiệu và tải về. |
+| [D45](#d45-trang-web) | Trang web | Trang chủ tĩnh ở lynkkey.e18.us, có ô gõ thử Telex và nút tải luôn trỏ vào bản mới nhất. |
 | [D46](#d46-viết-cùng-ai) | Viết cùng AI | Sửa lỗi, viết lại, dịch và soạn thảo tại chỗ. Mặc định dùng AI của máy này; người dùng thêm dịch vụ bằng khoá API. Tắt mặc định |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
@@ -698,7 +698,12 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D45. Trang web
 
-- Lynk Key chưa có trang web. README và GitHub Releases giữ phần giới thiệu và tải về.
+- Trang chủ là https://lynkkey.e18.us, tiếng Việt ở `/`, tiếng Anh ở `/en/`. Mã nằm ở `site/`: HTML, CSS và JavaScript tĩnh, không bước dựng, không phông hay mã của bên thứ ba, không theo dõi người xem.
+- Phần nổi bật là ô gõ thử Telex. `site/assets/telex.js` là bản nhỏ của engine cho từng từ; `site/tests/telex.sh` so nó với engine thật trên mọi âm tiết.
+- Nút tải đọc appcast (D7 (Cập nhật và loại bản dựng)) để trỏ vào bản mới nhất, nên phát hành không phải sửa trang.
+- Trang chỉ nói điều app làm được (N5), và ghi rõ ví dụ nào dựng sẵn.
+
+**Vì sao:** người dùng phổ thông cần một nơi thấy bộ gõ làm gì và tải về, thay vì đọc README trên GitHub. Gõ thử được ngay thì không phải tin lời giới thiệu.
 
 ### D46. Viết cùng AI
 
@@ -755,7 +760,6 @@ Bộ gõ khác có các tính năng dưới đây, còn Lynk Key cố ý không 
 Các cách làm dưới đây đã bị loại.
 
 - Rust/WASM và đa nền tảng.
-- Thử gõ trên trang web.
 - Event tap kèm Backspace giả (cách của OpenKey).
 - Tự nhận ra terminal theo hành vi rồi mới gửi ký tự xoá (D43): một, hai từ đầu sau mỗi lần chuyển vào app luôn sai, và ký tự xoá lọt vào ô soạn thảo cùng cửa sổ. Lynk Key nhận theo bundle ID.
 - Gạch chân mặc định cho Ghostty (D13). Ghostty chỉ mang nhãn "Đề xuất" và người dùng tự bật gạch chân, vì mặc định theo bundle ID là mã Lynk Key phải giữ cho một app mà nhiều người dùng không cài.

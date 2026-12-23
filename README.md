@@ -43,7 +43,7 @@ Lynk Key cài vào macOS như một bàn phím, giống bàn phím U.S. hay bộ
 
 ### Chữ bạn gõ không rời khỏi máy
 
-Bộ gõ nào cũng thấy mọi chữ bạn gõ, từ tin nhắn riêng tới tài liệu công việc. Vì vậy Lynk Key được dựng để không mang được chữ đó đi đâu. Phần gõ chữ của Lynk Key chạy trong vùng cách ly của macOS (sandbox) và không được phép vào Internet, nên tự nó không mở được kết nối nào ra ngoài. Lynk Key không gửi dữ liệu sử dụng nào đi. Phần viết cùng AI tắt sẵn; khi bạn bật, một phần riêng của Lynk Key gửi đoạn bạn đang viết tới công cụ AI bạn đã chọn, lúc bạn yêu cầu hoặc lúc bạn ngừng gõ trong những ứng dụng bạn đã cho phép. Bản phát hành không ghi lại phím bạn bấm, thời điểm bạn gõ hay ứng dụng bạn đang dùng.[^7]
+Bộ gõ nào cũng thấy mọi chữ bạn gõ, từ tin nhắn riêng tới tài liệu công việc. Vì vậy Lynk Key được dựng để không mang được chữ đó đi đâu. Phần gõ chữ của Lynk Key chạy trong vùng cách ly của macOS (sandbox) và không được phép vào Internet, nên tự nó không mở được kết nối nào ra ngoài. Lynk Key không gửi dữ liệu sử dụng nào đi. Phần viết cùng AI dùng AI có sẵn của macOS, chạy ngay trên máy. Chỉ khi bạn tự kết nối một dịch vụ AI thì một phần riêng của Lynk Key mới gửi đoạn bạn đang viết tới dịch vụ đó, lúc bạn yêu cầu hoặc lúc bạn ngừng gõ trong những ứng dụng bạn đã cho phép. Bản phát hành không ghi lại phím bạn bấm, thời điểm bạn gõ hay ứng dụng bạn đang dùng.[^7]
 
 ### Không làm lại việc macOS đã làm
 
@@ -53,7 +53,7 @@ Việc nào macOS đã làm thì Lynk Key để macOS làm. Muốn gõ tắt c�
 
 ## Cài đặt
 
-Lynk Key chưa có bản phát hành. Hiện bạn tự build từ mã nguồn theo [CONTRIBUTING.md](CONTRIBUTING.md); khi có, bản tải về nằm ở [GitHub Releases](https://github.com/waynedevvn/LynkKey/releases).
+Tải Lynk Key ở **[lynkkey.e18.us](https://lynkkey.e18.us)**, mở file rồi kéo Lynk Key vào thư mục Applications. Mọi phiên bản nằm ở [GitHub Releases](https://github.com/waynedevvn/LynkKey/releases). Lynk Key đang ở giai đoạn beta và tự báo khi có bản mới.
 
 Lynk Key nhắm tới macOS 14 trở lên, nhưng mới chạy thử trên macOS 26 và 27 với máy Apple silicon. Bản beta chỉ hứa những điều đã kiểm chứng.[^8]
 
