@@ -1,5 +1,6 @@
 #include "TextService.h"
 
+#include <initializer_list>
 #include <new>
 
 #include "DisplayAttribute.h"
