@@ -4,6 +4,32 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Wed, 23 Dec 2026 15:16:27 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>13170</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Cài lại Lynk Key sau khi gỡ thì tiếng Việt được chọn ngay, không phải mở lại ứng dụng.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>After an uninstall and a new install, Vietnamese is chosen at once, without opening the app again.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.6/lynkkey-0.1.0-beta.6.dmg" length="7365048" type="application/octet-stream" sparkle:edSignature="NZe1Z+oFg78RPaCb2cM9mu55Qd0O276vcDjtrdh02EQkxQn0pUBxB8U6PXYoKTKCjGF4verMV3NEZ58SDco1Dg=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Wed, 23 Dec 2026 15:04:16 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>13140</sparkle:version>
@@ -57,32 +83,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.4/lynkkey-0.1.0-beta.4.dmg" length="7408306" type="application/octet-stream" sparkle:edSignature="zkuDjEyWrYFn10knxjXubWrDTgvEbhCa46Qf3i9197oJefyNbK6ejHAkhW4f96ymF1UGZhwUCtOmCyFj6YLiDA=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Wed, 23 Dec 2026 14:27:11 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>13090</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Khi chưa thêm dịch vụ AI, bảng cạnh chữ bôi đen nói rõ cần thêm AI để viết lại và dịch, và mở thẳng chỗ thêm.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>Without an AI service, the menu of selected text says that rewriting and translating need one, and opens the form to add it.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.3/lynkkey-0.1.0-beta.3.dmg" length="7380071" type="application/octet-stream" sparkle:edSignature="e4fJEB5Co5K+YAyuDsERFH6l1KNU1vyNBcvTb4VN2O34rj/xlTm4u0YYfr7ZpwG1m45+ZUeO9AWDE3hXM6ReBw=="/>
         </item>
     </channel>
 </rss>
