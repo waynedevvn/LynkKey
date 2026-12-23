@@ -23,7 +23,7 @@ lynkkey/
 ├─ Config/                     # xcconfig ký mã (Signing.xcconfig, Local.xcconfig.example)
 ├─ Resources/Brand/            # file nhận diện gốc (docs/internal/Brand.md)
 ├─ scripts/                    # script build, đo, phát hành: scripts/README.md
-├─ .github/                    # GitHub Actions và mẫu issue (docs/internal/Releasing.md)
+├─ .github/                    # mẫu issue
 └─ docs/                       # mục lục: docs/README.md
 ```
 

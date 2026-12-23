@@ -6,7 +6,7 @@
 #
 # Default: the staged Swift files, as the index holds them (.githooks/pre-commit runs this mode).
 # The mode flags exclude one another.
-#   --all        every tracked Swift file (the Test workflow runs this mode)
+#   --all        every tracked Swift file (scripts/dev/test-all.sh runs this mode)
 #   --fix        format every tracked Swift file in place, then check them like --all
 #   -h, --help   print this text
 # swift-format is the one in the Swift toolchain of the selected Xcode (`xcrun swift format`).

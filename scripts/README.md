@@ -8,7 +8,7 @@ Bảng này nói thư mục nào để làm gì. Từng script làm gì và gọ
 
 | Thư mục | Để làm gì |
 |---|---|
-| `dev/` | cài Lynk Key, xem bản đang cài, kiểm máy còn thiếu gì và gỡ sạch Lynk Key |
+| `dev/` | cài Lynk Key, chạy hết test, xem bản đang cài, kiểm máy còn thiếu gì và gỡ sạch Lynk Key |
 | `build/` | bước build do `project.yml` gọi |
 | `check-*/` | kiểm tĩnh mã, comment, String Catalog và commit message; mỗi thư mục có một `check.sh` cùng dữ liệu của nó. `check-mutants/` kiểm chính các test Swift bằng bản đột biến |
 | `tests/` | test offline của script, thư viện và công cụ Swift trong `scripts/` |
@@ -115,7 +115,7 @@ Không dùng Python, Perl hay Ruby: bản `python3` trên máy là của Command
 - Test chạy trên dữ liệu dựng tay trong thư mục tạm, không mạng, không hiện cửa sổ, nên tác dụng phụ chỉ là `none` hoặc `builds`.
 - Mỗi ca đi qua `scripts/lib/test.sh`: `expect_eq`, `expect_status`, `expect_same_file`, rồi `test_done` in số ca và dòng cuối. Tên ca bằng tiếng Việt, nói hành vi được kiểm.
 - Mã thoát: 0 mọi ca đạt; 1 có ca không đạt; 2 không chạy được ca nào (công cụ không biên dịch được).
-- Workflow Test chạy mọi file `scripts/tests/*-tests.sh`, nên test mới không cần thêm vào workflow. Lệnh chạy ở `CONTRIBUTING.md`, mục "Chạy test".
+- `scripts/dev/test-all.sh` chạy mọi file `scripts/tests/*-tests.sh`, nên test mới không cần khai ở đâu. Lệnh chạy ở `CONTRIBUTING.md`, mục "Chạy test".
 
 ## Đầu ra
 

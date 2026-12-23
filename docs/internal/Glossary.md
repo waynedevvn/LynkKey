@@ -16,7 +16,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | input source | nguồn đầu vào | Đây là khái niệm của macOS; cách gọi theo D38. |
 | Input menu | menu nguồn đầu vào | Đây là menu nguồn đầu vào trên thanh menu. |
 | input method | bộ gõ | Đây là phần mềm gõ (Lynk Key, OpenKey…). Cụm "bộ gõ Lynk Key" chỉ tiến trình bộ gõ, khác với app Lynk Key. |
-| official build | bản phát hành | Đây là bản quy trình phát hành trên CI dựng, ký Developer ID và công bố, gồm bản beta và bản chính thức (D7 (Cập nhật và loại bản dựng), D25 (Nhận diện)). "Official build" không dịch thành "bản chính thức", vì "bản chính thức" là "stable release". |
+| official build | bản phát hành | Đây là bản quy trình phát hành dựng, ký Developer ID và công bố, gồm bản beta và bản chính thức (D7 (Cập nhật và loại bản dựng), D25 (Nhận diện)). "Official build" không dịch thành "bản chính thức", vì "bản chính thức" là "stable release". |
 | development build | bản phát triển | Đây là mọi bản không phải bản phát hành: bản Debug, bản Release tự dựng, bản fork và bản Nightly (D7). |
 | Debug / Release | bản Debug / bản Release | Đây là cấu hình build của Xcode. Tên giữ nguyên (D7). Câu tiếng Anh viết "Release build" hay "Release configuration" với chữ R hoa và chỉ theo nghĩa này, không dùng "release build" thay cho "official build". |
 | Beta channel / Stable channel | kênh Beta / kênh Chính thức | Người dùng chọn kênh ở trang Cập nhật & hỗ trợ (D7). |
@@ -72,7 +72,7 @@ Các luật dưới đây áp dụng cho chuỗi giao diện, tài liệu, comme
 - **Động từ đi với dấu** là "đặt dấu" (thêm dấu vào chữ), "đổi dấu", "xoá dấu" và "viết không dấu". Không dùng "bỏ dấu", vì có người hiểu từ này là đặt dấu, có người hiểu là xoá dấu.
 - **"cài đặt"** là danh từ và chỉ phần Cài đặt (Settings). Động từ install viết là "cài" ("cài lại", "chưa cài được"). "Gỡ cài đặt" là cụm cố định cho Uninstall.
 - **"nguồn đầu vào"** là cách viết đúng; không viết "nguồn nhập liệu" (D38).
-- **"chính thức"** chỉ dùng để đối lập với beta: bản chính thức, kênh Chính thức (D7). Bản do CI ký là "bản phát hành", còn cấu hình build thì viết "bản Debug", "bản Release". Không viết "bản ổn định", "bản release" hay "bản thử đầu"; thay vào đó viết "beta đầu tiên".
+- **"chính thức"** chỉ dùng để đối lập với beta: bản chính thức, kênh Chính thức (D7). Bản ký Developer ID là "bản phát hành", còn cấu hình build thì viết "bản Debug", "bản Release". Không viết "bản ổn định", "bản release" hay "bản thử đầu"; thay vào đó viết "beta đầu tiên".
 - **Tên Lynk Key và chữ "dấu":** câu nói về dấu không mở đầu bằng chữ "dấu" trần, vì khi viết hoa ở đầu câu, chữ đó sẽ được đọc thành tên app. Hãy viết "dấu thanh…" hoặc đảo câu. Khi nói tới bỏ app khỏi danh sách nguồn, luôn viết đủ là "bỏ Lynk Key khỏi nguồn đầu vào".
 
 ## Cách viết câu tiếng Anh

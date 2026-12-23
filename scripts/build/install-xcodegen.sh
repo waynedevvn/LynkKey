@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Downloads the XcodeGen release that CI and official builds use, and checks it before it runs.
+# Downloads the XcodeGen release that official builds use, and checks it before it runs.
 # Side effects: builds, network
 #
 # Usage: scripts/build/install-xcodegen.sh [--input ZIP]

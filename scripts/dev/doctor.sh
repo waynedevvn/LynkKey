@@ -117,23 +117,12 @@ if [[ -n $selected && -x $selected/usr/bin/xcodebuild ]]; then
       same) ok "$xs" "Xcode: $xv  ($selected)" ;;
       older)
         warn "$xs, dự án cần Xcode $want trở lên" \
-          "Xcode: $xv  ($selected), cũ hơn bản $want mà CI dùng (.xcode-version)." \
+          "Xcode: $xv  ($selected), cũ hơn bản tối thiểu $want (.xcode-version)." \
           "Cài Xcode $want hoặc mới hơn" \
           "Cài Xcode $want hoặc mới hơn. Nếu máy có sẵn thì chọn nó bằng: sudo xcode-select -s <Xcode.app>/Contents/Developer"
         ;;
       newer)
-        if ! runner_readme=$(xcode_runner_readme "$root/.github/workflows/test.yml"); then
-          ok "$xs, CI dùng $want (chưa tra được runner)" \
-            "Xcode: $xv  ($selected), mới hơn bản $want mà CI dùng. Chưa tra được runner của GitHub đã có bản này chưa."
-        elif print -r -- "$runner_readme" | xcode_on_runner $xcode_version $xcode_build; then
-          warn "$xs, CI còn ghim $want" \
-            "Xcode: $xv  ($selected), mới hơn bản $want mà CI dùng, và runner của GitHub đã có bản này." \
-            "echo $xcode_version > .xcode-version" \
-            "Nâng bản ghim trong một commit riêng: echo $xcode_version > .xcode-version"
-        else
-          ok "$xs, CI dùng $want (runner chưa có bản mới)" \
-            "Xcode: $xv  ($selected), mới hơn bản $want mà CI dùng. Runner của GitHub chưa có bản này nên giữ nguyên .xcode-version."
-        fi
+        ok "$xs" "Xcode: $xv  ($selected), mới hơn bản tối thiểu $want."
         ;;
     esac
   else

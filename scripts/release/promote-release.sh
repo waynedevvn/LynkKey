@@ -28,8 +28,8 @@
 #     --out      download directory (default build/promote; wiped first, must be inside build/;
 #                a relative path is read from the current directory).
 #   Without --tag it does nothing and exits 2.
-# Before anything it runs check-release-gate.sh: the commit must be on origin/main and have passed the
-# Test workflow. Needs the GitHub CLI (gh), logged in (GH_TOKEN on CI), and the tags and origin/main fetched.
+# Before anything it runs check-release-gate.sh: the commit must be on origin/main and have passed
+# every test. Needs the GitHub CLI (gh), logged in, and the tags and origin/main fetched.
 # Output in --out: lynkkey-X.Y.Z.dmg, lynkkey-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
 # checksums-before.json (copy of origin/main's), checksums.json (the same plus the beta's entry if it was missing; the
 # entry must equal the SHA-256 of the renamed DMG, else the script stops). checksums.json is attached to the draft like appcast.xml.

@@ -11,7 +11,7 @@ Cảm ơn bạn muốn góp sức cho Lynk Key. Lynk Key là phần mềm tự d
 ## Chuẩn bị máy
 
 - Bạn cần XcodeGen (`brew install xcodegen`) và Xcode bản ghi trong [`.xcode-version`](.xcode-version) hoặc mới hơn. Chỉ có Command Line Tools thì không đủ, vì `swift test` hỏng khi build sạch do thiếu plugin `TestingMacros`.
-- `.xcode-version` là bản Xcode mà CI và bản phát hành dùng. Mã phải build được trên bản đó, kể cả khi máy bạn chạy bản mới hơn. Bản ghim chỉ tăng khi image runner của GitHub đã có đúng bản build đó, trong một commit riêng. `scripts/dev/doctor.sh` tra image và báo khi tăng được.
+- `.xcode-version` là bản Xcode cũ nhất mà mã phải build được.
 - Mọi lệnh và script dùng bản Xcode mà `xcode-select` chọn. Nếu `xcode-select -p` trỏ tới Command Line Tools, bạn chọn Xcode một lần bằng `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 - Bạn nên chạy `scripts/dev/doctor.sh` trước tiên. Script liệt kê những gì máy còn thiếu kèm lệnh sửa và không đổi gì trên hệ thống.
 - Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message.
@@ -28,8 +28,10 @@ Không bộ test nào cần Apple ID.
 | Kiểm lỗi, viết lại và dịch bằng AI: yêu cầu gửi đi, danh sách chỗ sửa, cách chạy Claude và Codex với công cụ giả (`Packages/LynkKeyRefine`) | `swift test --package-path Packages/LynkKeyRefine` |
 | Bảng sửa lỗi và dịch (`Apps/LynkKeyRefine`): trạng thái của bảng, chỗ đặt bảng trên màn hình | `swift test --package-path Apps/LynkKeyRefine/Tests` |
 | App chủ (`Apps/LynkKey`): cài bộ gõ, onboarding, cửa sổ Cài đặt dựng trong test và không hiện lên màn hình | `swift test --package-path Apps/LynkKey/Tests` |
-| Biên dịch project Xcode không ký: bộ gõ (`Apps/LynkKeyInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`LYNKKEY_OFFICIAL=YES`, D7). Workflow Test chạy bước này song song với các bộ test | `xcodegen generate`, rồi lệnh `xcodebuild build … CODE_SIGNING_ALLOWED=NO` ở job `build` của `.github/workflows/test.yml` |
+| Biên dịch project Xcode không ký: bộ gõ (`Apps/LynkKeyInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`LYNKKEY_OFFICIAL=YES`, D7). | bước `build` của `scripts/dev/test-all.sh` (bản Release) |
 | Script (`scripts/`): quy ước của mọi script, đọc và sửa appcast, khoá và chữ ký Ed25519, hợp nhất `checksums.json`, cắt log chẩn đoán theo ô, báo cáo thời gian xử lý phím (`perf-report.sh`), dọn cài đặt WebStorm sau lượt gõ thử, các cờ của `install-app.sh`, worktree bản Release, phím tắt chuyển nguồn đầu vào, lưu và trả khoá `defaults`, khung của các trang gõ thử, hàng tiến độ của `log.sh` | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
+
+`scripts/dev/test-all.sh` chạy hết các bộ trên. Repo không có GitHub Actions, nên đây là lần kiểm duy nhất trước khi phát hành.
 
 Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Mọi khẳng định về hiệu năng cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/LynkKeyEngine --filter Performance`.
 
@@ -39,7 +41,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 | Tầng | Gồm | Thời gian |
 |---|---|---|
-| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện; workflow Test chạy lại `check-comments`, `check-format` và `check-l10n` trên cả repo | vài giây |
+| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện; `scripts/dev/test-all.sh` chạy lại `check-comments`, `check-format` và `check-l10n` trên cả repo | vài giây |
 | L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
 | L1, đột biến | `scripts/check-mutants/check.sh`: mỗi bản đột biến trong danh mục đưa lại một lỗi đã sửa, và test của gói phải bắt được nó | khoảng 6 phút cho 107 bản của cả hai gói khi chia ba nhóm chạy song song, mỗi nhóm một `--only` và một `--out` riêng (đo ngày 22/12/2026 trên máy M1 Pro, 25 bản của engine là nhóm lâu nhất) |
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
@@ -111,7 +113,7 @@ Bộ gõ và app chủ dùng chung cài đặt qua một App Group. macOS chỉ 
 
 Script build bản Release trong worktree `.claude/worktrees/release` từ đúng một commit, nên bản cài vẫn là bản của một commit dù cây làm việc còn thay đổi chưa commit. Commit mặc định là HEAD. `--ref <commit>` chọn một commit khác, còn `--main` fetch rồi lấy `origin/main`. Với `--debug`, script cài bản Debug của cây làm việc, kể cả thay đổi chưa commit. Bản Debug là bản duy nhất ghi nhật ký theo từng phím để đo (D8 (Không telemetry)); cách đo nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) mục 4. Với `--no-build`, script cài lại bản Release đã build trong worktree mà không build lại. Để gõ hằng ngày, bạn hãy dùng bản Release.
 
-Bản bạn tự dựng là bản phát triển (D7 (Cập nhật và loại bản dựng)). Sparkle không chạy trong bản này. Bản phát hành chỉ do quy trình phát hành trên CI tạo ra (`scripts/release/`, `.github/workflows/release.yml`, [`docs/internal/Releasing.md`](docs/internal/Releasing.md)).
+Bản bạn tự dựng là bản phát triển (D7 (Cập nhật và loại bản dựng)). Sparkle không chạy trong bản này. Bản phát hành chỉ do quy trình phát hành tạo ra (`scripts/release/`, [`docs/internal/Releasing.md`](docs/internal/Releasing.md)).
 
 Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý ở [`docs/internal/Troubleshooting.md`](docs/internal/Troubleshooting.md).
 
@@ -124,7 +126,7 @@ Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý �
 
 ## Quy ước
 
-- Quy ước mã nguồn nằm ở [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md), cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Trước khi commit, bạn chạy `scripts/check-comments/check.sh` để kiểm comment trong diff đang stage. Mã Swift định dạng bằng `swift-format`: `scripts/check-format/check.sh --fix` định dạng lại, còn hook `pre-commit` và workflow Test kiểm định dạng. Để `git blame` bỏ qua các commit chỉ đổi định dạng, bạn chạy `git config blame.ignoreRevsFile .git-blame-ignore-revs` một lần cho mỗi bản clone. Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
+- Quy ước mã nguồn nằm ở [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md), cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Trước khi commit, bạn chạy `scripts/check-comments/check.sh` để kiểm comment trong diff đang stage. Mã Swift định dạng bằng `swift-format`: `scripts/check-format/check.sh --fix` định dạng lại, còn hook `pre-commit` và `scripts/dev/test-all.sh` kiểm định dạng. Để `git blame` bỏ qua các commit chỉ đổi định dạng, bạn chạy `git config blame.ignoreRevsFile .git-blame-ignore-revs` một lần cho mỗi bản clone. Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
 - Mỗi việc là một commit, theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat:`, `fix:`, `docs:`. Tiêu đề dài không quá 72 ký tự. Thân ngắn, nói vì sao đổi và đã kiểm bằng gì, không liệt kê file đã sửa.
 - `LynkKey.xcodeproj` sinh từ `project.yml`. Bạn sửa `project.yml` và không sửa hay commit `.xcodeproj`.
 - Giao diện dùng thành phần của macOS và bố cục theo System Settings (D9 (Giao diện)). Nội dung từng màn hình nằm ở [`docs/internal/UI.md`](docs/internal/UI.md). Muốn đổi giao diện thì bạn mở issue kèm ảnh chụp hoặc bản phác thảo trước.

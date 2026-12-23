@@ -1,20 +1,21 @@
 #!/bin/zsh
 # Publishes a built release: the draft on GitHub, then the update feed (D6, D7).
-# Side effects: network; unless --dry-run also: changes GitHub (publishes the release, pushes main), writes repo files (updates/appcast.xml, updates/checksums.json, one commit)
+# Side effects: network; unless --dry-run also: changes GitHub (publishes the release, pushes main and gh-pages), writes repo files (updates/appcast.xml, updates/checksums.json, one commit)
 # Running it without --dry-run is the maintainer's approval to publish: it makes the release public,
 # which cannot be undone quietly (docs/internal/Releasing.md, "Khi một bản bị hỏng").
 # In this order, because the feed must not point at a DMG that has no public address yet:
 #   1 Công bố   the draft GitHub release becomes public (the pre-release flag stays as it is).
 #   2 Appcast   appcast.xml and checksums.json of the release go into updates/, in one commit
 #               pushed to main.
-#   3 Feed      waits until GitHub Pages serves that commit's appcast (check-feed.sh).
+#   3 Feed      pushes updates/ to the gh-pages branch, which GitHub Pages serves, and waits until
+#               the address gives that commit's appcast (check-feed.sh).
 # Every step first checks whether it is already done and then says "bỏ qua", so a run after a failure
 # resumes where it stopped, and a run on a tag that is fully published changes nothing.
 #
 # Usage:
 #   scripts/release/publish.sh --tag vX.Y.Z[-beta.N] [--dry-run]
 #     Without --tag it does nothing and exits 2.
-#     --tag      the tag of a release made by the Release workflow (a draft, or already public).
+#     --tag      the tag of a release made by release-from-this-mac.sh (a draft, or already public).
 #     --dry-run  checks everything and says what each step would do; changes nothing (temp files only).
 # Before any change: on main, tracked files clean, HEAD equal to origin/main after a fetch (one or
 # more unpushed "chore(release): publish" commits left by a failed push are allowed and pushed),
@@ -167,14 +168,27 @@ fi
 
 # --- 3 GitHub Pages serves the feed ----------------------------------------------
 log_phase Feed "GitHub Pages, check-feed.sh"
+# gh-pages holds updates/ and nothing else, one commit on top of the last.
+push_pages() {
+  local tree old commit
+  tree=$(git -C "$LYNKKEY_ROOT" rev-parse HEAD:updates) || return 1
+  if q git -C "$LYNKKEY_ROOT" fetch --quiet origin gh-pages; then
+    old=$(git -C "$LYNKKEY_ROOT" rev-parse FETCH_HEAD)
+    [[ $(git -C "$LYNKKEY_ROOT" rev-parse "$old^{tree}") != "$tree" ]] || return 0
+  else return 1
+  fi
+  commit=$(git -C "$LYNKKEY_ROOT" commit-tree "$tree" -p "$old" -m "chore(release): publish $words") || return 1
+  q git -C "$LYNKKEY_ROOT" push origin "$commit:refs/heads/gh-pages"
+}
 feed_ok() { q "$LYNKKEY_ROOT/scripts/release/check-feed.sh" --ref HEAD >/dev/null 2>&1; }
 if (( dry && ! files_done )); then
   log_phase_info "chạy thử: sau khi đẩy, sẽ chờ GitHub Pages phát appcast mới" "sẽ làm"
 elif (( dry )); then
   if feed_ok; then log_phase_skip "feed đã đúng"; else log_phase_info "chạy thử: feed chưa đúng, sẽ chờ GitHub Pages" "sẽ làm"; fi
 else
+  push_pages || log_die "Không đẩy được nhánh gh-pages: sửa rồi chạy lại publish.sh."
   wait_until -i 10 $feed_timeout feed_ok \
-    || log_die "GitHub Pages chưa phát appcast mới sau $(( feed_timeout / 60 )) phút: xem workflow Updates trên GitHub, rồi chạy lại publish.sh."
+    || log_die "GitHub Pages chưa phát appcast mới sau $(( feed_timeout / 60 )) phút: xem Settings › Pages trên GitHub, rồi chạy lại publish.sh."
   log_phase_ok "feed giống từng byte updates/appcast.xml"
   did+=("kiểm feed")
 fi

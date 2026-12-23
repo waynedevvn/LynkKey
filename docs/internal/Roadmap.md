@@ -43,7 +43,7 @@ Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc m�
 
 Mục đích của M12 là đủ điều kiện để phát bản chính thức đầu tiên. Ký Developer ID và notarize đã xong (mục "Mốc đã đóng"). Phát bản chính thức là quyết định riêng của người bảo trì, không thuộc mốc này.
 
-- Lynk Key cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` và workflow Test nhận nhánh phát hành, còn script phát hành từ chối số build đã phát. `release.yml` hiện gọi `build-release.sh` với tham số cố định, nên quy trình này cũng cần cách đưa `--build-number` vào workflow ([`docs/internal/Releasing.md`](Releasing.md), mục "Kịch bản phát hành").
+- Lynk Key cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` nhận nhánh phát hành, còn script phát hành từ chối số build đã phát.
 - Lynk Key cần một lượt cài, bật và gõ thử trên macOS 14 và macOS 26, cài mới từ DMG ký Developer ID mang quarantine. Theo D1 (Nền tảng), tới lúc đó Lynk Key chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Lượt này trả lời câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" (`docs/Decisions.md`) trên cả macOS 14, 26 và 27.
 - Gỡ cài đặt chưa xoá bộ đệm nguồn đầu vào của các app, và hậu quả của phần bộ đệm còn lại chưa đo. Lượt cài thử trên macOS 14 và 26 đo luôn phần này ([`docs/internal/research/InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.7).
 - Các nhánh lỗi của việc thay bộ gõ cần một lượt chạy thử bằng script, vì chưa lượt nào chạy qua chúng.
@@ -82,7 +82,7 @@ Mục đích của M10 là để người dùng biết và học được cách 
 
 Các việc dưới đây làm sau khi đã phát bản chính thức đầu tiên:
 - Lynk Key sẽ có phát hành theo đợt (D7) và quay về bản trước (D19 (Quay về bản trước)).
-- CI sẽ có artifact attestation và phép đếm cấp phát (`malloc_logger`).
+- `test-all.sh` sẽ có phép đếm cấp phát (`malloc_logger`).
 
 ## Tồn đọng chưa gắn mốc
 

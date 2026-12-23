@@ -435,7 +435,7 @@ enum AppVersion {
         #endif
     }()
 
-    /// Every build but the official one (D7, D25); only the CI release sets LYNKKEY_OFFICIAL.
+    /// Every build but the official one (D7, D25); only build-release.sh sets LYNKKEY_OFFICIAL.
     static let isDevelopmentBuild: Bool = {
         #if LYNKKEY_OFFICIAL
             return false

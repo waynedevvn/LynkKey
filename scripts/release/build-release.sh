@@ -10,7 +10,7 @@
 # anything to fix after the last beta is a new beta, on a new commit.
 #
 # Signed mode refuses to start (before the long build) unless, in order: the tagged commit is HEAD,
-# is on origin/main and passed the Test workflow (check-release-gate.sh); the tag has no release
+# is on origin/main and passed every test (check-release-gate.sh); the tag has no release
 # yet, draft or published (a published tag is never built again; after a failed run, delete the
 # draft and the tag and tag a new commit); and the appcast on origin/main holds the newest
 # published beta (check-appcast.sh), and neither that appcast nor origin/main's checksums.json
@@ -53,7 +53,7 @@
 #   LYNKKEY_NOTARY_KEY_ID           its key ID
 #   LYNKKEY_NOTARY_ISSUER_ID        its issuer ID
 # The Developer ID Application certificate with its private key must be in a keychain on the
-# search list (the CI workflow imports it from LYNKKEY_SIGNING_P12); it is matched on the Team ID.
+# search list ; it is matched on the Team ID.
 # The notary key is written to a 0600 file in $TMPDIR for notarytool, which only takes a path,
 # and deleted when the script ends.
 #
@@ -185,7 +185,7 @@ fi
 
 # --- gates (signed mode only: an unsigned build only checks the pipeline) ----------------------
 # B0 the notes file of the release exists and has both languages (compose-notes.sh); B1 the tagged
-# commit is on origin/main and the Test workflow passed on it; B2 a published tag is never
+# commit is on origin/main and every test passed on it; B2 a published tag is never
 # built again; A1 the appcast on origin/main holds the newest published beta, so the new item does
 # not replace it. All before the long build, so a refusal costs nothing.
 base_appcast=""

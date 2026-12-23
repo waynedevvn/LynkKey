@@ -69,13 +69,13 @@ settings:
     ARCHS: arm64 x86_64
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    # D7: only the CI official build passes LYNKKEY_OFFICIAL=YES (xcodebuild LYNKKEY_OFFICIAL=YES).
+    # D7: only build-release.sh passes LYNKKEY_OFFICIAL=YES (xcodebuild LYNKKEY_OFFICIAL=YES).
     LYNKKEY_OFFICIAL: NO
     # A swiftc flag, not SWIFT_ACTIVE_COMPILATION_CONDITIONS: set here, that setting
     # replaces XcodeGen's per-config preset and Debug loses DEBUG.
     LYNKKEY_SWIFT_FLAG_NO: ""
     LYNKKEY_SWIFT_FLAG_YES: -DLYNKKEY_OFFICIAL
-    # D7: the Sparkle feed URL and public EdDSA key exist only on the official build. CI passes
+    # D7: the Sparkle feed URL and public EdDSA key exist only on the official build. build-release.sh passes
     # LYNKKEY_SPARKLE_PUBLIC_KEY (from the maintainer's key, never committed) with LYNKKEY_OFFICIAL=YES;
     # the "Sparkle keys" phase of the LynkKey target fails the build when it is empty.
     LYNKKEY_SPARKLE_FEED_URL: https://waynedevvn.github.io/LynkKey/appcast.xml

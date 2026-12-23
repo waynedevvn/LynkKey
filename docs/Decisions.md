@@ -180,7 +180,7 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 ### D6. Phát hành
 
 - Phát hành ở GitHub Releases của repo, dạng DMG. Không lên Mac App Store (D37), không có cask Homebrew.
-- **Ký:** bản phát hành ký Developer ID và app được notarize, cùng một script trên máy người phát hành hay trên CI. Thiếu khoá ký thì quy trình chỉ dựng bản không ký để kiểm, không tạo bản phát hành.
+- **Ký:** bản phát hành ký Developer ID và app được notarize, trên máy của người phát hành; repo không dùng GitHub Actions. Thiếu khoá ký thì quy trình chỉ dựng bản không ký để kiểm, không tạo bản phát hành.
 - DMG có file `checksums.json` ghi SHA-256 của mọi bản đã công bố.
 
 **Vì sao:** bản chưa notarize bị Gatekeeper chặn ở lần mở đầu.
@@ -200,10 +200,10 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 - **Không cài ngầm:** app luôn hỏi trước khi cài. Cài xong, Sparkle mở lại Lynk Key và bản chủ vừa mở thay bộ gõ đã cài, lúc người dùng đang ở Lynk Key chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
 - **Loại bản dựng:** Lynk Key có đúng bốn loại bản dựng.
   - **Bản phát triển Debug** dùng để chẩn đoán và chỉ có trên máy người dựng từ mã nguồn. Bản này có log chẩn đoán mà bản Release không có (D8 (Không telemetry)).
-  - **Bản phát triển Release** dùng để thử mã mới như bản thật. Loại này gồm bản Release tự dựng từ mã nguồn, bản fork và bản Nightly nếu có. Bản Nightly do CI dựng và chỉ phát qua GitHub, không qua Sparkle.
+  - **Bản phát triển Release** dùng để thử mã mới như bản thật. Loại này gồm bản Release tự dựng từ mã nguồn và bản fork.
   - **Bản beta** là bản phát hành chỉ tới kênh Beta.
   - **Bản chính thức** là bản phát hành tới cả hai kênh.
-  - **Bản phát hành** là bản quy trình phát hành trên CI dựng ở cấu hình Release với cờ build chính thức, ký Developer ID, notarize (D6) và công bố trên GitHub Releases. Mọi bản khác là **bản phát triển** và không có kênh. Chữ ký phân biệt hai nhóm: bản phát hành ký Developer ID, còn bản phát triển ký Apple Development của team người dựng (D24 (Tên và định danh)). Các beta tới `v0.1.0-beta.3` ký Apple Development (D6), nên với chúng thì cờ build phân biệt hai nhóm (biểu tượng và URL appcast, D25).
+  - **Bản phát hành** là bản quy trình phát hành dựng ở cấu hình Release với cờ build chính thức, ký Developer ID, notarize (D6) và công bố trên GitHub Releases. Mọi bản khác là **bản phát triển** và không có kênh. Chữ ký phân biệt hai nhóm: bản phát hành ký Developer ID, còn bản phát triển ký Apple Development của team người dựng (D24 (Tên và định danh)). Các beta tới `v0.1.0-beta.3` ký Apple Development (D6), nên với chúng thì cờ build phân biệt hai nhóm (biểu tượng và URL appcast, D25).
   - **Bản Debug** và **bản Release** là cấu hình build của Xcode. "Release" không có nghĩa là bản phát hành.
 - **Đổi chứng chỉ ký** (D6): Sparkle nhận bản mới theo chữ ký EdDSA, nên bản ký Developer ID cập nhật được máy đang chạy beta ký Apple Development (tới `v0.1.0-beta.3`). Tài khoản Developer ID mang cùng Team ID với Personal Team (D24 (Tên và định danh)), nên App Group, cài đặt và phép kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)) như nhau với cả hai chứng chỉ. macOS giữ trạng thái bật và chọn của bộ gõ khi bản cài đổi chứng chỉ. Bản ký Developer ID dùng App Group không hiện hộp thoại.
 - Quay về bản trước (D19 (Quay về bản trước)) làm sau bản chính thức đầu tiên.

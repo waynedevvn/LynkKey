@@ -12,7 +12,7 @@
 # Checks, each by the script that owns it (docs/internal/Releasing.md, "Đường beta"):
 #   due           pending.sh: whether a beta is due (a warning, never a failure)
 #   notes         compose-notes.sh --check: the notes file of the version
-#   gate          check-release-gate.sh --commit: the commit is on origin/main and Test passed on it
+#   gate          check-release-gate.sh --commit: the commit is on origin/main and every test passed on it
 #   appcast       check-appcast.sh: the appcast on origin/main holds the newest published beta
 # Not checked, as no script can: the L3 run before a release (CONTRIBUTING.md, "Chọn test theo thay
 # đổi") and the releaser's approval to tag.
@@ -84,7 +84,7 @@ esac
 version=${tag#v}
 run_check notes "viết scripts/release/notes/$version.md (docs/internal/Releasing.md, \"Đường beta\", bước 2)" \
   compose-notes.sh --tag "$tag" --check
-run_check gate "đẩy commit lên main và đợi workflow Test đạt trên đúng commit đó" \
+run_check gate "đẩy commit lên main và chạy scripts/dev/test-all.sh trên đúng commit đó" \
   check-release-gate.sh --tag "$tag" --commit "$sha"
 run_check appcast "công bố xong bản trước bằng scripts/release/publish.sh" \
   check-appcast.sh
