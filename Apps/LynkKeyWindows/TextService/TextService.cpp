@@ -2,6 +2,9 @@
 
 #include <inputscope.h>
 
+#include <stdio.h>
+#include <string.h>
+
 #include <initializer_list>
 #include <new>
 
@@ -142,6 +145,21 @@ bool isOldField(ITfContext* context) {
 
 // Those that are on in this thread: Windows may turn on one for itself beside the app's.
 thread_local TextService* firstOn = nullptr;
+
+void trace(const char* what, int a, int b, int c, int d) {
+    char path[MAX_PATH], line[200];
+    GetTempPathA(MAX_PATH, path);
+    strcat_s(path, "lynkkey-trace.txt");
+    HANDLE file = CreateFileA(path, FILE_APPEND_DATA, 7, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return;
+    DWORD start = 0, end = 0, written = 0;
+    char name[40] = "";
+    GetClassNameA(GetFocus(), name, 40);
+    SendMessageW(GetFocus(), EM_GETSEL, reinterpret_cast<WPARAM>(&start), reinterpret_cast<LPARAM>(&end));
+    const int size = sprintf_s(line, "%s %d %d %d %d focus %s sel %lu %lu\r\n", what, a, b, c, d, name, start, end);
+    WriteFile(file, line, size, &written, nullptr);
+    CloseHandle(file);
+}
 
 template <typename Interface>
 void drop(Interface*& object) {
@@ -432,18 +450,24 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
         PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
         return 0;
     }
+    trace("replay", LOWORD(info), HIWORD(info), 0, 0);
     PostMessageW(field, WM_LBUTTONDOWN, key, info);
     return 0;
 }
 
 // A button of the mouse went down.
 void TextService::click(MSG& message) {
+    TF_STATUS status = {};
+    if (context_) context_->GetStatus(&status);
+    trace("click: composing, context, static flags, on focus", composition_ != nullptr, context_ != nullptr,
+          static_cast<int>(status.dwStaticFlags), message.hwnd == GetFocus());
     // D20: a click forgets the last word.
     if (!composition_) leaveWord();
     if (!context_ || !isOldField(context_)) return;
     // A field of the old kind keeps an open word and the caret after it. The word ends, and the
     // click comes once the field has it.
     run(context_, Work::leave, 0);
+    trace("left: composing", composition_ != nullptr, 0, 0, 0);
     if (!relay_ || message.message != WM_LBUTTONDOWN || message.hwnd != GetFocus()) return;
     afterWord(kClickAfterWord, message.wParam, message.lParam);
     message.message = WM_NULL;
@@ -453,6 +477,9 @@ void TextService::click(MSG& message) {
 LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM info) {
     MSG* message = reinterpret_cast<MSG*>(info);
     if (code != HC_ACTION) return CallNextHookEx(nullptr, code, isRemoved, info);
+    if (isRemoved == PM_REMOVE && (message->message == WM_LBUTTONUP || message->message == WM_NCLBUTTONDOWN ||
+        message->message == WM_LBUTTONDBLCLK || message->message == WM_POINTERDOWN || message->message == WM_CANCELMODE))
+        trace("message", static_cast<int>(message->message), LOWORD(message->lParam), HIWORD(message->lParam), 0);
     if (message->message == WM_CHAR && !isDown(VK_CONTROL) &&
         isVietnameseLayout(GetKeyboardLayout(0))) {
         // Passwords and apps that turn input methods off get their characters straight from the
