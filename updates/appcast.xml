@@ -4,6 +4,48 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Wed, 23 Dec 2026 19:11:14 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>13320</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Khi chat, Lynk gợi ý vài cách viết hay hơn cho chính câu bạn đang gõ, đúng mạch chuyện phía trên. Tab để nhận.</li>
+<li>Dịch chữ ở mọi ứng dụng: bôi đen rồi bấm nút hiện bên cạnh. Lynk nhận ra tin nhắn, thực đơn, tin rao bán hay bài báo và giải thích đúng thứ bạn cần biết.</li>
+<li>Dịch ảnh: bấm "Chọn vùng…" ở trang chính hay trên thanh menu rồi khoanh vùng có chữ.</li>
+<li>Gợi ý từ tiếp theo nối đúng vào câu bạn đang viết.</li>
+<li>Chữ kéo dài khi chat giữ nguyên dấu: "chờiiii", "khôngggg".</li>
+<li>Trong terminal, quay lại từ vừa gõ để thêm dấu được.</li>
+<li>Đổi được phím tắt ở thẻ Phím tắt.</li>
+<li>Vạch đỏ và các bảng nhỏ tự biến mất khi xong việc.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Gợi ý khi chat và giải thích cần một dịch vụ AI. Chưa có thì macOS 26 chỉ dịch, ngay trên máy.</li>
+<li>Một số ứng dụng không cho Lynk đọc cuộc trò chuyện.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>In chats, Lynk suggests better ways to say the message you are writing, in step with the conversation. Tab takes the first.</li>
+<li>Translate text in any app: select it and click the button beside it. Lynk tells a message from a menu, an offer or an article, and explains what you need to know.</li>
+<li>Translate pictures: click Choose Area in the main window or in the menu bar, and draw a box around the text.</li>
+<li>Suggested words now continue your sentence.</li>
+<li>Stretched words in chats keep their marks: "chờiiii", "khôngggg".</li>
+<li>In a terminal, you can go back to a word and add its marks.</li>
+<li>Shortcuts can be changed in the Shortcuts tab.</li>
+<li>Underlines and small panels go away once they are done.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Chat suggestions and explanations need an AI service. Without one, macOS 26 only translates, on your Mac.</li>
+<li>Some apps don’t let Lynk read the conversation.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.7/lynkkey-0.1.0-beta.7.dmg" length="9331547" type="application/octet-stream" sparkle:edSignature="54fA259ci/uN/DVmnSIGEo+uz416dCA8ONKXstNVIaJWoc0g87znHA0WI0CZ1vcIOigIMsjU2iJ3+W03D3d7DA=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Wed, 23 Dec 2026 15:16:27 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>13170</sparkle:version>
@@ -55,34 +97,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.5/lynkkey-0.1.0-beta.5.dmg" length="7364318" type="application/octet-stream" sparkle:edSignature="7bAd/2B8eCGU7ZGOjLnQp+9v1WohrNoJs/15hYGSMIoB5lbe7+hKy/w17zU5rlpAdvOlQJRAUGwdVOkYYC8+Aw=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Wed, 23 Dec 2026 14:42:59 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>13110</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Bật Lynk Key là biểu tượng và bảng của Lynk Key thay menu bàn phím của macOS trên thanh menu. Tắt hay gỡ Lynk Key thì menu của macOS trở lại.</li>
-<li>Cài đặt nhanh hơn: bấm Allow một lần, rồi Lynk Key tự trở lại trước mặt bạn để gõ thử ngay.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>While Lynk Key is on, its icon and panel take the place of the macOS Input menu in the menu bar. The macOS menu comes back when Lynk Key is off or removed.</li>
-<li>Setup is shorter: click Allow once, and Lynk Key comes back by itself, ready to try.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.4/lynkkey-0.1.0-beta.4.dmg" length="7408306" type="application/octet-stream" sparkle:edSignature="zkuDjEyWrYFn10knxjXubWrDTgvEbhCa46Qf3i9197oJefyNbK6ejHAkhW4f96ymF1UGZhwUCtOmCyFj6YLiDA=="/>
         </item>
     </channel>
 </rss>
