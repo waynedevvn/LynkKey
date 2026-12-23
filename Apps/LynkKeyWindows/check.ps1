@@ -38,6 +38,8 @@ Test-Step 'the settings app and its core answer' {
     $code -eq 0
 }
 Test-Step 'joins the keyboard list' { (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0 }
+reg.exe query HKLM\SOFTWARE\Microsoft\CTF\TIP /s /f SubstituteLayout | Out-Host
+reg.exe query 'HKCU\Keyboard Layout' /s | Out-Host
 Test-Step 'types Telex' { Test-Typing @() }
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null
@@ -96,8 +98,9 @@ Test-Step 'uninstalls' {
     $code = Invoke-App "$app/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' 300
     # The uninstaller goes on in a copy of itself.
     for ($i = 0; $i -lt 60 -and (Test-Path "$app/LynkKey.exe"); $i++) { Start-Sleep 1 }
-    $code -eq 0 -and -not (Test-Path "$app/LynkKey.exe") -and
-        -not (Test-Path "$app/Typing") -and -not (Test-Path $class)
+    # What an open app still has loaded goes at the next restart.
+    Get-ChildItem $app -Recurse -File -ErrorAction Ignore | ForEach-Object { Write-Host "Left: $($_.FullName)" }
+    $code -eq 0 -and -not (Test-Path "$app/LynkKey.exe") -and -not (Test-Path $class)
 }
 if ($wrong) { Write-Host "Not as expected: $($wrong -join '; ')"; exit 1 }
 Write-Host 'All as expected'

@@ -56,6 +56,7 @@ void type(const char* keys, DWORD gap) {
         switch (*key) {
         case '<': send(VK_BACK, false); break;
         case '\n': send(VK_RETURN, false); break;
+        case '\t': send(VK_TAB, false); break;
         case '~': send(VK_LEFT, false); break;
         default: {
             const SHORT code = VkKeyScanExW(static_cast<WCHAR>(*key), layout);
@@ -344,8 +345,9 @@ void edge() {
     FILE* file = nullptr;
     if (_wfopen_s(&file, page.c_str(), L"wb") != 0 || !file) return;
     fputs(
-        "<!doctype html><meta charset=utf-8><title>LK:</title><textarea autofocus rows=5 "
-        "cols=60 oninput=\"document.title='LK:'+value\"></textarea>",
+        "<!doctype html><meta charset=utf-8><title>LK:</title><body "
+        "oninput=\"document.title='LK:'+t.value+'|'+p.value\"><textarea id=t autofocus rows=5 "
+        "cols=60></textarea><input id=p type=password>",
         file);
     fclose(file);
     WCHAR programs[MAX_PATH];
@@ -364,7 +366,13 @@ void edge() {
     pump(500);
     std::wstring text = textOf(window);
     if (text.rfind(L"LK:", 0) == 0) text = text.substr(3);
-    report("Edge", kSentence, text, kRead);
+    report("Edge", kSentence, text, std::wstring(kRead) + L"|");
+    type("\ttooi2026@", 40);
+    pump(500);
+    text = textOf(window);
+    const size_t bar = text.find(L'|');
+    report("Edge, password", "tooi2026@", bar == std::wstring::npos ? L"" : text.substr(bar + 1),
+           L"tooi2026@");
     TerminateProcess(process.hProcess, 0);
 }
 

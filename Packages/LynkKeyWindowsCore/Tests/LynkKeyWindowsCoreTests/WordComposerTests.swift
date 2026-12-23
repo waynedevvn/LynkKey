@@ -29,7 +29,10 @@ private struct Field {
             let composed = string(composer.text)
             let edit: WordComposer.Edit
             switch key {
-            case "⌫": edit = composer.backspace()
+            case "⌫":
+                // Announced twice, as some fields do; a second one while composing would delete.
+                if !composer.isComposing { _ = composer.backspace() }
+                edit = composer.backspace()
             case "↩":
                 let isWanted = composer.wantsEndOfWord
                 edit = composer.endWord()

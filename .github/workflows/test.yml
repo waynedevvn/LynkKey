@@ -77,6 +77,30 @@ jobs:
       - run: swift test --package-path Packages/LynkKeyEngine
       - run: swift test --package-path Packages/LynkKeyShared
         if: ${{ !cancelled() }}
+      - name: Wait for the dictionaries of macOS
+        # A new machine answers from a part of them at first.
+        if: ${{ !cancelled() }}
+        run: |
+          cat > "$RUNNER_TEMP/dictionaries.swift" <<'EOF'
+          import AppKit
+          let checker = NSSpellChecker.shared
+          func isReady() -> Bool {
+              let text = "Anh cho em hỏi xong nha"
+              let wrong = checker.checkSpelling(
+                  of: text, startingAt: 0, language: "vi", wrap: false, inSpellDocumentWithTag: 0,
+                  wordCount: nil)
+              let guesses = checker.guesses(
+                  forWordRange: NSRange(location: 2, length: 4), in: "I dont", language: "en",
+                  inSpellDocumentWithTag: 0)
+              return wrong.length == 0 && guesses?.first == "don't"
+          }
+          for second in 0..<180 {
+              if isReady() { print("Ready after \(second) seconds"); exit(0) }
+              sleep(1)
+          }
+          print("Not ready: languages \(checker.availableLanguages)")
+          EOF
+          swift "$RUNNER_TEMP/dictionaries.swift"
       - run: swift test --package-path Packages/LynkKeyRefine
         if: ${{ !cancelled() }}
       - run: swift test --package-path Packages/LynkKeyInputMethodCore

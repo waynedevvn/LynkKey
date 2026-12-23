@@ -32,6 +32,9 @@ public struct WordComposer {
     private var restoredDouble: RestoredDouble?
     private var restoredWord: RestoredWord?
     private var firstRetyped: FirstRetypedKey?
+    /// ⌫ came since that word ended. How many is read from the text: Windows may announce one key
+    /// more than once.
+    private var wentBack = false
 
     /// Longer than any word the engine changes.
     static let longest = VietEngine.rawCapacity
@@ -70,8 +73,8 @@ public struct WordComposer {
     public mutating func type(
         _ key: Unicode.Scalar, before: () -> [Unicode.Scalar]
     ) -> Edit {
-        let double = restoredDouble?.released == true ? restoredDouble : nil
-        let word = restoredWord?.isRetyped(by: key) == true ? restoredWord : nil
+        let double = wentBack ? restoredDouble : nil
+        let word = wentBack ? restoredWord : nil
         let retype = firstRetyped
         forgetEndedWord()
         if isDetached {
@@ -131,10 +134,7 @@ public struct WordComposer {
         var retype = firstRetyped
         firstRetyped = nil
         guard isComposing else {
-            restoredDouble?.backspace()
-            restoredWord?.backspace()
-            if restoredDouble?.shown.isEmpty == true { restoredDouble = nil }
-            if restoredWord?.shown.isEmpty == true { restoredWord = nil }
+            wentBack = true
             engine.reset()
             isDetached = false
             return .pass
@@ -157,6 +157,7 @@ public struct WordComposer {
         restoredDouble = nil
         restoredWord = nil
         firstRetyped = nil
+        wentBack = false
     }
 
     private mutating func forget() {
@@ -243,8 +244,16 @@ public struct WordComposer {
             before.reversed().prefix { !VietEngine.endsWord($0) }.reversed())
         guard options.marksTypedWords, !written.isEmpty else { return startNew(key) }
         let taken = written.reduce(0) { $0 + ($1.value > 0xFFFF ? 2 : 1) }
-        let word = word?.shown == written ? word : nil
-        if let double, double.shown == written, let composition = double.composition(after: key) {
+        var (double, word) = (double, word)
+        // The word-ending character, then every letter that is gone.
+        double?.backspace()
+        word?.backspace()
+        while let one = double, one.shown.count > written.count { double?.backspace() }
+        while let one = word, one.shown.count > written.count { word?.backspace() }
+        if word?.shown != written || word?.isRetyped(by: key) != true { word = nil }
+        if let double, double.shown == written, double.released,
+            let composition = double.composition(after: key)
+        {
             engine = composition
             text = composition.shown
             if let word { rememberRetyped(word, double: double) }

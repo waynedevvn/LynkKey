@@ -117,6 +117,19 @@ WCHAR onUSKeyboard(WPARAM key, bool shift) {
     }
 }
 
+// A password field of Windows, where typing is off and the layout's own characters would go in.
+bool isPasswordField(HWND field) {
+    WCHAR name[64] = L"";
+    if (!field || !GetClassNameW(field, name, ARRAYSIZE(name))) return false;
+    CharUpperW(name);
+    return wcsstr(name, L"EDIT") && (GetWindowLongPtrW(field, GWL_STYLE) & ES_PASSWORD);
+}
+
+// Posted to the relay window: a key, or a click at a place of the screen.
+constexpr UINT kKeyAfterWord = WM_APP, kClickAfterWord = WM_APP + 1;
+// Added on the second of the two rounds each makes.
+constexpr UINT kSecondRound = 2;
+
 bool isDown(int key) { return (GetKeyState(key) & 0x8000) != 0; }
 
 // A field of the old kind, which gets its text from Windows as messages of an input method.
@@ -209,6 +222,10 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
             plainText_ = TF_INVALID_GUIDATOM;
         categories->Release();
     }
+    relay_ = CreateWindowExW(
+        0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, module, nullptr);
+    if (relay_)
+        SetWindowLongPtrW(relay_, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&TextService::relay));
     options_ = writtenOptions();
     typing_.setOptions(options_);
     return S_OK;
@@ -216,6 +233,8 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
 
 STDMETHODIMP TextService::Deactivate() {
     leaveWord();
+    if (relay_) DestroyWindow(relay_);
+    relay_ = nullptr;
     if (!manager_) return S_OK;
     ITfKeystrokeMgr* keys = nullptr;
     if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
@@ -322,7 +341,12 @@ STDMETHODIMP TextService::OnTestKeyDown(
         const UINT32 options = writtenOptions();
         if (options != options_) typing_.setOptions(options_ = options);
     }
-    if (!canType(context)) return S_OK;
+    if (!canType(context)) {
+        *eaten = read.isTranslated && isPasswordField(GetFocus());
+        return S_OK;
+    }
+    if (read.work == Work::endWord && !composition_ && key == endedBy_) return S_OK;
+    endedBy_ = 0;
     // A click elsewhere in the text: the key belongs there.
     if (composition_ && tellsCaret_ &&
         (read.work == Work::type || read.work == Work::backspace))
@@ -331,6 +355,7 @@ STDMETHODIMP TextService::OnTestKeyDown(
         // Keys the app is to get end the word first: apps read their text at the key.
         *eaten = read.work == Work::type || read.work == Work::backspace ||
                  endBefore(context, read.work, key, info);
+        if (read.work == Work::endWord) endedBy_ = key;
         return S_OK;
     }
     if (read.work == Work::type && (read.isTranslated || typing_.wants(read.character))) {
@@ -354,18 +379,51 @@ bool TextService::endBefore(ITfContext* context, Work work, WPARAM key, LPARAM i
     if (!isOld || composition_ || key == VK_CONTROL || key == VK_MENU || key == VK_LWIN ||
         key == VK_RWIN || key == VK_PACKET)
         return false;
-    // The word is still on its way to such a field, and Return would get there first. The same key
-    // posted comes after the word and before the keys typed since.
+    // The word is still on its way to such a field, and Return would get there first.
+    if (!relay_) return false;
+    afterWord(kKeyAfterWord, key, info);
+    return true;
+}
+
+// Gives a field of the old kind a key or a click once it has the word, and before the keys typed
+// since: posted messages come before those, and the word is a few of them away.
+void TextService::afterWord(UINT message, WPARAM key, LPARAM info) {
+    PostMessageW(relay_, message, key, info);
+}
+
+LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARAM info) {
+    if (message < kKeyAfterWord || message > kClickAfterWord + kSecondRound)
+        return DefWindowProcW(window, message, key, info);
+    if (message < kKeyAfterWord + kSecondRound) {
+        PostMessageW(window, message + kSecondRound, key, info);
+        return 0;
+    }
     const HWND field = GetFocus();
-    const bool isSystemKey = (HIWORD(info) & KF_ALTDOWN) != 0;
-    return field && PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
+    if (!field) return 0;
+    if (message == kKeyAfterWord + kSecondRound) {
+        const bool isSystemKey = (HIWORD(info) & KF_ALTDOWN) != 0;
+        PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
+        return 0;
+    }
+    POINT place = {static_cast<short>(LOWORD(info)), static_cast<short>(HIWORD(info))};
+    if (!ScreenToClient(field, &place)) return 0;
+    PostMessageW(field, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(place.x, place.y));
+    // Still down: the user is selecting, and lets go of the button themselves.
+    if (!isDown(VK_LBUTTON)) PostMessageW(field, WM_LBUTTONUP, 0, MAKELPARAM(place.x, place.y));
+    return 0;
 }
 
 STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten = FALSE;
     const Key read = this->read(key, info);
-    if (read.isNothing || !canType(context)) return S_OK;
+    if (read.isNothing) return S_OK;
+    if (!canType(context)) {
+        const HWND field = GetFocus();
+        *eaten = read.isTranslated && isPasswordField(field) &&
+                 PostMessageW(field, WM_CHAR, read.character, info);
+        return S_OK;
+    }
     if (composition_ && (read.work == Work::endWord || read.work == Work::leave))
         run(context, read.work, 0);
     else if (read.work == Work::type || (read.work == Work::backspace && composition_))
@@ -663,6 +721,9 @@ void TextService::endComposition(TfEditCookie cookie) {
 // The app ended the word: a click in it, or an edit of its own.
 STDMETHODIMP TextService::OnCompositionTerminated(TfEditCookie, ITfComposition* composition) {
     if (isEnding_ || composition != composition_) return S_OK;
+    // A field of the old kind puts the caret after the word and forgets where the click was.
+    if (relay_ && context_ && isDown(VK_LBUTTON) && isTransitory(context_))
+        afterWord(kClickAfterWord, 0, static_cast<LPARAM>(GetMessagePos()));
     Edit ignored;
     typing_.leave(ignored);
     drop(composition_);

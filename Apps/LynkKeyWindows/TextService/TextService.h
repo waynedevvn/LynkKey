@@ -64,6 +64,8 @@ private:
     bool canType(ITfContext* context) const;
     bool run(ITfContext* context, Work work, UINT32 key);
     void leaveWord();
+    void afterWord(UINT message, WPARAM key, LPARAM info);
+    static LRESULT CALLBACK relay(HWND window, UINT message, WPARAM key, LPARAM info);
     bool endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info);
     bool isCaretAtEnd(TfEditCookie cookie, ITfContext* context);
     bool isPassword(TfEditCookie cookie, ITfContext* context);
@@ -87,6 +89,10 @@ private:
     bool isEnding_ = false;
     // The app tells that the caret is right after the word, so one elsewhere was moved there.
     bool tellsCaret_ = false;
+    // The key that ended the last word. Windows may announce it once more.
+    WPARAM endedBy_ = 0;
+    // Gets no picture: it passes on what the app is to get after the word (`afterWord`).
+    HWND relay_ = nullptr;
     UINT32 options_ = 0;
     Typing typing_;
 };
