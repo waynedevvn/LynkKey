@@ -1,11 +1,13 @@
 using System.IO;
+using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace LynkKey;
 
-/// <summary>What the build runs on the finished app: `LynkKey.exe --check` and `--capture folder`.</summary>
+/// <summary>What the build runs on the finished app: `LynkKey.exe --check`,
+/// `--connect address key` and `--capture folder`.</summary>
 internal static class SelfCheck
 {
     /// <summary>Whether the core beside the app answers, and every text of the windows has both
@@ -40,6 +42,21 @@ internal static class SelfCheck
         catch (Exception error) { wrong.Add(error.ToString()); }
         File.WriteAllLines(Path.Combine(Path.GetTempPath(), "check.txt"), wrong);
         return wrong.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>Connects the service that check.ps1 plays, as the window does.</summary>
+    public static int Connect(string address, string key)
+    {
+        var service = new JsonObject
+        {
+            ["id"] = Guid.NewGuid().ToString(), ["name"] = "Check", ["address"] = address, ["model"] = "",
+        };
+        var (saved, _) = Task.Run(() => Core.SaveServiceAsync(service, key, [])).GetAwaiter().GetResult();
+        if (saved is null) return 1;
+        var settings = Settings.Load();
+        settings.Use(saved);
+        settings.Save();
+        return 0;
     }
 
     public static void Capture(string folder)

@@ -1,5 +1,5 @@
 // Lynk Key as a keyboard of Windows: a text service of the Text Services Framework (D1). It shows
-// the word being typed as a composition, in the app's own text, and never sends a key.
+// the word being typed as a composition, in the app's own text, and never sends Backspace.
 #pragma once
 #include <msctf.h>
 
@@ -64,6 +64,7 @@ private:
     bool canType(ITfContext* context) const;
     bool run(ITfContext* context, Work work, UINT32 key);
     void leaveWord();
+    bool endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info);
 
     HRESULT insert(TfEditCookie cookie, ITfContext* context, UINT32 key);
     HRESULT apply(TfEditCookie cookie, ITfContext* context, const Edit& edit);

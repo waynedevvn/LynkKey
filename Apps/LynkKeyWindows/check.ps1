@@ -39,12 +39,36 @@ Test-Step 'the settings app and its core answer' {
 }
 Test-Step 'joins the keyboard list' { (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0 }
 Test-Step 'types Telex' { Test-Typing @() }
-$env:LYNKKEY_TRIAL = '1'; Test-Step 'trial 1' { Test-Typing @() }
-$env:LYNKKEY_TRIAL = '2'; Test-Step 'trial 2' { Test-Typing @() }
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null
 Test-Step 'types VNI once the settings say so' { Test-Typing 'vni' }
+# An AI service that knows one key and one answer.
+$service = Start-Job {
+    $server = [Net.HttpListener]::new()
+    $server.Prefixes.Add('http://localhost:48213/')
+    $server.Start()
+    while ($true) {
+        $call = $server.GetContext()
+        $isAllowed = $call.Request.Headers['Authorization'] -eq 'Bearer right-key'
+        $call.Response.StatusCode = if ($isAllowed) { 200 } else { 401 }
+        $answer = if ($call.Request.Url.AbsolutePath -like '*/models') { '{"data":[{"id":"gpt-check"}]}' }
+            else { '{"choices":[{"message":{"role":"assistant","content":"T\u00f4i xem t\u1ec7p r\u1ed3i"}}]}' }
+        $bytes = [Text.Encoding]::UTF8.GetBytes($answer)
+        $call.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        $call.Response.Close()
+    }
+}
+Start-Sleep 3
+$address = 'http://localhost:48213/v1'
+Test-Step 'refuses a wrong key of an AI service' { (Invoke-App "$app/LynkKey.exe" '--connect', $address, 'wrong') -eq 1 }
+Test-Step 'connects an AI service' { (Invoke-App "$app/LynkKey.exe" '--connect', $address, 'right-key') -eq 0 }
+Start-Process "$app/LynkKey.exe" -ArgumentList '--background'
+Start-Sleep 4
+Test-Step 'rewrites the text selected in Notepad' { Test-Typing 'help' }
+Receive-Job $service -ErrorAction Continue | Out-Host
+Remove-Job $service -Force
 reg.exe delete 'HKCU\Software\Lynk Key' /f | Out-Null
+Remove-Item "$env:LOCALAPPDATA/Lynk Key" -Recurse -ErrorAction Ignore
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
         (Get-ChildItem "$out/pictures/*.png").Count -eq 8

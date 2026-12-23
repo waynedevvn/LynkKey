@@ -74,12 +74,7 @@ WCHAR onUSKeyboard(WPARAM key, bool shift) {
 
 bool isDown(int key) { return (GetKeyState(key) & 0x8000) != 0; }
 
-int trial() {
-    WCHAR value[4] = L"";
-    GetEnvironmentVariableW(L"LYNKKEY_TRIAL", value, 4);
-    return value[0] - L'0';
-}
-
+// A field of the old kind, which gets its text from Windows as messages of an input method.
 bool isTransitory(ITfContext* context) {
     TF_STATUS status = {};
     return SUCCEEDED(context->GetStatus(&status)) && (status.dwStaticFlags & TF_SS_TRANSITORY);
@@ -287,20 +282,8 @@ STDMETHODIMP TextService::OnTestKeyDown(
     if (!canType(context)) return S_OK;
     if (composition_) {
         // Keys the app is to get end the word first: apps read their text at the key.
-        const bool isOld = isTransitory(context);
-        if ((read.work == Work::endWord || read.work == Work::leave) && !(isOld && trial() == 1)) {
-            run(context, read.work, 0);
-            if (isOld && trial() == 2) {
-                INPUT input = {};
-                input.type = INPUT_KEYBOARD;
-                input.ki.wVk = static_cast<WORD>(key);
-                input.ki.wScan = static_cast<WORD>((info >> 16) & 0xFF);
-                input.ki.dwFlags = (info >> 24) & 1 ? KEYEVENTF_EXTENDEDKEY : 0;
-                SendInput(1, &input, sizeof input);
-                *eaten = TRUE;
-            }
-        } else
-            *eaten = TRUE;
+        *eaten = read.work == Work::type || read.work == Work::backspace ||
+                 endBefore(context, read.work, key, info);
         return S_OK;
     }
     if (read.work == Work::type && (read.isTranslated || typing_.wants(read.character))) {
@@ -314,6 +297,23 @@ STDMETHODIMP TextService::OnTestKeyDown(
     else
         typing_.leave(ignored);
     return S_OK;
+}
+
+// Ends the word before the app gets `key`; true when the app is to get it later, by itself.
+bool TextService::endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info) {
+    const bool isOld = isTransitory(context);
+    run(context, work, 0);
+    if (!isOld || composition_ || key == VK_CONTROL || key == VK_MENU || key == VK_LWIN ||
+        key == VK_RWIN)
+        return false;
+    // The word is still on its way to such a field, and Return would get there first. The same key
+    // once more comes after it.
+    INPUT input = {};
+    input.type = INPUT_KEYBOARD;
+    input.ki.wVk = static_cast<WORD>(key);
+    input.ki.wScan = static_cast<WORD>((info >> 16) & 0xFF);
+    input.ki.dwFlags = (info >> 24) & 1 ? KEYEVENTF_EXTENDEDKEY : 0;
+    return SendInput(1, &input, sizeof input) == 1;
 }
 
 STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
@@ -494,9 +494,8 @@ HRESULT TextService::begin(TfEditCookie cookie, ITfContext* context, LONG taken)
 // The text right before the caret; none when something is selected or the app does not tell.
 LONG TextService::readBefore(
     TfEditCookie cookie, ITfContext* context, WCHAR* text, LONG room) {
-    TF_STATUS status = {};
-    // An app of the old kind only has the text of the composition.
-    if (FAILED(context->GetStatus(&status)) || (status.dwStaticFlags & TF_SS_TRANSITORY)) return 0;
+    // It only has the text of the composition.
+    if (isTransitory(context)) return 0;
     TF_SELECTION selection = {};
     ULONG count = 0;
     if (FAILED(context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count)) ||

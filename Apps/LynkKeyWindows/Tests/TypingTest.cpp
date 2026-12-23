@@ -1,8 +1,10 @@
 // Types with the registered text service, as a person would, and reads the text back.
-// Usage: TypingTest.exe [vni | apps]
+// Usage: TypingTest.exe [vni | apps | help]
 //   (none)  the fields of Windows, in this program, with the default settings
 //   vni     the same fields, after the settings say VNI
 //   apps    Notepad and Edge
+//   help    Ctrl+Shift+R on text selected in Notepad, with the settings app running and a service
+//           that answers every request with kAnswer
 // Exit status: 0 all as expected, 1 not, 2 the machine cannot run it.
 #include <windows.h>
 #include <msctf.h>
@@ -221,6 +223,69 @@ void notepad() {
     TerminateProcess(process.hProcess, 0);
 }
 
+const WCHAR kKept[] = L"của người dùng";
+const WCHAR kAnswer[] = L"Tôi xem tệp rồi";
+
+void setClipboard(const std::wstring& text) {
+    if (!OpenClipboard(nullptr)) return;
+    EmptyClipboard();
+    const size_t size = (text.size() + 1) * sizeof(WCHAR);
+    if (HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, size)) {
+        memcpy(GlobalLock(memory), text.c_str(), size);
+        GlobalUnlock(memory);
+        SetClipboardData(CF_UNICODETEXT, memory);
+    }
+    CloseClipboard();
+}
+
+std::wstring clipboard() {
+    std::wstring text;
+    if (!OpenClipboard(nullptr)) return text;
+    if (HANDLE memory = GetClipboardData(CF_UNICODETEXT)) {
+        text = static_cast<const WCHAR*>(GlobalLock(memory));
+        GlobalUnlock(memory);
+    }
+    CloseClipboard();
+    return text;
+}
+
+void help() {
+    const PROCESS_INFORMATION process = start(L"notepad.exe");
+    HWND window = waitForWindow(L"Notepad", L"");
+    HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
+    if (!field || !bringToFront(window)) {
+        printf("FAIL Notepad did not open\n");
+        ++failures;
+        return;
+    }
+    setClipboard(kKept);
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"Tôi sem file rồi"));
+    SendMessageW(field, EM_SETSEL, 0, -1);
+    INPUT inputs[6] = {};
+    const WORD keys[] = {VK_CONTROL, VK_SHIFT, 'R', 'R', VK_SHIFT, VK_CONTROL};
+    for (int i = 0; i < 6; ++i) {
+        inputs[i].type = INPUT_KEYBOARD;
+        inputs[i].ki.wVk = keys[i];
+        inputs[i].ki.dwFlags = i < 3 ? 0 : KEYEVENTF_KEYUP;
+    }
+    SendInput(6, inputs, sizeof(INPUT));
+    for (int i = 0; i < 100 && GetForegroundWindow() == window; ++i) pump(100);
+    pump(1500);
+    WCHAR title[64] = L"";
+    GetWindowTextW(GetForegroundWindow(), title, 64);
+    report("Window in front", "Ctrl+Shift+R", title, L"Lynk Key");
+    // The request, then "Replace", which has the focus once the answer is there.
+    type("abc\n", 40);
+    pump(4000);
+    type("\n", 40);
+    pump(2500);
+    std::wstring text(64, 0);
+    text.resize(SendMessageW(field, WM_GETTEXT, 64, reinterpret_cast<LPARAM>(text.data())));
+    report("Notepad", "the answer in place of the selection", text, kAnswer);
+    report("Clipboard", "as before", clipboard(), kKept);
+    TerminateProcess(process.hProcess, 0);
+}
+
 // The page puts what it has in its title, which is the window's.
 void edge() {
     WCHAR folder[MAX_PATH];
@@ -275,6 +340,12 @@ int main(int count, char** arguments) {
     if (GetForegroundWindow() != window) {
         printf("The window cannot come to the front, so no key would reach it\n");
         return 2;
+    }
+
+    if (mode == "help") {
+        help();
+        printf("%d wrong\n", failures);
+        return failures ? 1 : 0;
     }
 
     ITfThreadMgr* manager = nullptr;

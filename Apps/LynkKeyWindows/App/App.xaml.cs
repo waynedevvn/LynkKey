@@ -25,6 +25,11 @@ public partial class App : Application
             Shutdown(SelfCheck.Run());
             return;
         }
+        if (e.Args is ["--connect", var address, var key])
+        {
+            Shutdown(SelfCheck.Connect(address, key));
+            return;
+        }
         if (e.Args is ["--turn-on"] or ["--turn-off"])
         {
             Shutdown((e.Args is ["--turn-on"] ? Keyboards.Add() : Keyboards.Remove()) ? 0 : 1);

@@ -81,7 +81,11 @@ public partial class WritingWindow : Window
         if (request != _request) return;
         Answer.Text = answer.Text ?? answer.Problem ?? "";
         Extra.Text = string.Join("\n", answer.Points.Concat(answer.Terms).Select(line => "• " + line));
-        if (answer.Text is not null) Result.Visibility = Visibility.Visible;
+        if (answer.Text is null) return;
+        Result.Visibility = Visibility.Visible;
+        // Return again takes it.
+        UpdateLayout();
+        (ReplaceButton.IsVisible ? ReplaceButton : CopyButton).Focus();
     }
 
     private void CopyAnswer(object sender, RoutedEventArgs e)
@@ -92,9 +96,11 @@ public partial class WritingWindow : Window
     private async void ReplaceText(object sender, RoutedEventArgs e)
     {
         var text = Answer.Text;
+        // Hidden only after it gave the front to the app, which Windows allows to the window there.
+        var replacing = Selection.ReplaceAsync(_app, text);
         Hide();
         // Left on the clipboard when the app cannot take it, so that the answer is not lost.
-        if (!await Selection.ReplaceAsync(_app, text)) Selection.Copy(text);
+        if (!await replacing) Selection.Copy(text);
         Close();
     }
 }
