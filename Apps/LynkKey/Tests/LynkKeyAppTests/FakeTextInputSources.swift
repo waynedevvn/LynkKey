@@ -45,10 +45,17 @@ final class FakeTextInputSources: TextInputSources {
             storedReads += 1
             return storedReads > storedAfterReads ? [imID, modeID] : []
         }
-        guard let stored else {
-            return Set(all.filter { $0.entry.bundleID == bundleID && $0.enabled }.map(\.entry.id))
-        }
-        return stored
+        let ids =
+            stored
+            ?? Set(all.filter { $0.entry.bundleID == bundleID && $0.enabled }.map(\.entry.id))
+        return ids.contains(bundleID) ? ids : []
+    }
+
+    /// Entries that "–" left behind.
+    var leftBehind: Set<String> = []
+    func storedEntries(bundleID: String) -> Set<String> {
+        let flags = all.filter { $0.entry.bundleID == bundleID && $0.enabled }.map(\.entry.id)
+        return storedEnabledIDs(bundleID: bundleID).union(leftBehind).union(stored ?? Set(flags))
     }
 
     static func lynkkey(enabled: Bool = false) -> [Source] {
@@ -93,8 +100,16 @@ final class FakeTextInputSources: TextInputSources {
         {
             all[i].enabled = true
         }
+        if storesParentWithMode, id == modeID,
+            let i = all.firstIndex(where: { $0.entry.id == imID })
+        {
+            all[i].enabled = true
+        }
         return enableStatus
     }
+
+    /// Enabling the mode also stores the parent.
+    var storesParentWithMode = false
 
     func current() -> InputSourceEntry? {
         all.first { $0.entry.id == currentID }?.entry

@@ -25,6 +25,8 @@ struct Rig {
         self.counter = counter
         self.keyboardOpened = keyboardOpened
         self.pauses = pauses
+        let cameBack = Counter()
+        self.cameBack = cameBack
         let tis = self.tis
         installer = SystemInputMethodInstaller(
             files: files, owner: owner, sources: tis, processes: processes,
@@ -33,6 +35,7 @@ struct Rig {
                 counter.value += 1
                 return true
             },
+            comeBack: { cameBack.value += 1 },
             openInputSources: { keyboardOpened.value += 1 },
             // Yields, so a loop that waits can be cancelled.
             pause: { _ in
@@ -45,6 +48,8 @@ struct Rig {
     let counter: Counter
     /// How many times Keyboard settings were opened.
     let keyboardOpened: Counter
+    /// How many times Lynk Key put itself in front.
+    let cameBack: Counter
     /// How many times the installer paused (polled).
     let pauses: Counter
     @MainActor final class Counter { var value = 0 }

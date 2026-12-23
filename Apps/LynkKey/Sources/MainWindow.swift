@@ -256,7 +256,6 @@ struct AdvancedTab: View {
     @Environment(\.inputMethodActions) private var actions
     @Environment(\.updates) private var updates
     @State private var isAddingRule = false
-    @State private var usesOwnIcon = !SystemInputMenu().isVisible
 
     var body: some View {
         @Bindable var model = model
@@ -295,11 +294,7 @@ struct AdvancedTab: View {
         Section("On this Mac") {
             SwitchRow(
                 title: Text("One icon in the menu bar"), detail: Text("Hides the one of macOS."),
-                isOn: $usesOwnIcon
-            )
-            .onChange(of: usesOwnIcon) {
-                usesOwnIcon ? SystemInputMenu().hide() : SystemInputMenu().show()
-            }
+                isOn: $model.settings.ownMenuBarIcon)
             SettingRow(title: Text("Switch Vietnamese and English")) {
                 ShortcutValue(reading: InputSourceShortcut.read())
                 Button("Change…") { SystemSettings.openKeyboard() }

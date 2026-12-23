@@ -134,7 +134,7 @@ Lynk Key chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal 
 - Chế độ tiếng Anh có mặt vì phần viết cùng AI (D46 (Viết cùng AI)): macOS chỉ gọi Lynk Key khi một nguồn của Lynk Key đang được chọn. Dùng U.S. hay ABC thì không có phần đó. Cách duy nhất để chạy ở nguồn khác là quyền Trợ năng, mà Lynk Key không xin (N4).
 - Người dùng chuyển nguồn bằng phím tắt nguồn đầu vào của macOS.
 - Chỉ báo dưới con trỏ do hệ thống hiển thị (N1 (Không làm lại việc hệ thống đã có)).
-- **Chỉ một biểu tượng trên thanh menu.** macOS vẽ menu nguồn đầu vào và không cho bộ gõ đặt bảng riêng ở đó. Khi người dùng ẩn menu của macOS, Lynk Key hiện biểu tượng của mình với bảng điều khiển; khi menu của macOS hiện thì Lynk Key không hiện gì. Công tắc ở thẻ "Nâng cao" đổi giữa hai cách (N4).
+- **Chỉ một biểu tượng trên thanh menu.** macOS vẽ menu nguồn đầu vào và không cho bộ gõ đặt bảng riêng ở đó. Lynk Key chạy thì ẩn menu đó và đặt biểu tượng cùng bảng của mình vào chỗ ấy, không cần người dùng bật. Menu của macOS trở lại khi Lynk Key thoát, bị gỡ hay lúc đăng xuất, và khi người dùng chuyển sang bộ gõ khác có lệnh riêng trong menu đó. Vì vậy thanh menu không bao giờ thiếu cả hai. Công tắc ở thẻ "Nâng cao", hay việc người dùng tự bật lại menu trong System Settings, giữ menu của macOS (N4).
 - **Mở Lynk Key thì Lynk Key được chọn.** Khi bàn phím khác đang được chọn, mở app hay bảng trên thanh menu sẽ chọn nguồn Lynk dùng gần nhất, lần đầu là Tiếng Việt. Không có bước này thì mọi công tắc trông như hỏng.
 - Lynk Key không có phím chuyển riêng, không có thông báo nổi và không phát âm thanh.
 - Từ tiếng Anh lẫn trong câu tiếng Việt do D4 xử lý.

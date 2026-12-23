@@ -364,7 +364,7 @@ Entitlement của app chủ chỉ có App Group; hardened runtime bật và app 
 - Ba thẻ là một `Picker(.segmented)` ở `ToolbarItem(placement: .principal)`. Mỗi thẻ (`HomeTab`, `AITab`, `AdvancedTab`) là các `Section` trong cùng một `Form(.grouped)`, control hệ thống với thông số mặc định (D9 (Giao diện)).
 - Binding tới một model là binding theo key path, không phải `Binding(get:set:)`: SwiftUI có thể đọc binding ngoài luồng chính, nơi closure tạo trên main actor làm app dừng.
 - `ServiceHelper` chạy app phụ với `--ai-service` cho mọi việc cần khoá hay mạng: thử và cất khoá, tải danh sách mô hình, sửa câu trong ô gõ thử.
-- `SystemInputMenu` ẩn và hiện menu nguồn đầu vào của macOS (`com.apple.TextInputMenu`). `MenuBarPanel` của bộ gõ theo dõi khoá đó và chỉ có biểu tượng khi menu bị ẩn.
+- `SystemInputMenu` ẩn và hiện menu nguồn đầu vào của macOS (`com.apple.TextInputMenu`), và ghi trong App Group rằng chính Lynk Key đã ẩn nó. `MenuBarPanel` của bộ gõ gọi nó, vì biểu tượng thuộc tiến trình đó: ẩn khi chạy, trả lại ở mọi đường thoát (`leave()`: yêu cầu của app chủ, SIGTERM, đăng xuất). Tiến trình bị giết thì app chủ trả lại ở lần mở sau.
 - `SegmentedPicker` bọc `NSSegmentedControl` cho cửa sổ onboarding, vì `Picker(.segmented)` trên macOS 14–15 không trải theo khung.
 - Sheet thêm quy tắc (`AddAppRuleSheet`): danh sách ứng dụng là một `List(selection:)` có chiều cao cố định ngoài Form, vì `List` lồng trong `Form(.grouped)` không cuộn được.
 

@@ -49,16 +49,25 @@ final class MenuBarPanel: NSObject {
         MenuBarView(state: state, openSettings: { [weak self] in self?.openSettings() }))
     private var isOpen = false
     private var clicks: Any?
-    /// The system's own input menu: shown unless the user hid it ("Show Input menu in menu bar").
-    private let systemMenu = UserDefaults(suiteName: "com.apple.TextInputMenu")
-    private static let shows = "visible"
+    private let systemMenu = SystemInputMenu(defaults: SettingsStore.inputMethod.defaults)
+    /// Tells when the user shows or hides that menu ("Show Input menu in menu bar").
+    private let systemMenuChanges = UserDefaults(suiteName: SystemInputMenu.domain)
+    private var settingsChanges: SettingsChangeObserver?
+    /// The process is about to end: the system's menu is back and stays.
+    private var isLeaving = false
 
     private override init() {
         super.init()
-        showSource()
-        systemMenu?.addObserver(self, forKeyPath: Self.shows, context: nil)
+        update()
+        systemMenuChanges?.addObserver(self, forKeyPath: SystemInputMenu.key, context: nil)
+        settingsChanges = SettingsStore.inputMethod.observeChanges {
+            MainActor.assumeIsolated { MenuBarPanel.shared.update() }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(loggingOut), name: NSWorkspace.willPowerOffNotification,
+            object: nil)
         DistributedNotificationCenter.default().addObserver(
-            self, selector: #selector(showSource),
+            self, selector: #selector(update),
             name: .init(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil)
         #if DEBUG
             // Shows the panel without the mouse, for captures.
@@ -74,10 +83,50 @@ final class MenuBarPanel: NSObject {
         #endif
     }
 
+    /// Puts Lynk Key's icon in the place of the system's menu, or takes it away.
+    @objc private func update() {
+        guard !isLeaving else { return }
+        let own = Bundle.main.bundleIdentifier ?? ""
+        if SettingsStore.inputMethod.load().ownMenuBarIcon, !SystemInputMenu.isNeeded(besides: own)
+        {
+            systemMenu.hide()
+        } else {
+            systemMenu.giveBack()
+        }
+        showSource()
+    }
+
+    /// Before this process ends. macOS starts it only once a source of Lynk Key is selected, so
+    /// after a login with another keyboard only the system's menu would lead back.
+    func leave() {
+        isLeaving = true
+        systemMenu.giveBack()
+    }
+
+    @objc private func loggingOut() {
+        leave()
+        // Another app may have stopped the logout.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
+            MainActor.assumeIsolated {
+                self.isLeaving = false
+                self.update()
+            }
+        }
+    }
+
+    private func systemMenuChanged() {
+        // Shown again, and not by Lynk Key, which forgets first: the user wants that one.
+        if systemMenu.isVisible, systemMenu.isHiddenByLynkKey {
+            systemMenu.forget()
+            state.change { $0.ownMenuBarIcon = false }
+        }
+        showSource()
+    }
+
     /// The language in use, as the system's input menu shows it, so that one icon is enough; the mark
     /// of the app while a source of another keyboard is in use.
-    @objc private func showSource() {
-        guard systemMenu?.object(forKey: Self.shows) as? Bool == false else { return removeItem() }
+    private func showSource() {
+        guard !systemMenu.isVisible else { return removeItem() }
         let item = item ?? makeItem()
         self.item = item
         state.reload()
@@ -93,7 +142,7 @@ final class MenuBarPanel: NSObject {
         forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?,
         context: UnsafeMutableRawPointer?
     ) {
-        DispatchQueue.main.async { MainActor.assumeIsolated { self.showSource() } }
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.systemMenuChanged() } }
     }
 
     @objc private func toggle() { isOpen ? close() : open() }

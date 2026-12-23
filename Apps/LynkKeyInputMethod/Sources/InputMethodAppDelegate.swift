@@ -38,11 +38,14 @@ final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
                 origin: origin, clientActivated: self.clientActivated)
             {
                 self.logger.notice("event=user-launch-quit")
+                MenuBarPanel.shared.leave()
                 exit(0)
             }
             self.logger.notice("event=user-launch-stay reason=client-activated")
         }
     }
+
+    func applicationWillTerminate(_ notification: Notification) { MenuBarPanel.shared.leave() }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool)
         -> Bool

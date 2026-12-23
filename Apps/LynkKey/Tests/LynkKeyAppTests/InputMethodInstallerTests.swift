@@ -210,7 +210,9 @@ struct InputMethodInstallerTests {
         stuck.settings.honoursTerminate = false
         stuck.tis.storedAfterReads = 1
         #expect(try await stuck.installer.enable() == .enabled)
-        #expect(stuck.settings.log == ["terminate"])
+        // Before the question, and once it is answered.
+        #expect(stuck.settings.log == ["terminate", "terminate"])
+        #expect(stuck.cameBack.value == 1)
         #expect(stuck.tis.log.last == "enable \(imID)")
     }
 
@@ -279,6 +281,23 @@ struct InputMethodInstallerTests {
         rig.tis.all[0].enabled = true
         #expect(try await rig.installer.enable() == .enabled)
         #expect(rig.tis.log == ["register", "enable \(modeID)"])
+    }
+
+    @Test("enable: a mode left behind by an uninstall → Vietnamese is asked for, and only once")
+    func enableBesideAnEntryLeftBehind() async throws {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
+        rig.tis.leftBehind = [imID + ".en"]
+        rig.tis.storesParentWithMode = true
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(rig.tis.log == ["register", "enable \(modeID)"])
+    }
+
+    @Test("enable: when that stores the mode alone, the input method is asked for as well")
+    func enableParentAfterMode() async throws {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
+        rig.tis.leftBehind = [imID + ".en"]
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(rig.tis.log == ["register", "enable \(modeID)", "enable \(imID)"])
     }
 
     @Test("enable: not installed throws; nothing touched")
@@ -585,12 +604,13 @@ struct InputMethodInstallerTests {
         #expect(rig.processes.log.isEmpty)
         #expect(rig.settings.log.isEmpty)
         #expect(rig.counter.value == 0)
-        // Only the mode left over counts too.
+    }
+
+    @Test("finish: a mode left behind, which nobody can remove, does not stop it")
+    func finishBesideAnEntryLeftBehind() async throws {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
         rig.tis.stored = [modeID]
-        await #expect(throws: InputMethodInstallerError.stillListed) {
-            _ = try await rig.installer.finishUninstall(deleteSettings: false)
-        }
-        #expect(rig.files.log.isEmpty)
+        #expect(try await rig.installer.finishUninstall(deleteSettings: false).movedToTrash)
     }
 
     @Test(

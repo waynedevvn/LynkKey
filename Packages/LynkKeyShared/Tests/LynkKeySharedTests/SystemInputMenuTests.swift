@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import LynkKey
+@testable import LynkKeyShared
 
 @Suite("The system's input menu")
 struct SystemInputMenuTests {
@@ -14,16 +14,26 @@ struct SystemInputMenuTests {
         defaults.removePersistentDomain(forName: suite)
         defer { defaults.removePersistentDomain(forName: suite) }
         let shown = Shown()
-        let menu = SystemInputMenu(
-            defaults: defaults, read: { shown.value }, write: { shown.value = $0 })
+        var menu = SystemInputMenu(defaults: defaults)
+        menu.read = { shown.value }
+        menu.write = { shown.value = $0 }
         menu.hide()
         #expect(!menu.isVisible)
+        #expect(menu.isHiddenByLynkKey)
         menu.giveBack()
         #expect(menu.isVisible)
+        #expect(!menu.isHiddenByLynkKey)
         // Hidden by the user before.
         shown.value = false
         menu.hide()
         menu.giveBack()
         #expect(!menu.isVisible)
+        // Shown by the user after Lynk Key hid it.
+        shown.value = true
+        menu.hide()
+        shown.value = true
+        menu.forget()
+        menu.giveBack()
+        #expect(menu.isVisible)
     }
 }

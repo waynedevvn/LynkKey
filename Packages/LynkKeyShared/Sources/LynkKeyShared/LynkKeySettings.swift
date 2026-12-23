@@ -57,6 +57,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public var voice: String
     /// Names and terms that are right as the user writes them.
     public var ownWords: [String]
+    /// Lynk Key's icon in place of the system's input menu (D2).
+    public var ownMenuBarIcon: Bool
     /// Per-app rules (D5, D13), at most one per bundle ID, in display order.
     public private(set) var appRules: [AppRule]
 
@@ -76,6 +78,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         aiApps: [String] = [],
         voice: String = "",
         ownWords: [String] = [],
+        ownMenuBarIcon: Bool = true,
         appRules: [AppRule] = []
     ) {
         self.typingMethod = typingMethod
@@ -93,6 +96,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         self.aiApps = aiApps
         self.voice = voice
         self.ownWords = ownWords
+        self.ownMenuBarIcon = ownMenuBarIcon
         self.appRules = Self.merged(appRules)
     }
 
@@ -214,7 +218,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
         case advanced, aiRefine, aiServices, aiServiceID, checkSpelling, checkGrammar, suggestNext,
             aiApps
-        case appRules, voice, ownWords
+        case appRules, voice, ownWords, ownMenuBarIcon
     }
 
     public init(from decoder: any Decoder) throws {
@@ -241,6 +245,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
             aiApps: Array(value(.aiApps, d.aiApps).prefix(Self.maxAppRules)),
             voice: String(value(.voice, d.voice).prefix(Self.maxVoice)),
             ownWords: Array(value(.ownWords, d.ownWords).prefix(Self.maxOwnWords)),
+            ownMenuBarIcon: value(.ownMenuBarIcon, d.ownMenuBarIcon),
             appRules: rules
         )
     }
@@ -280,6 +285,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         try c.encode(aiApps, forKey: .aiApps)
         try c.encode(voice, forKey: .voice)
         try c.encode(ownWords, forKey: .ownWords)
+        try c.encode(ownMenuBarIcon, forKey: .ownMenuBarIcon)
         try c.encode(appRules, forKey: .appRules)
     }
 }

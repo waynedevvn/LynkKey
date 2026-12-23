@@ -76,6 +76,8 @@ protocol TextInputSources: AnyObject {
     /// the parent's ID is the bundle ID): what the next login enables and the user's "–"
     /// removes. This process's TIS list can disagree with it for a while.
     func storedEnabledIDs(bundleID: String) -> Set<String>
+    /// The same with what "–" left behind (`SystemTextInputSources.enabledIDs`).
+    func storedEntries(bundleID: String) -> Set<String>
 }
 
 @MainActor
@@ -169,6 +171,8 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     /// Deletes the App Group data (settings, app rules); true on success.
     private let deleteSharedData: @MainActor () -> Bool
     private let giveBackInputMenu: @MainActor () -> Void
+    /// Puts Lynk Key in front again, after System Settings.
+    private let comeBack: @MainActor () -> Void
     private let pause: @MainActor (Duration) async -> Void
     private let openInputSources: @MainActor () -> Void
 
@@ -193,6 +197,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         settings: SystemSettingsControl, caches: InputSourceCaches,
         deleteSharedData: @escaping @MainActor () -> Bool,
         giveBackInputMenu: @escaping @MainActor () -> Void = {},
+        comeBack: @escaping @MainActor () -> Void = {},
         openInputSources: @escaping @MainActor () -> Void = { SystemSettings.openInputSources() },
         pause: @escaping @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
@@ -204,6 +209,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         self.caches = caches
         self.deleteSharedData = deleteSharedData
         self.giveBackInputMenu = giveBackInputMenu
+        self.comeBack = comeBack
         self.openInputSources = openInputSources
         self.pause = pause
     }
@@ -218,7 +224,8 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             settings: SystemSettingsProcess(),
             caches: UserInputSourceCaches.standard(),
             deleteSharedData: SharedData.delete,
-            giveBackInputMenu: { SystemInputMenu().giveBack() })
+            giveBackInputMenu: SharedData.giveBackInputMenu,
+            comeBack: { NSApp.activate(ignoringOtherApps: true) })
     }
 
     func status() -> InputMethodStatus {
@@ -291,16 +298,19 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         // extension afresh (InputMethodInstall.md section 2.1).
         await quitSystemSettings()
 
-        // The parent only; macOS stores with it the modes that are on by default, which are both.
+        // Asking for the parent stores it with the modes that are on by default, which are both.
         // When an entry of one mode was left behind (`enabledIDs(of:in:)`), macOS brings back that
-        // mode alone, so the Vietnamese one is asked for by itself.
-        func ask(_ id: String) {
+        // mode alone, so the Vietnamese one is asked for. Each request opens System Settings, so a
+        // second one is made only when the first did a part.
+        let before = sources.storedEntries(bundleID: bundleID)
+        var requests = before.isEmpty ? [bundleID, mode] : [mode, bundleID]
+        func ask() {
+            let id = requests.removeFirst()
             let status = sources.enable(id)
             installLogger.notice("event=enable id=\(id, privacy: .public) status=\(status)")
         }
-        var modeIsLeft = !sources.storedEnabledIDs(bundleID: bundleID).contains(bundleID)
-        ask(modeIsLeft ? bundleID : mode)
-        var readsWithoutMode = 0
+        ask()
+        var readsOfAPart = 0
 
         // TISEnableInputSource returns 0 whatever the user does: wait for the stored entry
         // (N5). "Try Again" cancels the wait.
@@ -311,14 +321,19 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
                 installLogger.notice("event=enable-stored waited=\(waited.components.seconds)s")
                 enableEnglish(embedded)
                 refreshStaleCaches()
+                // It was opened for the question only, and stands in front of Lynk Key.
+                if settings.isRunning { settings.terminate() }
+                comeBack()
                 return .enabled
             }
             // The parent and its modes may be stored one after the other.
-            if modeIsLeft, isEnabled(bundleID, of: bundleID) { readsWithoutMode += 1 }
-            if readsWithoutMode > 2 {
-                (modeIsLeft, readsWithoutMode, waited) = (false, 0, .zero)
+            if !requests.isEmpty, sources.storedEntries(bundleID: bundleID) != before {
+                readsOfAPart += 1
+            }
+            if readsOfAPart > 2 {
+                (readsOfAPart, waited) = (0, .zero)
                 await quitSystemSettings()
-                ask(mode)
+                ask()
                 continue
             }
             if waited >= enableTimeout { break }
@@ -977,6 +992,15 @@ struct ApplicationsOwnerCopy: OwnerCopyCheck {
 
 /// The App Group data (settings and app rules, `SettingsStore`).
 enum SharedData {
+    /// Shows the system's input menu again if Lynk Key hid it.
+    static func giveBackInputMenu() {
+        // Kept by the app itself up to 0.1.0 beta 3.
+        SystemInputMenu(defaults: .standard).giveBack()
+        if let store = SettingsStore.appGroup() {
+            SystemInputMenu(defaults: store.defaults).giveBack()
+        }
+    }
+
     /// Deletes the App Group suite, then tells listeners. True on success.
     @MainActor
     static func delete() -> Bool {
@@ -1020,27 +1044,37 @@ final class SystemTextInputSources: TextInputSources {
         Self.readStoredEnabledIDs(bundleID: bundleID)
     }
 
+    func storedEntries(bundleID: String) -> Set<String> {
+        Self.ids(of: bundleID, in: Self.readStored())
+    }
+
     /// Shared with `InputSourceStatus.query`, so every "is Lynk Key on" answer comes from here.
     nonisolated static func readStoredEnabledIDs(bundleID: String) -> Set<String> {
+        enabledIDs(of: bundleID, in: readStored())
+    }
+
+    nonisolated private static func readStored() -> [[String: Any]] {
         let domain = "com.apple.inputsources" as CFString
         CFPreferencesAppSynchronize(domain)
-        guard
-            let entries = CFPreferencesCopyAppValue(
-                "AppleEnabledThirdPartyInputSources" as CFString, domain)
-                as? [[String: Any]]
-        else { return [] }
-        return enabledIDs(of: bundleID, in: entries)
+        return CFPreferencesCopyAppValue("AppleEnabledThirdPartyInputSources" as CFString, domain)
+            as? [[String: Any]] ?? []
     }
 
     /// None without the parent's own entry: "–" on one mode removes the parent and leaves the
     /// other mode's entry behind, which System Settings no longer shows and nobody can remove.
-    nonisolated static func enabledIDs(of bundleID: String, in entries: [[String: Any]]) -> Set<
-        String
-    > {
-        let ids = Set(
+    nonisolated static func enabledIDs(of bundleID: String, in entries: [[String: Any]])
+        -> Set<String>
+    {
+        let ids = ids(of: bundleID, in: entries)
+        return ids.contains(bundleID) ? ids : []
+    }
+
+    nonisolated private static func ids(of bundleID: String, in entries: [[String: Any]])
+        -> Set<String>
+    {
+        Set(
             entries.filter { $0["Bundle ID"] as? String == bundleID }
                 .map { $0["Input Mode"] as? String ?? bundleID })
-        return ids.contains(bundleID) ? ids : []
     }
 
     private func list(_ filter: [String: Any], includeDisabled: Bool) -> [TISInputSource] {

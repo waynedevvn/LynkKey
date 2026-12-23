@@ -519,7 +519,7 @@ struct EnableStep: View {
                 OtherSourcesNote(names: flow.otherSources)
             }
         } buttons: {
-            Button("Turn On Lynk Key") { Task { await flow.enable() } }
+            Button("Turn On Lynk Key") { Task { await flow.turnOnAndTry() } }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
@@ -557,7 +557,7 @@ struct EnableStep: View {
             .layoutProbe("onbCard-2.waiting")
             Hint(Text("Don’t see the dialog, or chose \(ui.dontAllow)? Click Try Again."))
         } buttons: {
-            Button("Try Again") { Task { await flow.enable() } }
+            Button("Try Again") { Task { await flow.turnOnAndTry() } }
         }
         .onAppear {
             AccessibilityNotification.Announcement(
@@ -638,7 +638,7 @@ struct EnableStep: View {
             .layoutProbe("onbCard-2.failed")
         } buttons: {
             Button("Open \(ui.systemSettings)") { flow.openSystemSettings() }
-            Button("Try Again") { Task { await flow.enable() } }
+            Button("Try Again") { Task { await flow.turnOnAndTry() } }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
@@ -1152,6 +1152,7 @@ struct TypingStep: View {
                 // First: closing the last window quits the app.
                 openWindow(id: SettingsScene.id)
                 dismiss()
+                LynkSource.chooseIfOther()
             }
             .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)
@@ -1200,5 +1201,15 @@ struct TypingStep: View {
             localized:
                 "Lynk Key isn’t the current input source: choose “\(lynkKeyInputSource)” from the Input menu or press \(marker), then try typing."
         )
+    }
+}
+
+extension OnboardingFlow {
+    /// Turns Lynk Key on, then goes on by itself to the step where it is tried, with Lynk Key chosen.
+    fileprivate func turnOnAndTry() async {
+        await enable()
+        guard step == .enable, status.isEnabled else { return }
+        next()
+        LynkSource.chooseIfOther()
     }
 }

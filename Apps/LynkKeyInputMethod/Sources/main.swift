@@ -61,6 +61,7 @@ let quitObserver = InputMethodLifecycle.observeQuitRequests(
             return
         }
         logger.notice("event=quit-requested")
+        MenuBarPanel.shared.leave()
         NotificationCenter.default.post(name: .lynkKeyQuitRequested, object: nil)
         // Next turn of the run loop, so the controllers' commits reach the clients first.
         DispatchQueue.main.async {
@@ -75,10 +76,19 @@ if quitObserver == nil {
     logger.error("event=quit-observe-failed (the host app falls back to terminating the process)")
 }
 
+// Sent by launchd at logout, and by whoever ends the process in the usual way.
+signal(SIGTERM, SIG_IGN)
+let terminateSignal = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+terminateSignal.setEventHandler {
+    MainActor.assumeIsolated { MenuBarPanel.shared.leave() }
+    exit(0)
+}
+terminateSignal.resume()
+
 // NSApplication keeps the delegate weakly.
 let appDelegate = InputMethodAppDelegate()
 NSApplication.shared.delegate = appDelegate
 
-withExtendedLifetime((server, settingsReloadLog, quitObserver, appDelegate)) {
+withExtendedLifetime((server, settingsReloadLog, quitObserver, terminateSignal, appDelegate)) {
     NSApplication.shared.run()
 }

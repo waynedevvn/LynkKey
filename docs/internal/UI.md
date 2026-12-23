@@ -72,7 +72,7 @@ Artboard: [OnboardingEnableWaiting](../canvas/OnboardingEnableWaiting.png).
 
 - Trong lúc `enable()` chờ mục lưu của Lynk Key, thẻ trạng thái có vòng xoay.
 - "Thử lại" huỷ lần chờ đang chạy rồi bật lại. macOS hỏi lại.
-- Màn tự chuyển sang "Đã bật" khi macOS ghi mục lưu.
+- Khi macOS ghi mục lưu, app đóng System Settings, trở lên trước, chọn Lynk Key làm nguồn đang dùng và sang thẳng bước 3. Màn "Đã bật" chỉ hiện khi Lynk Key được bật ở nơi khác, như bằng "+" trong System Settings.
 
 #### Đã bật
 
@@ -104,7 +104,7 @@ Artboard: [OnboardingEnableError](../canvas/OnboardingEnableError.png).
 
 Artboard: [Onboarding](../canvas/Onboarding.png), [Lynk Key chưa là nguồn đang dùng](../canvas/OnboardingNotSelected.png).
 
-- "Bắt đầu gõ" đóng onboarding và mở cửa sổ chính ở Trang chính, để người dùng thấy ngay các tính năng.
+- "Bắt đầu gõ" đóng onboarding và mở cửa sổ chính ở Trang chính, để người dùng thấy ngay các tính năng. Lynk Key cũng được chọn làm nguồn đang dùng, nên biểu tượng của nó hiện trên thanh menu.
 - Ví dụ gõ thử phải đúng quy tắc của kiểu gõ đang chọn.
 - Dưới câu gợi ý gõ thử có câu chỉ cách sửa dấu thanh gõ sai: phím bỏ dấu (z, với VNI là 0) hoặc gõ luôn phím dấu đúng để đổi. Câu này cần vì ⌫ xoá chữ cuối cùng mọi dấu trên chữ đó (D32). Ví dụ trong câu do engine tính, như câu gợi ý gõ thử (N5).
 - Nếu Lynk Key chưa phải nguồn đang dùng, màn có câu gợi ý cách chọn Lynk Key, kèm phím tắt thật bằng keycap nếu đọc được (N5).
@@ -130,7 +130,7 @@ Cửa sổ có ba thẻ trên thanh công cụ (D9). Banner, khi có, đứng đ
 ### Nâng cao
 
 - Cách gõ: vị trí dấu thanh, D4 (Từ nước ngoài), D20 (Thêm dấu cho từ đã gõ) và phụ âm mở rộng, trong đó gõ tắt loại trừ z, f, w, j (D22 (Gõ tắt loại trừ z, f, w, j)).
-- "Chỉ một biểu tượng trên thanh menu" ẩn hay hiện menu nguồn đầu vào của macOS (D2). Gỡ Lynk Key thì menu đó trở lại.
+- "Chỉ một biểu tượng trên thanh menu" bật sẵn: biểu tượng của Lynk Key thay menu nguồn đầu vào của macOS (D2). Gỡ Lynk Key thì menu đó trở lại.
 - Hàng phím tắt hiện phím tắt hiện tại của hệ thống; "Đổi…" mở Cài đặt Bàn phím (N4). Chưa đặt hay không đọc được thì hàng nói đúng như vậy (N5).
 - "Có ứng dụng gõ sai chữ?" mở sheet chọn app để gạch chân khi gõ (D13 (Gạch chân là đường lui cuối cùng)). App đã chọn nằm ngay dưới, mỗi app có nút xoá. App trong danh sách tương thích mang nhãn "Đề xuất" trong sheet; Lynk Key không lưu gì trước khi người dùng bấm "Thêm".
 - Phần cập nhật chỉ có ở bản phát hành (D7 (Cập nhật và loại bản dựng)): lần kiểm tra cuối và nút kiểm tra. "Nhận bản thử sớm" chỉ hiện khi đã có bản chính thức để chọn. Cửa sổ tải và cài là của Sparkle.

@@ -91,7 +91,8 @@ struct LynkKeySettingsCodingTests {
             json == """
                 {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":true,\
                 "aiServices":[],"appRules":[],"autoRestore":true,"checkGrammar":true,"checkSpelling":true,\
-                "freeMarking":true,"ownWords":[],"suggestNext":true,"tonePlacement":"modern",\
+                "freeMarking":true,"ownMenuBarIcon":true,"ownWords":[],"suggestNext":true,\
+                "tonePlacement":"modern",\
                 "typingMethod":"telex","voice":""}
                 """)
     }

@@ -366,7 +366,7 @@ step_end $before "file bộ đệm của System Settings đã xoá"
 log_phase "Xoá dữ liệu"
 before=$removed step_unremoved=$unremoved
 # Lynk Key hid the system's input menu (SystemInputMenu): without either there is no menu at all.
-if [[ $(defaults read com.waynedevvn.lynkkey HidSystemInputMenu 2>/dev/null) == 1 ]]; then
+if [[ $(defaults read com.waynedevvn.lynkkey HidSystemInputMenu 2>/dev/null) == 1 || $(defaults read "$LIB/Group Containers/5R3BP67QL8.com.waynedevvn.lynkkey.shared/Library/Preferences/5R3BP67QL8.com.waynedevvn.lynkkey.shared" HidSystemInputMenu 2>/dev/null) == 1 ]]; then
   defaults write com.apple.TextInputMenu visible -bool true
 fi
 for d in $data; do

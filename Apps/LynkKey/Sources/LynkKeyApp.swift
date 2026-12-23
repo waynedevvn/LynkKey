@@ -196,6 +196,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DebugCapture.startReport()
             DebugCapture.startUpdates()
         #endif
+        // An input method that was killed could not do it; one that starts again hides it again.
+        if let id = InputSourceStatus.inputMethodBundleID,
+            NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty
+        {
+            SharedData.giveBackInputMenu()
+        }
     }
 
     /// Closing the last window (Settings, onboarding or the problem report) quits, like

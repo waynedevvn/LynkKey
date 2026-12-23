@@ -10,9 +10,9 @@
 	</array>
 	<key>com.apple.security.temporary-exception.mach-register.global-name</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)_Connection</string>
-	<!-- Whether the system shows its input menu: Lynk Key's icon stands only where that one does
-	     not (MenuBarPanel). -->
-	<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
+	<!-- Whether the system shows its input menu: hidden while Lynk Key's icon stands there, and
+	     given back when this process ends (MenuBarPanel). -->
+	<key>com.apple.security.temporary-exception.shared-preference.read-write</key>
 	<array>
 		<string>com.apple.TextInputMenu</string>
 	</array>
