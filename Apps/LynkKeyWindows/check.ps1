@@ -64,7 +64,20 @@ Test-Step 'refuses a wrong key of an AI service' { (Invoke-App "$app/LynkKey.exe
 Test-Step 'connects an AI service' { (Invoke-App "$app/LynkKey.exe" '--connect', $address, 'right-key') -eq 0 }
 Start-Process "$app/LynkKey.exe" -ArgumentList '--background'
 Start-Sleep 4
+$film = Start-Job -ArgumentList "$out/film" {
+    param($folder)
+    New-Item $folder -ItemType Directory -Force | Out-Null
+    Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+    for ($i = 10; $i -lt 40; $i++) {
+        $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $picture = [System.Drawing.Bitmap]::new($area.Width, $area.Height)
+        [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+        $picture.Save("$folder/film-$i.png")
+        Start-Sleep -Milliseconds 700
+    }
+}
 Test-Step 'rewrites the text selected in Notepad' { Test-Typing 'help' }
+Stop-Job $film; Receive-Job $film -ErrorAction Continue | Out-Host
 Receive-Job $service -ErrorAction Continue | Out-Host
 Remove-Job $service -Force
 reg.exe delete 'HKCU\Software\Lynk Key' /f | Out-Null

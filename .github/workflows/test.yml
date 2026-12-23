@@ -62,7 +62,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Drawing
-          foreach ($file in Get-ChildItem build/windows/pictures/*.png) {
+          foreach ($file in Get-ChildItem build/windows/film/*.png, build/windows/pictures/writing*.png) {
             $image = [System.Drawing.Image]::FromFile($file.FullName)
             $small = [System.Drawing.Bitmap]::new($image, [int]($image.Width / 2), [int]($image.Height / 2))
             $memory = [IO.MemoryStream]::new()
