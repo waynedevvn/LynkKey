@@ -437,7 +437,8 @@ int main(int count, char** arguments) {
     }
     if (mode.empty()) {
         password(window);
-        click(window);
+        // The order of a click and the word is a matter of time.
+        for (int i = 0; i < 10; ++i) click(window);
     }
     for (const DWORD gap : {60u, 5u, 0u}) {
         if (mode == "apps") break;

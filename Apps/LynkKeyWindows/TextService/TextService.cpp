@@ -119,8 +119,8 @@ WCHAR onUSKeyboard(WPARAM key, bool shift) {
 
 // Posted to the relay window: a key, or a click in the field that has the focus.
 constexpr UINT kKeyAfterWord = WM_APP, kClickAfterWord = WM_APP + 1;
-// Added on the second of the two rounds each makes.
-constexpr UINT kSecondRound = 2;
+// Each goes round this many times, a step of 2 further every time.
+constexpr UINT kLastRound = 2 * 5;
 
 bool isDown(int key) { return (GetKeyState(key) & 0x8000) != 0; }
 
@@ -407,15 +407,15 @@ void TextService::afterWord(UINT message, WPARAM key, LPARAM info) {
 }
 
 LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARAM info) {
-    if (message < kKeyAfterWord || message > kClickAfterWord + kSecondRound)
+    if (message < kKeyAfterWord || message > kClickAfterWord + kLastRound)
         return DefWindowProcW(window, message, key, info);
-    if (message < kKeyAfterWord + kSecondRound) {
-        PostMessageW(window, message + kSecondRound, key, info);
+    if (message < kKeyAfterWord + kLastRound) {
+        PostMessageW(window, message + 2, key, info);
         return 0;
     }
     const HWND field = GetFocus();
     if (!field) return 0;
-    if (message == kKeyAfterWord + kSecondRound) {
+    if (message == kKeyAfterWord + kLastRound) {
         const bool isSystemKey = (HIWORD(info) & KF_ALTDOWN) != 0;
         PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
         return 0;
@@ -441,7 +441,7 @@ LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM i
         current->context_ && isTransitory(current->context_)) {
         // A field of the old kind keeps the word open and the caret after it. The word ends, and
         // the click comes once the field has it.
-        current->leaveWord();
+        current->run(current->context_, Work::leave, 0);
         if (message->hwnd == GetFocus()) {
             current->afterWord(kClickAfterWord, message->wParam, message->lParam);
             message->message = WM_NULL;
