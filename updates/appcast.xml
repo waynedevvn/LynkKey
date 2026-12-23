@@ -4,6 +4,34 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Wed, 23 Dec 2026 15:04:16 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>13140</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Sửa lỗi cài lại Lynk Key sau khi gỡ: bấm Allow xong thì bước bật đứng yên. Giờ bấm Allow một lần là đủ cả tiếng Việt và tiếng Anh.</li>
+<li>Gỡ Lynk Key chỉ cần một bước: bấm Gỡ cài đặt là xong, không phải tự bỏ từng bộ gõ trong System Settings.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Fixed installing Lynk Key again after an uninstall: setup stood still after Allow. One click on Allow now turns on both Vietnamese and English.</li>
+<li>Uninstalling takes one step: click Uninstall, with no input sources to remove by hand in System Settings.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.5/lynkkey-0.1.0-beta.5.dmg" length="7364318" type="application/octet-stream" sparkle:edSignature="7bAd/2B8eCGU7ZGOjLnQp+9v1WohrNoJs/15hYGSMIoB5lbe7+hKy/w17zU5rlpAdvOlQJRAUGwdVOkYYC8+Aw=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Wed, 23 Dec 2026 14:42:59 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>13110</sparkle:version>
@@ -55,32 +83,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.3/lynkkey-0.1.0-beta.3.dmg" length="7380071" type="application/octet-stream" sparkle:edSignature="e4fJEB5Co5K+YAyuDsERFH6l1KNU1vyNBcvTb4VN2O34rj/xlTm4u0YYfr7ZpwG1m45+ZUeO9AWDE3hXM6ReBw=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Wed, 23 Dec 2026 14:16:44 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>13060</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Cài xong, bấm "Bắt đầu gõ" thì cửa sổ Lynk Key mở ra để bạn xem các tính năng.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>When setup ends, Start Typing opens the Lynk Key window, so you can see what it does.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.2/lynkkey-0.1.0-beta.2.dmg" length="7371607" type="application/octet-stream" sparkle:edSignature="RT5IAw6mu/bZylx3jkL447ZSqxuWQYeQD1xoCAwElnNfrOXWmTkireEGSiyIGmSj5ltkxnEmoCRKgeMuIyD2CA=="/>
         </item>
     </channel>
 </rss>
