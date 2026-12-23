@@ -2,9 +2,6 @@
 
 #include <inputscope.h>
 
-#include <stdio.h>
-#include <string.h>
-
 #include <initializer_list>
 #include <new>
 
@@ -145,18 +142,6 @@ bool isOldField(ITfContext* context) {
 
 // The one that is on in this thread.
 thread_local TextService* current = nullptr;
-
-void trace(const char* what, int a, int b, int c, int d) {
-    char path[MAX_PATH], line[200];
-    GetTempPathA(MAX_PATH, path);
-    strcat_s(path, "lynkkey-trace.txt");
-    HANDLE file = CreateFileA(path, FILE_APPEND_DATA, 7, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (file == INVALID_HANDLE_VALUE) return;
-    DWORD written = 0;
-    const int size = sprintf_s(line, "%lu %s %d %d %d %d\r\n", GetTickCount(), what, a, b, c, d);
-    WriteFile(file, line, size, &written, nullptr);
-    CloseHandle(file);
-}
 
 template <typename Interface>
 void drop(Interface*& object) {
@@ -442,7 +427,6 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
         PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
         return 0;
     }
-    trace("replay", LOWORD(info), HIWORD(info), 0, 0);
     PostMessageW(field, WM_LBUTTONDOWN, key, info);
     // The release came with the click; otherwise it is still to come.
     if (!isDown(VK_LBUTTON)) PostMessageW(field, WM_LBUTTONUP, key & ~MK_LBUTTON, info);
@@ -453,8 +437,6 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
 // keep the first of these to itself.
 void TextService::click(MSG& message) {
     const bool isRelease = message.message == WM_LBUTTONUP;
-    trace("click: message composing context endedIn", message.message, composition_ != nullptr,
-          context_ != nullptr, endedIn_ ? (endedIn_ == message.hwnd ? 1 : 2) : 0);
     const bool wasEnded = isRelease && endedIn_ && endedIn_ == message.hwnd;
     endedIn_ = nullptr;
     // D20: a click forgets the last word.
@@ -482,8 +464,6 @@ LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM i
             (message->lParam >> 16) & 0xFF, MAPVK_VSC_TO_VK, GetKeyboardLayout(0));
         if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT)))
             message->wParam = character;
-    } else if (message->message >= WM_LBUTTONDOWN && message->message <= WM_LBUTTONDBLCLK && isRemoved != PM_REMOVE) {
-        trace("only looked at", message->message, 0, 0, 0);
     } else if (
         isRemoved == PM_REMOVE &&
         (message->message == WM_LBUTTONDOWN || message->message == WM_LBUTTONUP ||
@@ -554,7 +534,6 @@ bool TextService::run(ITfContext* context, Work work, UINT32 key) {
 void TextService::leaveWord() {
     Edit ignored;
     typing_.leave(ignored);
-    trace("leaveWord: composing", composition_ != nullptr, 0, 0, 0);
     ITfComposition* composition = composition_;
     ITfContext* context = context_;
     composition_ = nullptr;
@@ -803,8 +782,6 @@ void TextService::endComposition(TfEditCookie cookie) {
 // The app ended the word: a click in it, or an edit of its own.
 STDMETHODIMP TextService::OnCompositionTerminated(TfEditCookie, ITfComposition* composition) {
     if (isEnding_ || composition != composition_) return S_OK;
-    trace("terminated: old, button, left down", isOldField(context_), isDown(VK_LBUTTON),
-          (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0, 0);
     // Windows ends the word at a press of the button that it keeps; the release tells where.
     if (context_ && isOldField(context_)) endedIn_ = GetFocus();
     Edit ignored;

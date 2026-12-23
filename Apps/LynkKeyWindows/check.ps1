@@ -40,10 +40,7 @@ Test-Step 'the settings app and its core answer' {
 Test-Step 'joins the keyboard list' { (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0 }
 Test-Step 'types Telex' { Test-Typing @() }
 # Windows starts the text service at another moment once a program has used it.
-New-Item "$env:TEMP/lynkkey-trace.txt" -Force | Out-Null
 Test-Step 'types Telex in a second program' { Test-Typing @() }
-Get-Content "$env:TEMP/lynkkey-trace.txt" | Select-Object -Last 90 | ForEach-Object { Write-Host "TRACE $_" }
-Remove-Item "$env:TEMP/lynkkey-trace.txt"
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null
 Test-Step 'types VNI once the settings say so' { Test-Typing 'vni' }
