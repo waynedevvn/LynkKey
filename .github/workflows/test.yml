@@ -2,10 +2,8 @@
 # unsigned, for trying out. It holds no secret and releases nothing (D6).
 name: Test
 
-on:
-  push:
-    paths: ["Packages/**", "Apps/**", "project.yml", ".gitattributes", ".github/workflows/test.yml"]
-  workflow_dispatch:
+# By hand only: a run takes two machines for about twenty minutes.
+on: workflow_dispatch
 
 permissions:
   contents: read

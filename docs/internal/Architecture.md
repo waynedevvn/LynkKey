@@ -103,7 +103,7 @@ Bản Windows có hai phần, đều gọi lõi chung qua `Packages/LynkKeyWindo
 - **App** (`Apps/LynkKeyWindows/App`) có Cài đặt, biểu tượng ở khay hệ thống và bảng AI mở bằng Ctrl+Shift+R (sửa) hay Ctrl+Shift+D (dịch). Bảng lấy chữ bôi đen và đặt lại chữ đã sửa qua bộ nhớ tạm, rồi trả bộ nhớ tạm về như cũ. Chữ Lynk Key đặt vào không vào lịch sử bộ nhớ tạm (Win+V), nhưng lần app đang dùng chép chữ bôi đen thì có thể vào. App phản hồi chậm hơn một giây thì chữ bôi đen có thể ở lại bộ nhớ tạm. App gọi `LynkKeyService.dll`, gồm cài đặt và phần hỏi AI. Khoá API nằm trong Credential Manager của Windows.
 - **Cài đặt** là một JSON trong hồ sơ người dùng, cùng dạng với bản macOS. Phần mà việc gõ cần nằm thêm ở một số trong registry (`PackedOptions`), để bộ gõ đọc được cả trong app chạy sandbox. Bộ gõ đọc lại số đó trước mỗi từ.
 - **Bộ cài** (Inno Setup) đặt bộ gõ của mỗi phiên bản vào một thư mục riêng, nên cập nhật không phải khởi động lại máy. App đang mở dùng bản cũ tới khi mở lại. Khi gỡ, bộ cài hỏi có xoá cả cài đặt và khoá API của tài khoản đang chạy bộ gỡ không.
-- `Apps/LynkKeyWindows/build.ps1` dựng cả ba. `check.ps1` cài bản vừa dựng, gõ vào ô chữ của Windows, Notepad và Edge, thử bảng AI với một dịch vụ giả, cập nhật khi một chương trình đang dùng bộ gõ rồi gỡ. App của Microsoft Store chưa được thử. GitHub Actions chạy cả hai script ở mỗi lần push.
+- `Apps/LynkKeyWindows/build.ps1` dựng cả ba. `check.ps1` cài bản vừa dựng, gõ vào ô chữ của Windows, Notepad và Edge, thử bảng AI với một dịch vụ giả, cập nhật khi một chương trình đang dùng bộ gõ rồi gỡ. App của Microsoft Store chưa được thử. GitHub Actions chạy cả hai script khi có người bấm chạy (CONTRIBUTING.md, mục "Chạy test").
 
 ## LynkKeyShared
 
