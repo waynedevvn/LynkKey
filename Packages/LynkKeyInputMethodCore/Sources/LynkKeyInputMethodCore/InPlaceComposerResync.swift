@@ -147,6 +147,19 @@ extension InPlaceComposer {
 
     // MARK: - D11 "Từ đã hết hợp lệ"
 
+    /// The engine follows no word past 7 letters (D33), so nothing in it shows a Return the app kept
+    /// to itself, and the next words would go on as part of that one. The caret, when whitespace
+    /// stands before it; once after each pause (`unseenKeyPause`).
+    mutating func unseenEndOfLongWord(client: some InPlaceClient) -> NSRange? {
+        pausedInWord = false
+        let selection = askSelection(client: client)
+        guard selection.length == 0, selection.location != NSNotFound, selection.location > 0,
+            let last = readBefore(selection.location, client: client)?.utf16.last,
+            UnseenWordEnd.isWordEndSpace(last)
+        else { return nil }
+        return selection
+    }
+
     /// On the first mark key of a word past valid (D30), reads the word before the caret once:
     /// if it is not the engine's word, starts over from the real text and applies the key.
     /// Such a word's keys ask nothing, so a text the app replaced without telling the input

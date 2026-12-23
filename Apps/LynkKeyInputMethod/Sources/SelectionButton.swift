@@ -16,6 +16,13 @@ enum SelectionButton {
     private static var panel: FloatingPanel<SelectionButtonView>?
     /// The selection the button was last shown for, until the next click.
     private static var offered: NSRange?
+    enum Spot {
+        /// Under the end of the text, as the bars that apps show over a selection stand above it.
+        case below(CGPoint)
+        /// Over the line at this rectangle.
+        case above(CGRect)
+    }
+
     /// Where the button stood, for the menu to open there.
     private(set) static var place = CGRect.zero
     /// What `NSPasteboard.changeCount` was when the text was selected.
@@ -118,11 +125,11 @@ enum SelectionButton {
                     // ⌘C on text already offered: the button does not come back.
                     guard point != nil || selected != offered else { return }
                     offered = selected
-                    let end = controller.end(of: selected, pointer: point)
-                    log("place told=\(end == nil ? 0 : 1)")
+                    let spot = controller.buttonSpot(of: selected, pointer: point)
+                    log("place told=\(spot == nil ? 0 : 1)")
                     // The pointer is by the text only when it has just selected it.
-                    let below = point.map { CGPoint(x: $0.x, y: $0.y - 12) }
-                    if let place = end ?? below { show(below: place) }
+                    let pointed = point.map { Spot.below(CGPoint(x: $0.x, y: $0.y - 12)) }
+                    if let spot = spot ?? pointed { show(spot) }
                 } else {
                     check(index + 1, at: point, number)
                 }
@@ -130,15 +137,21 @@ enum SelectionButton {
         }
     }
 
-    /// Below the text, as the bars that apps show over a selection stand above it.
-    private static func show(below point: CGPoint) {
+    private static func show(_ spot: Spot) {
         let panel = panel ?? makePanel()
         self.panel = panel
-        let (margin, half) = (SelectionButtonView.margin, SelectionButtonView.size / 2)
-        place = CGRect(
-            x: point.x, y: point.y, width: 1, height: 20)
-        panel.show(
-            at: CGPoint(x: point.x - half - margin, y: point.y + margin - 4), lineHeight: 30)
+        let (margin, size) = (SelectionButtonView.margin, SelectionButtonView.size)
+        switch spot {
+        case .below(let point):
+            place = CGRect(x: point.x, y: point.y, width: 1, height: 20)
+            panel.show(
+                at: CGPoint(x: point.x - size / 2 - margin, y: point.y + margin - 4),
+                lineHeight: 30)
+        case .above(let line):
+            place = CGRect(x: line.minX + size / 2, y: line.minY, width: 1, height: line.height)
+            panel.show(
+                at: CGPoint(x: line.minX - margin, y: line.maxY + 4 + size + margin), lineHeight: 0)
+        }
         if let controller { RefineLink.prepare(for: controller) }
         let number = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + life) {

@@ -55,6 +55,36 @@ struct UnseenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
+    @Test("a pause inside a long word changes nothing")
+    func pauseInLongWord() {
+        var s = InPlaceSession()
+        s.interval = 0.4
+        s.type("translates words ")
+        #expect(s.doc.text == "translates words ")
+    }
+
+    /// Discord runs ⇧Return itself. "s" in "translate" already read the text once.
+    @Test(
+        "a foreign word that was checked is checked again after a pause: Return may have come then",
+        arguments: [
+            ("google translate", "cungx nhuw ", "google translate\ncũng như "),
+            ("google translate", "h⌫cungx nhuw ", "google translate\ncũng như "),
+            ("server", "guiwx ", "server\ngữi "),
+            ("keyboard", "ddung roofi ", "keyboard\nđung rồi "),
+        ])
+    func checkedWord(_ before: String, _ after: String, _ expected: String) {
+        var s = InPlaceSession()
+        s.interval = 0.1
+        s.type(before)
+        s.doc.endWordText = "\n"
+        s.doc.defaultAction(.endWord)
+        s.interval = 0.4
+        s.type(String(after.prefix(1)))
+        s.interval = 0.1
+        s.type(String(after.dropFirst()))
+        #expect(s.doc.text == expected)
+    }
+
     @Test("Tab the app turned into spaces ends the word too")
     func unseenTabAsSpaces() {
         let s = Self.session("Sunrise", unseen: "    ", "carr ")

@@ -36,8 +36,14 @@ public struct InPlaceComposer {
     mutating func readFailed() { failedReads += 1 }
     mutating func readGaveText() { failedReads = 0 }
 
-    /// The current word was already checked against the app's text (D11, once per word).
+    /// The current word was already checked against the app's text (D11), and no key the app kept to
+    /// itself can have come since (`unseenKeyPause`).
     var checkedLockedWord = false
+    /// Such a pause came in the current word, and the text was not read since (`unseenEndOfLongWord`).
+    var pausedInWord = false
+    /// Between two keys of one word, long enough for a Return the app did not pass on: Discord runs
+    /// ⇧Return itself. In seconds.
+    static let unseenKeyPause: TimeInterval = 0.25
     /// Time of the previous key or click on this client (`NSEvent.timestamp`, seconds).
     var lastEventTime: TimeInterval?
     /// The read `replace` made at the app's answer this key, reused by the D11 re-sync so a

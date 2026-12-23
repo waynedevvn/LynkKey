@@ -144,6 +144,10 @@ extension InPlaceComposer {
         lockedCheckSelection = nil
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)
+        if let sinceLast, sinceLast >= Self.unseenKeyPause {
+            checkedLockedWord = false
+            pausedInWord = engine.isComposing
+        }
         let lastProduced = takeProducedWord(for: route)
         let lastRestoredDouble = restoredDouble
         restoredDouble = nil
@@ -333,6 +337,14 @@ extension InPlaceComposer {
             if retype.typed == 0 {
                 return firstKeyAgain(retype, scalar, engine: &engine, client: client)
             }
+        }
+        if pausedInWord, engine.isComposing, engine.lastShown == nil, !readUnavailable,
+            let selection = unseenEndOfLongWord(client: client)
+        {
+            reset(engine: &engine)
+            tracker.anchor(at: selection.location)
+            return character(
+                scalar, selection: selection, settled: settled, engine: &engine, client: client)
         }
         // D20 reads at any pace, keys in a burst included (D20, "Phạm vi").
         if !engine.isComposing, addMarksEnabled, before == .unknown, !readUnavailable {

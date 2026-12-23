@@ -60,8 +60,6 @@ final class LynkKeyInputController: IMKInputController {
     private var hadCommand = false
     private var hadShift = false
     private var movedWithShift = false
-    /// The keys that selected went towards the start of the text.
-    private var selectedBackward = false
 
     // MARK: - Keys
 
@@ -136,7 +134,6 @@ final class LynkKeyInputController: IMKInputController {
             }
             if event.modifierFlags.contains(.shift), route(event).movesCaret {
                 movedWithShift = true
-                selectedBackward = KeyRouter.movesBackward(event.keyCode)
             }
             if refineKey(event, sender: sender) { return true }
         }
@@ -533,32 +530,35 @@ final class LynkKeyInputController: IMKInputController {
         return RefineSelection.selectedRange(TimedClient(client))
     }
 
-    /// Below the end of the selected text on the screen; nil when the app does not tell.
+    /// Where the button of selected text stands; nil when the app does not tell.
     ///
     /// - Parameter pointer: where the mouse ended selecting, which is on the line that matters but
-    ///   often far past the text.
+    ///   often far past the text; nil when keys selected.
     @MainActor
-    func end(of selected: NSRange, pointer: CGPoint?) -> CGPoint? {
+    func buttonSpot(of selected: NSRange, pointer: CGPoint?) -> SelectionButton.Spot? {
         guard let client = client() as? IMKTextInput else { return nil }
         let last = NSRange(location: selected.location + selected.length - 1, length: 1)
         if let rect = lines(of: last, in: client).first {
-            return CGPoint(x: rect.maxX, y: rect.minY)
+            return .below(CGPoint(x: rect.maxX, y: rect.minY))
         }
-        // Chromium tells only where the selection began. Neither the text (D46) nor the font is read,
-        // so its width is near, not exact.
-        guard let start = caretRect(in: client) else { return nil }
-        let end = start.minX + CGFloat(selected.length) * start.height * 0.37
-        if let pointer {
-            // On the line the pointer is on, the text ends no farther than its own width.
-            guard abs(pointer.y - start.midY) < start.height, selected.length > 1 else {
-                return nil
-            }
-            return CGPoint(x: min(pointer.x, end), y: start.minY)
+        // Chromium tells only where the selection began.
+        guard let start = caretRect(in: client), (Self.frontWindow() ?? .infinite).intersects(start)
+        else { return nil }
+        // Keys selected, and the last line is not told: nothing selected is above the first.
+        guard let pointer else { return .above(start) }
+        if abs(pointer.y - start.midY) < start.height {
+            // The text ends no farther than its own width. Neither the text (D46) nor the font is
+            // read, so that is near, not exact.
+            let end = start.minX + CGFloat(selected.length) * start.height * 0.37
+            return .below(
+                CGPoint(x: pointer.x < start.minX ? start.minX : min(pointer.x, end), y: start.minY)
+            )
         }
-        // More than a line: below its first word.
-        let isLine = end < (Self.frontWindow() ?? .infinite).maxX - 40
-        return CGPoint(
-            x: selectedBackward ? start.minX : isLine ? end : start.minX + 20, y: start.minY)
+        // Over several lines the selection ends at the lower of the two.
+        return .below(
+            pointer.y > start.maxY
+                ? CGPoint(x: start.minX, y: start.minY)
+                : CGPoint(x: pointer.x, y: pointer.y - start.height * 0.6))
     }
 
     @MainActor
@@ -609,7 +609,6 @@ final class LynkKeyInputController: IMKInputController {
     private func noteSelectingKeys(_ flags: NSEvent.ModifierFlags) {
         let (command, shift) = (flags.contains(.command), flags.contains(.shift))
         let mayHaveSelected = (hadCommand && !command) || (hadShift && !shift && movedWithShift)
-        if hadCommand && !command && !movedWithShift { selectedBackward = false }
         (hadCommand, hadShift) = (command, shift)
         if !shift { movedWithShift = false }
         guard mayHaveSelected, isActive, settings.aiRefine, !session.terminal else { return }
