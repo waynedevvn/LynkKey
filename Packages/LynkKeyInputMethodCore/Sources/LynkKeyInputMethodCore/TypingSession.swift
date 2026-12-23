@@ -405,6 +405,7 @@ public final class TypingSession<Host: TypingSessionHost> {
         }
         // D20 "Thêm dấu cho từ đã gõ" (D15: on by default). Read here, never per key.
         inPlace.addMarksEnabled = settings.addMarksToTypedWords
+        terminalComposer.readsBack = settings.addMarksToTypedWords
     }
 
     // MARK: - Commit asked by the app (D4 "Khi app đòi chốt từ")

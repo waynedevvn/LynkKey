@@ -24,6 +24,8 @@ public struct TerminalComposer {
     }
 
     public var sending: Sending
+    /// ⌫ back into an earlier word goes on with it, as D20 does where the app gives its text.
+    public var readsBack = true
 
     /// The word as the terminal shows it, and as it should be. They differ only between a key
     /// and its `flush`.
@@ -49,10 +51,7 @@ public struct TerminalComposer {
             reset(engine: &engine)
             return Outcome(consumed: false, sent: false)
         case .backspace:
-            engine.backspace()
-            if !shown.isEmpty { shown.removeLast() }
-            if !line.isEmpty { line.removeLast() }
-            wanted = engine.isComposing ? engine.shown : shown
+            erase(engine: &engine)
             return Outcome(consumed: false, sent: false, flushDue: shown != wanted)
         case .endWord:
             return endWord(endWordText, engine: &engine, client: client)
@@ -80,10 +79,7 @@ public struct TerminalComposer {
                     wanted.append(key)
                 }
             case .backspace:
-                engine.backspace()
-                if !shown.isEmpty { shown.removeLast() }
-                if !line.isEmpty { line.removeLast() }
-                if !wanted.isEmpty { wanted.removeLast() }
+                erase(engine: &engine)
             case .ignore, .move, .step, .endWord:
                 reset(engine: &engine)
             }
@@ -109,6 +105,31 @@ public struct TerminalComposer {
         engine.reset()
         forget()
         line = []
+    }
+
+    /// ⌫, which the terminal obeys by itself. A correction of earlier words may still be waiting.
+    private mutating func erase(engine: inout VietEngine) {
+        engine.backspace()
+        if !shown.isEmpty { shown.removeLast() }
+        if !line.isEmpty { line.removeLast() }
+        if !wanted.isEmpty { wanted.removeLast() }
+        if !engine.isComposing { readBack(engine: &engine) }
+    }
+
+    /// Starts again from the word ⌫ has just reached, which the terminal does not give but `line`
+    /// knows ("gi␣⌫f" → "gì"). One too long for the engine lets the next keys through as typed.
+    private mutating func readBack(engine: inout VietEngine) {
+        guard readsBack else { return }
+        // `line` has the words as typed until the correction is sent.
+        let word = Array(
+            (wanted.isEmpty ? line : wanted).reversed()
+                .prefix { !VietEngine.endsWord($0) && $0.value >= 0x20 }.reversed())
+        guard !word.isEmpty else { return }
+        if engine.seed(displayed: word) {
+            if wanted.isEmpty { (shown, wanted) = (word, word) }
+        } else {
+            engine.seedOverflow(shown: word.count)
+        }
     }
 
     // MARK: - The line (D46)

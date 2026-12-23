@@ -63,6 +63,11 @@ struct TerminalComposerTests {
         ("chuaw", "chưa"), ("nguwowif", "người"), ("git status ", "git status "),
         ("ls -la ", "ls -la "), ("tooi⌫s ", "tố "), ("dduowngf⌫⌫", "đườ"),
         ("khoong. ", "không. "), ("a→as", "aá"),
+        // ⌫ back into an earlier word (D20, from what was typed on the line).
+        ("cais gi ⌫f", "cái gì"), ("cais gi f⌫⌫f nhir", "cái gì nhỉ"), ("hoc ⌫j ", "học "),
+        ("khoongf ⌫⌫⌫⌫oongs ", "khống "), ("nguoi, ⌫⌫wf ", "người "), ("gi  ⌫⌫f ", "gì "),
+        ("git status ⌫s ", "git statuss "), ("permissions ⌫⌫⌫ns ", "permissions "),
+        ("windows ⌫⌫s ", "windows "), ("a→ ⌫s", "as"),
     ]
 
     @Test("the shell's line, one key at a time", arguments: cases)
