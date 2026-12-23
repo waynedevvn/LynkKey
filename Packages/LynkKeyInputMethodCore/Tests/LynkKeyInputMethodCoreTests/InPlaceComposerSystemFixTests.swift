@@ -33,7 +33,7 @@ struct InPlaceComposerSystemFixTests {
     }
 
     @Test(
-        "the system's word is kept when it is what the key makes of Lynk Key's word",
+        "the system's word is kept when it is what the key makes of Lynk's word",
         arguments: [
             ("Tôi ", "hoc ", "học", "j", "Tôi học"),  // 1
             ("", "chep ", "chép", "s", "chép"),  // 2

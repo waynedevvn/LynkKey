@@ -27,7 +27,7 @@ struct InputSourceChangeTests {
         #expect(InputSourceChange.endsWord(previous: lynkkey, current: lynkkey, ownBundleID: nil))
     }
 
-    @Test("Lynk Key is the bundle ID or one of its modes, not a lookalike prefix")
+    @Test("Lynk is the bundle ID or one of its modes, not a lookalike prefix")
     func ownSource() {
         #expect(InputSourceChange.isOwn(lynkkey, bundleID: own))
         #expect(InputSourceChange.isOwn(own, bundleID: own))

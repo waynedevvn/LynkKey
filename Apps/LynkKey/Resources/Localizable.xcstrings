@@ -52,19 +52,19 @@
         }
       }
     },
-    "%@ will quit, reopen, and ask whether to turn on Lynk Key. Click **%@**." : {
+    "%@ will quit, reopen, and ask whether to turn on Lynk. Click **%@**." : {
       "comment" : "First %@ = System Settings, second %@ = Allow, macOS's own names (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ will quit, reopen, and ask whether to turn on Lynk Key. Click **%@**."
+            "value" : "%@ will quit, reopen, and ask whether to turn on Lynk. Click **%@**."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sẽ đóng rồi mở lại và hỏi bạn có cho Lynk Key bật không. Bấm **%@**."
+            "value" : "%@ sẽ đóng rồi mở lại và hỏi bạn có cho Lynk bật không. Bấm **%@**."
           }
         }
       }
@@ -415,19 +415,19 @@
         }
       }
     },
-    "Can’t select Lynk Key in an app?" : {
+    "Can’t select Lynk in an app?" : {
       "comment" : "Hint at the top of the problem report window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can’t select Lynk Key in an app?"
+            "value" : "Can’t select Lynk in an app?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ứng dụng không chọn được Lynk Key?"
+            "value" : "Ứng dụng không chọn được Lynk?"
           }
         }
       }
@@ -534,87 +534,87 @@
         }
       }
     },
-    "Choose Lynk Key from the Input menu, or press %@ to switch between Lynk Key and an English keyboard." : {
+    "Choose Lynk from the Input menu, or press %@ to switch between Lynk and an English keyboard." : {
       "comment" : "%@ = the shortcut, e.g. ⌃Space.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose Lynk Key from the Input menu, or press %@ to switch between Lynk Key and an English keyboard."
+            "value" : "Choose Lynk from the Input menu, or press %@ to switch between Lynk and an English keyboard."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn Lynk Key trên menu nguồn đầu vào hoặc nhấn %@ để chuyển giữa Lynk Key và bàn phím tiếng Anh."
+            "value" : "Chọn Lynk trên menu nguồn đầu vào hoặc nhấn %@ để chuyển giữa Lynk và bàn phím tiếng Anh."
           }
         }
       }
     },
-    "Choose Lynk Key from the Input menu, or press %@ to switch between Lynk Key and “%@”." : {
+    "Choose Lynk from the Input menu, or press %@ to switch between Lynk and “%@”." : {
       "comment" : "First %@ = the shortcut, e.g. ⌃Space; second %@ = the English keyboard layout's name as macOS shows it, e.g. U.S.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose Lynk Key from the Input menu, or press %@ to switch between Lynk Key and “%@”."
+            "value" : "Choose Lynk from the Input menu, or press %@ to switch between Lynk and “%@”."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn Lynk Key trên menu nguồn đầu vào hoặc nhấn %@ để chuyển giữa Lynk Key và “%@”."
+            "value" : "Chọn Lynk trên menu nguồn đầu vào hoặc nhấn %@ để chuyển giữa Lynk và “%@”."
           }
         }
       }
     },
-    "Choose Lynk Key from the Input menu." : {
+    "Choose Lynk from the Input menu." : {
       "comment" : "How to start typing with Lynk Key. Input menu = the input source menu in the menu bar.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose Lynk Key from the Input menu."
+            "value" : "Choose Lynk from the Input menu."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn Lynk Key trên menu nguồn đầu vào."
+            "value" : "Chọn Lynk trên menu nguồn đầu vào."
           }
         }
       }
     },
-    "Choose Lynk Key from the Input menu. macOS has no shortcut yet to switch quickly between Lynk Key and an English keyboard." : {
+    "Choose Lynk from the Input menu. macOS has no shortcut yet to switch quickly between Lynk and an English keyboard." : {
       "comment" : "Onboarding: no input source shortcut is set.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose Lynk Key from the Input menu. macOS has no shortcut yet to switch quickly between Lynk Key and an English keyboard."
+            "value" : "Choose Lynk from the Input menu. macOS has no shortcut yet to switch quickly between Lynk and an English keyboard."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn Lynk Key trên menu nguồn đầu vào. macOS chưa có phím tắt để chuyển nhanh giữa Lynk Key và bàn phím tiếng Anh."
+            "value" : "Chọn Lynk trên menu nguồn đầu vào. macOS chưa có phím tắt để chuyển nhanh giữa Lynk và bàn phím tiếng Anh."
           }
         }
       }
     },
-    "Choose Lynk Key to type Vietnamese" : {
+    "Choose Lynk to type Vietnamese" : {
       "comment" : "Onboarding step 2 card heading.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose Lynk Key to type Vietnamese"
+            "value" : "Choose Lynk to type Vietnamese"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn Lynk Key để gõ tiếng Việt"
+            "value" : "Chọn Lynk để gõ tiếng Việt"
           }
         }
       }
@@ -920,19 +920,19 @@
         }
       }
     },
-    "Couldn’t Install Lynk Key" : {
+    "Couldn’t Install Lynk" : {
       "comment" : "Onboarding step 2 title after an install error.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Install Lynk Key"
+            "value" : "Couldn’t Install Lynk"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa cài được Lynk Key"
+            "value" : "Chưa cài được Lynk"
           }
         }
       }
@@ -954,36 +954,36 @@
         }
       }
     },
-    "Couldn’t Remove Lynk Key" : {
+    "Couldn’t Remove Lynk" : {
       "comment" : "Alert title when the uninstall failed.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Remove Lynk Key"
+            "value" : "Couldn’t Remove Lynk"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa gỡ được Lynk Key"
+            "value" : "Chưa gỡ được Lynk"
           }
         }
       }
     },
-    "Couldn’t Turn On Lynk Key" : {
+    "Couldn’t Turn On Lynk" : {
       "comment" : "Banner and onboarding title: macOS kept Lynk Key off.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Turn On Lynk Key"
+            "value" : "Couldn’t Turn On Lynk"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa bật được Lynk Key"
+            "value" : "Chưa bật được Lynk"
           }
         }
       }
@@ -1005,19 +1005,19 @@
         }
       }
     },
-    "Couldn’t reinstall. Uninstall Lynk Key, then install it again from a fresh download." : {
+    "Couldn’t reinstall. Uninstall Lynk, then install it again from a fresh download." : {
       "comment" : "Banner subtitle after Reinstall failed.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t reinstall. Uninstall Lynk Key, then install it again from a fresh download."
+            "value" : "Couldn’t reinstall. Uninstall Lynk, then install it again from a fresh download."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa cài lại được. Hãy gỡ cài đặt Lynk Key rồi cài lại từ bản tải mới."
+            "value" : "Chưa cài lại được. Hãy gỡ cài đặt Lynk rồi cài lại từ bản tải mới."
           }
         }
       }
@@ -1139,69 +1139,69 @@
         }
       }
     },
-    "Lynk Key can open GitHub or copy the report once it has read the log." : {
+    "Lynk can open GitHub or copy the report once it has read the log." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key can open GitHub or copy the report once it has read the log."
+            "value" : "Lynk can open GitHub or copy the report once it has read the log."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đọc xong nhật ký thì Lynk Key mới mở được GitHub hay sao chép báo lỗi."
+            "value" : "Đọc xong nhật ký thì Lynk mới mở được GitHub hay sao chép báo lỗi."
           }
         }
       }
     },
-    "Lynk Key copied this report to the clipboard because it is too long to prefill. Paste it here." : {
+    "Lynk copied this report to the clipboard because it is too long to prefill. Paste it here." : {
       "comment" : "Body of the GitHub issue the problem report window opens when the report is too long to prefill; the user pastes the report under it.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key copied this report to the clipboard because it is too long to prefill. Paste it here."
+            "value" : "Lynk copied this report to the clipboard because it is too long to prefill. Paste it here."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key đã sao chép báo lỗi này vào bảng nhớ tạm vì nó dài quá để điền sẵn. Hãy dán vào đây."
+            "value" : "Lynk đã sao chép báo lỗi này vào bảng nhớ tạm vì nó dài quá để điền sẵn. Hãy dán vào đây."
           }
         }
       }
     },
-    "Lynk Key found no errors in the last 7 days." : {
+    "Lynk found no errors in the last 7 days." : {
       "comment" : "Problem report window, under “Lynk Key’s Error Log”: the log has no line.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key found no errors in the last 7 days."
+            "value" : "Lynk found no errors in the last 7 days."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thấy lỗi nào của Lynk Key trong 7 ngày qua."
+            "value" : "Không thấy lỗi nào của Lynk trong 7 ngày qua."
           }
         }
       }
     },
-    "Lynk Key Is On" : {
+    "Lynk Is On" : {
       "comment" : "Banner and onboarding title after Lynk Key was turned on.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key Is On"
+            "value" : "Lynk Is On"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã bật Lynk Key"
+            "value" : "Đã bật Lynk"
           }
         }
       }
@@ -1223,181 +1223,181 @@
         }
       }
     },
-    "Lynk Key checks again when you come back to this window." : {
+    "Lynk checks again when you come back to this window." : {
       "comment" : "Onboarding step 1 hint.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key checks again when you come back to this window."
+            "value" : "Lynk checks again when you come back to this window."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key tự kiểm tra lại khi bạn quay về cửa sổ này."
+            "value" : "Lynk tự kiểm tra lại khi bạn quay về cửa sổ này."
           }
         }
       }
     },
-    "Lynk Key couldn’t move the app itself, so drag Lynk Key to %@ in the Finder window that opens." : {
+    "Lynk couldn’t move the app itself, so drag Lynk Key to %@ in the Finder window that opens." : {
       "comment" : "Uninstall result when the app could not move itself to the Trash. %@ = Trash, macOS's own name (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key couldn’t move the app itself, so drag Lynk Key to %@ in the Finder window that opens."
+            "value" : "Lynk couldn’t move the app itself, so drag Lynk Key to %@ in the Finder window that opens."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key không chuyển được chính ứng dụng, nên bạn kéo Lynk Key vào %@ trong cửa sổ Finder sắp mở."
+            "value" : "Lynk không chuyển được chính ứng dụng, nên bạn kéo Lynk Key vào %@ trong cửa sổ Finder sắp mở."
           }
         }
       }
     },
-    "Lynk Key doesn’t need permission to control your Mac." : {
+    "Lynk doesn’t need permission to control your Mac." : {
       "comment" : "Onboarding sidebar note.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key doesn’t need permission to control your Mac."
+            "value" : "Lynk doesn’t need permission to control your Mac."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key không cần quyền điều khiển máy Mac."
+            "value" : "Lynk không cần quyền điều khiển máy Mac."
           }
         }
       }
     },
-    "Lynk Key isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing." : {
+    "Lynk isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing." : {
       "comment" : "Onboarding typing step. First %@ = the input source name as macOS shows it, in the system's language (D41, SystemUINames.lynkKeyInputSource); second %@ = the shortcut, e.g. ⌃Space.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing."
+            "value" : "Lynk isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key chưa phải nguồn đầu vào đang dùng: chọn “%@” trên menu nguồn đầu vào hoặc nhấn %@ rồi gõ thử."
+            "value" : "Lynk chưa phải nguồn đầu vào đang dùng: chọn “%@” trên menu nguồn đầu vào hoặc nhấn %@ rồi gõ thử."
           }
         }
       }
     },
-    "Lynk Key isn’t the current input source: choose “%@” from the Input menu, then try typing." : {
+    "Lynk isn’t the current input source: choose “%@” from the Input menu, then try typing." : {
       "comment" : "Onboarding typing step. %@ = the input source name as macOS shows it, in the system's language (D41, SystemUINames.lynkKeyInputSource).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key isn’t the current input source: choose “%@” from the Input menu, then try typing."
+            "value" : "Lynk isn’t the current input source: choose “%@” from the Input menu, then try typing."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key chưa phải nguồn đầu vào đang dùng: chọn “%@” trên menu nguồn đầu vào rồi gõ thử."
+            "value" : "Lynk chưa phải nguồn đầu vào đang dùng: chọn “%@” trên menu nguồn đầu vào rồi gõ thử."
           }
         }
       }
     },
-    "Lynk Key isn’t turned on in your input sources" : {
+    "Lynk isn’t turned on in your input sources" : {
       "comment" : "Banner title: Lynk Key is not among the enabled input sources.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key isn’t turned on in your input sources"
+            "value" : "Lynk isn’t turned on in your input sources"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key chưa được bật trong nguồn đầu vào"
+            "value" : "Lynk chưa được bật trong nguồn đầu vào"
           }
         }
       }
     },
-    "Lynk Key was removed" : {
+    "Lynk was removed" : {
       "comment" : "Alert title after the uninstall, when the app itself went to the Trash too.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key was removed"
+            "value" : "Lynk was removed"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã gỡ Lynk Key"
+            "value" : "Đã gỡ Lynk"
           }
         }
       }
     },
-    "Lynk Key will be added to your macOS input sources, next to the keyboard you use now." : {
+    "Lynk will be added to your macOS input sources, next to the keyboard you use now." : {
       "comment" : "Onboarding step 2 subtitle.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key will be added to your macOS input sources, next to the keyboard you use now."
+            "value" : "Lynk will be added to your macOS input sources, next to the keyboard you use now."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key sẽ được thêm vào nguồn đầu vào của macOS, cạnh bàn phím bạn đang dùng."
+            "value" : "Lynk sẽ được thêm vào nguồn đầu vào của macOS, cạnh bàn phím bạn đang dùng."
           }
         }
       }
     },
-    "Lynk Key’s Error Log" : {
+    "Lynk’s Error Log" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key’s Error Log"
+            "value" : "Lynk’s Error Log"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhật ký lỗi của Lynk Key"
+            "value" : "Nhật ký lỗi của Lynk"
           }
         }
       }
     },
-    "Lynk Key’s Errors on This Mac" : {
+    "Lynk’s Errors on This Mac" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key’s Errors on This Mac"
+            "value" : "Lynk’s Errors on This Mac"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lỗi của Lynk Key trên máy này"
+            "value" : "Lỗi của Lynk trên máy này"
           }
         }
       }
     },
-    "Lynk Key’s input method and app were moved to %@." : {
+    "Lynk’s input method and app were moved to %@." : {
       "comment" : "Uninstall result. %@ = Trash, macOS's own name (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key’s input method and app were moved to %@."
+            "value" : "Lynk’s input method and app were moved to %@."
           }
         },
         "vi" : {
@@ -1408,53 +1408,53 @@
         }
       }
     },
-    "Lynk Key’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed." : {
+    "Lynk’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed." : {
       "comment" : "Onboarding step 2 subtitle on the install error: the copy failed, or the installed input method's signature is wrong (D37).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed."
+            "value" : "Lynk’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bộ gõ Lynk Key trên máy chưa dùng được: chưa sao chép được vào máy hoặc đã bị thay sau khi cài."
+            "value" : "Bộ gõ Lynk trên máy chưa dùng được: chưa sao chép được vào máy hoặc đã bị thay sau khi cài."
           }
         }
       }
     },
-    "Lynk Key’s input method on this Mac has been changed" : {
+    "Lynk’s input method on this Mac has been changed" : {
       "comment" : "Banner title: the installed input method is not the copy this app installs.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key’s input method on this Mac has been changed"
+            "value" : "Lynk’s input method on this Mac has been changed"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bộ gõ Lynk Key trên máy đã bị thay đổi"
+            "value" : "Bộ gõ Lynk trên máy đã bị thay đổi"
           }
         }
       }
     },
-    "Lynk Key’s input method was removed" : {
+    "Lynk’s input method was removed" : {
       "comment" : "Alert title after the uninstall.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key’s input method was removed"
+            "value" : "Lynk’s input method was removed"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã gỡ bộ gõ Lynk Key"
+            "value" : "Đã gỡ bộ gõ Lynk"
           }
         }
       }
@@ -1492,36 +1492,36 @@
         }
       }
     },
-    "If Lynk Key isn’t in that list, log out and log back in once (%@ › **%@**), then open Lynk Key again." : {
+    "If Lynk isn’t in that list, log out and log back in once (%@ › **%@**), then open Lynk again." : {
       "comment" : "First %@ = the Apple menu symbol, second %@ = macOS's Log Out item (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If Lynk Key isn’t in that list, log out and log back in once (%@ › **%@**), then open Lynk Key again."
+            "value" : "If Lynk isn’t in that list, log out and log back in once (%@ › **%@**), then open Lynk again."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thấy Lynk Key trong danh sách đó: đăng xuất rồi đăng nhập lại một lần (%@ › **%@**), rồi mở lại Lynk Key."
+            "value" : "Không thấy Lynk trong danh sách đó: đăng xuất rồi đăng nhập lại một lần (%@ › **%@**), rồi mở lại Lynk."
           }
         }
       }
     },
-    "If an app can’t select Lynk Key yet, log out (%@ › %@) and log back in once." : {
+    "If an app can’t select Lynk yet, log out (%@ › %@) and log back in once." : {
       "comment" : "First %@ = the Apple menu symbol, second %@ = macOS's Log Out item (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If an app can’t select Lynk Key yet, log out (%@ › %@) and log back in once."
+            "value" : "If an app can’t select Lynk yet, log out (%@ › %@) and log back in once."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nếu một ứng dụng chưa chọn được Lynk Key, hãy đăng xuất (%@ › %@) rồi đăng nhập lại một lần."
+            "value" : "Nếu một ứng dụng chưa chọn được Lynk, hãy đăng xuất (%@ › %@) rồi đăng nhập lại một lần."
           }
         }
       }
@@ -2235,35 +2235,35 @@
         }
       }
     },
-    "Reading Lynk Key’s error log and crash reports…" : {
+    "Reading Lynk’s error log and crash reports…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reading Lynk Key’s error log and crash reports…"
+            "value" : "Reading Lynk’s error log and crash reports…"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang đọc nhật ký lỗi và báo cáo crash của Lynk Key…"
+            "value" : "Đang đọc nhật ký lỗi và báo cáo crash của Lynk…"
           }
         }
       }
     },
-    "Reading the log took too long, so Lynk Key stopped. The report goes without the log unless you read it again." : {
+    "Reading the log took too long, so Lynk stopped. The report goes without the log unless you read it again." : {
       "comment" : "Problem report window, under “Lynk Key’s Error Log”: the read stopped after its time limit.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reading the log took too long, so Lynk Key stopped. The report goes without the log unless you read it again."
+            "value" : "Reading the log took too long, so Lynk stopped. The report goes without the log unless you read it again."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đọc nhật ký lâu quá nên Lynk Key đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại."
+            "value" : "Đọc nhật ký lâu quá nên Lynk đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại."
           }
         }
       }
@@ -2895,36 +2895,36 @@
         }
       }
     },
-    "The dialog is in the %@ window. Click %@ to turn on Lynk Key." : {
+    "The dialog is in the %@ window. Click %@ to turn on Lynk." : {
       "comment" : "Banner subtitle. First %@ = System Settings, second %@ = Allow, both macOS's own names (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dialog is in the %@ window. Click %@ to turn on Lynk Key."
+            "value" : "The dialog is in the %@ window. Click %@ to turn on Lynk."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hộp thoại nằm trong cửa sổ %@. Bấm %@ để bật Lynk Key."
+            "value" : "Hộp thoại nằm trong cửa sổ %@. Bấm %@ để bật Lynk."
           }
         }
       }
     },
-    "The dialog is in the %@ window. Click **%@** and Lynk Key moves on to the next step." : {
+    "The dialog is in the %@ window. Click **%@** and Lynk moves on to the next step." : {
       "comment" : "First %@ = System Settings, second %@ = Allow (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dialog is in the %@ window. Click **%@** and Lynk Key moves on to the next step."
+            "value" : "The dialog is in the %@ window. Click **%@** and Lynk moves on to the next step."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hộp thoại nằm trong cửa sổ %@. Bấm **%@**, Lynk Key tự sang bước tiếp theo."
+            "value" : "Hộp thoại nằm trong cửa sổ %@. Bấm **%@**, Lynk tự sang bước tiếp theo."
           }
         }
       }
@@ -2963,19 +2963,19 @@
         }
       }
     },
-    "The input method was replaced or modified after it was installed. Reinstall to type with Lynk Key’s own copy." : {
+    "The input method was replaced or modified after it was installed. Reinstall to type with Lynk’s own copy." : {
       "comment" : "Banner subtitle.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The input method was replaced or modified after it was installed. Reinstall to type with Lynk Key’s own copy."
+            "value" : "The input method was replaced or modified after it was installed. Reinstall to type with Lynk’s own copy."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tệp bộ gõ đã bị thay hoặc sửa sau khi cài. Cài lại để gõ bằng đúng bản của Lynk Key."
+            "value" : "Tệp bộ gõ đã bị thay hoặc sửa sau khi cài. Cài lại để gõ bằng đúng bản của Lynk."
           }
         }
       }
@@ -3014,18 +3014,18 @@
         }
       }
     },
-    "The log has only Lynk Key’s event names and error codes, not what you type or the apps you use." : {
+    "The log has only Lynk’s event names and error codes, not what you type or the apps you use." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The log has only Lynk Key’s event names and error codes, not what you type or the apps you use."
+            "value" : "The log has only Lynk’s event names and error codes, not what you type or the apps you use."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhật ký chỉ có tên sự kiện và mã lỗi của Lynk Key, không có chữ bạn gõ hay ứng dụng bạn dùng."
+            "value" : "Nhật ký chỉ có tên sự kiện và mã lỗi của Lynk, không có chữ bạn gõ hay ứng dụng bạn dùng."
           }
         }
       }
@@ -3098,34 +3098,34 @@
         }
       }
     },
-    "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk Key copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page." : {
+    "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk Key copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page."
+            "value" : "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Lynk Key sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi."
+            "value" : "Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Lynk sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi."
           }
         }
       }
     },
-    "This report is too long for GitHub to fill in. When opening GitHub, Lynk Key copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Lynk Key’s error log” field." : {
+    "This report is too long for GitHub to fill in. When opening GitHub, Lynk copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Lynk’s error log” field." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This report is too long for GitHub to fill in. When opening GitHub, Lynk Key copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Lynk Key’s error log” field."
+            "value" : "This report is too long for GitHub to fill in. When opening GitHub, Lynk copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Lynk’s error log” field."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Lynk Key sao chép nhật ký lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào ô “Nhật ký lỗi của Lynk Key”."
+            "value" : "Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Lynk sao chép nhật ký lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào ô “Nhật ký lỗi của Lynk”."
           }
         }
       }
@@ -3281,19 +3281,19 @@
         }
       }
     },
-    "Turn On Lynk Key" : {
+    "Turn On Lynk" : {
       "comment" : "Onboarding step 2 name, title and button.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn On Lynk Key"
+            "value" : "Turn On Lynk"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bật Lynk Key"
+            "value" : "Bật Lynk"
           }
         }
       }
@@ -3519,36 +3519,36 @@
         }
       }
     },
-    "When you click “Turn On Lynk Key”" : {
-      "comment" : "Onboarding step 2 card heading. “Turn On Lynk Key” = the button.",
+    "When you click “Turn On Lynk”" : {
+      "comment" : "Onboarding step 2 card heading. “Turn On Lynk” = the button.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you click “Turn On Lynk Key”"
+            "value" : "When you click “Turn On Lynk”"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi bạn bấm “Bật Lynk Key”"
+            "value" : "Khi bạn bấm “Bật Lynk”"
           }
         }
       }
     },
-    "When you open GitHub, Lynk Key sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page." : {
+    "When you open GitHub, Lynk sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page." : {
       "comment" : "Opening text of the problem report window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you open GitHub, Lynk Key sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page."
+            "value" : "When you open GitHub, Lynk sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi bạn mở GitHub, Lynk Key gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó."
+            "value" : "Khi bạn mở GitHub, Lynk gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó."
           }
         }
       }
@@ -3655,19 +3655,19 @@
         }
       }
     },
-    "You can change this anytime in Lynk Key Settings." : {
+    "You can change this anytime in Lynk Settings." : {
       "comment" : "Onboarding step 3 subtitle. “Lynk Key Settings” = the Settings window's name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can change this anytime in Lynk Key Settings."
+            "value" : "You can change this anytime in Lynk Settings."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bạn có thể đổi bất cứ lúc nào trong Cài đặt Lynk Key."
+            "value" : "Bạn có thể đổi bất cứ lúc nào trong Cài đặt Lynk."
           }
         }
       }
@@ -3705,36 +3705,36 @@
         }
       }
     },
-    "macOS asks because an input method receives every key you type. Lynk Key’s input method can’t go online." : {
+    "macOS asks because an input method receives every key you type. Lynk’s input method can’t go online." : {
       "comment" : "Onboarding step 2 note.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS asks because an input method receives every key you type. Lynk Key’s input method can’t go online."
+            "value" : "macOS asks because an input method receives every key you type. Lynk’s input method can’t go online."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS hỏi vì bộ gõ nhận mọi phím bạn gõ. Bộ gõ Lynk Key không có quyền vào Internet."
+            "value" : "macOS hỏi vì bộ gõ nhận mọi phím bạn gõ. Bộ gõ Lynk không có quyền vào Internet."
           }
         }
       }
     },
-    "macOS hasn’t added Lynk Key to your input sources. The dialog may not have appeared, or the request was declined." : {
+    "macOS hasn’t added Lynk to your input sources. The dialog may not have appeared, or the request was declined." : {
       "comment" : "Onboarding step 2 subtitle when Lynk Key is still off.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS hasn’t added Lynk Key to your input sources. The dialog may not have appeared, or the request was declined."
+            "value" : "macOS hasn’t added Lynk to your input sources. The dialog may not have appeared, or the request was declined."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS chưa thêm Lynk Key vào nguồn đầu vào. Có thể hộp thoại không hiện hoặc yêu cầu đã bị từ chối."
+            "value" : "macOS chưa thêm Lynk vào nguồn đầu vào. Có thể hộp thoại không hiện hoặc yêu cầu đã bị từ chối."
           }
         }
       }

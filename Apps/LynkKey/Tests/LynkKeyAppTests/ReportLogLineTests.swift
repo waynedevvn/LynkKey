@@ -91,7 +91,7 @@ struct ReportLogLineTests {
     @Test("without lines, the row's sentence is what the issue gets")
     func sentences() {
         let empty = diagnostics([])
-        #expect(empty.logSentence == "Lynk Key found no errors in the last 7 days.")
+        #expect(empty.logSentence == "Lynk found no errors in the last 7 days.")
         #expect(empty.logField(sendsLines: true) == empty.logSentence)
         #expect(empty.logField(sendsLines: false) == empty.logSentence)
         #expect(empty.crashField(sends: true) == "None in the last 7 days.")

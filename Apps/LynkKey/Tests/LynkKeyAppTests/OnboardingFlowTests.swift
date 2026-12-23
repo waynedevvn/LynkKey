@@ -114,7 +114,7 @@ struct OnboardingFlowTests {
     }
 
     @Test(
-        "the wait ends with Lynk Key still off: failed screen, nothing opened by itself; macOS turning it on later is noticed"
+        "the wait ends with Lynk still off: failed screen, nothing opened by itself; macOS turning it on later is noticed"
     )
     func waitExpires() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
@@ -205,7 +205,7 @@ struct OnboardingFlowTests {
     // MARK: "Reinstall" on the install error: one rule for every cause (D37, docs/internal/UI.md "Lỗi cài")
 
     @Test(
-        "copy failed: Reinstall copies the input method again and enables nothing; Turn On Lynk Key then enables"
+        "copy failed: Reinstall copies the input method again and enables nothing; Turn On Lynk then enables"
     )
     func reinstallAfterCopyFailed() async {
         let (flow, _, installer) = flow(status: .notInstalled, failure: .failed("swap errno 13"))
@@ -256,7 +256,7 @@ struct OnboardingFlowTests {
     }
 
     @Test(
-        "Reinstall does nothing outside the install error (before Turn On Lynk Key, waiting, not enabled, done)"
+        "Reinstall does nothing outside the install error (before Turn On Lynk, waiting, not enabled, done)"
     )
     func reinstallOnlyFromError() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
@@ -317,12 +317,12 @@ struct OnboardingFlowTests {
         let line = EnableStep.logOutHintPlain(logOut: names.logOut)
         #expect(
             line
-                == "If an app can’t select Lynk Key yet, log out ( › Log Out) and log back in once."
+                == "If an app can’t select Lynk yet, log out ( › Log Out) and log back in once."
         )
-        let key = "If an app can’t select Lynk Key yet, log out (%@ › %@) and log back in once."
+        let key = "If an app can’t select Lynk yet, log out (%@ › %@) and log back in once."
         #expect(
             String(format: Catalog.text(key, "vi"), "", "Đăng xuất")
-                == "Nếu một ứng dụng chưa chọn được Lynk Key, hãy đăng xuất ( › Đăng xuất) rồi đăng nhập lại một lần."
+                == "Nếu một ứng dụng chưa chọn được Lynk, hãy đăng xuất ( › Đăng xuất) rồi đăng nhập lại một lần."
         )
     }
 
@@ -470,7 +470,7 @@ struct OnboardingFlowTests {
     // MARK: Installed with a wrong signature (D37 × D14; artboard OnboardingEnableError)
 
     @Test(
-        "wrong signature, owner copy: step 2 shows the install error with the signature detail; Turn On Lynk Key replaces nothing; Reinstall installs and enables nothing, then Turn On Lynk Key shows and enables"
+        "wrong signature, owner copy: step 2 shows the install error with the signature detail; Turn On Lynk replaces nothing; Reinstall installs and enables nothing, then Turn On Lynk shows and enables"
     )
     func tamperedAsksToReinstall() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
@@ -481,7 +481,7 @@ struct OnboardingFlowTests {
         #expect(flow.installedTampered)
         #expect(flow.enableScreen == .error)
         #expect(flow.errorDetail == InputMethodInstallerError.invalidSignature.detail)
-        // no "Turn On Lynk Key" on this screen; a call replaces and enables nothing (D37)
+        // no "Turn On Lynk" on this screen; a call replaces and enables nothing (D37)
         await flow.enable()
         #expect(installer.calls.isEmpty)
         #expect(flow.enableScreen == .error)
@@ -514,7 +514,7 @@ struct OnboardingFlowTests {
     }
 
     @Test(
-        "Turn On Lynk Key never enables a copy with a wrong signature: one replaced after the last check, or while waiting for Allow, leads to the install error"
+        "Turn On Lynk never enables a copy with a wrong signature: one replaced after the last check, or while waiting for Allow, leads to the install error"
     )
     func tamperedNeverEnabled() async {
         // Replaced after the screen was read: the installer refuses, the screen follows.
@@ -568,7 +568,7 @@ struct OnboardingFlowTests {
     }
 
     @Test(
-        "a copy that is not the owner copy does not check the signature: Turn On Lynk Key enables; an enabled Lynk Key never shows the signature error in onboarding (D37)"
+        "a copy that is not the owner copy does not check the signature: Turn On Lynk enables; an enabled Lynk never shows the signature error in onboarding (D37)"
     )
     func tamperedNotOwnerOrEnabled() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
@@ -591,7 +591,7 @@ struct OnboardingFlowTests {
         #expect(enabled.enableScreen == .done)
     }
 
-    @Test("launch opens onboarding only when Lynk Key is known to be missing or off")
+    @Test("launch opens onboarding only when Lynk is known to be missing or off")
     func launch() {
         #expect(LaunchRouter.opensOnboarding(.notInstalled))
         #expect(LaunchRouter.opensOnboarding(.installed(version: "1.0")))

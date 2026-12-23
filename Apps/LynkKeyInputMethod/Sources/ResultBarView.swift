@@ -105,7 +105,7 @@ struct ResultBarView: View {
             changes == 0 ? Text("No mistakes found") : Text("\(changes) fixed")
         case .shown: action.map { Text($0.title) } ?? Text(verbatim: "")
         case .written: Text("Done. ⌘Z to undo")
-        case .failed(.noService): Text("Add an AI service in Lynk Key Settings")
+        case .failed(.noService): Text("Add an AI service in Lynk Settings")
         case .failed(.wrongKey(let name)): Text("The key for \(name) doesn’t work")
         case .failed(.noCredit(let name)): Text("\(name) is out of credit")
         case .failed(.offline): Text("No connection")

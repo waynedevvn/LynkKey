@@ -118,13 +118,13 @@ struct ReportDiagnostics: Equatable, Sendable {
             return String(
                 localized: "\(faults.count) lines in the last 7 days",
                 comment:
-                    "Problem report window, under “Lynk Key’s Error Log”. %lld = error lines in Lynk Key’s log."
+                    "Problem report window, under “Lynk’s Error Log”. %lld = error lines in Lynk’s log."
             )
         }
         return String(
             localized: "\(faults.count) lines in the last 7 days, merged into \(merged)",
             comment:
-                "Problem report window, under “Lynk Key’s Error Log”. First %lld = error lines in Lynk Key’s log, second %lld = lines left once repeated lines are merged."
+                "Problem report window, under “Lynk’s Error Log”. First %lld = error lines in Lynk’s log, second %lld = lines left once repeated lines are merged."
         )
     }
 
@@ -150,7 +150,7 @@ struct ReportDiagnostics: Equatable, Sendable {
                 String(
                     localized: "+\(older) older lines",
                     comment:
-                        "Problem report window, end of Lynk Key’s error log. %lld = merged lines left out."
+                        "Problem report window, end of Lynk’s error log. %lld = merged lines left out."
                 ))
         }
         return text.joined(separator: "\n")
@@ -168,8 +168,8 @@ struct ReportDiagnostics: Equatable, Sendable {
         switch logState {
         case .read where faults.isEmpty:
             String(
-                localized: "Lynk Key found no errors in the last 7 days.",
-                comment: "Problem report window, under “Lynk Key’s Error Log”: the log has no line."
+                localized: "Lynk found no errors in the last 7 days.",
+                comment: "Problem report window, under “Lynk’s Error Log”: the log has no line."
             )
         case .read: nil
         case .unreadable:
@@ -177,14 +177,14 @@ struct ReportDiagnostics: Equatable, Sendable {
                 localized:
                     "This account can’t read the macOS log, so the report goes without the log.",
                 comment:
-                    "Problem report window, under “Lynk Key’s Error Log”: the log store cannot be opened."
+                    "Problem report window, under “Lynk’s Error Log”: the log store cannot be opened."
             )
         case .timedOut:
             String(
                 localized:
-                    "Reading the log took too long, so Lynk Key stopped. The report goes without the log unless you read it again.",
+                    "Reading the log took too long, so Lynk stopped. The report goes without the log unless you read it again.",
                 comment:
-                    "Problem report window, under “Lynk Key’s Error Log”: the read stopped after its time limit."
+                    "Problem report window, under “Lynk’s Error Log”: the read stopped after its time limit."
             )
         }
     }
@@ -258,7 +258,7 @@ struct ReportLogLine: Equatable, Sendable {
         String(
             localized: "input method",
             comment:
-                "Problem report window, Lynk Key’s error log: the line came from the input method.")
+                "Problem report window, Lynk’s error log: the line came from the input method.")
     }
 
     func sourceLabel(inputMethodLabel: String = Self.inputMethodLabel) -> String {

@@ -31,7 +31,7 @@
 #    printed; its exit status decides:
 #      0, 3  the installed input method is the one inside the app: done
 #      4     no input method installed: not an error. The first install is the user's
-#            click on "Bật Lynk Key" in the app; the script installs and enables nothing (N4)
+#            click on "Bật Lynk" in the app; the script installs and enables nothing (N4)
 #      6     the installed input method's signature is wrong: not replaced; the user
 #            clicks "Cài lại" in the app. The script exits 1
 #      1, 5, 7, other  error: LynkKey.app is in /Applications, the input method is unchanged.

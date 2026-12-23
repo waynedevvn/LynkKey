@@ -123,7 +123,7 @@ struct InputMethodInstallerTests {
         "enable: clear every app's cache, register, quit System Settings, enable the parent (read back from the stored entries), check the caches; a second register only when stale caches were found; cache failures change nothing",
         arguments: [
             CacheScenario(
-                name: "caches listed Lynk Key", checked: InputSourceCacheCounts(checked: 3)),
+                name: "caches listed Lynk", checked: InputSourceCacheCounts(checked: 3)),
             CacheScenario(name: "no stale cache", checked: InputSourceCacheCounts(checked: 5)),
             CacheScenario(name: "nothing readable", checked: InputSourceCacheCounts()),
             CacheScenario(
@@ -520,7 +520,7 @@ struct InputMethodInstallerTests {
     // MARK: Uninstall (D16)
 
     @Test(
-        "uninstall: with Lynk Key among the input sources, straight to the Trash; the input method is stopped and never started again; data deleted only when the box is ticked",
+        "uninstall: with Lynk among the input sources, straight to the Trash; the input method is stopped and never started again; data deleted only when the box is ticked",
         arguments: [false, true])
     func uninstall(deleteSettings: Bool) async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
@@ -539,7 +539,7 @@ struct InputMethodInstallerTests {
         #expect(rig.tis.log.isEmpty)
     }
 
-    @Test("uninstall: with Lynk Key in use, the user's keyboard layout is selected first")
+    @Test("uninstall: with Lynk in use, the user's keyboard layout is selected first")
     func uninstallWhileSelected() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
         rig.tis.currentID = modeID

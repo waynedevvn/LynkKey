@@ -52,7 +52,7 @@ Artboard: [OnboardingConflict](../canvas/OnboardingConflict.png).
 
 ### Bước 2: bật Lynk Key
 
-- Lynk Key chép bộ gõ vào `~/Library/Input Methods` và đăng ký nó. Lynk Key chỉ bật nguồn đầu vào khi người dùng bấm "Bật Lynk Key" (N4 (Không tự đổi cài đặt hệ thống), D37).
+- Lynk Key chép bộ gõ vào `~/Library/Input Methods` và đăng ký nó. Lynk Key chỉ bật nguồn đầu vào khi người dùng bấm "Bật Lynk" (N4 (Không tự đổi cài đặt hệ thống), D37).
 - macOS hỏi người dùng có cho Lynk Key bật hay không (hộp thoại Allow), nên bước này có nhiều màn. Mỗi màn tả ở một mục dưới đây.
 - Kết quả đọc lại từ hệ thống. Bước này không báo thành công khi chưa thấy Lynk Key đã bật (N5).
 - Bước này không có Hoàn tác. App không tự tắt được Lynk Key vì macOS chặn việc đó; chỉ người dùng mới bỏ được Lynk Key khỏi nguồn đầu vào trong System Settings.
@@ -98,7 +98,7 @@ Artboard: [OnboardingEnableError](../canvas/OnboardingEnableError.png).
 - Một màn "Chưa cài được Lynk Key" dùng cho hai trường hợp, với hai cách xử lý. Trường hợp thứ nhất là lỗi khi chép, khi kiểm chữ ký hay khi đăng ký. Trường hợp thứ hai là bộ gõ đã cài bị thay: chữ ký không hợp lệ, không do Apple cấp, khác Team ID với app hoặc sai định danh bộ gõ (D37).
 - Với trường hợp bộ gõ bị thay, màn này thay cho màn "Trước khi bấm" khi bản đang chạy là bản chủ và bộ gõ đã cài nhưng chưa bật. Bản không phải bản chủ không kiểm chữ ký. Nếu Lynk Key đã bật thì bước 2 vẫn là "Đã bật". Banner của cửa sổ Cài đặt lo việc này. Lynk Key kiểm lại mỗi khi cửa sổ được kích hoạt; nếu phát hiện trong lúc đang chờ Allow thì Lynk Key huỷ lần chờ.
 - Dòng "Chi tiết" là mô tả thật của lỗi. Người dùng chọn được để chép.
-- "Cài lại" làm cùng một việc cho mọi nguyên nhân (chép lỗi, đăng ký lỗi, bộ gõ bị thay): nó chép lại bản nhúng của app rồi đăng ký, nhưng không bật. Nếu cài xong và chữ ký đúng, màn "Trước khi bấm" hiện ra. Lynk Key chỉ bật khi người dùng bấm "Bật Lynk Key". Nếu vẫn còn lỗi thì màn này vẫn hiện, với "Chi tiết" mới. Bản không phải bản chủ không chép (D37), nên với bản đó "Cài lại" chỉ đăng ký và bật lại bộ gõ đã cài.
+- "Cài lại" làm cùng một việc cho mọi nguyên nhân (chép lỗi, đăng ký lỗi, bộ gõ bị thay): nó chép lại bản nhúng của app rồi đăng ký, nhưng không bật. Nếu cài xong và chữ ký đúng, màn "Trước khi bấm" hiện ra. Lynk Key chỉ bật khi người dùng bấm "Bật Lynk". Nếu vẫn còn lỗi thì màn này vẫn hiện, với "Chi tiết" mới. Bản không phải bản chủ không chép (D37), nên với bản đó "Cài lại" chỉ đăng ký và bật lại bộ gõ đã cài.
 
 ### Bước 3: chọn kiểu gõ và gõ thử
 

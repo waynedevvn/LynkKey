@@ -38,7 +38,7 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Translate with Lynk Key</string>
+				<string>Translate with Lynk</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>readSelection</string>
@@ -60,7 +60,7 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Translate Picture with Lynk Key</string>
+				<string>Translate Picture with Lynk</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>readPicture</string>

@@ -37,7 +37,7 @@ Mọi lần tra hệ thống ở đây chỉ đọc (`strings`, `nm`, `otool`, `
 
 ### 1.1 Kết quả
 
-Trên macOS 27.2, nút "Bật Lynk Key" làm "+" của System Settings, menu nhập liệu và các app thấy Lynk Key mà không cần đăng xuất. [Máy/Lynk Key, 04/11/2026]
+Trên macOS 27.2, nút "Bật Lynk" làm "+" của System Settings, menu nhập liệu và các app thấy Lynk Key mà không cần đăng xuất. [Máy/Lynk Key, 04/11/2026]
 
 App làm theo các bước sau (`SystemInputMethodInstaller.enable()`, theo D37):
 1. App xoá `com.apple.IntlDataCache.le*` trong mọi thư mục con của `$(getconf DARWIN_USER_CACHE_DIR)`, ngay trước khi đăng ký. Đây là bộ đệm của System Settings và của từng app (mục 3). Thư mục nào hệ thống không cho đọc thì app bỏ qua.
@@ -58,7 +58,7 @@ Bật xong, app đóng System Settings và chọn Lynk Key làm nguồn đang d�
 ### 1.3 Bằng chứng bằng Lynk Key thật [Máy/Lynk Key]
 
 - **04/11/2026, luồng D37.** Luồng này xoá bộ đệm của mọi app trước khi đăng ký và quét lại sau khi bật. Ca Telegram nằm ở mục 3. Hộp thoại `Allow “Lynk Key” to enable “Lynk Key”?` hiện và người dùng bấm "Allow". macOS ghi mục cha và mode sau 3 s. Lượt quét lại không thấy bộ đệm nào thiếu Lynk Key. Máy không đăng xuất.
-- **02/11/2026, không xoá bộ đệm** (Release `22948d9`). Nút "Bật Lynk Key" chép, đăng ký (trả 0) và bật mục cha (trả 0). "+" và menu không có Lynk Key. System Settings ghi "Invalid value on inputSourceToBeEnabled" 0,8 s sau lệnh bật (mục 2.2). Sau một lần đăng xuất, Lynk Key có sẵn. Máy lúc đó còn hai mục Lynk Key từ 30/10 trong `com.apple.inputsources`, nên lần này chỉ phù hợp với "phải đăng xuất khi không xoá bộ đệm", không phải phép đo trên máy sạch.
+- **02/11/2026, không xoá bộ đệm** (Release `22948d9`). Nút "Bật Lynk" chép, đăng ký (trả 0) và bật mục cha (trả 0). "+" và menu không có Lynk Key. System Settings ghi "Invalid value on inputSourceToBeEnabled" 0,8 s sau lệnh bật (mục 2.2). Sau một lần đăng xuất, Lynk Key có sẵn. Máy lúc đó còn hai mục Lynk Key từ 30/10 trong `com.apple.inputsources`, nên lần này chỉ phù hợp với "phải đăng xuất khi không xoá bộ đệm", không phải phép đo trên máy sạch.
 
 ### 1.4 Bằng chứng bằng bản thử [Máy/bản thử, 04/11/2026]
 
@@ -147,7 +147,7 @@ Lệnh đọc nhật ký là `/usr/bin/log show --predicate 'process == "Keyboar
 ### 3.2 Bằng chứng bằng Lynk Key thật [Máy/Lynk Key]
 
 - **Triệu chứng (04/11/2026).** Telegram 13.1 (sandbox) không chọn được "Lynk – Tiếng Việt" từ menu nhập liệu. Vòng ⌃⌥Space cũng bỏ qua Lynk Key. Thoát rồi mở lại Telegram không đổi gì. Bộ đệm riêng của Telegram dựng lúc `~/Library/Input Methods` chỉ có bản thử, không có `LynkKeyInputMethod.app`. Chuyển hai file đó đi rồi mở lại Telegram thì Lynk Key chạy. Các nguyên nhân đã loại là sandbox nói chung, Secure Event Input và `allowedInputSourceLocales`.
-- **Luồng D37 (04/11/2026).** Lượt thử đặt lại bộ đệm cũ cho Telegram, để Telegram chạy suốt rồi bấm "Bật Lynk Key". App xoá 107 file bộ đệm. Năm thư mục không liệt kê được, gồm ba của WebKit và hai của Shortcuts. Nhật ký kernel ghi `System Policy: LynkKey deny file-read-metadata`, không có yêu cầu TCC hay hộp thoại. Bộ đệm của Telegram dựng lại có Lynk Key. Chọn Lynk Key từ menu được và gõ ra "việt".
+- **Luồng D37 (04/11/2026).** Lượt thử đặt lại bộ đệm cũ cho Telegram, để Telegram chạy suốt rồi bấm "Bật Lynk". App xoá 107 file bộ đệm. Năm thư mục không liệt kê được, gồm ba của WebKit và hai của Shortcuts. Nhật ký kernel ghi `System Policy: LynkKey deny file-read-metadata`, không có yêu cầu TCC hay hộp thoại. Bộ đệm của Telegram dựng lại có Lynk Key. Chọn Lynk Key từ menu được và gõ ra "việt".
 - **Đăng xuất (05/11/2026).** Một app thử có sandbox dùng bộ đệm cũ không có Lynk Key. Sau khi đăng xuất và đăng nhập, bộ đệm chung và bộ đệm của 12 tiến trình chạy lúc đăng nhập được ghi mới. Bộ đệm của app thử và của Telegram (chưa chạy) còn nguyên. Khi mở lên, cả hai app dựng lại bộ đệm ngay và thấy Lynk Key. Máy chưa khởi động lại từ 29/10.
 
 ### 3.3 Bằng chứng bằng bản thử [Máy/bản thử, 04/11/2026]
@@ -288,7 +288,7 @@ Mục này phục vụ bước 1 của D14 (Onboarding). Bundle ID lấy từ `I
 | tabulador | Đăng ký rồi tra `TISCreateInputSourceList` ngay trong tiến trình chạy lâu thì nhận NULL. Dự án sửa bằng cách thử lại. Khoá `ComponentInvisibleInSystemUI = true` làm nguồn biến khỏi "+". Lynk Key không đặt khoá này. |
 
 - Không dự án nào chờ `kTISNotifyEnabledKeyboardInputSourcesChanged` khi cài hay dừng `imklaunchagent`.
-- Lynk Key chỉ bật khi người dùng bấm "Bật Lynk Key" (N4) và không chọn Lynk Key sau khi bật. Cách này thận trọng hơn Squirrel, McBopomofo và vChewing, ngang với XKey và msime.
+- Lynk Key chỉ bật khi người dùng bấm "Bật Lynk" (N4) và không chọn Lynk Key sau khi bật. Cách này thận trọng hơn Squirrel, McBopomofo và vChewing, ngang với XKey và msime.
 
 **Mở đúng màn hình System Settings.** Hai URL là `x-apple.systempreferences:com.apple.Keyboard-Settings.extension` (thêm `?InputSources` để mở thẳng danh sách) và `…:com.apple.LoginItems-Settings.extension`. `KeyboardSettings.appex` trên 27.2 khai báo `allowsXAppleSystemPreferencesURLScheme = true`. Apple không công bố danh sách URL, nên phải thử lại trên từng bản macOS. [Máy/hệ thống; Suy luận]
 

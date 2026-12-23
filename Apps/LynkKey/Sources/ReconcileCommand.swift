@@ -50,19 +50,19 @@ enum ReconcileCommand {
         case .success(.alreadyCurrent):
             (status, meaning) = (
                 .alreadyCurrent,
-                "the installed input method is the one inside this copy of Lynk Key"
+                "the installed input method is the one inside this copy of Lynk"
             )
         case .success(.replaced):
             (status, meaning) = (
                 .replaced,
-                "the installed input method was replaced by the one inside this copy of Lynk Key"
+                "the installed input method was replaced by the one inside this copy of Lynk"
             )
         case .success(.notInstalled):
             (status, meaning) = (.notInstalled, "no input method is installed; nothing done")
         case .success(.notOwnerCopy):
             (status, meaning) = (
                 .notOwnerCopy,
-                "this copy of Lynk Key is not the one in the Applications folder; nothing done"
+                "this copy of Lynk is not the one in the Applications folder; nothing done"
             )
         case .success(.badSignature):
             (status, meaning) = (

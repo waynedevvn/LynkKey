@@ -50,7 +50,7 @@ public struct KeychainKeys: KeyStoring {
         guard changed == errSecItemNotFound else { return changed == errSecSuccess }
         var new = query
         new[kSecValueData] = data
-        new[kSecAttrLabel] = "Lynk Key – \(service.name)"
+        new[kSecAttrLabel] = "Lynk – \(service.name)"
         return SecItemAdd(new as CFDictionary, nil) == errSecSuccess
     }
 

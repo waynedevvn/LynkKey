@@ -4,7 +4,7 @@ import Testing
 
 @testable import LynkKeyRefine
 
-@Suite("What Lynk Key asks")
+@Suite("What Lynk asks")
 struct RefinePromptTests {
     static let actions: [RefineAction] = [
         .correct, .clarify, .shorten, .formal, .friendly, .translate(.vietnamese),

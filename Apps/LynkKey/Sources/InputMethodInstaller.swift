@@ -110,7 +110,7 @@ enum InputMethodLaunch: Equatable, Sendable {
     }
 }
 
-/// What "Turn On Lynk Key" and uninstall need from System Settings (D37;
+/// What "Turn On Lynk" and uninstall need from System Settings (D37;
 /// docs/internal/research/InputMethodInstall.md sections 2 and 5).
 @MainActor
 protocol SystemSettingsControl: AnyObject {

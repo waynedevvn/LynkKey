@@ -109,10 +109,10 @@ Khi đang gõ, Lynk Key gọi vào ứng dụng đích ít nhất có thể.
 
 Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 
-- Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó ("Bật Lynk Key", "Gỡ cài đặt"). Việc đổi luôn có Hoàn tác hoặc xác nhận. Việc bật vẫn do người dùng xác nhận trong hộp thoại của macOS.
+- Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó ("Bật Lynk", "Gỡ cài đặt"). Việc đổi luôn có Hoàn tác hoặc xác nhận. Việc bật vẫn do người dùng xác nhận trong hộp thoại của macOS.
 - Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
 - Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
-- Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk Key" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
+- Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
 - Lynk Key không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal.
 
 ### N5. Chỉ hứa điều đã kiểm chứng
@@ -428,7 +428,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 ### D24. Tên và định danh
 
-- Tên hiển thị là "Lynk Key", viết hai chữ, không dịch. Tên ngắn "Lynk" chỉ dùng ở tên nguồn đầu vào: "Lynk – Tiếng Việt" và "Lynk – Tiếng Anh", trên macOS tiếng Anh là "Lynk – Vietnamese" và "Lynk – English" (D41). `scripts/check-l10n/check.sh` chặn "LynkKey" trong chuỗi giao diện.
+- Tên hiển thị là "Lynk Key", viết hai chữ, không dịch. Tên đầy đủ dùng khi gọi đích danh app: logo, tên app, tên cửa sổ, "Thoát Lynk Key", "Kéo Lynk Key vào Applications", và ở chỗ macOS hiện đúng tên đó. Câu nào nói về app thì gọi gọn là "Lynk": "Bật Lynk", "Dịch với Lynk". Nguồn đầu vào là "Lynk – Tiếng Việt" và "Lynk – Tiếng Anh", trên macOS tiếng Anh là "Lynk – Vietnamese" và "Lynk – English" (D41). `scripts/check-l10n/check.sh` chặn "LynkKey" trong chuỗi giao diện.
 - Tên kỹ thuật là `LynkKey` (target, kiểu, repo) và `lynkkey` (bundle ID, tên file tải về: `lynkkey-0.1.0-beta.1.dmg`).
 - Bundle ID: app `com.waynedevvn.lynkkey`, bộ gõ `com.waynedevvn.lynkkey.inputmethod.LynkKey`, input mode thêm `.vi` và `.en`, App Group `<Team ID>.com.waynedevvn.lynkkey.shared`. Tiền tố theo tài khoản GitHub của người bảo trì, không theo tên miền.
 - Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Team mặc định nằm trong `Config/Signing.xcconfig`; người góp mã ký bằng team của mình.
@@ -572,7 +572,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 - **App chủ không chạy sandbox.** Bộ gõ vẫn chạy sandbox và không có quyền mạng (N2 (Bộ gõ không có quyền mạng)). App Group giữ nguyên.
 - **Không đổi giữa các bản:** bundle ID, ID mode `….LynkKey.vi`, tên kết nối, tên file, tên tiến trình bộ gõ và ngôn ngữ của nguồn. Tên hiển thị và biểu tượng nguồn cũng nên giữ nguyên.
-- **Bật lần đầu:** khi người dùng bấm "Bật Lynk Key", app chép bộ gõ, rồi ngay trước khi đăng ký xoá bộ đệm danh sách nguồn đầu vào của System Settings và của từng app (thư mục không có quyền thì bỏ qua và ghi nhật ký). App thoát System Settings nếu đang chạy, rồi xin macOS bật mục cha; macOS mở System Settings và hỏi "Allow “Lynk Key” to enable “…”?". Trên macOS 27.2, ở tài khoản đã từng cài Lynk Key, các bước này cho bật mà không cần đăng xuất.
+- **Bật lần đầu:** khi người dùng bấm "Bật Lynk", app chép bộ gõ, rồi ngay trước khi đăng ký xoá bộ đệm danh sách nguồn đầu vào của System Settings và của từng app (thư mục không có quyền thì bỏ qua và ghi nhật ký). App thoát System Settings nếu đang chạy, rồi xin macOS bật mục cha; macOS mở System Settings và hỏi "Allow “Lynk Key” to enable “…”?". Trên macOS 27.2, ở tài khoản đã từng cài Lynk Key, các bước này cho bật mà không cần đăng xuất.
 - App chỉ tính là đã bật khi `com.apple.inputsources` › `AppleEnabledThirdPartyInputSources` có mục của Lynk Key, không tin cờ enabled của TIS. Sau khi bật, app quét lại một lượt; bộ đệm nào vẫn không có Lynk Key vì dựng lại giữa lúc xoá và lúc đăng ký thì app xoá rồi đăng ký lại một lần.
 - Gỡ cài đặt chỉ xoá bộ đệm của System Settings (D16). Bộ đệm riêng của từng app vẫn nhớ bộ gõ đã gỡ; hậu quả chưa đo.
 - **Đường lui:** hành vi bộ đệm không có tài liệu Apple và có thể khác ở bản macOS sau. Đọc lại không thấy mục của Lynk Key thì app hướng dẫn tự thêm bằng "+"; "+" không có Lynk Key thì người dùng đăng xuất một lần (Apple DTS).
@@ -590,7 +590,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 - **Kiểm chữ ký:** mỗi lần mở app và mỗi lần app lên trước, app kiểm bộ gõ đã cài theo một yêu cầu mã (code requirement): chữ ký hợp lệ ở mọi kiến trúc, chứng chỉ do Apple cấp, chứng chỉ lá thuộc Team ID của app chủ và định danh là bundle ID của bộ gõ. App chủ không có Team ID thì không bản nào đạt. Không đạt thì app hiện banner "Cài lại". Bản tạm lúc cài và thay cũng kiểm theo yêu cầu đó.
   - Mục "Cài đặt Lynk Key…" của bộ gõ kiểm app chủ trước khi mở, theo bundle ID app chủ và cùng Team ID với bộ gõ. Bản nào đọc được mà không đạt thì không được mở.
   - **Giới hạn:** kiểm chữ ký chỉ phát hiện, không chặn. Mọi tiến trình của người dùng ghi được `~/Library/Input Methods`. Bản thay thế giữ trạng thái đã bật nên macOS không hỏi lại. Bản đó nhận phím tới lúc người dùng mở app chủ. macOS có chặn bundle bị thay hay vẫn đưa phím cho nó thì chưa đo. Cách chặn là cài vào thư mục chỉ quản trị viên ghi được. Lynk Key chỉ cài cho từng tài khoản (`~/Library/Input Methods`) nên chấp nhận giới hạn này; cài cho cả máy để sau, khi có người dùng cần.
-- **Chữ ký sai thì không tự thay:** khi bộ gõ đã cài có chữ ký sai hoặc khác Team ID, app không tự thay, kể cả khi nó khác bản nhúng; banner "Cài lại" hiện ra và người dùng bấm. Trong onboarding (D14 (Onboarding)), bước 2 hiện màn lỗi cài với nút "Cài lại" thay cho "Bật Lynk Key", cài lại xong mới bật. Bản chủ không bật một bộ gõ có chữ ký sai.
+- **Chữ ký sai thì không tự thay:** khi bộ gõ đã cài có chữ ký sai hoặc khác Team ID, app không tự thay, kể cả khi nó khác bản nhúng; banner "Cài lại" hiện ra và người dùng bấm. Trong onboarding (D14 (Onboarding)), bước 2 hiện màn lỗi cài với nút "Cài lại" thay cho "Bật Lynk", cài lại xong mới bật. Bản chủ không bật một bộ gõ có chữ ký sai.
 
 **Hệ quả đã chấp nhận:**
 
@@ -737,11 +737,11 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D47. Đọc cùng AI
 
-- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi nhấn ⌃⇧D, hoặc chọn "Dịch với Lynk Key" trong menu Dịch vụ. Bảng kết quả hiện cạnh con trỏ và ở lại tới khi đóng, vì người đọc muốn thấy bản dịch cạnh bản gốc.
+- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi nhấn ⌃⇧D, hoặc chọn "Dịch với Lynk" trong menu Dịch vụ. Bảng kết quả hiện cạnh con trỏ và ở lại tới khi đóng, vì người đọc muốn thấy bản dịch cạnh bản gốc.
 - **Không cần quyền nào:** chữ bôi đen tới app phụ qua Services của macOS (`NSServices` trong Info.plist của `LynkKeyRefine.app`). macOS tự mở app phụ khi cần. App chủ đăng ký app phụ với macOS mỗi lần mở (`ReadingShortcut`).
 - **Loại nội dung quyết định điều đáng nói** (`Reading`): tin nhắn có từ lóng được giải thích và ô để trả lời; thực đơn là từng món, món đó là gì và giá; tin rao bán nêu giá, tình trạng, điều kiện và điều còn phải hỏi; bài báo có ý chính trước bản dịch.
 - **Trả lời giúp:** người dùng gõ ý của mình bằng tiếng nào cũng được, Lynk Key viết câu trả lời bằng tiếng của người gửi, đúng giọng của họ. Lynk Key chỉ đưa câu để sao chép, không tự gửi.
-- **Dịch ảnh:** ⌃⇧S để khoanh một vùng màn hình, "Dịch ảnh với Lynk Key" cho file ảnh trong Finder, hoặc "Dịch thứ đã chép" trên thanh menu. Máy Mac đọc chữ trong ảnh (Vision); chỉ chữ đọc được mới tới dịch vụ AI, ảnh không rời máy.
+- **Dịch ảnh:** ⌃⇧S để khoanh một vùng màn hình, "Dịch ảnh với Lynk" cho file ảnh trong Finder, hoặc "Dịch thứ đã chép" trên thanh menu. Máy Mac đọc chữ trong ảnh (Vision); chỉ chữ đọc được mới tới dịch vụ AI, ảnh không rời máy.
 - **Quyền chỉ xin khi cần, và có người dẫn:** khoanh vùng màn hình cần quyền Quay màn hình, thứ duy nhất phần này phải xin. Thiếu quyền thì app phụ mở đúng trang của Cài đặt hệ thống và đứng cạnh với từng bước (`PermissionGuide`), tự nhận ra khi quyền đã bật rồi làm tiếp việc người dùng vừa yêu cầu. Quyền thuộc app phụ; phần gõ chữ không có quyền nào (N2, N4).
 - **Tiếng Việt dịch sang tiếng Anh, mọi tiếng khác dịch sang tiếng Việt.**
 - **Ai dịch:** dịch vụ AI người dùng đã kết nối (D46). Chưa có thì máy dịch của macOS 26 dịch ngay trên máy, miễn phí, sau khi người dùng tải ngôn ngữ một lần; máy dịch này không giải thích và không trả lời giúp được.

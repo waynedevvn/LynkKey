@@ -170,7 +170,7 @@
                                 flow.refresh()
                                 installer?.enableWaits = true
                                 Task { @MainActor in await flow.enable() }
-                                require(await poll { flow.isWorking }, "Bật Lynk Key waiting")
+                                require(await poll { flow.isWorking }, "Bật Lynk waiting")
                             }
                         ),
                         // The wait ends with Lynk Key still off.

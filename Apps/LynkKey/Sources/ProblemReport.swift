@@ -119,7 +119,7 @@ struct ProblemReport: Equatable {
     static var pastePrompt: String {
         String(
             localized:
-                "Lynk Key copied this report to the clipboard because it is too long to prefill. Paste it here.",
+                "Lynk copied this report to the clipboard because it is too long to prefill. Paste it here.",
             comment:
                 "Body of the GitHub issue the problem report window opens when the report is too long to prefill; the user pastes the report under it."
         )
@@ -185,7 +185,7 @@ struct ProblemReport: Equatable {
         ].compactMap { $0 }
         var blocks = [head.joined(separator: "\n")]
         if let lynkKeyFaults, !lynkKeyFaults.isEmpty {
-            blocks.append("\(String(localized: "Lynk Key’s Error Log")):\n\(lynkKeyFaults)")
+            blocks.append("\(String(localized: "Lynk’s Error Log")):\n\(lynkKeyFaults)")
         }
         if let line = line(String(localized: "Input Method Quit Unexpectedly"), inputMethodCrashes)
         {

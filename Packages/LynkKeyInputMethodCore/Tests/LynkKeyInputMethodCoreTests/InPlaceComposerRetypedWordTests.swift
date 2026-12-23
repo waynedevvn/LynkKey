@@ -145,7 +145,7 @@ struct InPlaceComposerRetypedWordTests {
     }
 
     @Test(
-        "a mark key after the word went back to its keys does not read again: Lynk Key wrote that word (N3)"
+        "a mark key after the word went back to its keys does not read again: Lynk wrote that word (N3)"
     )
     func afterCompositionNoExtraRead() {
         var s = InPlaceSession()

@@ -74,7 +74,7 @@ struct OvertypeTests {
         #expect(s.selectionCounts == [1, 0])
     }
 
-    @Test("D20 off: the selection is not asked, so Lynk Key types the key itself")
+    @Test("D20 off: the selection is not asked, so Lynk types the key itself")
     func addMarksOff() {
         var settings = LynkKeySettings.defaults
         settings.addMarksToTypedWords = false
@@ -85,7 +85,7 @@ struct OvertypeTests {
         #expect(s.consumed == [true])
     }
 
-    @Test("a key the engine changes over a selection (Telex w → ư) is still sent by Lynk Key")
+    @Test("a key the engine changes over a selection (Telex w → ư) is still sent by Lynk")
     func changedKeyStaysWithLynkKey() {
         var s = Self.selected("abc")
         s.type("w")
@@ -94,7 +94,7 @@ struct OvertypeTests {
         #expect(s.doc.text == "ư")
     }
 
-    @Test("no selection: the key is typed by Lynk Key as before")
+    @Test("no selection: the key is typed by Lynk as before")
     func noSelection() {
         var s = InPlaceSession("abc ")
         s.type("q")

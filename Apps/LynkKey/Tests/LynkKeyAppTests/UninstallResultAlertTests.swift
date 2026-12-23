@@ -8,10 +8,10 @@ import Testing
 struct UninstallResultAlertTests {
     private let report = UninstallReport(movedToTrash: true, dataDeleted: true)
 
-    @Test("With the app in the Trash, the alert says Lynk Key was removed and only quits")
+    @Test("With the app in the Trash, the alert says Lynk was removed and only quits")
     func appMovedToTrash() {
         let alert = UninstallAlert.done(report, appMovedToTrash: true)
-        #expect(alert.messageText == String(localized: "Lynk Key was removed"))
+        #expect(alert.messageText == String(localized: "Lynk was removed"))
         #expect(alert.buttons.map(\.title) == [String(localized: "Quit Lynk Key")])
         #expect(
             alert.informativeText.contains(
@@ -30,7 +30,7 @@ struct UninstallResultAlertTests {
     @Test("When the app could not move itself, the alert offers Finder to drag it to the Trash")
     func appLeftBehind() {
         let alert = UninstallAlert.done(report, appMovedToTrash: false)
-        #expect(alert.messageText == String(localized: "Lynk Key’s input method was removed"))
+        #expect(alert.messageText == String(localized: "Lynk’s input method was removed"))
         #expect(alert.buttons.map(\.title) == [String(localized: "Show in Finder")])
         #expect(alert.informativeText.contains("Finder"))
     }

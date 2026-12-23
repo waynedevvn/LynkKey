@@ -9,7 +9,7 @@ struct ReportURLTests {
         ProblemReport(
             app: "Google Chrome", website: "messenger.com", kind: .missingText, keys: keys,
             got: "tiếng Vit", expected: "tiếng Việt", macOS: "macOS 27.2",
-            lynkKeyVersion: "Lynk Key 0.1.0 (6520, a1b2c3d)", typingMethod: "Telex",
+            lynkKeyVersion: "Lynk 0.1.0 (6520, a1b2c3d)", typingMethod: "Telex",
             underline: "No Underline",
             appVersion: "143.0", lynkKeyFaults: log, inputMethodCrashes: "1 times")
     }
@@ -26,7 +26,7 @@ struct ReportURLTests {
 
     @Test("fits: the whole URL opens, the log in it")
     func underThreshold() {
-        let short = report(log: "09/12 23:00  Lynk Key  event=x")
+        let short = report(log: "09/12 23:00  Lynk  event=x")
         guard case .open(let url) = short.openPlan() else {
             Issue.record("expected .open")
             return
@@ -38,7 +38,7 @@ struct ReportURLTests {
     @Test("fits without the log: the URL has no log field and the log goes to the clipboard")
     func overThreshold() {
         let log = (1...20).map {
-            "11/12 14:\($0)  Lynk Key  event=enable-failed kind=invalidSignature reason=\($0)  ×28"
+            "11/12 14:\($0)  Lynk  event=enable-failed kind=invalidSignature reason=\($0)  ×28"
         }
         .joined(separator: "\n")
         let long = report(log: String(repeating: log + "\n", count: 3))
@@ -58,7 +58,7 @@ struct ReportURLTests {
     )
     func tooLongEvenWithoutLog() {
         let longKeys = String(repeating: "tieengs Vieetj ", count: 500)
-        for log in ["09/12 23:00  Lynk Key  event=x", nil] {
+        for log in ["09/12 23:00  Lynk  event=x", nil] {
             let long = report(log: log, keys: longKeys)
             #expect(
                 long.issueURL(includingLog: false).absoluteString.count > ProblemReport.maxURLLength
@@ -97,26 +97,26 @@ struct ReportURLTests {
     func tooLongWording() {
         #expect(
             Catalog.text(
-                "Lynk Key copied this report to the clipboard because it is too long to prefill. Paste it here.",
+                "Lynk copied this report to the clipboard because it is too long to prefill. Paste it here.",
                 "vi")
-                == "Lynk Key đã sao chép báo lỗi này vào bảng nhớ tạm vì nó dài quá để điền sẵn. Hãy dán vào đây."
+                == "Lynk đã sao chép báo lỗi này vào bảng nhớ tạm vì nó dài quá để điền sẵn. Hãy dán vào đây."
         )
         #expect(
             Catalog.text("Copy Report and Open GitHub", "vi") == "Sao chép báo lỗi và mở GitHub")
         #expect(
             Catalog.text(
-                "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk Key copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page.",
+                "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page.",
                 "vi")
-                == "Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Lynk Key sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi."
+                == "Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Lynk sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi."
         )
     }
 
     @Test("Copy Report holds every field the issue gets")
     func plainText() {
-        let text = report(log: "09/12 23:00  Lynk Key  event=x").plainText
+        let text = report(log: "09/12 23:00  Lynk  event=x").plainText
         for part in [
             "Google Chrome: Missing Text", "Google Chrome 143.0", "messenger.com", "tieengs Vieetj",
-            "tiếng Vit", "tiếng Việt", "macOS 27.2", "Telex", "09/12 23:00  Lynk Key  event=x",
+            "tiếng Vit", "tiếng Việt", "macOS 27.2", "Telex", "09/12 23:00  Lynk  event=x",
             "1 times",
         ] {
             #expect(text.contains(part), "\(part)")

@@ -196,7 +196,7 @@ struct ReportView: View {
     private var intro: some View {
         var text = AttributedString(
             localized:
-                "When you open GitHub, Lynk Key sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.",
+                "When you open GitHub, Lynk sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.",
             comment: "Opening text of the problem report window.")
         var link = AttributedString(
             localized: "See reports others have filed",
@@ -221,7 +221,7 @@ struct ReportView: View {
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Can’t select Lynk Key in an app?")
+                Text("Can’t select Lynk in an app?")
                     .fontWeight(.semibold)
                 Subtitle(Self.logOutHint(logOut: ui.logOut))
             }
@@ -296,7 +296,7 @@ struct ReportView: View {
                 Text(
                     "\(Text("Included").fontWeight(.semibold)): \(report.includedLine). Only what’s shown in this window is sent.",
                     comment:
-                        "Problem report window, under the examples. First %@ = “Included”, second %@ = the items, e.g. macOS 27.2 · Lynk Key 0.1.0 · Telex."
+                        "Problem report window, under the examples. First %@ = “Included”, second %@ = the items, e.g. macOS 27.2 · Lynk 0.1.0 · Telex."
                 )
             )
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -326,17 +326,17 @@ struct ReportView: View {
                 HStack(spacing: 8) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("Reading Lynk Key’s error log and crash reports…")
+                    Text("Reading Lynk’s error log and crash reports…")
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }
         } header: {
-            Text("Lynk Key’s Errors on This Mac")
+            Text("Lynk’s Errors on This Mac")
         } footer: {
             Subtitle(
                 Text(
-                    "The log has only Lynk Key’s event names and error codes, not what you type or the apps you use."
+                    "The log has only Lynk’s event names and error codes, not what you type or the apps you use."
                 )
             )
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -348,7 +348,7 @@ struct ReportView: View {
         if let sentence = diagnostics.logSentence {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Lynk Key’s Error Log")
+                    Text("Lynk’s Error Log")
                     Subtitle(Text(verbatim: sentence))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -361,7 +361,7 @@ struct ReportView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Toggle(isOn: $draft.state.fields.sendsFaults) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Lynk Key’s Error Log")
+                        Text("Lynk’s Error Log")
                         Subtitle(Text(verbatim: diagnostics.logSummary))
                     }
                 }
@@ -454,20 +454,20 @@ struct ReportView: View {
             case .reading:
                 ProgressView()
                     .controlSize(.small)
-                Text("Lynk Key can open GitHub or copy the report once it has read the log.")
+                Text("Lynk can open GitHub or copy the report once it has read the log.")
             case .long:
                 Image(systemName: "info.circle")
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 Text(
-                    "This report is too long for GitHub to fill in. When opening GitHub, Lynk Key copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Lynk Key’s error log” field."
+                    "This report is too long for GitHub to fill in. When opening GitHub, Lynk copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Lynk’s error log” field."
                 )
             case .tooLong:
                 Image(systemName: "info.circle")
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 Text(
-                    "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk Key copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page."
+                    "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Lynk copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page."
                 )
             case .opened:
                 Image(systemName: "checkmark.circle")
@@ -546,7 +546,7 @@ struct ReportLogList: View {
                 Text(
                     "+\(older) older lines",
                     comment:
-                        "Problem report window, end of Lynk Key’s error log. %lld = merged lines left out."
+                        "Problem report window, end of Lynk’s error log. %lld = merged lines left out."
                 )
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)

@@ -2,7 +2,7 @@ import AppKit
 import Security
 import os
 
-/// Finds the host app (Lynk Key, the Settings app) for the input menu's "Lynk Key Settings…".
+/// Finds the host app (Lynk Key, the Settings app) for the input menu's "Lynk Settings…".
 ///
 /// LaunchServices may know many old copies on a development machine, and
 /// `urlForApplication(withBundleIdentifier:)` can pick any of them. So `choose` tries the

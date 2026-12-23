@@ -52,13 +52,13 @@
         }
       }
     },
-    "Lynk Key can’t read the text here" : {
+    "Lynk can’t read the text here" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key can’t read the text here"
+            "value" : "Lynk can’t read the text here"
           }
         },
         "vi" : {
@@ -69,19 +69,19 @@
         }
       }
     },
-    "Lynk Key Settings…" : {
+    "Lynk Settings…" : {
       "comment" : "Input menu: opens the Lynk Key app (Settings window).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key Settings…"
+            "value" : "Lynk Settings…"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cài đặt Lynk Key…"
+            "value" : "Cài đặt Lynk…"
           }
         }
       }
@@ -528,19 +528,19 @@
         }
       }
     },
-    "Add an AI service in Lynk Key Settings" : {
+    "Add an AI service in Lynk Settings" : {
       "comment" : "Bar above the text: no AI can be used.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add an AI service in Lynk Key Settings"
+            "value" : "Add an AI service in Lynk Settings"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hãy thêm dịch vụ AI trong Cài đặt Lynk Key"
+            "value" : "Hãy thêm dịch vụ AI trong Cài đặt Lynk"
           }
         }
       }
@@ -885,19 +885,19 @@
         }
       }
     },
-    "Open Lynk Key…" : {
+    "Open Lynk…" : {
       "comment" : "Input menu: opens Lynk Key's panel of switches.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Lynk Key…"
+            "value" : "Open Lynk…"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở Lynk Key…"
+            "value" : "Mở Lynk…"
           }
         }
       }

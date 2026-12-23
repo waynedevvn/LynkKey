@@ -91,7 +91,7 @@ struct OnboardingSidebar: View {
 
             Spacer(minLength: 0)
 
-            Hint(Text("Lynk Key doesn’t need permission to control your Mac."))
+            Hint(Text("Lynk doesn’t need permission to control your Mac."))
         }
         // Mockup: 16 pt inset, the 12 pt traffic lights, then 22 pt to the app name.
         .padding(.top, OnboardingScene.belowTitleBar(50))
@@ -170,7 +170,7 @@ extension OnboardingFlow.Step {
     var sidebarTitle: LocalizedStringResource {
         switch self {
         case .oldInputMethods: "Check Other Input Methods"
-        case .enable: "Turn On Lynk Key"
+        case .enable: "Turn On Lynk"
         case .typing: "Choose a Typing Method"
         }
     }
@@ -357,7 +357,7 @@ struct ConflictStep: View {
                     ConflictCard(app: app)
                         .layoutProbe(app == flow.conflicts.first ? "onbCard-1" : "onbCard-1-more")
                 }
-                Hint(Text("Lynk Key checks again when you come back to this window."))
+                Hint(Text("Lynk checks again when you come back to this window."))
             }
         } buttons: {
             Button("Skip") { flow.skip() }
@@ -470,13 +470,13 @@ struct EnableStep: View {
 
     private var addedSubtitle: Text {
         Text(
-            "Lynk Key will be added to your macOS input sources, next to the keyboard you use now.")
+            "Lynk will be added to your macOS input sources, next to the keyboard you use now.")
     }
 
     // Before the click.
     private var ready: some View {
         StepLayout(
-            step: .enable, screen: ".ready", title: Text("Turn On Lynk Key"),
+            step: .enable, screen: ".ready", title: Text("Turn On Lynk"),
             subtitle: addedSubtitle
         ) {
             OnboardingCard {
@@ -497,18 +497,18 @@ struct EnableStep: View {
             // Title and sentence across the card; the note and the picture of macOS's
             // dialog side by side under them, so the card is as tall as the picture.
             OnboardingCard(spacing: 6) {
-                Text("When you click “Turn On Lynk Key”")
+                Text("When you click “Turn On Lynk”")
                     .font(.system(size: 13, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
                 Text(
-                    "\(ui.systemSettings) will quit, reopen, and ask whether to turn on Lynk Key. Click **\(ui.allow)**."
+                    "\(ui.systemSettings) will quit, reopen, and ask whether to turn on Lynk. Click **\(ui.allow)**."
                 )
                 .font(.system(size: 13))
                 .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .center, spacing: 16) {
                     Hint(
                         Text(
-                            "macOS asks because an input method receives every key you type. Lynk Key’s input method can’t go online."
+                            "macOS asks because an input method receives every key you type. Lynk’s input method can’t go online."
                         )
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -519,7 +519,7 @@ struct EnableStep: View {
                 OtherSourcesNote(names: flow.otherSources)
             }
         } buttons: {
-            Button("Turn On Lynk Key") { Task { await flow.turnOnAndTry() } }
+            Button("Turn On Lynk") { Task { await flow.turnOnAndTry() } }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
@@ -528,7 +528,7 @@ struct EnableStep: View {
     // While `enable()` waits for the click.
     private var waiting: some View {
         StepLayout(
-            step: .enable, screen: ".waiting", title: Text("Turn On Lynk Key"),
+            step: .enable, screen: ".waiting", title: Text("Turn On Lynk"),
             subtitle: addedSubtitle
         ) {
             OnboardingCard {
@@ -542,7 +542,7 @@ struct EnableStep: View {
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         Text(
-                            "The dialog is in the \(ui.systemSettings) window. Click **\(ui.allow)** and Lynk Key moves on to the next step."
+                            "The dialog is in the \(ui.systemSettings) window. Click **\(ui.allow)** and Lynk moves on to the next step."
                         )
                         .font(.system(size: 13))
                         .fixedSize(horizontal: false, vertical: true)
@@ -570,7 +570,7 @@ struct EnableStep: View {
     /// SF Symbol `applelogo`: the private-use glyph U+F8FF is missing from most fonts.
     static func logOutHint(logOut: String) -> Text {
         Text(
-            "If an app can’t select Lynk Key yet, log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once."
+            "If an app can’t select Lynk yet, log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once."
         )
     }
 
@@ -579,21 +579,21 @@ struct EnableStep: View {
         String(
             format: String(
                 localized:
-                    "If an app can’t select Lynk Key yet, log out (%@ › %@) and log back in once."
+                    "If an app can’t select Lynk yet, log out (%@ › %@) and log back in once."
             ), "", logOut)
     }
 
     // `.enabled`.
     private var done: some View {
         StepLayout(
-            step: .enable, screen: ".done", title: Text("Lynk Key Is On"),
+            step: .enable, screen: ".done", title: Text("Lynk Is On"),
             subtitle: Text("“\(ui.lynkKeyInputSource)” is now in your macOS input sources.")
         ) {
             OnboardingCard {
                 HStack(alignment: .top, spacing: 12) {
                     ListBadge(kind: .done, size: 28)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Choose Lynk Key to type Vietnamese")
+                        Text("Choose Lynk to type Vietnamese")
                             .font(.system(size: 13, weight: .semibold))
                             .accessibilityAddTraits(.isHeader)
                         ChooseLynkKeyLine(reading: flow.shortcut, englishLayout: flow.englishLayout)
@@ -613,9 +613,9 @@ struct EnableStep: View {
     // `.notEnabled` or `.notListed`.
     private var notEnabled: some View {
         StepLayout(
-            step: .enable, screen: ".failed", title: Text("Couldn’t Turn On Lynk Key"),
+            step: .enable, screen: ".failed", title: Text("Couldn’t Turn On Lynk"),
             subtitle: Text(
-                "macOS hasn’t added Lynk Key to your input sources. The dialog may not have appeared, or the request was declined."
+                "macOS hasn’t added Lynk to your input sources. The dialog may not have appeared, or the request was declined."
             )
         ) {
             OnboardingCard(spacing: 10) {
@@ -632,7 +632,7 @@ struct EnableStep: View {
                 NumberedLine(
                     number: 3,
                     text: Text(
-                        "If Lynk Key isn’t in that list, log out and log back in once (\(Image(systemName: "applelogo")) › **\(ui.logOut)**), then open Lynk Key again."
+                        "If Lynk isn’t in that list, log out and log back in once (\(Image(systemName: "applelogo")) › **\(ui.logOut)**), then open Lynk again."
                     ))
             }
             .layoutProbe("onbCard-2.failed")
@@ -647,9 +647,9 @@ struct EnableStep: View {
     // `.error`: any install error, including a wrong signature of the installed copy (D37).
     private var installError: some View {
         StepLayout(
-            step: .enable, screen: ".error", title: Text("Couldn’t Install Lynk Key"),
+            step: .enable, screen: ".error", title: Text("Couldn’t Install Lynk"),
             subtitle: Text(
-                "Lynk Key’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed."
+                "Lynk’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed."
             )
         ) {
             OnboardingCard(spacing: 10) {
@@ -798,12 +798,12 @@ struct ChooseLynkKeyLine: View {
         if let englishLayout {
             return String(
                 localized:
-                    "Choose Lynk Key from the Input menu, or press \(marker) to switch between Lynk Key and “\(englishLayout)”."
+                    "Choose Lynk from the Input menu, or press \(marker) to switch between Lynk and “\(englishLayout)”."
             )
         }
         return String(
             localized:
-                "Choose Lynk Key from the Input menu, or press \(marker) to switch between Lynk Key and an English keyboard."
+                "Choose Lynk from the Input menu, or press \(marker) to switch between Lynk and an English keyboard."
         )
     }
 
@@ -817,14 +817,14 @@ struct ChooseLynkKeyLine: View {
                 fontSize: 13, wrap: .pieces)
         case .none:
             Text(
-                "Choose Lynk Key from the Input menu. macOS has no shortcut yet to switch quickly between Lynk Key and an English keyboard."
+                "Choose Lynk from the Input menu. macOS has no shortcut yet to switch quickly between Lynk and an English keyboard."
             )
             .font(.system(size: 13))
             .fixedSize(horizontal: false, vertical: true)
             SystemSettingsLinkButton(
                 title: String(localized: "Set a Shortcut in \(ui.systemSettings)"))
         case .unknown:
-            Text("Choose Lynk Key from the Input menu.")
+            Text("Choose Lynk from the Input menu.")
                 .font(.system(size: 13))
                 .fixedSize(horizontal: false, vertical: true)
             SystemSettingsLinkButton(
@@ -1122,7 +1122,7 @@ struct TypingStep: View {
         @Bindable var flow = flow
         StepLayout(
             step: .typing, title: Text("Choose a Typing Method and Try It"),
-            subtitle: Text("You can change this anytime in Lynk Key Settings.")
+            subtitle: Text("You can change this anytime in Lynk Settings.")
         ) {
             SegmentedPicker(
                 String(localized: "Typing method"), selection: $model.settings.typingMethod,
@@ -1189,7 +1189,7 @@ struct TypingStep: View {
         } else {
             Hint(
                 Text(
-                    "Lynk Key isn’t the current input source: choose “\(ui.lynkKeyInputSource)” from the Input menu, then try typing."
+                    "Lynk isn’t the current input source: choose “\(ui.lynkKeyInputSource)” from the Input menu, then try typing."
                 ))
         }
     }
@@ -1199,7 +1199,7 @@ struct TypingStep: View {
         let marker = ShortcutSentence.marker
         return String(
             localized:
-                "Lynk Key isn’t the current input source: choose “\(lynkKeyInputSource)” from the Input menu or press \(marker), then try typing."
+                "Lynk isn’t the current input source: choose “\(lynkKeyInputSource)” from the Input menu or press \(marker), then try typing."
         )
     }
 }

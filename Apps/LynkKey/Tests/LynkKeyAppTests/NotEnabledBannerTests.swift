@@ -106,7 +106,7 @@ struct NotEnabledBannerTests {
         _ = await run.value
     }
 
-    @Test("after Turn On Again: macOS kept Lynk Key off, then still first")
+    @Test("after Turn On Again: macOS kept Lynk off, then still first")
     func keptOff() async {
         let installer = FakeInputMethodInstaller(.installed(version: nil))
         installer.enableOutcome = .notEnabled

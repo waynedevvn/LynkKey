@@ -162,7 +162,7 @@ enum InputMethodInstallerError: Error, Equatable {
     case notOwnerCopy
 }
 
-/// What Text Input Sources reports after "Turn On Lynk Key", read back (N5).
+/// What Text Input Sources reports after "Turn On Lynk", read back (N5).
 enum EnableOutcome: Equatable, Sendable {
     case enabled
     /// The calls went through but the source is still off

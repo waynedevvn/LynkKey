@@ -3,7 +3,7 @@ import Testing
 
 @testable import LynkKey
 
-@Suite("Lynk Key's errors in a report (D8)")
+@Suite("Lynk's errors in a report (D8)")
 struct ReportDiagnosticsTests {
     private let prefix = "com.example.lynkkey"
     private let utc = TimeZone(identifier: "UTC")!
@@ -84,13 +84,13 @@ struct ReportDiagnosticsTests {
 
     @Test func aFieldIsSentOnlyWhenItsCheckboxIsOn() {
         let base = ProblemReport(
-            app: "Notes", macOS: "macOS 27.2", lynkKeyVersion: "Lynk Key 0.1.0",
+            app: "Notes", macOS: "macOS 27.2", lynkKeyVersion: "Lynk 0.1.0",
             typingMethod: "Telex",
             underline: "No Underline")
         #expect(!base.fields.map(\.id).contains("lynkkey-faults"))
         #expect(!base.fields.map(\.id).contains("lynkkey-crashes"))
         var on = base
-        on.lynkKeyFaults = "09/12 23:00  Lynk Key  event=x"
+        on.lynkKeyFaults = "09/12 23:00  Lynk  event=x"
         on.inputMethodCrashes = "2 times"
         let values = Dictionary(uniqueKeysWithValues: on.fields.map { ($0.id, $0.value) })
         #expect(values["lynkkey-faults"] == on.lynkKeyFaults)
@@ -99,8 +99,8 @@ struct ReportDiagnosticsTests {
 
     @Test func vietnameseWordingFollowsTheArtboard() {
         #expect(
-            Catalog.text("Lynk Key’s Errors on This Mac", "vi") == "Lỗi của Lynk Key trên máy này")
-        #expect(Catalog.text("Lynk Key’s Error Log", "vi") == "Nhật ký lỗi của Lynk Key")
+            Catalog.text("Lynk’s Errors on This Mac", "vi") == "Lỗi của Lynk trên máy này")
+        #expect(Catalog.text("Lynk’s Error Log", "vi") == "Nhật ký lỗi của Lynk")
         #expect(Catalog.text("Input Method Quit Unexpectedly", "vi") == "Bộ gõ thoát đột ngột")
         #expect(Catalog.text("%lld lines in the last 7 days", "vi") == "%lld dòng trong 7 ngày qua")
         #expect(Catalog.text("%lld times, last on %@", "vi") == "%lld lần, gần nhất %@")
@@ -111,11 +111,11 @@ struct ReportDiagnosticsTests {
             Catalog.text("%lld lines in the last 7 days, merged into %lld", "vi")
                 == "%1$lld dòng trong 7 ngày qua, gộp còn %2$lld dòng")
         #expect(
-            Catalog.text("Reading Lynk Key’s error log and crash reports…", "vi")
-                == "Đang đọc nhật ký lỗi và báo cáo crash của Lynk Key…")
+            Catalog.text("Reading Lynk’s error log and crash reports…", "vi")
+                == "Đang đọc nhật ký lỗi và báo cáo crash của Lynk…")
         #expect(
-            Catalog.text("Lynk Key found no errors in the last 7 days.", "vi")
-                == "Không thấy lỗi nào của Lynk Key trong 7 ngày qua.")
+            Catalog.text("Lynk found no errors in the last 7 days.", "vi")
+                == "Không thấy lỗi nào của Lynk trong 7 ngày qua.")
         #expect(
             Catalog.text("None in the last 7 days.", "vi") == "Không có lần nào trong 7 ngày qua.")
         #expect(
@@ -125,9 +125,9 @@ struct ReportDiagnosticsTests {
         )
         #expect(
             Catalog.text(
-                "Reading the log took too long, so Lynk Key stopped. The report goes without the log unless you read it again.",
+                "Reading the log took too long, so Lynk stopped. The report goes without the log unless you read it again.",
                 "vi")
-                == "Đọc nhật ký lâu quá nên Lynk Key đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại."
+                == "Đọc nhật ký lâu quá nên Lynk đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại."
         )
         #expect(Catalog.text("Read Again", "vi") == "Đọc lại")
     }

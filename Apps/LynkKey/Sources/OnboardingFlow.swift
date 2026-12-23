@@ -50,15 +50,15 @@ final class OnboardingFlow {
 
     /// What step 2 shows.
     enum EnableScreen: Equatable, Sendable {
-        /// Before "Turn On Lynk Key".
+        /// Before "Turn On Lynk".
         case ready
-        /// "Turn On Lynk Key" is waiting for the user to click Allow.
+        /// "Turn On Lynk" is waiting for the user to click Allow.
         case waiting
         /// Lynk Key is among the enabled input sources.
         case done
         /// `notEnabled` or `notListed`: retry, add by hand, log out.
         case notEnabled
-        /// "Couldn’t Install Lynk Key" (artboard OnboardingEnableError), whatever the cause; its
+        /// "Couldn’t Install Lynk" (artboard OnboardingEnableError), whatever the cause; its
         /// "Reinstall" is `reinstall()`.
         case error
     }
@@ -156,7 +156,7 @@ final class OnboardingFlow {
         step = .typing
     }
 
-    /// Step 2, "Turn On Lynk Key" and "Try Again": the owner copy installs first when nothing is
+    /// Step 2, "Turn On Lynk" and "Try Again": the owner copy installs first when nothing is
     /// installed (D37), then waits for macOS to store Lynk Key as enabled. A run still waiting is
     /// cancelled, since the new one makes macOS ask again. With a wrong signature nothing is
     /// enabled or replaced; only `reinstall()` replaces it.
@@ -197,7 +197,7 @@ final class OnboardingFlow {
     }
 
     /// Step 2, "Reinstall" on the install error, for every cause. The owner copy copies its
-    /// embedded input method again and enables nothing; only "Turn On Lynk Key" enables. Another
+    /// embedded input method again and enables nothing; only "Turn On Lynk" enables. Another
     /// copy copies nothing (D37): its only possible error is a failed registration or enable,
     /// so it runs `enable()` again.
     func reinstall() async {
@@ -239,7 +239,7 @@ final class OnboardingFlow {
             localized: "Something went wrong while copying or registering the input method.")
     }
 
-    /// "Open %@" on the "Couldn’t Turn On Lynk Key" screen (N4: only opens the pane).
+    /// "Open %@" on the "Couldn’t Turn On Lynk" screen (N4: only opens the pane).
     func openSystemSettings() { openKeyboardSettings() }
 
     /// "Open %@ Folder" on "Move Lynk Key to %@"; Lynk Key never moves itself.

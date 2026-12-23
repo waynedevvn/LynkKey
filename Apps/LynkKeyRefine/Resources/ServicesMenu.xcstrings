@@ -1,36 +1,36 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Translate Picture with Lynk Key" : {
+    "Translate Picture with Lynk" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Translate Picture with Lynk Key"
+            "value" : "Translate Picture with Lynk"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dịch ảnh với Lynk Key"
+            "value" : "Dịch ảnh với Lynk"
           }
         }
       }
     },
-    "Translate with Lynk Key" : {
+    "Translate with Lynk" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Translate with Lynk Key"
+            "value" : "Translate with Lynk"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dịch với Lynk Key"
+            "value" : "Dịch với Lynk"
           }
         }
       }

@@ -13,7 +13,7 @@ struct ProblemReportTests {
         ProblemReport(
             app: "Google Chrome", website: website, kind: .missingText, keys: keys,
             got: "tiếng Vit", expected: "tiếng Việt",
-            macOS: "macOS 27.2", lynkKeyVersion: "Lynk Key 0.1.0 (6520, a1b2c3d)",
+            macOS: "macOS 27.2", lynkKeyVersion: "Lynk 0.1.0 (6520, a1b2c3d)",
             typingMethod: "Telex",
             underline: "No Underline", appVersion: appVersion)
     }
@@ -29,16 +29,16 @@ struct ProblemReportTests {
             }
     }
 
-    @Test("\"Gửi kèm\": macOS, Lynk Key, typing method, underline, then the app and its version")
+    @Test("\"Gửi kèm\": macOS, Lynk, typing method, underline, then the app and its version")
     func included() {
         #expect(
             sample().included == [
-                "macOS 27.2", "Lynk Key 0.1.0 (6520, a1b2c3d)", "Telex", "No Underline",
+                "macOS 27.2", "Lynk 0.1.0 (6520, a1b2c3d)", "Telex", "No Underline",
                 "Google Chrome 131.0",
             ])
         #expect(
             sample().includedLine
-                == "macOS 27.2 · Lynk Key 0.1.0 (6520, a1b2c3d) · Telex · No Underline · Google Chrome 131.0"
+                == "macOS 27.2 · Lynk 0.1.0 (6520, a1b2c3d) · Telex · No Underline · Google Chrome 131.0"
         )
         // No version read from the app's bundle: none is made up (N5).
         #expect(sample(appVersion: nil).included.last == "No Underline")
@@ -68,7 +68,7 @@ struct ProblemReportTests {
         #expect(values["got"] == "tiếng Vit")
         #expect(values["expected"] == "tiếng Việt")
         #expect(values["macos"] == "macOS 27.2")
-        #expect(values["lynkkey-version"] == "Lynk Key 0.1.0 (6520, a1b2c3d)")
+        #expect(values["lynkkey-version"] == "Lynk 0.1.0 (6520, a1b2c3d)")
         #expect(values["settings"] == "Telex · No Underline")
         // Every value is made of what the window shows: its fields and the "Included" line.
         let shown = [
@@ -120,7 +120,7 @@ struct ProblemReportTests {
     }
 
     @Test(
-        "the app popup: running apps by name, without Lynk Key, the previous app kept after it quit"
+        "the app popup: running apps by name, without Lynk, the previous app kept after it quit"
     )
     func choices() {
         let chrome = ReportedApp(
@@ -147,9 +147,9 @@ struct ProblemReportTests {
         #expect(Catalog.text("Report a Problem…", "vi") == "Báo lỗi…")
         #expect(
             Catalog.text(
-                "When you open GitHub, Lynk Key sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.",
+                "When you open GitHub, Lynk sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.",
                 "vi")
-                == "Khi bạn mở GitHub, Lynk Key gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó."
+                == "Khi bạn mở GitHub, Lynk gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó."
         )
         #expect(
             Catalog.text("See reports others have filed", "vi") == "Xem các lỗi đã có người báo")

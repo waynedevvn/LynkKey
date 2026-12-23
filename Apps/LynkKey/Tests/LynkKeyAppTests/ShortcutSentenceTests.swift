@@ -17,23 +17,23 @@ struct ShortcutSentenceTests {
         #expect(
             parts
                 == ShortcutSentence.Parts(
-                    before: "Choose Lynk Key from the Input menu, or press",
-                    after: "to switch between Lynk Key and “U.S.”.",
+                    before: "Choose Lynk from the Input menu, or press",
+                    after: "to switch between Lynk and “U.S.”.",
                     spaceBefore: true, spaceAfter: true))
         #expect(
             ShortcutSentence.spoken(english, shortcut: control)
-                == "Choose Lynk Key from the Input menu, or press ⌃Space to switch between Lynk Key and “U.S.”."
+                == "Choose Lynk from the Input menu, or press ⌃Space to switch between Lynk and “U.S.”."
         )
         let key =
-            "Choose Lynk Key from the Input menu, or press %@ to switch between Lynk Key and “%@”."
+            "Choose Lynk from the Input menu, or press %@ to switch between Lynk and “%@”."
         let vietnamese = String(format: Catalog.text(key, "vi"), marker, "U.S.")
         let vi = try #require(ShortcutSentence.parts(of: vietnamese))
-        #expect(vi.before == "Chọn Lynk Key trên menu nguồn đầu vào hoặc nhấn")
-        #expect(vi.after == "để chuyển giữa Lynk Key và “U.S.”.")
+        #expect(vi.before == "Chọn Lynk trên menu nguồn đầu vào hoặc nhấn")
+        #expect(vi.after == "để chuyển giữa Lynk và “U.S.”.")
         // No English layout name: the other sentence, same split.
         let general = try #require(
             ShortcutSentence.parts(of: ChooseLynkKeyLine.sentence(englishLayout: nil)))
-        #expect(general.after == "to switch between Lynk Key and an English keyboard.")
+        #expect(general.after == "to switch between Lynk and an English keyboard.")
         // No placeholder line about the shortcut anywhere (N5).
         #expect(!english.contains("("))
     }
@@ -44,17 +44,17 @@ struct ShortcutSentenceTests {
         let parts = try #require(ShortcutSentence.parts(of: english))
         #expect(
             parts.before
-                == "Lynk Key isn’t the current input source: choose “Lynk – Vietnamese” from the Input menu or press"
+                == "Lynk isn’t the current input source: choose “Lynk – Vietnamese” from the Input menu or press"
         )
         #expect(parts.after == ", then try typing.")
         #expect(parts.spaceBefore && !parts.spaceAfter)
         let key =
-            "Lynk Key isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing."
+            "Lynk isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing."
         let vietnamese = String(format: Catalog.text(key, "vi"), "Lynk – Tiếng Việt", marker)
         let vi = try #require(ShortcutSentence.parts(of: vietnamese))
         #expect(
             vi.before
-                == "Lynk Key chưa phải nguồn đầu vào đang dùng: chọn “Lynk – Tiếng Việt” trên menu nguồn đầu vào hoặc nhấn"
+                == "Lynk chưa phải nguồn đầu vào đang dùng: chọn “Lynk – Tiếng Việt” trên menu nguồn đầu vào hoặc nhấn"
         )
         #expect(vi.after == "rồi gõ thử.")
         #expect(vi.spaceBefore && vi.spaceAfter)
@@ -63,6 +63,6 @@ struct ShortcutSentenceTests {
 
     @Test("a sentence without the marker is not split")
     func noMarker() {
-        #expect(ShortcutSentence.parts(of: "Choose Lynk Key from the Input menu.") == nil)
+        #expect(ShortcutSentence.parts(of: "Choose Lynk from the Input menu.") == nil)
     }
 }

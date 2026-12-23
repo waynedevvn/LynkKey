@@ -66,7 +66,7 @@ struct BannerEnableTests {
     }
 
     @Test(
-        "macOS keeps Lynk Key off → the not-enabled banner (no automatic opening of System Settings); Lynk Key appearing clears it"
+        "macOS keeps Lynk off → the not-enabled banner (no automatic opening of System Settings); Lynk appearing clears it"
     )
     func stillOff() async {
         let opened = Opened()

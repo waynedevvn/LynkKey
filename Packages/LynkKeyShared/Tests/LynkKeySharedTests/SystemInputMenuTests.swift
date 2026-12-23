@@ -7,7 +7,7 @@ import Testing
 struct SystemInputMenuTests {
     private final class Shown: @unchecked Sendable { var value = true }
 
-    @Test("given back only when Lynk Key hid it")
+    @Test("given back only when Lynk hid it")
     func givingBack() throws {
         let suite = "lynkkey.tests.inputmenu"
         let defaults = try #require(UserDefaults(suiteName: suite))

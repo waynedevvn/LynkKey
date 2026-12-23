@@ -151,7 +151,7 @@ struct CommitRequestTests {
         #expect(waited.doc.calls == reset.doc.calls)
     }
 
-    @Test("the caret moved where Lynk Key did not see: reset, no insertText")
+    @Test("the caret moved where Lynk did not see: reset, no insertText")
     func caretMoved() {
         var s = InPlaceSession()
         s.type("Sunrise")

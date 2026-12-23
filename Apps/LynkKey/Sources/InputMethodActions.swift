@@ -295,14 +295,14 @@ enum UninstallAlert {
         let ui = SystemUINames.system()
         var lines: [String] = []
         if appMovedToTrash {
-            alert.messageText = String(localized: "Lynk Key was removed")
+            alert.messageText = String(localized: "Lynk was removed")
             lines.append(
                 report.movedToTrash
                     ? String(
-                        localized: "Lynk Key’s input method and app were moved to \(ui.trash).")
+                        localized: "Lynk’s input method and app were moved to \(ui.trash).")
                     : String(localized: "The Lynk Key app was moved to \(ui.trash)."))
         } else {
-            alert.messageText = String(localized: "Lynk Key’s input method was removed")
+            alert.messageText = String(localized: "Lynk’s input method was removed")
             if report.movedToTrash {
                 lines.append(String(localized: "The input method was moved to \(ui.trash)."))
             }
@@ -316,7 +316,7 @@ enum UninstallAlert {
             lines.append(
                 String(
                     localized:
-                        "Lynk Key couldn’t move the app itself, so drag Lynk Key to \(ui.trash) in the Finder window that opens."
+                        "Lynk couldn’t move the app itself, so drag Lynk Key to \(ui.trash) in the Finder window that opens."
                 ))
             alert.addButton(withTitle: String(localized: "Show in Finder"))
         }
@@ -327,7 +327,7 @@ enum UninstallAlert {
     static func failed() -> NSAlert {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = String(localized: "Couldn’t Remove Lynk Key")
+        alert.messageText = String(localized: "Couldn’t Remove Lynk")
         let ui = SystemUINames.system()
         alert.informativeText = String(
             localized:

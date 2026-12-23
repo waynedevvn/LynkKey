@@ -150,51 +150,51 @@
         }
       }
     },
-    "Let Lynk Key read the screen" : {
+    "Let Lynk read the screen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let Lynk Key read the screen"
+            "value" : "Let Lynk read the screen"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho Lynk Key đọc màn hình"
+            "value" : "Cho Lynk đọc màn hình"
           }
         }
       }
     },
-    "Let Lynk Key see selected text" : {
+    "Let Lynk see selected text" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let Lynk Key see selected text"
+            "value" : "Let Lynk see selected text"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho Lynk Key thấy chữ bôi đen"
+            "value" : "Cho Lynk thấy chữ bôi đen"
           }
         }
       }
     },
-    "Lynk Key goes on by itself" : {
+    "Lynk goes on by itself" : {
       "comment" : "Step 3: nothing is left to do.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key goes on by itself"
+            "value" : "Lynk goes on by itself"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk Key tự làm tiếp"
+            "value" : "Lynk tự làm tiếp"
           }
         }
       }

@@ -36,7 +36,7 @@
 #     com.apple.Keyboard-Settings.extension of the user cache folder), deleted after the bundles are
 #     gone, as the app's "Gỡ cài đặt" does (D16): otherwise "+" keeps a row without a name until a
 #     logout (docs/internal/research/InputMethodInstall.md section 5.1). System Settings rebuilds
-#     it; other apps' caches stay; the next "Bật Lynk Key" clears them before it registers Lynk Key (D37);
+#     it; other apps' caches stay; the next "Bật Lynk" clears them before it registers Lynk Key (D37);
 #   - LaunchServices registrations of any LynkKey.app / LynkKeyInputMethod.app copy;
 #   - the global debug defaults keys LynkKeyPerfLog and LynkKeyDebugForceUnderline.
 #

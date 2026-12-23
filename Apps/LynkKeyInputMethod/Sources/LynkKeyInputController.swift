@@ -893,7 +893,7 @@ final class LynkKeyInputController: IMKInputController {
             _ = onMain(.refine) {
                 let place = place(0)
                 if isEmpty {
-                    RefineFlow.notice("Lynk Key can’t read the text here", at: place)
+                    RefineFlow.notice("Lynk can’t read the text here", at: place)
                 } else {
                     RefineFlow.open(.line(line), asked, at: place, for: controller)
                 }
@@ -934,7 +934,7 @@ final class LynkKeyInputController: IMKInputController {
             _ = onMain(.refine) {
                 RefineFlow.notice(
                     failure == .tooLong
-                        ? "This text is too long" : "Lynk Key can’t read the text here",
+                        ? "This text is too long" : "Lynk can’t read the text here",
                     at: place(0))
             }
         case .success(let selection)
@@ -1015,13 +1015,13 @@ final class LynkKeyInputController: IMKInputController {
             menu.addItem(
                 NSMenuItem(
                     title: String(
-                        localized: "Open Lynk Key…",
-                        comment: "Input menu: opens Lynk Key's panel of switches."),
+                        localized: "Open Lynk…",
+                        comment: "Input menu: opens Lynk's panel of switches."),
                     action: #selector(openPanel(_:)), keyEquivalent: ""))
             menu.addItem(
                 NSMenuItem(
                     title: String(
-                        localized: "Lynk Key Settings…",
+                        localized: "Lynk Settings…",
                         comment: "Input menu: opens the Lynk Key app (Settings window)."),
                     action: #selector(openHostApp(_:)), keyEquivalent: ""))
             return menu
@@ -1051,7 +1051,7 @@ final class LynkKeyInputController: IMKInputController {
         }
     }
 
-    /// "Lynk Key Settings…": opens the host app, whose main window is Settings (UI.md).
+    /// "Lynk Settings…": opens the host app, whose main window is Settings (UI.md).
     @objc func openHostApp(_ sender: Any?) {
         _ = onMain(.openHostApp) { HostApp.open(logger: settingsLogger) }
     }

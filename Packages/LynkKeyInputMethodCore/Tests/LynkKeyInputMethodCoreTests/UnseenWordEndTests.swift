@@ -114,7 +114,7 @@ struct UnseenWordEndTests {
 
     // MARK: Guards against a false split
 
-    @Test("punctuation the app inserted is not a word end Lynk Key missed")
+    @Test("punctuation the app inserted is not a word end Lynk missed")
     func punctuationIsNotSplit() {
         let s = Self.session("Sunrise", unseen: "-", "Raats ")
         #expect(!s.kinds.contains(.unseenWordEnd))
@@ -149,7 +149,7 @@ struct UnseenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("letters after the newline that Lynk Key did not type are not split")
+    @Test("letters after the newline that Lynk did not type are not split")
     func otherLettersAreNotSplit() {
         var s = InPlaceSession()
         s.interval = 0.08

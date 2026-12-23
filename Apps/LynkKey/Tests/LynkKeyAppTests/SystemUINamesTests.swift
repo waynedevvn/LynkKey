@@ -141,7 +141,7 @@ struct SystemUINamesTests {
         .lynkKeyInputSource
     }
 
-    @Test("Lynk Key's input source name follows the system's languages, as macOS picks it (D41)")
+    @Test("Lynk's input source name follows the system's languages, as macOS picks it (D41)")
     func lynkKeyInputSource() {
         #expect(inputSourceName(["en-VN", "vi-VN"]) == "Lynk – Vietnamese")
         #expect(inputSourceName(["vi-VN", "en-VN"]) == "Lynk – Tiếng Việt")

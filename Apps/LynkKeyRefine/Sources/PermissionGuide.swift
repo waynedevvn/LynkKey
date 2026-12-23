@@ -138,7 +138,7 @@ private struct PermissionGuideView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(isScreen ? "Let Lynk Key read the screen" : "Let Lynk Key see selected text")
+                Text(isScreen ? "Let Lynk read the screen" : "Let Lynk see selected text")
                     .font(.headline)
                 Text(
                     isScreen
@@ -156,7 +156,7 @@ private struct PermissionGuideView: View {
             row(.turnOn, "Turn on the switch beside Lynk Key") {
                 if guide.step == .turnOn { example }
             }
-            row(.done, "Lynk Key goes on by itself") { EmptyView() }
+            row(.done, "Lynk goes on by itself") { EmptyView() }
             HStack {
                 Spacer()
                 Button("Not Now") { guide.cancel() }.disabled(guide.step == .done)

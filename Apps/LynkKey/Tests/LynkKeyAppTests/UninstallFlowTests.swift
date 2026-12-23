@@ -7,7 +7,7 @@ import Testing
 @Suite("Uninstall flow (D16)")
 struct UninstallFlowTests {
     @Test(
-        "one step, with Lynk Key in use or not", arguments: [InputMethodStatus.selected, .enabled])
+        "one step, with Lynk in use or not", arguments: [InputMethodStatus.selected, .enabled])
     func oneStep(status: InputMethodStatus) async {
         let installer = FakeInputMethodInstaller(status)
         installer.uninstallReport = UninstallReport(movedToTrash: true, dataDeleted: true)

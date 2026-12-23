@@ -242,7 +242,7 @@ struct NotEnabledBanner: View {
         case .enabled:
             noticeBanner(
                 probe: "banner.enabled", leading: tile(.green, symbol: "checkmark"),
-                title: Text("Lynk Key Is On"), hint: enabledHint
+                title: Text("Lynk Is On"), hint: enabledHint
             ) {
                 Button("Hide") { actions?.dismissBanner() }
             }
@@ -253,7 +253,7 @@ struct NotEnabledBanner: View {
                     .accessibilityHidden(true),
                 title: Text("Waiting for you to click \(ui.allow)"),
                 hint: Text(
-                    "The dialog is in the \(ui.systemSettings) window. Click \(ui.allow) to turn on Lynk Key."
+                    "The dialog is in the \(ui.systemSettings) window. Click \(ui.allow) to turn on Lynk."
                 )
             ) {
                 Button("Try Again") { enable() }
@@ -263,7 +263,7 @@ struct NotEnabledBanner: View {
             noticeBanner(
                 probe: "banner.notEnabled",
                 leading: tile(.orange, symbol: "exclamationmark.triangle.fill"),
-                title: Text("Couldn’t Turn On Lynk Key"),
+                title: Text("Couldn’t Turn On Lynk"),
                 hint: Text(
                     "Click Try Again, then \(ui.allow), or add it yourself: \(ui.inputSourcesPath) › \(ui.edit) › + › \(ui.vietnamese) › Lynk Key."
                 )
@@ -278,7 +278,7 @@ struct NotEnabledBanner: View {
                 noticeBanner(
                     probe: "banner.idle",
                     leading: tile(.orange, symbol: "exclamationmark.triangle.fill"),
-                    title: Text("Lynk Key isn’t turned on in your input sources"),
+                    title: Text("Lynk isn’t turned on in your input sources"),
                     hint: Text("You can still change settings, but you can’t type Vietnamese yet.")
                 ) {
                     Button("Turn On Again") { enable() }
@@ -290,18 +290,18 @@ struct NotEnabledBanner: View {
 
     /// The real shortcut (N5); without a readable one, only the first half.
     private var enabledHint: Text {
-        guard let actions else { return Text("Choose Lynk Key from the Input menu.") }
+        guard let actions else { return Text("Choose Lynk from the Input menu.") }
         switch (actions.shortcut.shortcut, actions.englishLayout) {
         case (let shortcut?, let layout?):
             return Text(
-                "Choose Lynk Key from the Input menu, or press \(shortcut.inlineText) to switch between Lynk Key and “\(layout)”."
+                "Choose Lynk from the Input menu, or press \(shortcut.inlineText) to switch between Lynk and “\(layout)”."
             )
         case (let shortcut?, nil):
             return Text(
-                "Choose Lynk Key from the Input menu, or press \(shortcut.inlineText) to switch between Lynk Key and an English keyboard."
+                "Choose Lynk from the Input menu, or press \(shortcut.inlineText) to switch between Lynk and an English keyboard."
             )
         default:
-            return Text("Choose Lynk Key from the Input menu.")
+            return Text("Choose Lynk from the Input menu.")
         }
     }
 
@@ -345,13 +345,13 @@ struct TamperedBanner: View {
                         Color.red, in: RoundedRectangle(cornerRadius: 7, style: .continuous)
                     )
                     .accessibilityHidden(true),
-                title: Text("Lynk Key’s input method on this Mac has been changed"),
+                title: Text("Lynk’s input method on this Mac has been changed"),
                 hint: actions.reinstall == .failed
                     ? Text(
-                        "Couldn’t reinstall. Uninstall Lynk Key, then install it again from a fresh download."
+                        "Couldn’t reinstall. Uninstall Lynk, then install it again from a fresh download."
                     )
                     : Text(
-                        "The input method was replaced or modified after it was installed. Reinstall to type with Lynk Key’s own copy."
+                        "The input method was replaced or modified after it was installed. Reinstall to type with Lynk’s own copy."
                     )
             ) {
                 Button("Reinstall") { Task { await actions.reinstallInputMethod() } }
