@@ -92,6 +92,7 @@ struct LynkKeySettingsCodingTests {
                 {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":true,\
                 "aiServices":[],"appRules":[],"autoRestore":true,"chatName":"","checkGrammar":true,"checkSpelling":true,\
                 "freeMarking":true,"offersAnywhere":true,"ownMenuBarIcon":true,"ownWords":[],"refusedApps":[],"suggestNext":true,\
+                "suggestVersions":true,\
                 "tonePlacement":"modern",\
                 "typingMethod":"telex","voice":""}
                 """)
@@ -140,7 +141,8 @@ struct RefineSettingsTests {
             try JSONDecoder().decode(LynkKeySettings.self, from: Data(json.utf8))
         }
         #expect(
-            try decode("{}").writingHelp == WritingHelp(spelling: true, grammar: true, next: true))
+            try decode("{}").writingHelp
+                == WritingHelp(spelling: true, grammar: true, next: true, versions: true))
         #expect(try decode("{}").aiRefine)
         #expect(try !decode(#"{"aiRefine":false}"#).aiRefine)
         #expect(try decode("{}").aiService == nil)
@@ -172,9 +174,8 @@ struct RefineSettingsTests {
         #expect(settings.reader(in: "chat") == nil && settings.refusedApps == ["chat"])
         settings.removeService("a")
         #expect(settings.reader(in: "notes") == nil)
-        (settings.checkSpelling, settings.checkGrammar, settings.suggestNext) = (
-            false, false, false
-        )
+        (settings.checkSpelling, settings.checkGrammar) = (false, false)
+        (settings.suggestNext, settings.suggestVersions) = (false, false)
         #expect(settings.writingHelp == nil)
     }
 }

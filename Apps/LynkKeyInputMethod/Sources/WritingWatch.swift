@@ -31,6 +31,7 @@ enum WritingWatch {
     private static var question: FloatingPanel<ChatQuestionView>?
     /// Apps the question was shown in and got no answer: not again until the next launch.
     private static var askedApps: Set<String> = []
+    private static var rest = HintRest()
     /// Tells the latest pause from the timers of older ones.
     private static var generation = 0
 
@@ -61,6 +62,23 @@ enum WritingWatch {
         RefineLink.send(.cancel(id: old.id))
     }
 
+    /// Whether the user wants suggestions for `text` (`HintRest`).
+    static func allows(_ text: String) -> Bool { rest.allows(text) }
+
+    static func sent() { rest.sent() }
+
+    /// Esc: no more suggestions for this message, those under way included.
+    ///
+    /// - Returns: whether something was shown, so that the key was meant for it.
+    static func refuse() -> Bool {
+        guard let asked else { return false }
+        let isShown =
+            !asked.versions.isEmpty || asked.suggestion != nil || question?.isShown == true
+        rest.refuse(asked.selection.text)
+        stop()
+        return isShown
+    }
+
     static func ask(
         _ help: WritingHelp, _ request: RefineRequest, _ selection: RefineSelection,
         at place: CGRect
@@ -89,15 +107,7 @@ enum WritingWatch {
         guard let asked, asked.id == id, !versions.isEmpty else { return }
         self.asked?.versions = versions
         panel?.hide(atOnce: true)
-        let view = VersionsView(versions: versions) { version in
-            guard
-                let (asked, controller) = Self.asked.flatMap({ asked in
-                    Self.controller.map { (asked, $0) }
-                })
-            else { return }
-            stop()
-            controller.use(version, for: asked.selection)
-        }
+        let view = VersionsView(versions: versions, act: act)
         let panel = versionsPanel ?? FloatingPanel(view)
         versionsPanel = panel
         panel.show(
@@ -107,6 +117,20 @@ enum WritingWatch {
                 y: asked.place.minY + VersionsView.margin - 6),
             lineHeight: asked.place.height - 2 * VersionsView.margin + 12)
         stopLater(asked.id, after: versionsLife)
+    }
+
+    private static func act(_ act: VersionsView.Act) {
+        guard let asked, let controller else { return }
+        switch act {
+        case .choose(let version):
+            stop()
+            rest.take(version)
+            controller.use(version, for: asked.selection)
+        case .skip: _ = refuse()
+        case .turnOff:
+            stop()
+            MenuBarPanel.shared.turnChatsOff()
+        }
     }
 
     /// Asks once whether the service may read in this chat app by itself.
@@ -145,6 +169,7 @@ enum WritingWatch {
     static func takeSuggestion() -> (text: String, selection: RefineSelection, isWhole: Bool)? {
         guard let asked, let text = asked.versions.first ?? asked.suggestion else { return nil }
         stop()
+        if !asked.versions.isEmpty { rest.take(text) }
         return (text, asked.selection, !asked.versions.isEmpty)
     }
 

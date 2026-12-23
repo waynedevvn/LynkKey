@@ -1,48 +1,141 @@
 import LynkKeyShared
 import SwiftUI
 
-/// Other ways to say the message being written (D48); Tab takes the first, a click any of them.
+/// Better ways to say the message being written (D48). The first one is lit, as Tab takes it; a
+/// click takes any of them.
 struct VersionsView: View {
+    enum Act {
+        case choose(String)
+        /// Nothing more for this message.
+        case skip
+        /// Nothing more in any chat.
+        case turnOff
+    }
+
     let versions: [String]
-    let choose: (String) -> Void
+    let act: (Act) -> Void
+
+    static let margin: CGFloat = 20
+    private static let corner: CGFloat = 16
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            ForEach(versions, id: \.self) { version in
-                Button {
-                    choose(version)
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(verbatim: version)
-                            .font(.system(size: 13))
-                            .lineLimit(4)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Image(systemName: "arrow.right.to.line")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .opacity(version == versions.first ? 1 : 0)
-                            .accessibilityLabel(Text(verbatim: "Tab"))
-                            .accessibilityHidden(version != versions.first)
-                    }
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 7)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(LitButtonStyle(corner: 8))
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(versions, id: \.self, content: row)
             }
+            .padding(7)
+            Rectangle().fill(PanelInk.line).frame(height: 1)
+            HStack(spacing: 0) {
+                quiet(.skip) {
+                    KeyHint("Esc")
+                    Text("Skip")
+                }
+                Spacer()
+                quiet(.turnOff) {
+                    Image(systemName: "bell.slash").font(.system(size: 10, weight: .medium))
+                    Text("Turn Off")
+                }
+            }
+            .padding(.horizontal, 7)
+            .padding(.vertical, 5)
         }
         .foregroundStyle(PanelInk.text)
-        .padding(6)
-        .frame(width: 340)
-        .panelBackground(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(width: 360)
+        .panelBackground(RoundedRectangle(cornerRadius: Self.corner, style: .continuous))
         // Room for the shadow.
         .padding(Self.margin)
         .environment(\.controlActiveState, .key)
     }
 
-    static let margin: CGFloat = 16
+    private func row(_ version: String) -> some View {
+        let isFirst = version == versions.first
+        return Button {
+            act(.choose(version))
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(verbatim: version)
+                    .font(.system(size: 13.5, weight: isFirst ? .medium : .regular))
+                    .lineSpacing(2)
+                    .lineLimit(4)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if isFirst { KeyHint("Tab") }
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 8)
+        }
+        .buttonStyle(LitButtonStyle(corner: Self.corner - 7))
+        .background(
+            .tint.opacity(isFirst ? 0.2 : 0),
+            in: RoundedRectangle(cornerRadius: Self.corner - 7, style: .continuous))
+    }
+
+    /// What is wanted less often than the versions, and looks it.
+    private func quiet(_ what: Act, @ViewBuilder label: () -> some View) -> some View {
+        let label = label()
+        return Button {
+            act(what)
+        } label: {
+            HStack(spacing: 6) { label }
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 8)
+                .frame(height: 24)
+        }
+        .buttonStyle(LitButtonStyle(corner: 7))
+    }
+}
+
+/// The name of a key, drawn as one.
+private struct KeyHint: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+
+    var body: some View {
+        Text(verbatim: name)
+            .font(.system(size: 10, weight: .semibold, design: .rounded))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 5)
+            .frame(height: 16)
+            .background(
+                .primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+    }
+}
+
+/// Under the icon in the menu bar, once the user has turned the suggestions off: this is the place
+/// to turn them on again.
+struct ChatsAreOffView: View {
+    /// The icon is in the menu bar; else the system's menu stands there.
+    let hasIcon: Bool
+    let turnOn: () -> Void
+
+    var body: some View {
+        HStack(spacing: 11) {
+            Image(systemName: "bell.slash.fill")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 32, height: 32)
+                .background(.primary.opacity(0.09), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Chat suggestions are off").font(.system(size: 13, weight: .semibold))
+                Text(hasIcon ? "Click this icon to turn them on." : "Turn them on in Lynk Key.")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize()
+            Button(action: turnOn) {
+                Text("Turn On").font(.system(size: 12, weight: .medium))
+                    .padding(.horizontal, 11)
+                    .frame(height: 26)
+            }
+            .buttonStyle(LitButtonStyle(corner: 13, resting: 0.1))
+        }
+        .foregroundStyle(PanelInk.text)
+        .padding(.leading, 13)
+        .padding(.trailing, 14)
+        .padding(.vertical, 12)
+    }
 }
 
 /// Asked once in each chat app, before anything there is read by itself (D48).

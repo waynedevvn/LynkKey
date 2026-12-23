@@ -136,9 +136,6 @@ struct HomeTab: View {
                 .fixedSize()
             }
             .layoutProbe("firstRow")
-            SettingRow(title: Text("Switch Vietnamese and English")) {
-                ShortcutValue(reading: InputSourceShortcut.read())
-            }
             HStack(spacing: 10) {
                 TextField(
                     "Try typing here…", text: $text, prompt: Text("Try typing here…"),
@@ -165,7 +162,7 @@ struct HomeTab: View {
                 Subtitle(Text("Type Vietnamese and write better")).fontWeight(.regular)
             }
             .frame(maxWidth: .infinity)
-            .padding(.bottom, 10)
+            .padding(.bottom, 6)
         }
         .onChange(of: text) { if !isWorking { note = nil } }
 
@@ -176,8 +173,12 @@ struct HomeTab: View {
                 isOn: $model.settings.pointsOutMistakes)
             SwitchRow(
                 tile: Tile(.nextWords, .blue), title: Text("Suggest the next words"),
-                detail: Text("Press Tab to take them. In chats, better ways to say it too."),
+                detail: Text("Press Tab to take them."),
                 isOn: $model.settings.suggestNext)
+            SwitchRow(
+                tile: Tile(.rewrite, .teal), title: Text("Suggest better ways to say it in chats"),
+                detail: Text("When you pause. Tab takes the first, Esc closes."),
+                isOn: $model.settings.suggestVersions)
             SwitchRow(
                 tile: Tile(.selection, .purple), title: Text("Help with selected text"),
                 detail: Text("Click the button beside it."),
@@ -312,6 +313,11 @@ struct AdvancedTab: View {
                 ShortcutValue(reading: InputSourceShortcut.read())
                 Button("Change…") { SystemSettings.openKeyboard() }
             }
+            DisclosureGroup("Shortcuts") {
+                shortcut("Help with selected text", ["⌃", "⇧", "R"])
+                shortcut("Translate what I select", ReadingShortcut.keys)
+                shortcut("Translate a part of the screen", ReadingShortcut.areaKeys)
+            }
             SettingRow(
                 title: Text("Wrong text in an app?"),
                 detail: Text("Try underlining while you type there.")
@@ -326,12 +332,6 @@ struct AdvancedTab: View {
             }
         }
         .sheet(isPresented: $isAddingRule) { AddAppRuleSheet() }
-
-        Section("Shortcuts") {
-            shortcut("Help with selected text", ["⌃", "⇧", "R"])
-            shortcut("Translate what I select", ReadingShortcut.keys)
-            shortcut("Translate a part of the screen", ReadingShortcut.areaKeys)
-        }
 
         Section("Help") {
             if let updates {

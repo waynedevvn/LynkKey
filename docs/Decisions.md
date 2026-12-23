@@ -759,7 +759,8 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D48. Xem ứng dụng khác
 
-- **Gợi ý cách viết khi chat:** trong app chat (`ChatApps`), người dùng ngừng gõ thì Lynk đưa tối đa ba cách nói chính câu họ đang viết (`Versions`), dựa trên cuộc trò chuyện phía trên. Câu viết dở được viết cho trọn. Tab nhận câu đầu, bấm chuột chọn câu bất kỳ, gõ tiếp thì bảng mất. Phần này thay cho gợi ý từ tiếp theo trong app chat.
+- **Gợi ý cách viết khi chat:** trong app chat (`ChatApps`), người dùng ngừng gõ thì Lynk đưa tối đa ba cách nói chính câu họ đang viết (`Versions`), dựa trên cuộc trò chuyện phía trên. Câu viết dở được viết cho trọn. Tab nhận câu đầu, bấm chuột chọn câu bất kỳ, gõ tiếp thì bảng mất. Esc nghĩa là thôi: không gợi ý gì nữa cho tới tin sau (`HintRest`). Câu vừa nhận cũng không được gợi ý lại cho tới khi viết thêm. Khi bật, phần này thay cho gợi ý từ tiếp theo trong app chat.
+- **Công tắc riêng** ở trang chính và trên thanh menu ("Khi chat"). Trên thanh menu, "Bôi đen" bật tắt cả nút của D46 lẫn nút dịch. Bảng gợi ý có sẵn "Tắt gợi ý"; tắt ở đó thì một bảng nhỏ chỉ vào biểu tượng Lynk trên thanh menu, nơi bật lại, vì người dùng tắt lúc đang viết và không biết công tắc ở đâu.
 - **Lynk không trả lời thay người dùng.** Ba cách viết giữ ý, giọng và đại từ của họ: câu hỏi vẫn là câu hỏi, lời từ chối vẫn là lời từ chối.
 - **Hỏi một lần ở từng app chat:** câu đang viết và các tin đang hiện sẽ tự được gửi tới dịch vụ AI mỗi lần ngừng gõ, nên lần đầu ở mỗi app Lynk hỏi "Gợi ý cách viết hay hơn trong …?" và nói rõ điều đó. Đồng ý thì app vào danh sách ở thẻ "Viết cùng AI" (`LynkKeySettings.reader`), từ chối thì không hỏi lại. Chưa có dịch vụ thì không có phần này.
 - **Ai nói câu nào** (`Conversation`): theo tên app cho biết, không thì theo bên trái hay bên phải. Cả hai đều không có thì AI được báo là không rõ. Người dùng ghi tên của mình trong chat ở thẻ "Viết cùng AI" để Lynk nhận ra tin của họ trong nhóm.

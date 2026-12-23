@@ -18,6 +18,38 @@
         }
       }
     },
+    "Chat suggestions are off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat suggestions are off"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tắt gợi ý khi chat"
+          }
+        }
+      }
+    },
+    "Click this icon to turn them on." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click this icon to turn them on."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm biểu tượng này để bật lại."
+          }
+        }
+      }
+    },
     "Close" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
@@ -48,6 +80,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ngắn gọn"
+          }
+        }
+      }
+    },
+    "Copied Text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied Text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch đã chép"
+          }
+        }
+      }
+    },
+    "In Chats" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Chats"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi chat"
           }
         }
       }
@@ -289,6 +353,38 @@
         }
       }
     },
+    "Selection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selection"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bôi đen"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua"
+          }
+        }
+      }
+    },
     "Suggest better ways to say it in %@?" : {
       "comment" : "%@ is a chat app.",
       "localizations" : {
@@ -476,6 +572,22 @@
         }
       }
     },
+    "Turn Off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt gợi ý"
+          }
+        }
+      }
+    },
     "Turn On" : {
       "localizations" : {
         "en" : {
@@ -488,6 +600,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật"
+          }
+        }
+      }
+    },
+    "Turn them on in Lynk Key." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn them on in Lynk Key."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật lại trong Lynk Key."
           }
         }
       }
@@ -539,23 +667,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VNI"
-          }
-        }
-      }
-    },
-    "Translate Copied" : {
-      "comment" : "Panel in the menu bar: translates the text or picture in the clipboard.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Translate Copied"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dịch thứ đã chép"
           }
         }
       }
@@ -896,23 +1007,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gợi ý từ"
-          }
-        }
-      }
-    },
-    "Selected Text" : {
-      "comment" : "Menu bar panel.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selected Text"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chữ bôi đen"
           }
         }
       }

@@ -126,11 +126,13 @@ final class LynkKeyInputController: IMKInputController {
                 nonisolated(unsafe) let controller = self
                 _ = onMain(.refine) { SelectionButton.keyDown(in: controller) }
             }
-            if takeSuggestion(event, sender: sender) { return true }
+            if takeSuggestion(event, sender: sender) || refuseSuggestion(event) { return true }
             let types = if case .character = route(event) { true } else { false }
             let isReturn = KeyRouter.isReturn(event.keyCode, route(event))
+            let isSent = isReturn && !event.modifierFlags.contains(.shift)
             _ = onMain(.refine) {
                 WritingWatch.stop()
+                if isSent { WritingWatch.sent() }
                 WordMarks.key(types: types, isReturn: isReturn)
             }
             if event.modifierFlags.contains(.shift), route(event).movesCaret {
@@ -609,7 +611,8 @@ final class LynkKeyInputController: IMKInputController {
 
     private func waitForPause(after event: NSEvent?) {
         guard writingHelp != nil, isActive, let event,
-            event.modifierFlags.isDisjoint(with: [.command, .control])
+            event.modifierFlags.isDisjoint(with: [.command, .control]),
+            event.keyCode != KeyRouter.keyEscape
         else { return }
         nonisolated(unsafe) let controller = self
         _ = onMain(.refine) { WritingWatch.wait(for: controller) }
@@ -629,7 +632,7 @@ final class LynkKeyInputController: IMKInputController {
             !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput,
             case .success(let selection) = RefineSelection.read(
                 TimedClient(client), reach: RefineSelection.checkReach),
-            isCurrent(), let help = selection.help(wanted(writingHelp))
+            isCurrent(), let help = selection.help(wanted(writingHelp, for: selection.text))
         else { return }
         let place = place(at: selection.caret, in: client)
         guard isCurrent() else { return }
@@ -639,7 +642,7 @@ final class LynkKeyInputController: IMKInputController {
                 id: UUID(), app: clientApp, before: selection.before, selection: selection.text,
                 after: selection.after, caret: selection.caretInText),
             selection, at: place)
-        if asksAboutChat, let service = settings.aiService,
+        if asksAboutChat, WritingWatch.allows(selection.text), let service = settings.aiService,
             selection.help(WritingHelp(versions: true)) != nil
         {
             WritingWatch.askAboutChat(in: clientApp, service.name)
@@ -648,15 +651,20 @@ final class LynkKeyInputController: IMKInputController {
 
     /// In a chat, whole sentences take the place of the next words, where the user let the service
     /// read by itself.
-    private func wanted(_ help: WritingHelp) -> WritingHelp {
+    @MainActor
+    private func wanted(_ help: WritingHelp, for text: String) -> WritingHelp {
         var help = help
+        guard WritingWatch.allows(text) else {
+            (help.next, help.versions) = (false, false)
+            return help
+        }
         help.versions =
-            help.next && ChatApps.contains(clientApp) && settings.reader(in: clientApp) != nil
+            help.versions && ChatApps.contains(clientApp) && settings.reader(in: clientApp) != nil
         return help
     }
 
     private var asksAboutChat: Bool {
-        settings.suggestNext && settings.aiService != nil && ChatApps.contains(clientApp)
+        settings.suggestVersions && settings.aiService != nil && ChatApps.contains(clientApp)
             && !settings.aiApps.contains(clientApp) && !settings.refusedApps.contains(clientApp)
     }
 
@@ -675,9 +683,18 @@ final class LynkKeyInputController: IMKInputController {
         edit { client in _ = selection.replace(with: version, in: client) }
     }
 
+    /// Esc, while something is suggested, ends the suggestions for this message.
+    private func refuseSuggestion(_ event: NSEvent) -> Bool {
+        guard event.keyCode == KeyRouter.keyEscape,
+            event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift])
+        else { return false }
+        return onMain(.refine) { WritingWatch.refuse() } ?? false
+    }
+
     /// Tab, while words are suggested, types them; in a chat, it takes the first version.
     private func takeSuggestion(_ event: NSEvent, sender: Any?) -> Bool {
-        guard writingHelp?.next == true, event.keyCode == KeyRouter.keyTab,
+        guard writingHelp?.next == true || writingHelp?.versions == true,
+            event.keyCode == KeyRouter.keyTab,
             event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift]),
             let client = sender as? IMKTextInput,
             let next = onMain(.refine, { WritingWatch.takeSuggestion() }) ?? nil

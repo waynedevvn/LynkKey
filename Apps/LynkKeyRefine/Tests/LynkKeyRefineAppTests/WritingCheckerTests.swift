@@ -70,7 +70,7 @@ struct WritingCheckerTests {
         await checker.settle()
         #expect(sent.messages == [.versions(id: asked.id, ["Mai em xin nghỉ"])])
         checker.check(
-            request("mai em nghỉ"), WritingHelp(versions: true), app: "A", asking: FakeTool(""))
+            request("mai em đi"), WritingHelp(versions: true), app: "A", asking: FakeTool(""))
         await checker.settle()
         #expect(sent.messages.count == 1)
     }

@@ -19,6 +19,8 @@ final class WritingChecker {
     private var running: [Task<Void, Never>] = []
     /// The AI's last answer: a pause without a new word asks nothing again.
     private var last: (text: String, answer: RefineAnswer)?
+    /// The last versions: a key that writes nothing does not ask for them again.
+    private var lastVersions: (text: String, versions: [String])?
     /// Changes the user saw and did not take, not offered again.
     private var refused: Set<String> = []
 
@@ -47,7 +49,16 @@ final class WritingChecker {
         if help.versions {
             running.append(
                 Task {
-                    let versions = (try? await asking.versions(input)) ?? []
+                    let known = lastVersions.flatMap {
+                        $0.text == request.selection ? $0.versions : nil
+                    }
+                    let versions: [String]
+                    if let known {
+                        versions = known
+                    } else {
+                        versions = (try? await asking.versions(input)) ?? []
+                        if !versions.isEmpty { lastVersions = (request.selection, versions) }
+                    }
                     if !versions.isEmpty, asked?.request.id == request.id {
                         send(.versions(id: request.id, versions))
                     }

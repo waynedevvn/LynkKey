@@ -63,6 +63,7 @@ final class FloatingPanel<Content: View> {
     }
 
     var hasKeys: Bool { panel.isKeyWindow }
+    var isShown: Bool { panel.isVisible && motion.isShown }
 
     /// Shows `content` just below `point`, whatever is there, or above it at the bottom of the screen.
     func show(_ content: Content? = nil, at point: CGPoint, lineHeight: CGFloat) {

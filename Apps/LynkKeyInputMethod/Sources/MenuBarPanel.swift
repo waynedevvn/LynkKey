@@ -98,6 +98,37 @@ final class MenuBarPanel: NSObject {
         showSource()
     }
 
+    // MARK: - Chat suggestions
+
+    private let notice = AnchoredPopover()
+    private var notices = 0
+    /// How long the notice stays, in seconds: it is read away from where the user was writing.
+    private static let noticeLife: TimeInterval = 7
+
+    /// The user turned the suggestions off where they appear; says where to turn them on again.
+    func turnChatsOff() {
+        state.change { $0.suggestVersions = false }
+        close()
+        let place = iconPlace
+        let view = ChatsAreOffView(hasIcon: place != nil) { [weak self] in
+            self?.state.change { $0.suggestVersions = true }
+            self?.notice.close()
+        }
+        let area = NSScreen.main?.visibleFrame ?? .infinite
+        notice.show(
+            view, at: place ?? CGRect(x: area.maxX - 60, y: area.maxY, width: 1, height: 1))
+        notices += 1
+        let number = notices
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.noticeLife) { [weak self] in
+            MainActor.assumeIsolated { if self?.notices == number { self?.notice.close() } }
+        }
+    }
+
+    private var iconPlace: CGRect? {
+        guard let button = item?.button, let window = button.window else { return nil }
+        return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
     /// Before this process ends. macOS starts it only once a source of Lynk Key is selected, so
     /// after a login with another keyboard only the system's menu would lead back.
     func leave() {
@@ -160,10 +191,9 @@ final class MenuBarPanel: NSObject {
     }
 
     private func open() {
-        guard let button = item?.button, let window = button.window else { return }
-        open(
-            under: window.convertToScreen(button.convert(button.bounds, to: nil)), on: window.screen
-        )
+        guard let button = item?.button, let place = iconPlace else { return }
+        notice.close()
+        open(under: place, on: button.window?.screen)
         button.highlight(true)
     }
 
@@ -346,7 +376,7 @@ struct MenuBarView: View {
             .labelsHidden()
             .controlSize(.large)
             .modifier(Stretched())
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: 0) {
                 round(.mistakes, "Mistakes", isOn: settings.checkSpelling) {
                     state.change {
                         $0.checkSpelling.toggle()
@@ -356,16 +386,24 @@ struct MenuBarView: View {
                 round(.nextWords, "Next Words", isOn: settings.suggestNext) {
                     state.change { $0.suggestNext.toggle() }
                 }
-                round(.selection, "Selected Text", isOn: settings.aiRefine) {
-                    state.change { $0.aiRefine.toggle() }
+                round(.rewrite, "In Chats", isOn: settings.suggestVersions) {
+                    state.change { $0.suggestVersions.toggle() }
+                }
+                round(
+                    .selection, "Selection", isOn: settings.aiRefine || settings.offersAnywhere
+                ) {
+                    let isOn = !(settings.aiRefine || settings.offersAnywhere)
+                    state.change { ($0.aiRefine, $0.offersAnywhere) = (isOn, isOn) }
+                    if isOn { read(.offerAnywhere(isAsked: true)) }
                 }
             }
+            .padding(.horizontal, 4)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             .background(Self.fill, in: Self.group)
             HStack(spacing: 10) {
                 translation(.area, "Translate Area", .readScreen)
-                translation(.copied, "Translate Copied", .readCopied)
+                translation(.copied, "Copied Text", .readCopied)
             }
             Button(action: openSettings) {
                 HStack(spacing: 10) {

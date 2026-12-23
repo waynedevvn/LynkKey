@@ -66,7 +66,9 @@ struct AITab: View {
             (form, adds) = (.new, false)
         }
 
-        if let service = settings.aiService, settings.checkGrammar || settings.suggestNext {
+        if let service = settings.aiService,
+            settings.checkGrammar || settings.suggestNext || settings.suggestVersions
+        {
             Section {
                 SettingRow(
                     tile: Tile(.reader, .teal),

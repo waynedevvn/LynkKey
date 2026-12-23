@@ -2164,18 +2164,18 @@
         }
       }
     },
-    "Press Tab to take them. In chats, better ways to say it too." : {
+    "Press Tab to take them." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press Tab to take them. In chats, better ways to say it too."
+            "value" : "Press Tab to take them."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bấm Tab để nhận. Trong chat còn có cách viết hay hơn."
+            "value" : "Bấm Tab để nhận."
           }
         }
       }
@@ -2834,6 +2834,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bước %lld: %@"
+          }
+        }
+      }
+    },
+    "Suggest better ways to say it in chats" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest better ways to say it in chats"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gợi ý cách viết khi chat"
           }
         }
       }
@@ -3677,6 +3693,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khi bạn mở GitHub, Lynk gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó."
+          }
+        }
+      }
+    },
+    "When you pause. Tab takes the first, Esc closes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you pause. Tab takes the first, Esc closes."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện khi bạn ngừng gõ. Tab để nhận, Esc để bỏ."
           }
         }
       }
