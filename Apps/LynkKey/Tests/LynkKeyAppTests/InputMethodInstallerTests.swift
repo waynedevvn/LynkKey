@@ -266,13 +266,25 @@ struct InputMethodInstallerTests {
         #expect(rig.tis.log.filter { $0 == "enable \(english)" }.count == 1)
     }
 
-    @Test("enable: macOS stores the input method without Vietnamese → that mode is asked for too")
+    @Test(
+        "enable: macOS stores the input method without Vietnamese → that mode is asked for while System Settings is still open"
+    )
     func enableModeLeftOut() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
-        rig.settings.running = true
         rig.tis.enableCascadesToMode = false
         #expect(try await rig.installer.enable() == .enabled)
         #expect(rig.tis.log == ["register", "enable \(imID)", "enable \(modeID)"])
+        #expect(rig.settings.log.isEmpty)
+    }
+
+    @Test("enable: that request ignored → System Settings starts afresh for one more")
+    func enableModeIgnoredOnce() async throws {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
+        rig.settings.running = true
+        rig.tis.enableCascadesToMode = false
+        rig.tis.ignoredModeRequests = 1
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(rig.tis.log.suffix(2) == ["enable \(modeID)", "enable \(modeID)"])
     }
 
     @Test("enable: the input method is on without Vietnamese → only that mode is asked for")
@@ -281,23 +293,6 @@ struct InputMethodInstallerTests {
         rig.tis.all[0].enabled = true
         #expect(try await rig.installer.enable() == .enabled)
         #expect(rig.tis.log == ["register", "enable \(modeID)"])
-    }
-
-    @Test("enable: a mode left behind by an uninstall → Vietnamese is asked for, and only once")
-    func enableBesideAnEntryLeftBehind() async throws {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
-        rig.tis.leftBehind = [imID + ".en"]
-        rig.tis.storesParentWithMode = true
-        #expect(try await rig.installer.enable() == .enabled)
-        #expect(rig.tis.log == ["register", "enable \(modeID)"])
-    }
-
-    @Test("enable: when that stores the mode alone, the input method is asked for as well")
-    func enableParentAfterMode() async throws {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
-        rig.tis.leftBehind = [imID + ".en"]
-        #expect(try await rig.installer.enable() == .enabled)
-        #expect(rig.tis.log == ["register", "enable \(modeID)", "enable \(imID)"])
     }
 
     @Test("enable: not installed throws; nothing touched")

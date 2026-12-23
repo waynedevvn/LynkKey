@@ -76,8 +76,6 @@ protocol TextInputSources: AnyObject {
     /// the parent's ID is the bundle ID): what the next login enables and the user's "–"
     /// removes. This process's TIS list can disagree with it for a while.
     func storedEnabledIDs(bundleID: String) -> Set<String>
-    /// The same with what "–" left behind (`SystemTextInputSources.enabledIDs`).
-    func storedEntries(bundleID: String) -> Set<String>
 }
 
 @MainActor
@@ -298,19 +296,15 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         // extension afresh (InputMethodInstall.md section 2.1).
         await quitSystemSettings()
 
-        // Asking for the parent stores it with the modes that are on by default, which are both.
-        // When an entry of one mode was left behind (`enabledIDs(of:in:)`), macOS brings back that
-        // mode alone, so the Vietnamese one is asked for. Each request opens System Settings, so a
-        // second one is made only when the first did a part.
-        let before = sources.storedEntries(bundleID: bundleID)
-        var requests = before.isEmpty ? [bundleID, mode] : [mode, bundleID]
-        func ask() {
-            let id = requests.removeFirst()
+        // The parent first: macOS ignores a request for a mode of an input method that is off. It
+        // is stored with the modes that are on by default, which are both; but when the entry of
+        // one mode was left behind (`enabledIDs(of:in:)`), with that one alone.
+        func ask(_ id: String) {
             let status = sources.enable(id)
             installLogger.notice("event=enable id=\(id, privacy: .public) status=\(status)")
         }
-        ask()
-        var readsOfAPart = 0
+        ask(sources.storedEnabledIDs(bundleID: bundleID).contains(bundleID) ? mode : bundleID)
+        var readsWithoutMode = 0
 
         // TISEnableInputSource returns 0 whatever the user does: wait for the stored entry
         // (N5). "Try Again" cancels the wait.
@@ -326,15 +320,15 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
                 comeBack()
                 return .enabled
             }
-            // The parent and its modes may be stored one after the other.
-            if !requests.isEmpty, sources.storedEntries(bundleID: bundleID) != before {
-                readsOfAPart += 1
-            }
-            if readsOfAPart > 2 {
-                (readsOfAPart, waited) = (0, .zero)
-                await quitSystemSettings()
-                ask()
-                continue
+            if isEnabled(bundleID, of: bundleID) {
+                readsWithoutMode += 1
+                // The parent and its modes may be stored one after the other. While System Settings
+                // is still open from the first question, it turns the mode on without another.
+                if readsWithoutMode == 2 { ask(mode) }
+                if readsWithoutMode == 16 {
+                    await quitSystemSettings()
+                    ask(mode)
+                }
             }
             if waited >= enableTimeout { break }
             await pause(enablePollInterval)
@@ -1044,20 +1038,14 @@ final class SystemTextInputSources: TextInputSources {
         Self.readStoredEnabledIDs(bundleID: bundleID)
     }
 
-    func storedEntries(bundleID: String) -> Set<String> {
-        Self.ids(of: bundleID, in: Self.readStored())
-    }
-
     /// Shared with `InputSourceStatus.query`, so every "is Lynk Key on" answer comes from here.
     nonisolated static func readStoredEnabledIDs(bundleID: String) -> Set<String> {
-        enabledIDs(of: bundleID, in: readStored())
-    }
-
-    nonisolated private static func readStored() -> [[String: Any]] {
         let domain = "com.apple.inputsources" as CFString
         CFPreferencesAppSynchronize(domain)
-        return CFPreferencesCopyAppValue("AppleEnabledThirdPartyInputSources" as CFString, domain)
-            as? [[String: Any]] ?? []
+        let entries =
+            CFPreferencesCopyAppValue("AppleEnabledThirdPartyInputSources" as CFString, domain)
+            as? [[String: Any]]
+        return enabledIDs(of: bundleID, in: entries ?? [])
     }
 
     /// None without the parent's own entry: "–" on one mode removes the parent and leaves the
@@ -1065,16 +1053,10 @@ final class SystemTextInputSources: TextInputSources {
     nonisolated static func enabledIDs(of bundleID: String, in entries: [[String: Any]])
         -> Set<String>
     {
-        let ids = ids(of: bundleID, in: entries)
-        return ids.contains(bundleID) ? ids : []
-    }
-
-    nonisolated private static func ids(of bundleID: String, in entries: [[String: Any]])
-        -> Set<String>
-    {
-        Set(
+        let ids = Set(
             entries.filter { $0["Bundle ID"] as? String == bundleID }
                 .map { $0["Input Mode"] as? String ?? bundleID })
+        return ids.contains(bundleID) ? ids : []
     }
 
     private func list(_ filter: [String: Any], includeDisabled: Bool) -> [TISInputSource] {

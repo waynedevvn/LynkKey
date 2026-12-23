@@ -51,13 +51,6 @@ final class FakeTextInputSources: TextInputSources {
         return ids.contains(bundleID) ? ids : []
     }
 
-    /// Entries that "–" left behind.
-    var leftBehind: Set<String> = []
-    func storedEntries(bundleID: String) -> Set<String> {
-        let flags = all.filter { $0.entry.bundleID == bundleID && $0.enabled }.map(\.entry.id)
-        return storedEnabledIDs(bundleID: bundleID).union(leftBehind).union(stored ?? Set(flags))
-    }
-
     static func lynkkey(enabled: Bool = false) -> [Source] {
         [
             Source(
@@ -92,6 +85,14 @@ final class FakeTextInputSources: TextInputSources {
         enableCalled = true
         log.append("enable \(id)")
         order?.log.append("enable \(id)")
+        if id == modeID {
+            // As macOS does with a mode of an input method that is off.
+            guard all.contains(where: { $0.entry.id == imID && $0.enabled }) else { return noErr }
+            if ignoredModeRequests > 0 {
+                ignoredModeRequests -= 1
+                return noErr
+            }
+        }
         if enableTakesEffect, let i = all.firstIndex(where: { $0.entry.id == id }) {
             all[i].enabled = true
         }
@@ -100,16 +101,11 @@ final class FakeTextInputSources: TextInputSources {
         {
             all[i].enabled = true
         }
-        if storesParentWithMode, id == modeID,
-            let i = all.firstIndex(where: { $0.entry.id == imID })
-        {
-            all[i].enabled = true
-        }
         return enableStatus
     }
 
-    /// Enabling the mode also stores the parent.
-    var storesParentWithMode = false
+    /// How many requests for the mode macOS ignores although the parent is on.
+    var ignoredModeRequests = 0
 
     func current() -> InputSourceEntry? {
         all.first { $0.entry.id == currentID }?.entry
