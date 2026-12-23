@@ -43,8 +43,7 @@ struct RefineMenuView: View {
                 row(Text("Translate"), .translate, .copied(.translate))
             }
             if !offer.takesRequest {
-                line
-                row(Text("Rewrite, Translate and More…"), .selection, .addService)
+                addService
             } else if state.showsMore {
                 line
                 ForEach(offer.more, id: \.self, content: row)
@@ -66,6 +65,22 @@ struct RefineMenuView: View {
     private var line: some View {
         Rectangle().fill(PanelInk.line).frame(height: 1).padding(.horizontal, 20)
             .padding(.vertical, 6)
+    }
+
+    /// Smaller than the jobs above it, as it does none: it opens the form for a service.
+    private var addService: some View {
+        Button {
+            choose(.addService)
+        } label: {
+            Text("Add AI to rewrite and translate…")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .frame(height: 24)
+        }
+        .buttonStyle(LitButtonStyle(corner: 6))
+        .padding(.horizontal, 8)
     }
 
     private var reply: some View {

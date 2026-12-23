@@ -73,6 +73,20 @@ public struct SettingsStore: @unchecked Sendable {
         postChange()
     }
 
+    private static let addServiceKey = "AddServiceAskedAt"
+
+    /// The input method, before it opens the app: the user wants to add an AI service.
+    public func askToAddService(at now: Date = .now) {
+        defaults.set(now, forKey: Self.addServiceKey)
+    }
+
+    /// The app, once it is in front: whether that was just asked. True only once.
+    public func takeAskToAddService(at now: Date = .now) -> Bool {
+        guard let asked = defaults.object(forKey: Self.addServiceKey) as? Date else { return false }
+        defaults.removeObject(forKey: Self.addServiceKey)
+        return abs(now.timeIntervalSince(asked)) < 30
+    }
+
     enum Fault: String, Sendable {
         case decodeFailed = "settings-decode-failed"
         case encodeFailed = "settings-encode-failed"

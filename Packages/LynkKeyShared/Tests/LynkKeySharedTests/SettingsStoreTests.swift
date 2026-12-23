@@ -45,6 +45,18 @@ struct SettingsStoreTests {
         #expect(other.load() == s)
     }
 
+    @Test("the wish to add a service is taken once, by a store of the other process, and soon")
+    func askToAddService() {
+        let suite = TemporarySuite()
+        let store = { SettingsStore(defaults: suite.defaults, suiteName: suite.name) }
+        #expect(!store().takeAskToAddService())
+        store().askToAddService()
+        #expect(store().takeAskToAddService())
+        #expect(!store().takeAskToAddService())
+        store().askToAddService(at: .now - 60)
+        #expect(!store().takeAskToAddService())
+    }
+
     @Test("unreadable data reads as defaults")
     func corruptData() {
         let suite = TemporarySuite()

@@ -664,19 +664,19 @@
         }
       }
     },
-    "Rewrite, Translate and More…" : {
+    "Add AI to rewrite and translate…" : {
       "comment" : "Menu of AI jobs on the text. Opens Settings to add an AI service.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rewrite, Translate and More…"
+            "value" : "Add AI to rewrite and translate…"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viết lại, dịch và hơn nữa…"
+            "value" : "Thêm AI để viết lại và dịch…"
           }
         }
       }

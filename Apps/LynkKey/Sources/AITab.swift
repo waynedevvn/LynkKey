@@ -8,6 +8,8 @@ struct AITab: View {
     @State private var form: Subject?
     @State private var word = ""
     @State private var isChoosingApps = false
+    /// Set when the user came here to add a service.
+    @Binding var adds: Bool
 
     /// The service the sheet is about.
     enum Subject: Identifiable {
@@ -59,6 +61,10 @@ struct AITab: View {
                 } ?? Text("Nothing leaves this Mac."))
         }
         .sheet(item: $form) { form in ServiceForm(service: form.service) }
+        .onChange(of: adds, initial: true) {
+            guard adds else { return }
+            (form, adds) = (.new, false)
+        }
 
         if let service = settings.aiService, settings.checkGrammar || settings.suggestNext {
             Section {

@@ -18,6 +18,7 @@ struct MainWindow: View {
     }
 
     @State var tab: Tab = .home
+    @State private var addsService = false
     @Environment(\.inputMethodActions) private var actions
     nonisolated static let width: CGFloat = 560
 
@@ -27,7 +28,7 @@ struct MainWindow: View {
             NotEnabledBanner()
             switch tab {
             case .home: HomeTab { tab = .ai }
-            case .ai: AITab()
+            case .ai: AITab(adds: $addsService)
             case .advanced: AdvancedTab()
             }
         }
@@ -45,9 +46,19 @@ struct MainWindow: View {
                 .labelsHidden()
             }
         }
+        // Asked in the menu of a text, which has just opened this window or brought it forward.
+        .onAppear(perform: addServiceIfAsked)
+        .onReceive(
+            NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+        ) { _ in addServiceIfAsked() }
         .sheet(isPresented: uninstalls) {
             if let actions { UninstallRemoveSheet(actions: actions) }
         }
+    }
+
+    private func addServiceIfAsked() {
+        guard SettingsStore.appGroup()?.takeAskToAddService() == true else { return }
+        (tab, addsService) = (.ai, true)
     }
 
     /// A key-path binding, which SwiftUI may read off the main thread.

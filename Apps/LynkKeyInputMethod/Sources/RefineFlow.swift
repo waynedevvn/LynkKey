@@ -85,6 +85,7 @@ enum RefineFlow {
                 case .addService:
                     let controller = controller
                     close()
+                    SettingsStore.inputMethod.askToAddService()
                     controller?.openHostApp(nil)
                 }
             }, at: job.place)
