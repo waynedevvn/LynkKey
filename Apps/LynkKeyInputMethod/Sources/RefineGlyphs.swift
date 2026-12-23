@@ -9,6 +9,13 @@ extension RefineAction {
         case .shorten: "Concise"
         case .formal: "Professional"
         case .friendly: "Friendly"
+        case .expand: "More Detail"
+        case .natural: "More Natural"
+        case .summarize: "Summary"
+        case .keyPoints: "Key Points"
+        case .compose: "Write from This"
+        case .otherWords: "Other Words"
+        case .readerView: "How It Reads"
         case .translate(.english): "Translate to English"
         case .translate(.vietnamese): "Translate to Vietnamese"
         }
@@ -22,6 +29,13 @@ extension RefineAction {
         case .shorten: ConciseGlyph()
         case .formal: Image(systemName: "briefcase")
         case .friendly: Image(systemName: "face.smiling")
+        case .expand: Image(systemName: "text.append")
+        case .natural: Image(systemName: "leaf")
+        case .summarize: Image(systemName: "text.line.first.and.arrowtriangle.forward")
+        case .keyPoints: Image(systemName: "list.bullet")
+        case .compose: Image(systemName: "square.and.pencil")
+        case .otherWords: Image(systemName: "arrow.left.arrow.right")
+        case .readerView: Image(systemName: "eye")
         case .translate: Image(systemName: "character.bubble")
         }
     }

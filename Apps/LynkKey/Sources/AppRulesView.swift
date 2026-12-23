@@ -35,14 +35,18 @@ struct AppRulesView: View {
         let bar = ListEditBar(
             add: { isAdding = true }, remove: selected.map { id in { remove(id) } })
         SettingsPage(search: $query, searchPrompt: Text("Search apps")) {
+            Section {
+                PaneHeader(.apps, Text("For the few apps where text comes out wrong."))
+            }
+
             Section(header: Text("App rules")) {
                 if rules.isEmpty {
                     Text("No app rules yet. Click + to add one.")
-                        .layoutProbe("firstRow")
+                        .layoutProbe("firstRule")
                         .listEditBar(bar)
                 } else if visibleRules.isEmpty {
                     Text("No matching apps.")
-                        .layoutProbe("firstRow")
+                        .layoutProbe("firstRule")
                         .listEditBar(bar)
                 } else {
                     ForEach(visibleRules) { rule in
@@ -52,7 +56,7 @@ struct AppRulesView: View {
                         )
                         .layoutProbe(
                             rule.id == visibleRules.first?.id
-                                ? "firstRow" : "ruleRow-\(rule.bundleID)"
+                                ? "firstRule" : "ruleRow-\(rule.bundleID)"
                         )
                         .focusable()
                         .focusEffectDisabled()

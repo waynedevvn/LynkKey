@@ -16,6 +16,18 @@ enum SettingsSamples {
         return TypingExample(keys: keys, options: settings.engineOptions)
     }
 
+    /// What tells the methods apart, on each choice of method: simple Telex leaves a lone w.
+    static func picture(_ method: LynkKeySettings.TypingMethod) -> TypingExample {
+        let keys =
+            switch method {
+            case .telex: "aas"
+            case .vni: "a61"
+            case .simpleTelex: "w"
+            }
+        return TypingExample(
+            keys: keys, options: LynkKeySettings(typingMethod: method).engineOptions)
+    }
+
     /// The "Smart Typing" examples use the user's typing method with automatic restore
     /// on, since they describe what that switch does.
     static func smart(

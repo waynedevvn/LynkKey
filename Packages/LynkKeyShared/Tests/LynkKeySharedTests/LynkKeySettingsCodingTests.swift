@@ -90,28 +90,66 @@ struct LynkKeySettingsCodingTests {
         #expect(
             json == """
                 {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":false,\
-                "appRules":[],"autoRestore":true,"checkGrammar":false,"checkSpelling":false,\
-                "freeMarking":true,"suggestNext":false,"tonePlacement":"modern","typingMethod":"telex"}
+                "aiServices":[],"appRules":[],"autoRestore":true,"checkGrammar":false,"checkSpelling":false,\
+                "freeMarking":true,"ownWords":[],"suggestNext":false,"tonePlacement":"modern",\
+                "typingMethod":"telex","voice":""}
                 """)
     }
 }
 
 @Suite("Refine settings (D46)")
 struct RefineSettingsTests {
-    @Test("off without a saved value; the chosen tool survives, a wrong type is dropped")
+    private func service(_ id: String) -> AIService {
+        AIService(id: id, name: id, address: "https://\(id).example", model: "m")
+    }
+
+    @Test("a new service is used at once; after the one in use comes this Mac, not another service")
+    func services() {
+        var settings = LynkKeySettings(aiRefine: true)
+        #expect(settings.aiService == nil)
+        settings.upsert(service("a"))
+        settings.upsert(service("b"))
+        #expect(settings.aiService?.id == "b")
+        settings.upsert(service("a"))
+        #expect(settings.aiService?.id == "b")
+        settings.removeService("b")
+        #expect(settings.aiServices.map(\.id) == ["a"])
+        #expect(settings.aiService == nil)
+    }
+
+    @Test(
+        "text goes over https, or to this Mac",
+        arguments: [
+            ("https://api.example.com/v1/", "https://api.example.com/v1"),
+            (" http://localhost:8080/v1", "http://localhost:8080/v1"),
+            ("http://127.0.0.1:1", "http://127.0.0.1:1"), ("http://api.example.com", nil),
+            ("api.example.com", nil), ("https://me@example.com", nil), ("file:///etc", nil),
+            ("", nil),
+        ])
+    func addresses(address: String, url: String?) {
+        let service = AIService(name: "a", address: address, model: "m")
+        #expect(service.url?.absoluteString == url)
+    }
+
+    @Test("off without a saved value; the services survive, a wrong type is dropped")
     func coding() throws {
         func decode(_ json: String) throws -> LynkKeySettings {
             try JSONDecoder().decode(LynkKeySettings.self, from: Data(json.utf8))
         }
         #expect(try decode("{}").aiRefine == false)
-        #expect(try decode("{}").aiTool == nil)
+        #expect(try decode("{}").aiService == nil)
         #expect(
-            try decode(#"{"aiRefine":"yes","aiTool":3,"typingMethod":"vni"}"#).typingMethod == .vni)
+            try decode(#"{"aiRefine":"yes","aiServices":[3],"typingMethod":"vni"}"#).typingMethod
+                == .vni)
         var settings = LynkKeySettings.defaults
         settings.aiRefine = true
-        settings.aiTool = "antigravity"
+        settings.upsert(service("a"))
         settings.checkGrammar = true
         settings.aiApps = ["com.apple.Notes"]
+        settings.voice = "ngắn, thân"
+        settings.learn(" Lynk ")
+        settings.learn("lynk")
+        #expect(settings.ownWords == ["Lynk"])
         let saved = try JSONEncoder().encode(settings)
         #expect(try JSONDecoder().decode(LynkKeySettings.self, from: saved) == settings)
     }
@@ -119,7 +157,8 @@ struct RefineSettingsTests {
     @Test("text goes to the AI by itself only in the apps turned on, with AI on")
     func writingHelp() {
         var settings = LynkKeySettings(
-            aiRefine: true, checkSpelling: true, checkGrammar: true, suggestNext: true,
+            aiRefine: true, aiServices: [service("a")], aiServiceID: "a", checkSpelling: true,
+            checkGrammar: true, suggestNext: true,
             aiApps: ["a"])
         #expect(
             settings.writingHelp(in: "a") == WritingHelp(spelling: true, grammar: true, next: true))

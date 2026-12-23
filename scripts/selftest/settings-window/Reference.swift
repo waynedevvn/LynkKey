@@ -19,12 +19,15 @@ import CoreGraphics
 enum Reference {
     // MARK: Pages
 
-    /// The five sections of the Settings window, in sidebar order.
-    static let sections = ["typing", "smart", "writing", "apps", "updates"]
+    /// The pages of the Settings window, in sidebar order.
+    static let sections = [
+        "updates", "typing", "smart", "apps", "writing", "services", "personal",
+    ]
     /// Content (docs/internal/UI.md): their titles, in the same order: the system's page title and
     /// the window's title.
     static let sectionTitles = [
-        "Gõ phím", "Thông minh", "Viết cùng AI", "Ứng dụng", "Cập nhật & hỗ trợ",
+        "Chung", "Gõ phím", "Thông minh", "Ứng dụng", "Viết cùng AI", "Dịch vụ AI",
+        "Phong cách riêng",
     ]
     /// The app menu's first items (artboard "AppMenu"); the update item is on the official build
     /// only (D7).

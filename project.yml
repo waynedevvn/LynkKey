@@ -1,7 +1,7 @@
 # XcodeGen spec for Lynk Key. Generate the project with `xcodegen generate`.
 # LynkKey.xcodeproj is generated and git-ignored: edit this file, never the .xcodeproj.
 #
-# BUNDLE_ID_PREFIX is settled in D24 (com.waynedevvn.lynkkey, from the domain lynkkey.codefastlabs.com);
+# BUNDLE_ID_PREFIX is settled in D24 (com.waynedevvn.lynkkey, after the GitHub account);
 # ask the user before changing it. The input mode ID is hard-coded in
 # Apps/LynkKeyInputMethod/Info.plist and Resources/InfoPlist.xcstrings: update both with it.
 # DEVELOPMENT_TEAM lives in Config/Signing.xcconfig: the maintainer's team (5R3BP67QL8)
@@ -69,14 +69,8 @@ settings:
     ARCHS: arm64 x86_64
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    # D25: the standard icon only on the official build. Only the CI official build passes
-    # LYNKKEY_OFFICIAL=YES (xcodebuild LYNKKEY_OFFICIAL=YES); everything else (Debug, a local Release,
-    # someone else's build) gets the development icon and no LYNKKEY_OFFICIAL condition. Both
-    # targets share the Icon Composer documents, so both read LYNKKEY_APPICON.
+    # D7: only the CI official build passes LYNKKEY_OFFICIAL=YES (xcodebuild LYNKKEY_OFFICIAL=YES).
     LYNKKEY_OFFICIAL: NO
-    LYNKKEY_APPICON_NO: AppIconDev
-    LYNKKEY_APPICON_YES: AppIcon
-    LYNKKEY_APPICON: $(LYNKKEY_APPICON_$(LYNKKEY_OFFICIAL))
     # A swiftc flag, not SWIFT_ACTIVE_COMPILATION_CONDITIONS: set here, that setting
     # replaces XcodeGen's per-config preset and Debug loses DEBUG.
     LYNKKEY_SWIFT_FLAG_NO: ""
@@ -84,7 +78,7 @@ settings:
     # D7: the Sparkle feed URL and public EdDSA key exist only on the official build. CI passes
     # LYNKKEY_SPARKLE_PUBLIC_KEY (from the maintainer's key, never committed) with LYNKKEY_OFFICIAL=YES;
     # the "Sparkle keys" phase of the LynkKey target fails the build when it is empty.
-    LYNKKEY_SPARKLE_FEED_URL: https://lynkkey.codefastlabs.com/appcast.xml
+    LYNKKEY_SPARKLE_FEED_URL: https://waynedevvn.github.io/LynkKey/appcast.xml
     LYNKKEY_SPARKLE_PUBLIC_KEY: ""
     OTHER_SWIFT_FLAGS: $(inherited) $(LYNKKEY_SWIFT_FLAG_$(LYNKKEY_OFFICIAL))
     SWIFT_EMIT_LOC_STRINGS: YES
@@ -127,10 +121,8 @@ targets:
         # input method); App Group + hardened runtime only. The input method keeps its
         # sandbox. Never set ENABLE_APP_SANDBOX here.
         CODE_SIGN_ENTITLEMENTS: Apps/LynkKey/LynkKey.entitlements
-        # Icon Composer documents Apps/LynkKey/Resources/AppIcon.icon and AppIconDev.icon
-        # (scripts/assets/make-app-icon.sh, docs/internal/Brand.md); the one named here is compiled,
-        # chosen by LYNKKEY_OFFICIAL (D25). The input method shares them for its Finder icon.
-        ASSETCATALOG_COMPILER_APPICON_NAME: $(LYNKKEY_APPICON)
+        # An Icon Composer document (docs/internal/Brand.md), shared with the input method.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     # build/generated/BuildCommit.txt is written by the input method's "Stamp build
     # commit" phase; this target builds after it (dependency below).
     # D7: SUFeedURL and SUPublicEDKey are written into the built Info.plist only when
@@ -171,7 +163,6 @@ targets:
     dependencies:
       - package: LynkKeyShared
       # The Settings page lists the AI tools on the Mac; it asks them nothing.
-      - package: LynkKeyRefine
       - package: Sparkle
         product: Sparkle
       # The input method bundle ships inside the host app and is copied to
@@ -198,21 +189,20 @@ targets:
     sources:
       - path: Apps/LynkKeyInputMethod/Sources
       - path: Apps/LynkKeyInputMethod/Resources
-      # The host app's Icon Composer documents (AppIcon and AppIconDev), shared rather than
+      # The host app's Icon Composer document, shared rather than
       # copied: the bundle gets the same Finder icon as LynkKey.app (CFBundleIconName,
       # Assets.car, AppIcon.icns).
       # The input source icons (menu bar V, ⌃Space indicator) are not app icons: they
       # stay the template TIFF named in Info.plist (tsInputMethodIconFileKey, mode keys,
       # TISIconIsTemplate; the reason is next to that key in Info.plist).
       - path: Apps/LynkKey/Resources/AppIcon.icon
-      - path: Apps/LynkKey/Resources/AppIconDev.icon
       - path: build/generated/BuildCommit.txt
         optional: true
         buildPhase: resources
     settings:
       base:
         PRODUCT_NAME: LynkKeyInputMethod
-        ASSETCATALOG_COMPILER_APPICON_NAME: $(LYNKKEY_APPICON)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Input method bundle IDs conventionally contain ".inputmethod.".
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).inputmethod.LynkKey
         INFOPLIST_FILE: Apps/LynkKeyInputMethod/Info.plist
@@ -249,7 +239,7 @@ targets:
         PRODUCT_MODULE_NAME: LynkKeyRefineApp
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).refine
         INFOPLIST_FILE: Apps/LynkKeyRefine/Info.plist
-        # No App Sandbox: it runs the AI tool the user installed. See the entitlements file.
+        # No App Sandbox: see the entitlements file.
         CODE_SIGN_ENTITLEMENTS: Apps/LynkKeyRefine/LynkKeyRefine.entitlements
         # Ships only inside LynkKey.app, as the input method does.
         SKIP_INSTALL: YES

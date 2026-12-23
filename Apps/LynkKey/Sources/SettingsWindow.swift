@@ -1,5 +1,4 @@
 import AppKit
-import LynkKeyRefine
 import SwiftUI
 
 /// The Settings window, built like System Settings (D9): a fixed sidebar with a search field
@@ -47,16 +46,44 @@ struct SettingsWindow: View {
 /// window.
 @MainActor @Observable
 final class SettingsWindowState {
-    var section: SettingsSection
+    var section: SettingsSection {
+        didSet {
+            guard section != oldValue, !isStepping else { return }
+            back.append(oldValue)
+            forward = []
+        }
+    }
+    /// Pages shown before and after this one, as in System Settings.
+    private(set) var back: [SettingsSection] = []
+    private(set) var forward: [SettingsSection] = []
+    @ObservationIgnored private var isStepping = false
     var query = ""
     /// The sidebar's search field, for Edit › Find
     /// (`SettingsSplitViewController.performFindPanelAction(_:)`).
     @ObservationIgnored weak var searchField: NSSearchField?
-    /// The AI tools a capture shows; nil looks for them (`WritingSettingsView`).
-    @ObservationIgnored var tools: [AITool]?
+    /// The AI of this Mac as a capture shows it; nil looks (`AIServicesView`).
+    @ObservationIgnored var thisMac: ThisMacAI?
 
     init(_ section: SettingsSection) {
         self.section = section
+    }
+
+    func goBack() {
+        guard let page = back.popLast() else { return }
+        forward.append(section)
+        step(to: page)
+    }
+
+    func goForward() {
+        guard let page = forward.popLast() else { return }
+        back.append(section)
+        step(to: page)
+    }
+
+    private func step(to page: SettingsSection) {
+        isStepping = true
+        section = page
+        isStepping = false
     }
 
     /// The sidebar list's selection; nil is ignored, so the list never clears the page shown.
@@ -241,10 +268,11 @@ struct SettingsSidebarRoot: View {
     }
 }
 
-/// A sidebar `List` of the sections (icon tile and title), the search field above it and
-/// the app's name and version below.
+/// The search field, the app with its state as the account in System Settings, then the pages in
+/// groups.
 struct SettingsSidebar: View {
     @Bindable var state: SettingsWindowState
+    @Environment(InputSourceStatus.self) private var inputSource
     /// Focuses the list on appear, so its selected row shows the accent color.
     /// `defaultFocus(_:_:priority:)` does not take inside this hosting controller: the window
     /// opens with no focus and a grey selection.
@@ -253,13 +281,17 @@ struct SettingsSidebar: View {
     var body: some View {
         let visible = state.visibleSections
         // A key-path binding (`ReleaseChannelRow.body`).
-        List(visible, selection: Self.selection(state)) { section in
-            Label {
-                Text(section.title)
-            } icon: {
-                SectionIcon(section: section)
+        List(selection: Self.selection(state)) {
+            ForEach(SettingsSection.groups, id: \.self) { group in
+                let shown = group.filter(visible.contains)
+                if !shown.isEmpty {
+                    Section {
+                        ForEach(shown) { section in
+                            row(section).tag(section)
+                        }
+                    }
+                }
             }
-            .tag(section)
         }
         // A plain hosting controller is no sidebar column to SwiftUI, so ask for the style.
         .listStyle(.sidebar)
@@ -276,13 +308,6 @@ struct SettingsSidebar: View {
         .onChange(of: state.query) {
             state.showFirstMatch()
         }
-        .safeAreaInset(edge: .bottom, alignment: .leading) {
-            Text(verbatim: AppVersion.nameAndVersion)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 14)
-        }
         // Not `searchable(placement: .sidebar)`: it needs a `NavigationSplitView` sidebar and
         // goes to the toolbar in this hosting controller
         // (docs/internal/research/SwiftUIWindowAPI.md, section 4). Standard inset only (D9).
@@ -293,6 +318,33 @@ struct SettingsSidebar: View {
             )
             .controlSize(.large)
             .padding(10)
+        }
+    }
+
+    @ViewBuilder private func row(_ section: SettingsSection) -> some View {
+        if section == .updates {
+            HStack(spacing: 10) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: "Lynk Key").font(.headline)
+                    switch inputSource.isEnabled {
+                    case true?: Text("Ready").font(.subheadline).foregroundStyle(.secondary)
+                    case false?: Text("Not turned on").font(.subheadline).foregroundStyle(.orange)
+                    case nil: EmptyView()
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+        } else {
+            Label {
+                Text(section.title)
+            } icon: {
+                SymbolTile(symbol: section.symbol, color: section.tileColor)
+            }
         }
     }
 }
@@ -349,7 +401,20 @@ struct SettingsDetailRoot: View {
     let environment: SettingsEnvironment
 
     var body: some View {
-        SettingsDetail(section: state.section, tools: state.tools).modifier(environment)
+        SettingsDetail(section: state.section, thisMac: state.thisMac)
+            .environment(\.showSettingsSection) { state.section = $0 }
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    ControlGroup {
+                        Button("Back", systemImage: "chevron.left") { state.goBack() }
+                            .disabled(state.back.isEmpty)
+                        Button("Forward", systemImage: "chevron.right") { state.goForward() }
+                            .disabled(state.forward.isEmpty)
+                    }
+                    .controlGroupStyle(.navigation)
+                }
+            }
+            .modifier(environment)
     }
 }
 
@@ -357,14 +422,16 @@ struct SettingsDetailRoot: View {
 /// settings window to take from the visible pane.
 struct SettingsDetail: View {
     let section: SettingsSection
-    var tools: [AITool]?
+    var thisMac: ThisMacAI?
 
     var body: some View {
         Group {
             switch section {
             case .typing: TypingSettingsView()
             case .smart: SmartSettingsView()
-            case .writing: WritingSettingsView(tools: tools)
+            case .writing: WritingSettingsView()
+            case .services: AIServicesView(thisMac: thisMac)
+            case .personal: PersonalSettingsView()
             case .apps: AppRulesView()
             case .updates: UpdatesSupportView()
             }

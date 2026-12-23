@@ -1,48 +1,64 @@
 {
-  "fill-specializations" : [
+  "fill-specializations": [
     {
-      "value" : {
-        "solid" : "srgb:0.06275,0.15686,0.35294,1.00000"
+      "value": {
+        "linear-gradient": [
+          "srgb:0.20000,0.68000,1.00000,1.00000",
+          "srgb:0.45000,0.22000,0.98000,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
       }
     },
     {
-      "appearance" : "dark",
-      "value" : {
-        "solid" : "srgb:0.04314,0.05882,0.10196,1.00000"
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.09000,0.24000,0.44000,1.00000",
+          "srgb:0.16000,0.09000,0.40000,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
       }
     }
   ],
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "layers": [
         {
-          "glass" : false,
-          "image-name" : "acute.svg",
-          "name" : "acute"
-        },
-        {
-          "glass" : false,
-          "image-name" : "circumflex.svg",
-          "name" : "circumflex"
-        },
-        {
-          "glass" : false,
-          "image-name" : "a.svg",
-          "name" : "a"
+          "glass": true,
+          "image-name": "key.svg",
+          "name": "key"
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
       },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.5
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : [
+  "supported-platforms": {
+    "squares": [
       "macOS"
     ]
   }

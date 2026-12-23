@@ -2,8 +2,10 @@ import AppKit
 import LynkKeyShared
 import os
 
-// The refine helper: runs the AI tools for the input method, which never goes online (N2). It has no
-// window, and quits when it has not been asked for a while.
+// The refine helper: asks the AI for the input method, which never goes online (N2), and alone
+// holds the keys of the AI services. It has no window, and quits when it has not been asked for a while.
+
+AIServiceCommand.runIfRequested()
 
 let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LynkKeyRefine", category: "refine")
 let application = NSApplication.shared

@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Not sandboxed: it runs the AI tool the user installed. The input method, which sees
-	     every key, stays sandboxed and offline (N2). -->
+	<!-- Not sandboxed, so that it goes online with no other entitlement. The input method, which
+	     sees every key, stays sandboxed and offline (N2). -->
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>$(APP_GROUP_ID)</string>

@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
-// LynkKeyRefine: what Lynk Key asks an AI tool, how it runs them, and the list of changes it shows.
-// The refine helper runs the tools and the host app lists them; the input method never links it:
-// it starts no tool and never goes online (N2).
+// LynkKeyRefine: what Lynk Key asks an AI service, how, and the list of changes it shows.
+// Only the refine helper links it, which alone goes online for AI and holds the keys;
+// the input method never does (N2).
 
 import PackageDescription
 

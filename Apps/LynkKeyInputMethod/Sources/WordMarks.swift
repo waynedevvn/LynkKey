@@ -160,9 +160,10 @@ enum WordMarks {
         popover.close()
         guard let controller else { return }
         switch act {
-        case .ignore:
+        case .ignore, .learn:
             list.remove(mark.id)
             RefineLink.send(.ignore(mark.mistake))
+            if act == .learn { controller.learn(mark.mistake.before) }
         case .fix:
             controller.edit { client in
                 guard list.fix(mark.id, in: client), applied else { return }

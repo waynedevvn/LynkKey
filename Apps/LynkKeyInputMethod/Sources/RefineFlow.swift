@@ -46,8 +46,25 @@ enum RefineFlow {
         job = Job(id: request.id, target: target, request: request, place: place)
         RefineLink.prepare(for: new)
         popover.show(
-            RefineMenuView(translation: .defaultTranslation(of: request.selection)) { choose($0) },
+            RefineMenuView(
+                offer: offer(target, request),
+                translation: .defaultTranslation(of: request.selection), choose: { choose($0) },
+                addService: {
+                    let controller = controller
+                    close()
+                    controller?.openHostApp(nil)
+                }),
             at: place, edge: .minX)
+    }
+
+    /// Other words are for a selection, not for a short text the caret is in.
+    private static func offer(_ target: Target, _ request: RefineRequest) -> RefineMenuView.Offer {
+        guard SettingsStore.inputMethod.load().aiService != nil else { return .correctOnly }
+        let words = request.selection.split(whereSeparator: \.isWhitespace)
+        guard case .document = target, request.caret == nil, words.count <= 3 else {
+            return .everything
+        }
+        return .words
     }
 
     static func notice(_ text: LocalizedStringResource, at place: CGRect) {
@@ -70,7 +87,7 @@ enum RefineFlow {
 
     /// A click in the app: it ends the menu, but not the bar, whose words can be clicked.
     static func clicked() {
-        if let job, job.stage == nil { close() }
+        if let job, job.stage == nil || job.stage == .card { close() }
     }
 
     /// Return and Esc belong to what is open; any other key ends it and goes to the app.
@@ -101,7 +118,7 @@ enum RefineFlow {
         var request = new.request
         request.id = new.id
         show(.working)
-        if let range = new.applied?.range ?? new.target.range {
+        if action.replaces, let range = new.applied?.range ?? new.target.range {
             TextShimmer.wait(
                 controller.textWords(range), lines: controller.textLines(range))
         }
@@ -109,7 +126,29 @@ enum RefineFlow {
     }
 
     static func answer(_ id: UUID, _ text: String, _ changes: [Mistake]) {
-        guard var new = job, new.id == id, let controller else { return }
+        guard let action = job?.action, job?.id == id else { return }
+        if action.replaces { return replace(with: text, changes) }
+        bar?.hide()
+        guard let place = job?.place else { return }
+        if action == .readerView, let view = ReaderView(text) {
+            job?.stage = .card
+            popover.show(ReaderCardView(view: view), at: place, edge: .minY)
+            return
+        }
+        let words = text.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t-•*\"“”.")) }
+            .filter { !$0.isEmpty && $0 != job?.request.selection }
+        guard action == .otherWords, !words.isEmpty else { return show(.failed(.failed)) }
+        job?.stage = .card
+        popover.show(
+            OtherWordsView(words: Array(words.prefix(5))) {
+                popover.close()
+                replace(with: $0, [])
+            }, at: place, edge: .minY)
+    }
+
+    private static func replace(with text: String, _ changes: [Mistake]) {
+        guard var new = job, let controller else { return }
         TextShimmer.stop()
         var done = false
         controller.edit { client in

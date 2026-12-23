@@ -16,7 +16,7 @@ struct RefinePortTests {
         .answer(
             id: id, text: String(repeating: "ế ", count: 8_000),
             changes: [Mistake(location: 0, before: "a", after: "b", isSpelling: true)]),
-        .failed(id: id, .signedOut("Claude")), .suggestion(id: id, text: "ạ"),
+        .failed(id: id, .wrongKey("Claude")), .suggestion(id: id, text: "ạ"),
     ]
 
     private func until(_ condition: () -> Bool) async {

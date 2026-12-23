@@ -10,14 +10,13 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(path: "../../../Packages/LynkKeyRefine"),
-        .package(path: "../../../Packages/LynkKeyShared"),
+        .package(path: "../../../Packages/LynkKeyShared")
     ],
     targets: [
         .target(
             name: "LynkKey",
             dependencies: [
-                "LynkKeyRefine", .product(name: "LynkKeyShared", package: "LynkKeyShared"),
+                .product(name: "LynkKeyShared", package: "LynkKeyShared")
             ],
             path: "LynkKey",
             // SparkleUpdater.swift imports Sparkle, which this package does not fetch; the
@@ -28,7 +27,7 @@ let package = Package(
         .testTarget(
             name: "LynkKeyAppTests",
             dependencies: [
-                "LynkKey", "LynkKeyRefine",
+                "LynkKey",
                 .product(name: "LynkKeyShared", package: "LynkKeyShared"),
             ],
             path: "LynkKeyAppTests"

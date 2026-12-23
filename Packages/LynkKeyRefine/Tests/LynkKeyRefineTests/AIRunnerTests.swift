@@ -1,540 +1,243 @@
 import Foundation
 import LynkKeyShared
 import Testing
+import os
 
 @testable import LynkKeyRefine
 
-/// Fake `claude` and `codex` scripts in a temporary home folder.
-private final class FakeHome: Sendable {
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "lynkkey-refine-\(UUID().uuidString)")
-    init() throws {
-        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+/// A service on no network: `answer` replies to each request, which `seen` keeps.
+final class FakeService: URLProtocol, @unchecked Sendable {
+    struct Seen: Sendable {
+        var url: String
+        var key: String?
+        var body: String
     }
-    deinit { try? FileManager.default.removeItem(at: url) }
-    var bin: URL { url.appendingPathComponent(".local/bin") }
-    func file(_ name: String) -> URL { url.appendingPathComponent(name) }
+    typealias Reply = @Sendable (Seen) async -> (Int, String)
+    private static let state = OSAllocatedUnfairLock<(reply: Reply, seen: [Seen])>(
+        initialState: ({ _ in (500, "") }, []))
 
-    /// One script for every fake tool, reading its body from a file beside the link that ran it:
-    /// macOS checks each new script at its first run, for 0.4 s or more.
-    private static let shared: URL = {
-        let script = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "lynkkey-refine-tool-\(getpid())")
-        try! Data("#!/bin/sh\n[ -e \"$0.body\" ] && . \"$0.body\"\n".utf8).write(to: script)
-        try! FileManager.default.setAttributes(
-            [.posixPermissions: 0o755], ofItemAtPath: script.path)
-        let first = try! Process.run(script, arguments: [])
-        first.waitUntilExit()
-        return script
-    }()
+    static var seen: [Seen] { state.withLock { $0.seen } }
+    static func answer(_ reply: @escaping Reply) { state.withLock { $0 = (reply, []) } }
+    static func says(_ text: String) -> (Int, String) {
+        let quoted = String(decoding: try! JSONEncoder().encode(text), as: UTF8.self)
+        return (200, #"{"choices":[{"message":{"role":"assistant","content":\#(quoted)}}]}"#)
+    }
 
-    @discardableResult
-    func tool(_ name: String, _ body: String, in folder: URL? = nil) throws -> URL {
-        let link = (folder ?? bin).appendingPathComponent(name)
-        try Data("H='\(url.path)'\n\(body)\n".utf8).write(to: link.appendingPathExtension("body"))
-        try? FileManager.default.removeItem(at: link)
-        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: Self.shared)
-        return link
+    private var running: Task<Void, Never>?
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        var body = request.httpBody ?? Data()
+        if let stream = request.httpBodyStream {
+            stream.open()
+            var part = [UInt8](repeating: 0, count: 1 << 16)
+            while case let count = stream.read(&part, maxLength: part.count), count > 0 {
+                body.append(contentsOf: part[..<count])
+            }
+        }
+        let seen = Seen(
+            url: request.url!.absoluteString,
+            key: request.value(forHTTPHeaderField: "Authorization"),
+            body: String(decoding: body, as: UTF8.self))
+        let reply = Self.state.withLock {
+            $0.seen.append(seen)
+            return $0.reply
+        }
+        running = Task {
+            let (status, text) = await reply(seen)
+            guard !Task.isCancelled else { return }
+            if status == 0 {
+                client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+                return
+            }
+            client?.urlProtocol(
+                self,
+                didReceive: HTTPURLResponse(
+                    url: request.url!, statusCode: status, httpVersion: nil,
+                    headerFields: status == 302 ? ["Location": "https://else.example/"] : nil)!,
+                cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data(text.utf8))
+            client?.urlProtocolDidFinishLoading(self)
+        }
     }
-    func read(_ name: String) throws -> String {
-        try String(contentsOf: file(name), encoding: .utf8)
-    }
-    var finder: AIToolFinder { AIToolFinder(home: url, folders: [bin], loginShell: nil) }
+    override func stopLoading() { running?.cancel() }
 }
 
-private let input = RefineInput(app: "Mail", before: "", selection: "teh secret", after: "")
-/// Prints the corrected text the way each tool does.
-private let claudeReply =
-    #"echo '{"type":"system"}'; echo '{"type":"result","is_error":false,"result":"the secret"}'"#
-private let codexReply =
-    #"echo '{"type":"thread.started"}'; echo '{"type":"item.completed","item":{"type":"agent_message","text":"the secret"}}'; echo '{"type":"turn.completed"}'"#
-private let right = RefineAnswer(text: "the secret")
+final class MemoryKeys: KeyStoring {
+    private let kept = OSAllocatedUnfairLock<[String: (String, String)]>(initialState: [:])
+    func key(for service: AIService) -> String? {
+        kept.withLock { $0[service.id].flatMap { $0.0 == service.address ? $0.1 : nil } }
+    }
+    func keep(_ key: String, for service: AIService) -> Bool {
+        kept.withLock { $0[service.id] = (service.address, key) }
+        return true
+    }
+    func remove(_ id: String) { kept.withLock { $0[id] = nil } }
+}
 
-@Suite("Running the AI tools", .serialized)
+private let service = AIService(
+    id: "one", name: "DeepSeek", address: "https://api.example.com/v1", model: "fast")
+private let input = RefineInput(app: "Mail", before: "", selection: "teh secret", after: "")
+private func client(_ timeout: Duration = .seconds(10)) -> AIClient {
+    AIClient(timeout: timeout, protocols: [FakeService.self])
+}
+private func keys() -> MemoryKeys {
+    let keys = MemoryKeys()
+    _ = keys.keep("sk-1", for: service)
+    return keys
+}
+
+@Suite("Asking an AI service", .serialized)
 struct AIRunnerTests {
-    private func run(
-        _ home: FakeHome, with tool: AITool? = nil, timeout: Duration = .seconds(10)
-    ) async -> Result<
-        RefineAnswer, RefineError
-    > {
-        let runner = AIRunner(finder: home.finder, timeout: timeout)
+    private let account = AIRunner.Account(service, keys: keys())
+
+    private func run(_ account: AIRunner.Account) async -> Result<RefineAnswer, RefineError> {
         do throws(RefineError) {
-            return .success(try await runner.run(.correct, input, with: tool))
+            return .success(
+                try await AIRunner(client: client()).run(.correct, input, with: account))
         } catch {
             return .failure(error)
         }
     }
 
-    @Test("Claude: structured output, text on stdin only, bare environment, empty folder")
-    func claude() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "claude",
-            """
-            printf '%s\\n' "$@" > "$H/args"; cat > "$H/stdin"; env | cut -d= -f1 | sort > "$H/env"
-            pwd > "$H/pwd"; ls -A > "$H/ls"
-            \(claudeReply)
-            """)
-        #expect(await run(home) == .success(right))
-        let args = try home.read("args")
-        for flag in [
-            "-p", "--tools", "--strict-mcp-config", "--setting-sources",
-            "--no-session-persistence", "--disable-slash-commands",
-        ] {
-            #expect(args.contains(flag + "\n"))
+    @Test("one request with the key, the model and the text, and no reasoning")
+    func request() async {
+        FakeService.answer { _ in FakeService.says("the secret") }
+        #expect(await run(account) == .success(RefineAnswer(text: "the secret")))
+        let seen = FakeService.seen
+        #expect(seen.count == 1)
+        #expect(seen[0].url == "https://api.example.com/v1/chat/completions")
+        #expect(seen[0].key == "Bearer sk-1")
+        for part in [#""model":"fast""#, #""reasoning_effort":"none""#, "teh secret"] {
+            #expect(seen[0].body.contains(part))
         }
-        #expect(!args.contains("secret"))
-        #expect(try home.read("stdin").contains("teh secret"))
-        let allowed: Set = [
-            "HOME", "USER", "PATH", "MAX_THINKING_TOKENS", "TMPDIR", "LANG", "PWD", "SHLVL", "_",
-            "OLDPWD",
-            "__CF_USER_TEXT_ENCODING",
-        ]
-        let names = try home.read("env").split(separator: "\n").map(String.init)
-        #expect(Set(names).subtracting(allowed).isEmpty)
-        #expect(try home.read("ls").isEmpty)
-        let folder = try home.read("pwd").trimmingCharacters(in: .newlines)
-        #expect(!FileManager.default.fileExists(atPath: folder))
     }
 
-    @Test("Codex: only without Claude, answer on stdout, read-only and without a shell")
-    func codex() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "codex", "printf '%s\\n' \"$@\" > \"$H/args\"; cat > \"$H/stdin\"; \(codexReply)")
-        #expect(await run(home) == .success(right))
-        let args = try home.read("args")
-        for flag in ["exec", "--ephemeral", "read-only", "shell_tool"] {
-            #expect(args.contains(flag + "\n"))
+    @Test("a model that cannot stop reasoning is asked for the least it takes, once")
+    func effort() async throws {
+        FakeService.answer {
+            $0.body.contains(#""reasoning_effort":"low""#)
+                ? FakeService.says("the secret")
+                : (400, #"{"error":{"message":"reasoning_effort does not support this value"}}"#)
         }
-        #expect(!args.contains("secret"))
-        try home.tool("claude", "cat > /dev/null; \(claudeReply)")
-        try FileManager.default.removeItem(at: home.file("args"))
-        #expect(await run(home) == .success(right))
-        #expect(!FileManager.default.fileExists(atPath: home.file("args").path))
-        #expect(await run(home, with: .codex) == .success(right))
-        #expect(FileManager.default.fileExists(atPath: home.file("args").path))
+        let runner = AIRunner(client: client())
+        for _ in 0..<2 {
+            #expect(try await runner.run(.correct, input, with: account).text == "the secret")
+        }
+        #expect(FakeService.seen.count == 4)
     }
 
     @Test(
-        "Codex: the user's plugins, skills, rules and MCP servers stay out; no secret is passed on")
-    func codexAlone() async throws {
-        let home = try FakeHome()
-        let config = """
-            model_provider = "gate"
-            [mcp_servers.code-memory]
-            command = "x"
-            [mcp_servers.code-memory.env]
-            TOKEN = "hush"
-            [mcp_servers."odd name"]
-            [model_providers.gate]
-            key = "hush"
-            [mcp_servers.web_2]
-            """
-        #expect(AIRequest.codexServers(in: config) == ["code-memory", "web_2"])
-        let folder = home.file(".codex")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try Data(config.utf8).write(to: folder.appendingPathComponent("config.toml"))
-        try home.tool(
-            "codex",
-            """
-            printf '%s\\n' "$@" > "$H/args"; cat instructions.txt > "$H/instructions"
-            cat > /dev/null; \(codexReply); sleep 3
-            """)
-        let time = await ContinuousClock().measure {
-            #expect(await run(home, with: .codex) == .success(right))
-        }
-        #expect(time < .seconds(2))
-        let args = try home.read("args")
-        for part in [
-            "mcp_servers.code-memory.enabled=false", "mcp_servers.web_2.enabled=false", "plugins",
-            "web_search=\"disabled\"", "skills.include_instructions=false",
-            "project_doc_max_bytes=0",
-        ] {
-            #expect(args.contains(part + "\n"))
-        }
-        #expect(!args.contains("hush"))
-        #expect(try home.read("instructions") == AIRequest.instructions)
-    }
-
-    @Test("Antigravity: an agent without tools, defined in the private folder")
-    func antigravityAlone() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "agy",
-            "[ \"$1\" = conversations ] || { echo \"$2\" > \"$H/agent\"; cat .agents/agents/lynkkey.md > \"$H/lynkkey\"; }\n"
-                + Self.antigravity(then: ""))
-        _ = await run(home, with: .antigravity)
-        #expect(try home.read("agent") == "lynkkey\n")
-        #expect(try home.read("lynkkey").contains("tools: []"))
-    }
-
-    @Test("no tool on the Mac")
-    func none() async throws {
-        #expect(await run(try FakeHome()) == .failure(.noTool))
-    }
-
-    @Test(
-        "answers that are not answers",
+        "what the service says is wrong",
         arguments: [
-            ("cat >/dev/null; echo hello", RefineError.failed),
-            (#"cat >/dev/null; echo '{"type":"result","is_error":false,"result":"  "}'"#, .failed),
-            ("cat >/dev/null; exit 3", .failed),
-            ("exit 0", .failed),
-            (
-                "cat >/dev/null; echo '{\"type\":\"result\",\"is_error\":true,\"result\":\"Not logged in · Please run /login\"}'; exit 1",
-                .signedOut(.claude)
-            ),
-            ("cat >/dev/null; echo 'Please log in first' >&2; exit 1", .signedOut(.claude)),
+            (401, "", RefineError.wrongKey), (402, "", .noCredit), (500, "", .failed),
+            (400, #"{"error":{"message":"Please pass a valid API key"}}"#, .wrongKey),
+            (429, #"{"error":{"code":"insufficient_quota"}}"#, .noCredit),
+            (400, #"{"error":{"message":"Your credit balance is too low"}}"#, .noCredit),
+            (0, "", .offline), (200, "{}", .failed), (302, "", .failed),
         ])
-    func bad(body: String, error: RefineError) async throws {
-        let home = try FakeHome()
-        try home.tool("claude", body)
-        #expect(await run(home) == .failure(error))
+    func problems(status: Int, body: String, problem: RefineError) async {
+        FakeService.answer { _ in (status, body) }
+        #expect(await run(account) == .failure(problem))
+        #expect(FakeService.seen.allSatisfy { $0.url.hasPrefix("https://api.example.com") })
     }
 
-    @Test("a warning about signing in does not spoil a good answer")
-    func warning() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "claude",
-            "cat >/dev/null; echo 'log in again' >&2; \(claudeReply)")
-        #expect(await run(home) == .success(right))
+    @Test("nothing is sent without a key, or to another address with the key")
+    func nothingSent() async {
+        FakeService.answer { _ in FakeService.says("the secret") }
+        #expect(await run(.init(service, keys: MemoryKeys())) == .failure(.wrongKey))
+        var moved = service
+        moved.address = "https://else.example"
+        #expect(await run(.init(moved, keys: keys())) == .failure(.wrongKey))
+        #expect(FakeService.seen.isEmpty)
     }
 
-    @Test("much text on both pipes does not block")
-    func pipes() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "claude",
-            "head -c 1000000 /dev/zero | tr '\\0' x >&2; cat >/dev/null; \(claudeReply)"
-        )
-        #expect(await run(home) == .success(right))
-    }
-
-    /// Whether the process whose ID the script wrote to `name` is gone within two seconds.
-    private func isGone(_ name: String, in home: FakeHome) async throws -> Bool {
-        let pid = try #require(
-            pid_t(try home.read(name).trimmingCharacters(in: .whitespacesAndNewlines)))
-        for _ in 0..<40 {
-            if kill(pid, 0) != 0 { return true }
-            try await Task.sleep(for: .milliseconds(50))
+    @Test("a long text goes in pieces, and only a changed one is asked about again")
+    func pieces() async throws {
+        FakeService.answer { seen in
+            let start = seen.body.range(of: #"selection\":\""#)!.upperBound
+            return FakeService.says(
+                String(seen.body[start...].prefix { $0 != "\\" }).uppercased())
         }
-        return false
-    }
-
-    @Test("a tool that hangs is ended with its children")
-    func timeout() async throws {
-        let home = try FakeHome()
-        try home.tool("claude", "trap '' TERM; sleep 60 & echo $! > \"$H/child\"; wait; sleep 60")
-        let clock = ContinuousClock()
-        let time = await clock.measure {
-            #expect(await run(home, timeout: .seconds(1)) == .failure(.timedOut))
-        }
-        #expect(time < .seconds(3))
-        #expect(try await isGone("child", in: home))
-    }
-
-    @Test("cancelling the request ends the tool")
-    func cancel() async throws {
-        let home = try FakeHome()
-        try home.tool("claude", "echo $$ > \"$H/pid\"; sleep 60")
-        let task = Task { await run(home) }
-        while !FileManager.default.fileExists(atPath: home.file("pid").path) {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        task.cancel()
-        #expect(await task.value == .failure(.cancelled))
-        #expect(try await isGone("pid", in: home))
-    }
-
-    /// A fake `agy`: saves the request twice like the real one, whose `conversations clean`
-    /// deletes one of the two.
-    private static let conversation = "0f6f107f-c720-4c9a-8e12-7d4b1f9a2c08"
-    private static let brain = ".gemini/antigravity-cli/brain"
-
-    private func expectForgotten(in home: FakeHome) {
-        for name in ["saved-\(Self.conversation)", "\(Self.brain)/\(Self.conversation)"] {
-            #expect(!FileManager.default.fileExists(atPath: home.file(name).path))
-        }
-        #expect(FileManager.default.fileExists(atPath: home.file("\(Self.brain)/other").path))
-    }
-
-    private static func antigravity(then rest: String) -> String {
-        """
-        if [ "$1" = conversations ]; then
-          [ "$2 $3" = "clean --yes" ] && rm "$H/saved-$4"; exit
-        fi
-        printf '%s\\n' "$@" > "$H/args"
-        head -n 1 > "$H/saved-\(conversation)"
-        mkdir -p "$HOME/\(brain)/\(conversation)" "$HOME/\(brain)/other"
-        cp "$H/saved-\(conversation)" "$HOME/\(brain)/\(conversation)/transcript.jsonl"
-        echo '{"event":"init","conversation_id":"\(conversation)","init":{}}'
-        \(rest)
-        """
-    }
-
-    @Test("Antigravity: text on stdin only, tools denied, and the copy it saves is deleted")
-    func antigravity() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "agy",
-            Self.antigravity(
-                then:
-                    "cp \"$H/saved-\(Self.conversation)\" \"$H/stdin\"; echo '{\"event\":\"result\",\"result\":{\"response\":\"the secret\"}}'"
-            ))
-        let runner = AIRunner(finder: home.finder)
-        let result = try await runner.run(.correct, input)
-        #expect(result == right)
-        #expect(try home.read("stdin").contains("teh secret"))
-        let args = try home.read("args")
-        #expect(!args.contains("secret"))
-        #expect(args.contains("\"read_file(*)\""))
-        await runner.finishCleanup()
-        expectForgotten(in: home)
-    }
-
-    @Test("Antigravity: the saved copy is deleted when the request is cut short too")
-    func antigravityCutShort() async throws {
-        let home = try FakeHome()
-        try home.tool("agy", Self.antigravity(then: "sleep 60"))
-        let runner = AIRunner(finder: home.finder, timeout: .seconds(1))
-        await #expect(throws: RefineError.timedOut) {
-            try await runner.run(.correct, input)
-        }
-        #expect(FileManager.default.fileExists(atPath: home.file("args").path))
-        await runner.finishCleanup()
-        expectForgotten(in: home)
-    }
-
-    /// A fake `dsh`: takes one call a line and answers a question with `reply`, in which $s is the
-    /// session and $p the provider.
-    private static func deepseek(_ reply: String) -> String {
-        """
-        echo x >> "$H/starts"; while [ "$1" != --patch ]; do shift; done; cp "$2" "$H/patch"
-        while IFS= read -r l; do case "$l" in
-        *'"initialize"'*) p=$(printf %s "$l" | sed 's/.*"provider":"\\([^"]*\\)".*/\\1/')
-            echo "$l" >> "$H/begun"; echo '{"jsonrpc":"2.0","id":"start","result":{}}' ;;
-        *) echo "$l" >> "$H/asked"; s=$(printf %s "$l" | sed 's/.*"sessionId":"\\([^"]*\\)".*/\\1/')
-            \(reply) ;;
-        esac; done
-        """
-    }
-    private static let says =
-        #"echo '{"method":"session.event","params":{"sessionId":"'$s'","event":{"type":"assistant/message","data":{"message":{"content":[{"type":"text","text":"the secret"}]}}}}}'; echo '{"method":"session.event","params":{"sessionId":"'$s'","event":{"type":"turn/end","data":{"reason":{"kind":"done"}}}}}'"#
-    private static func fails(_ code: String) -> String {
-        #"echo '{"method":"session.event","params":{"sessionId":"'$s'","event":{"type":"turn/end","data":{"reason":{"kind":"error","error":{"code":"\#(code)","message":"no"}}}}}}'"#
-    }
-
-    @Test("DeepSeek: one process answers every request, with nothing saved and no tool")
-    func deepseek() async throws {
-        let home = try FakeHome()
-        try home.tool("dsh", Self.deepseek(Self.says))
-        let runner = AIRunner(finder: home.finder)
-        await runner.prepare(count: 2)
-        async let one = runner.run(.correct, input)
-        async let two = runner.run(.correct, input)
-        #expect(try await [one, two] == [right, right])
-        #expect(try await runner.run(.correct, input) == right)
-        #expect(try home.read("starts") == "x\n")
-        #expect(try home.read("asked").components(separatedBy: "teh secret").count == 4)
-        let begun = try home.read("begun")
-        #expect(begun.contains(#""provider":"deepseek-account""#))
-        #expect(begun.contains(#""reasoningEffort":"off""#))
-        let patch = try home.read("patch")
-        #expect(!patch.contains("secret"))
-        for off in ["session-persistence-jsonl", "tool-bash", "web", "mcp-resources", "skill"] {
-            #expect(patch.contains("- id: \(off)\n  disabled: true"))
-        }
-        for route in ["llm-deepseek", "llm-deepseek-account"] {
-            #expect(
-                patch.contains(
-                    "- id: \(route)\n  config:\n    baseURL: https://api.deepseek.com/anthropic"))
-        }
-        await runner.finishCleanup()
-    }
-
-    @Test("DeepSeek: a long text goes in pieces, and only a changed one is asked about again")
-    func deepseekPieces() async throws {
-        let home = try FakeHome()
-        // Answers with the piece in capitals.
-        try home.tool(
-            "dsh",
-            Self.deepseek(
-                #"t=$(printf %s "$l" | sed 's/.*selection[^a-zA-Z]*\([a-zA-Z. ]*\).*/\1/' | tr a-z A-Z); "#
-                    + Self.says.replacingOccurrences(of: "the secret", with: "'\"$t\"'")))
-        let runner = AIRunner(finder: home.finder)
+        let runner = AIRunner(client: client())
         func sentence(_ word: String) -> String {
             "The " + String(repeating: word + " ", count: 45) + "end. "
         }
         func run(_ words: [String]) async throws -> String {
             let text = words.map(sentence).joined()
             return try await runner.run(
-                .correct, RefineInput(app: "Mail", before: "", selection: text, after: "")
+                .correct, RefineInput(app: "Mail", before: "", selection: text, after: ""),
+                with: account
             ).text
         }
         let first = try await run(["one", "two", "three"])
         #expect(first == ["one", "two", "three"].map(sentence).joined().uppercased())
-        #expect(try home.read("asked").components(separatedBy: "sessionId").count == 4)
+        #expect(FakeService.seen.count == 3)
         #expect(try await run(["one", "four", "three"]).contains("FOUR"))
-        #expect(try home.read("asked").components(separatedBy: "sessionId").count == 5)
-        await runner.finishCleanup()
+        #expect(FakeService.seen.count == 4)
     }
 
-    @Test("DeepSeek: without an account, the stored key; without both, asks to sign in")
-    func deepseekSignIn() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "dsh",
-            Self.deepseek(
-                "if [ $p = deepseek-account ]; then \(Self.fails("ACCOUNT_SIGN_IN_REQUIRED")); else \(Self.says); fi"
-            ))
-        let runner = AIRunner(finder: home.finder)
-        #expect(try await runner.run(.correct, input) == right)
-        #expect(try await runner.run(.correct, input) == right)
-        #expect(try home.read("starts") == "x\nx\n")
-        await runner.finishCleanup()
-        try home.tool("dsh", Self.deepseek(Self.fails("ACCOUNT_SIGN_IN_REQUIRED")))
-        #expect(await run(home) == .failure(.signedOut(.deepseek)))
-        try home.tool("dsh", Self.deepseek(Self.fails("OVERLOADED")))
-        #expect(await run(home) == .failure(.failed))
-    }
-
-    @Test("DeepSeek: a process that ends or hangs costs one request, not the next")
-    func deepseekEnds() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "dsh",
-            Self.deepseek("[ -e \"$H/once\" ] || { touch \"$H/once\"; exit 1; }; \(Self.says)"))
-        let runner = AIRunner(finder: home.finder)
-        await #expect(throws: RefineError.failed) {
-            try await runner.run(.correct, input)
+    @Test("a phrase the word list doubts is asked about, and settled as the AI says")
+    func doubts() async throws {
+        FakeService.answer { seen in
+            seen.body.contains("Which is it?")
+                ? FakeService.says("B") : FakeService.says("Tóm chung thì ổn.")
         }
-        #expect(try await runner.run(.correct, input) == right)
-        await runner.finishCleanup()
-        try home.tool("dsh", Self.deepseek("sleep 60"))
-        #expect(await run(home, timeout: .milliseconds(600)) == .failure(.timedOut))
+        let runner = AIRunner(client: client(), phrases: { PhraseBookTests.book })
+        let text = RefineInput(app: "Mail", before: "", selection: "Tựu chung thì ổn.", after: "")
+        #expect(try await runner.run(.correct, text, with: account).text == "Tựu trung thì ổn.")
+        #expect(FakeService.seen.count == 2)
     }
 
-    @Test("a chosen tool that is gone is not replaced by another one")
-    func chosenGone() async throws {
-        let home = try FakeHome()
-        try home.tool("claude", "cat >/dev/null; \(claudeReply)")
-        #expect(await run(home, with: .codex) == .failure(.noTool))
+    @Test("connecting ahead sends no text")
+    func prepare() async {
+        FakeService.answer { _ in (200, #"{"data":[]}"#) }
+        await AIRunner(client: client()).prepare(account)
+        #expect(FakeService.seen.map(\.url) == ["https://api.example.com/v1/models"])
+        #expect(FakeService.seen.map(\.body) == [""])
     }
 
-    @Test("the list holds every installed tool, those only the login shell knows too")
-    func installed() async throws {
-        let home = try FakeHome()
-        let elsewhere = home.file("elsewhere")
-        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
-        let dsh = try home.tool("dsh", "", in: elsewhere)
-        try home.tool("codex", "")
-        try home.tool("agy", "")
-        let shell = try home.tool("shell", "echo Welcome; echo /nowhere/claude; echo '\(dsh.path)'")
-        let finder = AIToolFinder(home: home.url, folders: [home.bin], loginShell: shell)
-        #expect(await finder.installed() == [.deepseek, .antigravity, .codex])
-        #expect(await finder.locate(.deepseek)?.1.path == dsh.path)
-        #expect(await finder.locate(nil)?.0 == .deepseek)
-    }
+    // MARK: - Adding a service
 
-    @Test("a login shell that hangs is not waited for, and is ended")
-    func stuckShell() async throws {
-        let home = try FakeHome()
-        let stuck = try home.tool("stuck", "echo $$ > \"$H/shell\"; trap '' TERM; sleep 60")
-        let clock = ContinuousClock()
-        let time = await clock.measure {
-            #expect(
-                await AIToolFinder(home: home.url, folders: [], loginShell: stuck).installed() == []
-            )
+    private static let models =
+        #"{"data":[{"id":"text-embedding-4"},{"id":"models/slow"},{"id":"models/quick"}]}"#
+
+    @Test("a new service takes the model preferred, is tried, and only then its key is kept")
+    func save() async {
+        FakeService.answer {
+            $0.url.hasSuffix("models") ? (200, Self.models) : FakeService.says("OK")
         }
-        #expect(time < .seconds(5))
-        #expect(try await isGone("shell", in: home))
+        let keys = MemoryKeys()
+        let desk = ServiceDesk(client: client(), keys: keys)
+        var new = service
+        new.model = ""
+        let reply = await desk.answer(.save(new, key: " sk-2\n", preferring: ["best", "quick"]))
+        new.model = "models/quick"
+        #expect(reply == .saved(new))
+        #expect(keys.key(for: new) == "sk-2")
+        #expect(await desk.answer(.models(new)) == .models(["models/slow", "models/quick"]))
+        #expect(await desk.answer(.remove(id: new.id)) == .removed)
+        #expect(keys.key(for: new) == nil)
     }
 
-    @Test("Claude: the answer is used at once, not when the tool ends")
-    func early() async throws {
-        let home = try FakeHome()
-        try home.tool("claude", "cat >/dev/null; \(claudeReply); sleep 3")
-        let time = try await ContinuousClock().measure {
-            let answer = try await AIRunner(finder: home.finder).run(
-                .correct, input)
-            #expect(answer.text == "the secret")
-        }
-        #expect(time < .seconds(2))
+    @Test("a wrong key is told and not kept; the old one stays")
+    func saveWrong() async {
+        FakeService.answer { _ in (401, "") }
+        let keys = keys()
+        let desk = ServiceDesk(client: client(), keys: keys)
+        #expect(
+            await desk.answer(.save(service, key: "bad", preferring: []))
+                == .failed(.wrongKey("DeepSeek")))
+        #expect(keys.key(for: service) == "sk-1")
     }
 
-    @Test("a tool started ahead gets the text later, and is used once")
-    func prepared() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "claude",
-            "echo x >> \"$H/starts\"; sleep 1; echo ready > \"$H/ready\"; cat > \"$H/stdin\"; \(claudeReply)"
-        )
-        let runner = AIRunner(finder: home.finder)
-        await runner.prepare()
-        await runner.prepare()
-        while !FileManager.default.fileExists(atPath: home.file("ready").path) {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        // The tool may not have opened the file yet.
-        #expect(((try? home.read("stdin")) ?? "").isEmpty)
-        let time = try await ContinuousClock().measure {
-            let answer = try await runner.run(.correct, input)
-            #expect(answer.text == "the secret")
-        }
-        #expect(time < .milliseconds(800))
-        #expect(try home.read("stdin").contains("teh secret"))
-        _ = try await runner.run(.correct, input)
-        #expect(try home.read("starts") == "x\nx\n")
-    }
-
-    @Test("two tools are ready for two requests made together")
-    func preparedTwo() async throws {
-        let home = try FakeHome()
-        try home.tool("claude", "echo x >> \"$H/starts\"; cat >/dev/null; \(claudeReply)")
-        let runner = AIRunner(finder: home.finder)
-        await runner.prepare(count: 2)
-        await runner.prepare(count: 2)
-        async let one = runner.next(input)
-        async let two = runner.run(.correct, input)
-        #expect(try await one == "the secret")
-        #expect(try await two.text == "the secret")
-        #expect(try home.read("starts") == "x\nx\n")
-    }
-
-    @Test("a tool started ahead that has ended is replaced by a fresh one")
-    func preparedGone() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "claude",
-            "[ -e \"$H/once\" ] || { touch \"$H/once\"; exit 1; }; cat >/dev/null; \(claudeReply)")
-        let runner = AIRunner(finder: home.finder)
-        await runner.prepare()
-        try await Task.sleep(for: .milliseconds(300))
-        #expect(try await runner.run(.correct, input).text == "the secret")
-    }
-
-    @Test("a tool started ahead and never used is ended, and what it saved is deleted")
-    func preparedUnused() async throws {
-        let home = try FakeHome()
-        try home.tool(
-            "agy",
-            "[ \"$1\" = conversations ] || echo $$ > \"$H/pid\"\n"
-                + Self.antigravity(then: "sleep 60"))
-        let runner = AIRunner(finder: home.finder)
-        await runner.prepare()
-        while !FileManager.default.fileExists(atPath: home.file("pid").path) {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        try await Task.sleep(for: .milliseconds(100))
-        await runner.finishCleanup()
-        #expect(try await isGone("pid", in: home))
-        let idle = try FakeHome()
-        try idle.tool("claude", "echo $$ > \"$H/pid\"; cat >/dev/null")
-        let second = AIRunner(finder: idle.finder)
-        await second.prepare(standby: .milliseconds(300))
-        try await Task.sleep(for: .milliseconds(200))
-        #expect(try await isGone("pid", in: idle))
+    @Test("a model changed later is tried with the key kept")
+    func saveModel() async {
+        FakeService.answer { _ in FakeService.says("OK") }
+        var changed = service
+        changed.model = "other"
+        let desk = ServiceDesk(client: client(), keys: keys())
+        #expect(await desk.answer(.save(changed, key: nil, preferring: [])) == .saved(changed))
+        #expect(FakeService.seen.last?.key == "Bearer sk-1")
     }
 }

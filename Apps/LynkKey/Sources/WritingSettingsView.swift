@@ -1,4 +1,3 @@
-import LynkKeyRefine
 import LynkKeyShared
 import SwiftUI
 
@@ -7,43 +6,31 @@ import SwiftUI
 struct WritingSettingsView: View {
     @Environment(SettingsModel.self) private var model
     @Environment(InputSourceStatus.self) private var inputSource
-    /// The tools on this Mac; nil until the first look has ended.
-    @State private var tools: [AITool]?
-
-    init(tools: [AITool]? = nil) {
-        _tools = State(initialValue: tools)
-    }
 
     var body: some View {
         @Bindable var model = model
         let settings = model.settings
-        let tool = settings.aiTool.flatMap(AITool.init(rawValue:)) ?? tools?.first
         SettingsPage {
             Section {
-                Toggle(isOn: $model.settings[aiRefineWith: tool?.rawValue]) {
-                    Text("Refine and translate")
-                    Text("Select text, or press ⌃⇧R")
+                PaneHeader(
+                    section: .writing,
+                    summary: Text("Correct, rewrite, translate and write, right where you type.")
+                ) {
+                    Toggle(isOn: $model.settings.aiRefine) { Text("Writing with AI") }
+                        .labelsHidden()
                 }
-                .disabled(tool == nil && !settings.aiRefine)
-                .layoutProbe("firstRow")
-                if let tool {
-                    Picker(selection: $model.settings[aiToolOr: tool.rawValue]) {
-                        ForEach(tools ?? [], id: \.rawValue) { Text(verbatim: $0.name) }
-                        // Chosen earlier and gone since: shown, not replaced.
-                        if let tools, !tools.contains(tool) {
-                            Text("\(tool.name) (not found)").tag(tool.rawValue)
-                        }
-                    } label: {
-                        Text("Use AI from")
-                        // Which text goes where (D8): never less than what is sent.
-                        Text(
-                            "\(tool.name) gets the text, the text around it and the app’s name")
+                LabeledContent {
+                    HStack(spacing: 4) { ForEach(["⌃", "⇧", "R"], id: \.self) { Keycap($0) } }
+                } label: {
+                    Text("Open the menu")
+                    Text("Or select text and click the button beside it")
+                }
+                PageLink(title: Text("Use AI from"), section: .services) {
+                    if let service = settings.aiService {
+                        Text(verbatim: service.name)
+                    } else {
+                        Text("This Mac")
                     }
-                } else if tools != nil {
-                    Text(
-                        "No AI tool found. Lynk Key works with Claude, Antigravity, Codex and DeepSeek."
-                    )
-                    .foregroundStyle(.secondary)
                 }
             }
 
@@ -63,8 +50,8 @@ struct WritingSettingsView: View {
                 .disabled(!settings.aiRefine)
             }
 
-            if let tool, settings.aiRefine, settings.checkGrammar || settings.suggestNext {
-                AIAppsSection(toolName: tool.name)
+            if settings.aiRefine, settings.checkGrammar || settings.suggestNext {
+                AIAppsSection(serviceName: settings.aiService?.name)
             }
 
             // macOS calls Lynk Key only while one of its sources is selected (D2).
@@ -79,18 +66,15 @@ struct WritingSettingsView: View {
                 }
             }
         }
-        .task {
-            guard tools == nil else { return }
-            tools = await AIToolFinder.standard().installed()
-        }
     }
 }
 
-/// "Apps AI can read": the apps whose text goes to the AI tool without being asked, in a card
+/// "Apps AI can read": the apps whose text the AI reads without being asked, in a card
 /// that works as "App rules" does.
 struct AIAppsSection: View {
     @Environment(SettingsModel.self) private var model
-    let toolName: String
+    /// Nil when the AI of this Mac is used.
+    let serviceName: String?
     @State private var isAdding = false
     @State private var selected: String?
     @FocusState private var focused: String?
@@ -135,8 +119,9 @@ struct AIAppsSection: View {
         } header: {
             SectionHeader(
                 title: Text("Apps AI can read"),
-                description: Text(
-                    "When you pause in these apps, what you are writing goes to \(toolName)."))
+                description: serviceName.map {
+                    Text("When you pause in these apps, what you are writing goes to \($0).")
+                } ?? Text("When you pause in these apps. Nothing leaves this Mac."))
         }
         .onChange(of: focused) { _, app in
             if let app { selected = app }

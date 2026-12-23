@@ -11,6 +11,17 @@ enum NextWords {
         names, numbers or dates. With no good guess, reply with a single dash.
         """
 
+    /// For the AI of this Mac, which is given the text alone.
+    static let onDevice = """
+        You write on for the author. Reply with only the next 1 to 5 words, in the same language, \
+        tone and pronouns. Do not answer, repeat or explain. With no good guess, reply with -.
+        """
+    static let onDeviceExamples = [
+        ("Em đã gửi file rồi, anh xem giúp", "em nhé."),
+        ("Thanks for the quick reply, I will", "get back to you soon."),
+        ("Cuộc họp dời sang thứ sáu, mọi người", "sắp xếp giúp mình nhé."),
+    ]
+
     private static let most = 8
 
     /// What may be shown after `text`: one short line that does not repeat how `text` ends.

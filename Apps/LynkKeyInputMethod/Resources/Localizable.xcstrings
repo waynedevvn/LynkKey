@@ -206,23 +206,6 @@
         }
       }
     },
-    "No AI tool found" : {
-      "comment" : "Bar above the text the AI worked on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No AI tool found"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa thấy công cụ AI nào"
-          }
-        }
-      }
-    },
     "No mistakes found" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
@@ -355,23 +338,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viết lại"
-          }
-        }
-      }
-    },
-    "Sign in to %@ first" : {
-      "comment" : "Bar above the text the AI worked on. %@ = the AI tool.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to %@ first"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hãy đăng nhập %@"
           }
         }
       }
@@ -593,6 +559,295 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang xử lý…"
+          }
+        }
+      }
+    },
+    "Add an AI service in Lynk Key Settings" : {
+      "comment" : "Bar above the text: no AI can be used.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an AI service in Lynk Key Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy thêm dịch vụ AI trong Cài đặt Lynk Key"
+          }
+        }
+      }
+    },
+    "The key for %@ doesn’t work" : {
+      "comment" : "Bar above the text. %@ = the AI service's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key for %@ doesn’t work"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoá của %@ không dùng được"
+          }
+        }
+      }
+    },
+    "%@ is out of credit" : {
+      "comment" : "Bar above the text. %@ = the AI service's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is out of credit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đã hết tiền"
+          }
+        }
+      }
+    },
+    "No connection" : {
+      "comment" : "Bar above the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có mạng"
+          }
+        }
+      }
+    },
+    "More Detail" : {
+      "comment" : "Menu of AI jobs on the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Detail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi tiết hơn"
+          }
+        }
+      }
+    },
+    "More Natural" : {
+      "comment" : "Menu of AI jobs on the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Natural"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự nhiên hơn"
+          }
+        }
+      }
+    },
+    "Summary" : {
+      "comment" : "Menu of AI jobs on the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tóm tắt"
+          }
+        }
+      }
+    },
+    "Key Points" : {
+      "comment" : "Menu of AI jobs on the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key Points"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ý chính"
+          }
+        }
+      }
+    },
+    "Write from This" : {
+      "comment" : "Menu of AI jobs on the text. The text is a note on what to write.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write from This"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết từ ý này"
+          }
+        }
+      }
+    },
+    "Other Words" : {
+      "comment" : "Menu of AI jobs on the text. Synonyms.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Words"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ khác"
+          }
+        }
+      }
+    },
+    "How It Reads" : {
+      "comment" : "Menu of AI jobs on the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How It Reads"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Người đọc sẽ hiểu gì"
+          }
+        }
+      }
+    },
+    "Rewrite, Translate and More…" : {
+      "comment" : "Menu of AI jobs on the text. Opens Settings to add an AI service.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rewrite, Translate and More…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết lại, dịch và hơn nữa…"
+          }
+        }
+      }
+    },
+    "Tone" : {
+      "comment" : "Card: how a reader would take the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tone"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng văn"
+          }
+        }
+      }
+    },
+    "What They Take from It" : {
+      "comment" : "Card: how a reader would take the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What They Take from It"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Họ hiểu là"
+          }
+        }
+      }
+    },
+    "What May Be Unclear" : {
+      "comment" : "Card: how a reader would take the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What May Be Unclear"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỗ có thể khó hiểu"
+          }
+        }
+      }
+    },
+    "What Would Help" : {
+      "comment" : "Card: how a reader would take the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Would Help"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nên sửa thêm"
+          }
+        }
+      }
+    },
+    "Learn Word" : {
+      "comment" : "Click on an underlined word: never point it out again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn Word"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhớ từ này"
           }
         }
       }

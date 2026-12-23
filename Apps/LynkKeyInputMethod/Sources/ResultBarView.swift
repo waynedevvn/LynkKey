@@ -12,6 +12,8 @@ struct ResultBarView: View {
         case failed(RefineProblem)
         /// The app gave no text, too much of it, or changed it meanwhile.
         case notice(LocalizedStringResource)
+        /// A card shows the answer instead of the bar.
+        case card
     }
 
     let action: RefineAction?
@@ -65,6 +67,7 @@ struct ResultBarView: View {
         case .shown where action == .correct:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         case .shown: action?.glyph
+        case .card: EmptyView()
         case .failed, .notice:
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
         }
@@ -77,17 +80,20 @@ struct ResultBarView: View {
         case .shown(let changes, _) where action == .correct:
             changes == 0 ? Text("No mistakes found") : Text("\(changes) fixed")
         case .shown: action.map { Text($0.title) } ?? Text(verbatim: "")
-        case .failed(.noTool): Text("No AI tool found")
-        case .failed(.signedOut(let tool)): Text("Sign in to \(tool) first")
+        case .failed(.noService): Text("Add an AI service in Lynk Key Settings")
+        case .failed(.wrongKey(let name)): Text("The key for \(name) doesn’t work")
+        case .failed(.noCredit(let name)): Text("\(name) is out of credit")
+        case .failed(.offline): Text("No connection")
         case .failed(.failed): Text("That didn’t work")
         case .notice(let text): Text(text)
+        case .card: Text(verbatim: "")
         }
     }
 
     private var canAskAgain: Bool {
         switch stage {
         case .shown(_, original: false): action != .correct
-        case .failed(.failed): true
+        case .failed(.failed), .failed(.offline): true
         default: false
         }
     }

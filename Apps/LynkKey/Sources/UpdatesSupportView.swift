@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// "Updates & Support" (artboards "SettingsAbout", "SettingsAboutDev"): the version card with
+/// "General": the app's card with
 /// the update rows on the official build (D7) or the installed input method's build on a
 /// development build (D25), then "Support".
 struct UpdatesSupportView: View {
@@ -23,24 +23,38 @@ struct UpdatesSupportView: View {
     }
     @Environment(SettingsModel.self) private var model
 
-    /// Text goes to the AI tool without being asked (D46).
+    /// Text goes to the AI service without being asked (D46).
     private var sendsWhileWriting: Bool {
         (model.settings.checkGrammar || model.settings.suggestNext)
-            && !model.settings.aiApps.isEmpty
+            && !model.settings.aiApps.isEmpty && model.settings.aiRefine
+    }
+
+    private var privacy: Text {
+        guard model.settings.aiRefine, let service = model.settings.aiService else {
+            return Text(
+                "What you type never leaves this Mac. The part that sees your keys can’t go online. Open source, GPLv3."
+            )
+        }
+        return sendsWhileWriting
+            ? Text(
+                "Text goes to \(service.name) when you ask, and when you pause in the apps you chose; nothing else does. The part that sees your keys can’t go online. Open source, GPLv3."
+            )
+            : Text(
+                "Text goes to \(service.name) only when you ask. The part that sees your keys can’t go online. Open source, GPLv3."
+            )
     }
 
     var body: some View {
         SettingsPage {
             Section {
-                HStack(spacing: 12) {
-                    // Artwork as large as System Settings' pane header icons (`AppIcon`).
+                HStack(spacing: 14) {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable()
-                        .frame(width: AppIcon.twoLine, height: AppIcon.twoLine)
+                        .frame(width: 64, height: 64)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: AppVersion.nameAndVersion)
-                            .font(.headline)
+                        Text(verbatim: "Lynk Key").font(.title3.weight(.semibold))
+                        Subtitle(Text(verbatim: AppVersion.nameAndVersion))
                         if let updates {
                             Subtitle(Text(verbatim: UpdatesModel.lastCheckLine(updates.lastCheck)))
                         }
@@ -100,18 +114,7 @@ struct UpdatesSupportView: View {
                 Text("Support")
             } footer: {
                 // Wording fixed by docs/internal/UI.md (D8, N2).
-                Subtitle(
-                    model.settings.aiRefine && sendsWhileWriting
-                        ? Text(
-                            "Lynk Key sends text off your Mac when you ask to refine or translate it, and when you pause in the apps you turned on, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
-                        )
-                        : model.settings.aiRefine
-                            ? Text(
-                                "Lynk Key sends text off your Mac only when you ask to refine or translate it, to the AI you chose. The input method can’t go online; updates are the only other thing that does. Open source under the GPLv3 license."
-                            )
-                            : Text(
-                                "Lynk Key never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."
-                            ))
+                Subtitle(privacy)
             }
         }
         #if DEBUG

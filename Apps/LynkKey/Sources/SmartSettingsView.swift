@@ -1,23 +1,23 @@
 import LynkKeyShared
 import SwiftUI
 
-/// "Smart Typing" (mockups "SettingsSmart", "SettingsSmartAdvanced"; D4, D20, D21–D23).
+/// "Smart Typing" (D4, D20, D21–D23): each switch with what it does to a word.
 struct SmartSettingsView: View {
     @Environment(SettingsModel.self) private var model
-    @State private var advancedExpanded = false
 
     var body: some View {
         @Bindable var model = model
         let method = model.settings.typingMethod
         SettingsPage {
-            Section(header: Text("Foreign words")) {
+            Section {
+                PaneHeader(.smart, Text("Lynk Key knows Vietnamese spelling, so you type less."))
+            }
+
+            Section {
                 Toggle(isOn: $model.settings.autoRestore) {
                     Text("Restore non-Vietnamese words")
-                    Text(
-                        "When you finish a word (Space, punctuation, Return), a word that isn’t Vietnamese stays as you typed it"
-                    )
+                    Text("A word that isn’t Vietnamese stays as you typed it")
                 }
-                .layoutProbe("firstRow")
                 VStack(alignment: .leading, spacing: 8) {
                     WrappingHStack {
                         ForEach(SettingsSamples.restore(method)) { ExampleChips(example: $0) }
@@ -26,19 +26,15 @@ struct SmartSettingsView: View {
                     let keep = SettingsSamples.keepOriginal(method)
                     Subtitle(
                         Text(
-                            "A word that is also Vietnamese stays Vietnamese: “\(wins.keys)” gives “\(wins.result)”. To keep the letters you typed, press the mark key twice: “\(keep.keys)” gives “\(keep.result)”."
+                            "“\(wins.keys)” is also Vietnamese, so it gives “\(wins.result)”. For “\(keep.result)”, type “\(keep.keys)”."
                         ))
                 }
             }
 
-            Section(header: Text("Editing typed words")) {
+            Section {
                 Toggle(isOn: $model.settings.addMarksToTypedWords) {
-                    HStack(spacing: 6) {
-                        Text("Add marks to typed words")
-                        NewBadge()
-                    }
-                    // D20: only the text right before the cursor, never with an "Underline"
-                    // rule.
+                    Text("Add marks to typed words")
+                    // D20: only the text right before the cursor, never with an "Underline" rule.
                     Text(
                         "Put the cursor right after a word, then type a mark key. Not available in apps with an “Underline” rule."
                     )
@@ -48,41 +44,10 @@ struct SmartSettingsView: View {
                 }
             }
 
-            Section {
-                // D9 allows a system button with a chevron here; a disclosure group would
-                // indent the options.
-                Button {
-                    withAnimation(.easeInOut(duration: 0.15)) { advancedExpanded.toggle() }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .rotationEffect(.degrees(advancedExpanded ? 90 : 0))
-                        Text("Advanced")
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(advancedSummary(model.settings.advanced))
-                            .foregroundStyle(.secondary)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Advanced"))
-                .accessibilityValue(Text(advancedSummary(model.settings.advanced)))
-                .accessibilityHint(advancedExpanded ? Text("Collapse") : Text("Expand"))
-
-                if advancedExpanded {
-                    AdvancedOptions(settings: $model.settings)
-                }
+            Section(header: Text("Advanced")) {
+                AdvancedOptions(settings: $model.settings)
             }
         }
-    }
-
-    private func advancedSummary(_ advanced: LynkKeySettings.Advanced) -> String {
-        advanced == .off
-            ? String(localized: "2 options, both off")
-            : String(localized: "2 options, 1 on")
     }
 }
 
@@ -105,7 +70,7 @@ struct AdvancedOptions: View {
         // D21; w → qu exists only in VNI (D23). D22: say that this turns the other off.
         String(
             localized:
-                "Word start: f → ph, j → gi (VNI also w → qu) · Word end: g → ng, h → nh, k → ch. Applied when you finish a word, only if the result is a valid Vietnamese word. Turning this on turns off Allow consonants z, f, w, j."
+                "Word start: f → ph, j → gi (VNI also w → qu) · Word end: g → ng, h → nh, k → ch. Turns off Allow consonants z, f, w, j."
         )
     }
 
@@ -114,10 +79,8 @@ struct AdvancedOptions: View {
         settings.typingMethod == .telex
             ? String(
                 localized:
-                    "For loanwords and names. Turning this on turns off Consonant shortcuts. In Telex, w at the start of a word always becomes ư, so this only affects z, f, j."
+                    "For loanwords and names. In Telex, w at the start of a word stays ư. Turns off Consonant shortcuts."
             )
-            : String(
-                localized: "For loanwords and names. Turning this on turns off Consonant shortcuts."
-            )
+            : String(localized: "For loanwords and names. Turns off Consonant shortcuts.")
     }
 }

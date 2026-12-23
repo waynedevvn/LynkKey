@@ -1,6 +1,6 @@
 # Giao diện
 
-Tài liệu này ghi hành vi, trạng thái và quy tắc của giao diện app Lynk Key, tức là những điều mà hình vẽ và mã không tự nói ra. Trang web tả ở [`docs/internal/Website.md`](Website.md).
+Tài liệu này ghi hành vi, trạng thái và quy tắc của giao diện app Lynk Key, tức là những điều mà hình vẽ và mã không tự nói ra.
 
 ## Nguồn của từng phần
 
@@ -118,12 +118,10 @@ Artboard: [Onboarding](../canvas/Onboarding.png), [Lynk Key chưa là nguồn đ
 
 ### Vỏ cửa sổ
 
-Artboard: [tìm không khớp](../canvas/SettingsSearchEmpty.png).
-
-- Vỏ cửa sổ và sidebar theo D9. Cửa sổ không có cụm nút Lùi/Tiến và không có tiêu đề hệ thống, sidebar cố định và menu View không có mục ẩn hay hiện sidebar.
-- Edit › Find › Find… (⌘F) đưa con trỏ vào ô tìm của sidebar, như System Settings.
-- Ô tìm của sidebar khớp tên mục và mọi chữ nhìn thấy trong mục (tiêu đề hàng, tiêu đề nhóm, lựa chọn, nút). Phép tìm không phân biệt chữ hoa với chữ thường, không phân biệt có dấu hay không và coi "đ" như "d". Khi không mục nào khớp, sidebar hiện trạng thái trống của hệ thống và trang đang mở giữ nguyên.
-- Mô tả của một nhóm nằm dưới tiêu đề nhóm và trên thẻ, như System Settings.
+- Cửa sổ theo System Settings (D9): cụm Lùi/Tiến và tên trang ở thanh trên, sidebar cố định với ô tìm, hàng của app rồi tới các nhóm trang.
+- Hàng đầu sidebar là Lynk Key với trạng thái "Sẵn sàng" hay "Chưa bật", như hàng tài khoản của System Settings; nó mở trang Chung.
+- Trang mở đầu bằng một thẻ có biểu tượng, tên và một câu (`PaneHeader`). Lựa chọn ít thì hiện bằng hình nhỏ ở cuối hàng (`PictureChoice`), chi tiết của một hàng mở bằng nút ⓘ.
+- Edit › Find › Find… (⌘F) đưa con trỏ vào ô tìm của sidebar. Ô tìm khớp tên mục và mọi chữ nhìn thấy trong mục, không phân biệt chữ hoa, có dấu hay không, và coi "đ" như "d". Không mục nào khớp thì sidebar hiện trạng thái trống và trang đang mở giữ nguyên.
 
 ### Thanh menu của app
 
@@ -157,14 +155,20 @@ Artboard: [Thông minh](../canvas/SettingsSmart.png), [mở "Nâng cao"](../canv
 
 ### Viết cùng AI
 
-Chưa có artboard.
-
-- Trang này (D46) gồm thẻ "Sửa và dịch" với công cụ AI đang dùng, nhóm "Khi đang viết" và danh sách "Ứng dụng AI được đọc".
-- Dòng dưới "Dùng AI của" nói chữ nào được gửi và gửi tới đâu (D8), kể cả khi công tắc còn tắt. Công cụ đã chọn mà không còn trên máy thì vẫn hiện tên kèm "(không thấy)" và Lynk Key không tự đổi sang công cụ khác.
-- Chưa có công cụ nào thì công tắc "Sửa và dịch" mờ đi và thẻ nói Lynk Key dùng được công cụ nào.
-- "Báo lỗi ngữ pháp" và "Gợi ý từ tiếp theo" mờ đi khi "Sửa và dịch" tắt. "Báo lỗi chính tả" không cần AI.
-- "Ứng dụng AI được đọc" chỉ hiện khi một trong hai công tắc đó bật. Thẻ dùng thanh + và −, cách chọn hàng và sheet của trang Ứng dụng; sheet không có lựa chọn gạch chân.
+- Trang gồm công tắc chung, cách mở bảng chọn, đường tới trang Dịch vụ AI, nhóm "Khi đang viết" và danh sách "Ứng dụng AI được đọc" (D46).
+- "Báo lỗi ngữ pháp" và "Gợi ý từ tiếp theo" mờ đi khi công tắc chung tắt. "Báo lỗi chính tả" không cần AI.
+- Danh sách ứng dụng chỉ hiện khi một trong hai công tắc đó bật; nó dùng thanh + và −, cách chọn hàng và sheet của trang Ứng dụng.
 - Hàng "Khi viết tiếng Anh" chỉ hiện khi nguồn "Lynk – Tiếng Anh" chưa được bật (D2).
+
+### Dịch vụ AI
+
+- "Máy Mac này" luôn đứng đầu. Chưa bật Apple Intelligence thì hàng mờ đi và có nút mở System Settings; máy không có thì hàng nói điều đó.
+- Bấm một hàng là dùng dịch vụ đó. Dòng dưới danh sách nói thứ được gửi và gửi tới đâu (D8).
+- Sheet thêm dịch vụ chỉ hỏi khoá; "Khác…" hỏi thêm tên và địa chỉ. Khoá được thử thật trước khi lưu, và lỗi hiện ngay trong sheet: khoá sai, hết tiền, không kết nối được. Mô hình tự chọn, đổi được sau bằng nút ⓘ.
+
+### Phong cách riêng
+
+- Ô "Cách bạn viết" nhận một câu tả hay một mẫu, tối đa 1.500 ký tự. "Từ của bạn" cũng nhận từ thêm bằng "Nhớ từ này" lúc bấm vào chữ có gạch chân.
 
 ### Ứng dụng
 

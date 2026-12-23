@@ -49,8 +49,8 @@ struct ReportDiagnosticsTests {
         let text = try #require(result.logText(timeZone: utc, inputMethodLabel: "bộ gõ"))
         #expect(
             text == """
-                09/12 23:00  bộ gõ  event=menu-nil main=0
-                09/12 22:00  Lynk Key    event=install-copy-failed code=513
+                09/12 23:00  bộ gõ     event=menu-nil main=0
+                09/12 22:00  Lynk Key  event=install-copy-failed code=513
                 """)
     }
 

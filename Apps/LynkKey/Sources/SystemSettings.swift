@@ -15,6 +15,10 @@ enum SystemSettings {
             pane: "input-sources")
     }
 
+    static func openAppleIntelligence() {
+        open("x-apple.systempreferences:com.apple.Siri-Settings.extension", pane: "siri")
+    }
+
     /// `pane`: the fixed word the log names the URL by.
     private static func open(_ address: String, pane: String) {
         guard let url = URL(string: address), NSWorkspace.shared.open(url) else {

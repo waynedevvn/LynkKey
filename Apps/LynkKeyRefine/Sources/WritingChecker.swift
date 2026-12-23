@@ -6,24 +6,22 @@ import LynkKeyShared
 protocol WritingAsking: Sendable {
     func correct(_ input: RefineInput) async throws(RefineError) -> RefineAnswer
     func next(_ input: RefineInput) async throws(RefineError) -> String?
-    /// Has `count` tools ready for the next pause.
-    func prepare(_ count: Int) async
 }
 
 /// Looks at the paragraph being written each time the user pauses (D46). Spelling is checked on
-/// this Mac and told at once; the AI tool's answer, which covers spelling too, takes its place.
+/// this Mac and told at once; the AI's answer, which covers spelling too, takes its place.
 @MainActor
 final class WritingChecker {
     private let send: (RefineMessage) -> Void
     private let grammarWait: Duration
     private var asked: (request: RefineRequest, input: RefineInput)?
     private var running: [Task<Void, Never>] = []
-    /// The AI tool's last answer: a pause without a new word asks nothing again.
+    /// The AI's last answer: a pause without a new word asks nothing again.
     private var last: (text: String, answer: RefineAnswer)?
     /// Changes the user saw and did not take, not offered again.
     private var refused: Set<String> = []
 
-    /// - Parameter grammarWait: how much longer a pause must be for the AI tool to check.
+    /// - Parameter grammarWait: how much longer a pause must be for the AI to check.
     init(grammarWait: Duration = .milliseconds(500), send: @escaping (RefineMessage) -> Void) {
         self.grammarWait = grammarWait
         self.send = send
@@ -36,7 +34,6 @@ final class WritingChecker {
         let input = RefineInput(
             app: app, before: request.before, selection: request.selection, after: request.after)
         asked = (request, input)
-        let tools = (help.grammar ? 1 : 0) + (help.next ? 1 : 0)
         if help.next {
             running.append(
                 Task {
@@ -44,7 +41,6 @@ final class WritingChecker {
                     if let words, asked?.request.id == request.id {
                         send(.suggestion(id: request.id, text: words))
                     }
-                    await asking.prepare(tools)
                 })
         }
         if help.spelling {
@@ -63,7 +59,6 @@ final class WritingChecker {
                     last = (request.selection, answer)
                     if asked?.request.id == request.id { found(answer, for: request) }
                 }
-                await asking.prepare(tools)
             })
     }
 
@@ -72,6 +67,9 @@ final class WritingChecker {
         guard asked?.request.id == id else { return }
         stop()
     }
+
+    /// The user's own words, which no dictionary has.
+    var ownWords: [String] = []
 
     func refuse(_ mistake: Mistake) {
         refused.insert(Self.key(mistake.before, mistake.after))
@@ -106,7 +104,11 @@ final class WritingChecker {
                     let addsAtEnd =
                         mistake.location + mistake.length == end
                         && mistake.after.hasPrefix(mistake.before)
-                    return !refused.contains(Self.key(mistake.before, mistake.after)) && !addsAtEnd
+                    let isOwn = ownWords.contains {
+                        $0.lowercased() == mistake.before.lowercased()
+                    }
+                    return !isOwn && !addsAtEnd
+                        && !refused.contains(Self.key(mistake.before, mistake.after))
                         && !(Self.isMark(mistake.before) && Self.isMark(mistake.after))
                 }))
     }

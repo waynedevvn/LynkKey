@@ -58,8 +58,8 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Trong terminal đã biết (Rex, Ghostty), Lynk Key xoá chữ cũ bằng ký tự xoá, không gạch chân. Ở ô khác bỏ qua vùng thay chữ, người dùng tự bật gạch chân. |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
-| [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Lynk Key ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
-| [D46](#d46-viết-cùng-ai) | Viết cùng AI | Lynk Key gửi đoạn đang viết cho công cụ AI người dùng chọn để sửa, viết lại hay dịch khi họ yêu cầu, và để báo lỗi, gợi ý từ trong app họ đã bật. Tắt mặc định. |
+| [D45](#d45-trang-web) | Trang web | Chưa có trang web; README và GitHub Releases giữ phần giới thiệu và tải về. |
+| [D46](#d46-viết-cùng-ai) | Viết cùng AI | Sửa lỗi, viết lại, dịch và soạn thảo tại chỗ. Mặc định dùng AI của máy này; người dùng thêm dịch vụ bằng khoá API. Tắt mặc định |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -177,24 +177,17 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 
 ### D6. Phát hành
 
-Lynk Key phát hành theo GPLv3, dạng DMG trên GitHub Releases. Lynk Key không có trên Mac App Store.
+- Phát hành ở GitHub Releases của repo, dạng DMG. Không lên Mac App Store (D37), không có cask Homebrew.
+- **Ký:** bản phát hành ký Developer ID và notarize, cùng một quy trình trên CI. Thiếu khoá ký thì quy trình chỉ dựng bản không ký để kiểm, không tạo bản phát hành.
+- DMG có file `checksums.json` ghi SHA-256 của mọi bản đã công bố.
 
-- **Ký:** bản phát hành ký Developer ID và notarize, cùng một quy trình trên CI. Tài khoản Apple Developer Program đăng ký dưới dạng cá nhân. codefastlabs là tên mà người bảo trì dùng cho các dự án của mình, không phải một tổ chức riêng.
-  - Bản chính thức chỉ quảng bá từ một beta đã ký Developer ID và notarize, nên tệp người dùng Beta đã thử là tệp người dùng Ổn định nhận.
-  - Các beta tới `v0.1.0-beta.3` ra trước khi có tài khoản, ký bằng chứng chỉ Apple Development của Personal Team `5R3BP67QL8` và không notarize.
-- **Homebrew:** từ beta đầu tiên, cask `lynkkey` (`auto_updates true`) nằm trong tap riêng `codefastlabs/homebrew-tap`. Lệnh cài là `brew install --cask codefastlabs/tap/lynkkey`.
-- **Cask và nút "Tải về" theo bản nào:** cả hai theo giai đoạn, như kênh mặc định (D7 (Cập nhật và loại bản dựng)). Chưa có bản chính thức thì chúng trỏ vào beta mới nhất đã công bố; đã có thì chỉ trỏ vào bản chính thức. Cask chỉ quyết định bản cài lần đầu, vì Sparkle nâng bản chứ không phải `brew upgrade`.
-- Khi repo đạt ngưỡng nổi bật của Homebrew, cask được gửi vào `homebrew/cask` với tên `lynkkey`, còn tap riêng xoá cask và khai nó trong `tap_migrations.json` ([cách Homebrew chuyển gói](https://docs.brew.sh/Migrating-A-Formula-To-A-Tap)).
-
-**Hệ quả đã chấp nhận:** người cài một beta tới `v0.1.0-beta.3` qua một bước Gatekeeper lần đầu; Sparkle nâng các bản đó lên bản đã notarize. Chữ ký mang họ tên của người bảo trì chứ không mang tên codefastlabs, vì Apple chỉ cho chữ ký mang tên tổ chức khi tài khoản đăng ký dạng tổ chức (cần pháp nhân và mã D-U-N-S).
-
-**Vì sao:** bản ký Developer ID và notarize mở được ngay sau khi tải về. Beta đầu tiên ra trước khi có tài khoản để người dùng thử sớm, vì Personal Team miễn phí đã đủ cho App Group (D24 (Tên và định danh)) và kiểm chữ ký bộ gõ (D37), còn Sparkle tin bản cập nhật nhờ chữ ký EdDSA. Apple không phân phối input method qua Mac App Store. `homebrew/cask` chỉ nhận repo đạt [ngưỡng nổi bật](https://docs.brew.sh/Package-Acceptance-Policy#notability).
+**Vì sao:** bản chưa notarize bị Gatekeeper chặn ở lần mở đầu.
 
 ### D7. Cập nhật và loại bản dựng
 
-- Sparkle 2 nằm trong app chủ, appcast ký EdDSA ở `https://lynkkey.codefastlabs.com/appcast.xml`, với hai kênh Beta và Chính thức. Phát hành theo đợt làm sau bản chính thức đầu tiên.
+- Sparkle 2 nằm trong app chủ, appcast ký EdDSA ở `https://waynedevvn.github.io/LynkKey/appcast.xml` (GitHub Pages, từ thư mục `updates/`), với hai kênh Beta và Chính thức. Phát hành theo đợt làm sau bản chính thức đầu tiên.
 - Chỉ bản phát hành có URL appcast và khoá công khai EdDSA, nên chỉ bản phát hành kiểm tra và cài bản mới. Sparkle không chạy trong bản phát triển, nên không bao giờ thay bản phát triển bằng bản phát hành.
-- **Kênh:** người dùng chọn kênh ở trang Cập nhật & hỗ trợ. Không có cask Homebrew riêng cho Beta (D6 (Phát hành)).
+- **Kênh:** người dùng chọn kênh ở trang Cập nhật & hỗ trợ.
   - Kênh mặc định theo giai đoạn lúc cài, là Beta khi appcast chưa có bản chính thức và Chính thức khi đã có. App ghi kênh ở lần tải appcast thành công đầu tiên, sau đó chỉ người dùng đổi được. Bản chính thức ra đời không chuyển kênh của ai.
   - Khi appcast chưa có bản chính thức, lựa chọn Chính thức hiện nhưng bị tắt, kèm dòng giải thích. App biết điều đó bằng cách đọc appcast lúc chạy, không bằng cờ build.
   - Trong appcast, mục beta gắn kênh `beta` của Sparkle; mục không gắn kênh là bản chính thức, kênh nào cũng thấy. Quảng bá beta cuối là bỏ thẻ kênh khỏi mục của nó.
@@ -445,19 +438,14 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 ### D25. Nhận diện
 
-- Biểu tượng là chữ "ấ" màu Giấy trên nền Mực, riêng dấu sắc màu Son. Logo chữ "Lynk Key" dùng phông Be Vietnam Pro, một màu. App vẫn dùng phông và màu hệ thống (D9 (Giao diện)).
-- Hình trang trí theo mùa trên dải của thẻ ủng hộ (website) dùng Son cho phong bao lì xì và Vàng mai cho hoa mai. Ngoại lệ này chỉ nằm trong hình minh hoạ đó, không bao giờ làm chữ, nút hay nền, và không dùng Hổ phách.
-- **Biểu tượng theo loại bản** (D7):
-  - Biểu tượng chuẩn chỉ có ở bản phát hành, chọn bằng một cờ build mà chỉ quy trình phát hành trên CI đặt. Mọi bản phát triển dùng biểu tượng **bản phát triển**: giữ chữ "ấ", **nền Chì, dải chéo màu Hổ phách ở góc dưới phải**, để vẫn nhận ra khi macOS bỏ màu. Biểu tượng đó không có chữ, không dùng Son cho dải và không đảo màu.
-  - Kênh Beta dùng biểu tượng chuẩn. Bản phát hành ghi số build trong ngoặc ("Lynk Key 1.3.0 (6520)") ở trang Cập nhật & hỗ trợ và thanh bên, như bảng About chuẩn của AppKit và cửa sổ của Sparkle. Hàng "Kênh phát hành" cho biết bản là beta hay chính thức, không ghi cạnh số phiên bản.
-  - Báo lỗi điền sẵn (D8) ghi cả số build và commit ("Lynk Key 1.3.0 (6520, a1b2c3d)").
-  - Bản phát triển ghi commit thay cho số build ("Lynk Key 1.0.0 (a1b2c3d)"), cả ở bảng About. Chỉ bản Debug ghi thêm "Debug" ("Lynk Key 1.0.0 (a1b2c3d, Debug)"), cả cho bộ gõ đã cài. Debug và Release không có hai biểu tượng riêng. Trang Cập nhật & hỗ trợ không có dòng ghi loại bản. `scripts/dev/lynkkey-version.sh` in commit và cấu hình của từng bản đã cài.
-  - Bundle ID (D37) và tên ("Lynk Key", "Lynk – Tiếng Việt") không đổi theo loại bản, vì đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS.
-  - Biểu tượng "V" trên thanh menu giống nhau ở mọi bản (ảnh template, D9).
+- Biểu tượng là một phím trắng khoét chữ L với dấu sắc, trên nền chuyển từ xanh trời sang tím. Mọi bản dùng chung một biểu tượng.
+- App dùng phông, màu và biểu tượng của hệ thống (D9).
+- **Dòng phiên bản cho biết loại bản** (D7): bản phát hành ghi số build ("Lynk Key 1.3.0 (6520)"), bản phát triển ghi commit ("Lynk Key 1.0.0 (a1b2c3d)"), bản Debug ghi thêm "Debug". Báo lỗi điền sẵn (D8) ghi cả hai. `scripts/dev/lynkkey-version.sh` in commit và cấu hình của từng bản đã cài.
+- Bundle ID (D37) và tên không đổi theo loại bản, vì đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS.
 
-**Vì sao:** biểu tượng chỉ trả lời câu "đây có phải bản phát hành không". Bằng chứng thật là SHA-256 của DMG khớp trang tải về, chữ ký Developer ID đã notarize (từ khi chuyển, D6) và phép kiểm chữ ký bộ gõ (D37).
+**Vì sao:** người dùng bản tự dựng nhìn thấy biểu tượng này hằng ngày. Bằng chứng một bản là bản phát hành là chữ ký Developer ID đã notarize và SHA-256 của DMG, không phải biểu tượng.
 
-**Xem thêm:** màu và artboard ở [`Brand.md`](internal/Brand.md).
+**Xem thêm:** [`Brand.md`](internal/Brand.md).
 
 ### D26. Gõ đúp phím dấu
 
@@ -711,37 +699,30 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D45. Trang web
 
-- **Công nghệ:** trang dựng bằng TanStack Start bản React và Tailwind CSS, prerender thành HTML tĩnh lúc build. Trang không có server lúc chạy, không dùng Nitro và không dùng API mà TanStack ghi là thử nghiệm. Vercel phục vụ đầu ra như file tĩnh.
-- **Chỗ đặt:** mã trang nằm trong repo của Lynk Key, ở `site/`. `site/appcast.xml` giữ nguyên chỗ và được chép nguyên byte vào đầu ra. Trang đọc lúc build đúng các file dữ liệu app dùng (danh sách tương thích, người ủng hộ, D39 (Ủng hộ dự án)).
-- **Ngôn ngữ:** tiếng Việt ở `/`, tiếng Anh ở `/en`, `x-default` trỏ về `/en` như cách D41 lùi về tiếng Anh. Trang không tự chuyển theo ngôn ngữ trình duyệt. App mở trang theo ngôn ngữ app đang hiện (D41).
-- **Đo lượt xem:** trang đếm lượt xem bằng Vercel Web Analytics, không cookie, không định danh người đọc. Sự kiện (bấm tải về, sao chép lệnh Homebrew, đổi ngôn ngữ) đi qua `@codefast/tracking`, chỉ ở làn không cần đồng ý (`consentRequirement: "exempt"`), nên không có định danh ẩn danh, banner xin đồng ý, Google Analytics hay mạng quảng cáo. Ở gói Hobby, Vercel chỉ ghi lượt xem; mã gửi sự kiện giữ sẵn cho khi lên Pro. Trang không gọi bên thứ ba: script, điểm nhận số liệu và phông đều trên cùng tên miền.
-- **Chỉ giao diện sáng:** trang chỉ có một bảng màu sáng và khai báo `color-scheme: light`, không đổi theo chế độ tối của hệ thống và không có nút chuyển.
-
-**Vì sao:** trang tĩnh đủ cho nội dung trang, còn repo chung giữ appcast và dữ liệu dùng chung trên một đường, vì địa chỉ feed nằm trong mọi bản app đã phát hành. Trang chỉ đếm không cookie, không định danh để giữ tinh thần D8. Trang giới thiệu chỉ giữ một bảng màu như trang của Apple tiếng Việt ([`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md)), nên mỗi artboard, ảnh chụp và lượt đo Lighthouse chỉ cần làm một lần.
-
-**Xem thêm:** nội dung ở [`Website.md`](internal/Website.md); cấu hình và số đo ở [`WebsiteStack.md`](internal/research/WebsiteStack.md).
+- Lynk Key chưa có trang web. README và GitHub Releases giữ phần giới thiệu và tải về.
 
 ### D46. Viết cùng AI
 
-- **Mở bằng hai cách:** ⌃⇧R hay nút cạnh chữ vừa bôi đen. Có vùng chọn thì Lynk Key lấy vùng chọn, không thì lấy đoạn văn chứa con trỏ, tới đâu app cho đọc. Mọi bước theo Writing Tools của macOS: bảng chọn việc có mũi nhọn chỉ vào chữ, rồi chữ mới thay ngay tại chỗ, dưới một thanh nhỏ có số chỗ đã sửa, Hoàn tác (bấm lần nữa là lấy lại chữ mới) và nút đóng; gõ tiếp cũng là xong. Lynk Key chỉ gửi chữ khi người dùng chọn một việc. Return chọn "Sửa lỗi" rồi đóng thanh, Esc hoàn tác.
-- **Nút cạnh chữ vừa bôi đen:** khi công tắc bật, bôi đen chữ bằng chuột, ⌘A hay ⇧ với phím di chuyển thì một nút tròn hiện cạnh đó; bấm nút là mở bảng cho đoạn đó. Lynk Key nghe sự kiện nhấn và nhả chuột của app khác, thứ macOS cho mọi app mà không cần quyền, và không nghe phím. Lynk Key chỉ hỏi app có vùng chọn hay không và không đọc chữ cho tới khi người dùng bấm. Nút mất khi gõ phím, bấm chỗ khác, đổi app hoặc sau vài giây. Nút hiện thì Lynk Key khởi động sẵn công cụ AI, chưa gửi chữ nào, và tắt nó sau một phút không dùng. Nút không hiện trong terminal.
-- **Báo lỗi khi ngừng gõ:** từ sai có gạch chân lượn sóng, đỏ là chính tả, xanh là ngữ pháp hay sai từ; bấm vào từ thì hiện chữ đúng, "Sửa hết" và "Bỏ qua". Chính tả kiểm trên máy bằng từ điển của macOS: một từ chỉ bị báo khi sai ở cả tiếng Việt lẫn tiếng Anh, từ có dấu thì chỉ xét tiếng Việt. Ngữ pháp do công cụ AI kiểm. Từ đã bỏ qua thì không báo lại, cho tới khi app phụ thoát. App không cho biết từ nằm ở đâu thì chỉ hiện số lỗi cạnh con trỏ.
-- **Cụm từ hay viết sai** ("tựu chung", "sáng lạng"): AI quen thấy chúng nên tưởng là đúng. Khi dùng DeepSeek, Lynk Key tra từ điển trên máy, tìm hai chữ đi liền mà từ điển không có nhưng nghe giống một cụm có thật, rồi hỏi AI riêng từng chỗ. AI đọc cả câu và quyết định; từ điển không tự sửa gì.
-- **Gợi ý từ tiếp theo:** ngừng gõ sau dấu cách ở cuối đoạn thì hiện tối đa tám từ; Tab để nhận, phím khác thì gợi ý mất và phím làm việc như thường.
-- **Ba công tắc riêng, đều tắt.** Ngữ pháp và gợi ý từ tự gửi đoạn đang viết, nên chỉ chạy trong app người dùng đã bật ở trang "Viết cùng AI" của Cài đặt hay ở menu của Lynk Key.
-- **Tắt mặc định.** Dòng dưới tên công cụ trong Cài đặt nói đúng thứ được gửi (đoạn đó, chữ xung quanh, tên ứng dụng) và gửi tới công cụ nào. Ngoài các app đã bật cho ngữ pháp và gợi ý từ, Lynk Key không gửi gì khi người dùng chưa bấm.
-- **AI là công cụ dòng lệnh người dùng đã cài và đăng nhập** (DeepSeek, Claude, Antigravity, Codex). Lynk Key liệt kê công cụ tìm thấy và người dùng chọn. Công cụ đã chọn mà bị gỡ thì Lynk Key báo, không tự gửi chữ sang công ty khác. Một công cụ mới chỉ vào danh sách khi đã chạy thật và biết nó lưu gì trên máy. DeepSeek lấy từ app DeepSeek Harness và luôn đi thẳng tới máy chủ của DeepSeek bằng tài khoản DeepSeek đã đăng nhập ở đó, dù app đang dùng nhà cung cấp, khoá hay mô hình nào; việc lưu phiên, gửi log và mọi công cụ đều tắt.
-- **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ `LynkKeyRefine.app`, nằm trong LynkKey.app, chỉ chạy công cụ và không có cửa sổ. Hai bên trao đổi trong bộ nhớ. Lynk Key không ghi nội dung vào log, cài đặt hay file.
-- **Công cụ chạy không có quyền làm gì khác:** không công cụ con hoặc bị cấm dùng, không đọc cấu hình dự án, thư mục làm việc không có gì của người dùng. Lynk Key bỏ mọi thứ gửi kèm mà công cụ cho phép bỏ: chỉ dẫn viết mã, skills, luật, plugin và MCP. Chữ được gửi là dữ liệu, không phải lệnh. Antigravity tự lưu mỗi yêu cầu, nên Lynk Key xoá đúng bản lưu đó sau khi có câu trả lời.
-- **Người dùng quyết từng chỗ sửa.** Sau khi sửa lỗi, mỗi từ đã đổi có gạch chân; bấm vào thì lấy lại được chữ cũ. Lynk Key chỉ thay hay hoàn tác khi chữ trong app vẫn y như Lynk Key đã thấy.
-- **Trong terminal của D43**, app không cho đọc chữ, nên Lynk Key lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Lynk Key giữ dòng đó trong bộ nhớ và quên khi dòng kết thúc. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
+- **Mở bằng hai cách:** ⌃⇧R hay nút cạnh chữ vừa bôi đen. Có vùng chọn thì Lynk Key lấy vùng chọn, không thì lấy đoạn văn chứa con trỏ, tới đâu app cho đọc. Mọi bước theo Writing Tools của macOS: bảng chọn việc có mũi nhọn chỉ vào chữ, rồi chữ mới thay ngay tại chỗ, dưới một thanh nhỏ có số chỗ đã sửa, Hoàn tác và nút đóng. Chữ chỉ được gửi khi người dùng chọn một việc. Return chọn "Sửa lỗi" rồi đóng thanh, Esc hoàn tác.
+- **Các việc:** sửa lỗi, viết lại, đổi giọng (thân thiện, trang trọng, tự nhiên), ngắn gọn, chi tiết hơn, tóm tắt, ý chính, dịch. "Viết từ ý này" coi đoạn đang viết là lời dặn và thay nó bằng chữ hoàn chỉnh, nên không cần ô nhập riêng. "Người đọc sẽ hiểu gì" chỉ hiện một thẻ, không đổi chữ. Bôi đen tới ba từ thì bảng có "Từ khác" để chọn từ thay.
+- **Nút cạnh chữ vừa bôi đen:** Lynk Key nghe sự kiện nhấn và nhả chuột của app khác, thứ macOS cho mọi app mà không cần quyền, và không nghe phím. Lynk Key chỉ hỏi app có vùng chọn hay không và không đọc chữ cho tới khi người dùng bấm. Nút mất khi gõ phím, bấm chỗ khác, đổi app hoặc sau vài giây. Nút không hiện trong terminal.
+- **Báo lỗi khi ngừng gõ:** từ sai có gạch chân lượn sóng, đỏ là chính tả, xanh là ngữ pháp hay sai từ; bấm vào từ thì hiện chữ đúng, "Sửa hết", "Bỏ qua" và "Nhớ từ này". Chính tả kiểm trên máy bằng từ điển của macOS: một từ chỉ bị báo khi sai ở cả tiếng Việt lẫn tiếng Anh, từ có dấu thì chỉ xét tiếng Việt. App không cho biết từ nằm ở đâu thì chỉ hiện số lỗi cạnh con trỏ.
+- **Gợi ý từ tiếp theo:** ngừng gõ sau dấu cách ở cuối đoạn thì hiện tối đa tám từ; Tab để nhận.
+- **AI của máy này là mặc định** (Apple Intelligence, macOS 26 trở lên): không cần khoá, không cần mạng, chữ không rời máy. Nó chỉ sửa lỗi và gợi ý từ. Dịch và viết lại cần một dịch vụ, vì mô hình này làm sai ý khi thử. Câu sửa của nó chỉ được nhận ở chỗ trông như lỗi gõ (`TextChanges.careful`).
+- **Dịch vụ AI do người dùng thêm** bằng khoá API: DeepSeek, OpenAI, Claude, Gemini, OpenRouter, hoặc một địa chỉ trả lời như OpenAI. Khoá được thử trước khi cất. Bỏ dịch vụ đang dùng thì Lynk Key về AI của máy này, không tự gửi chữ sang dịch vụ khác.
+- **Khoá nằm trong Keychain và chỉ app phụ `LynkKeyRefine.app` đọc.** Khoá cất cùng địa chỉ của dịch vụ và chỉ dùng cho địa chỉ đó, vì tiến trình khác của người dùng sửa được cài đặt. Chữ chỉ đi qua https, hoặc http tới chính máy này; Lynk Key không theo chuyển hướng.
+- **Cụm từ hay viết sai** ("tựu chung", "sáng lạng"): từ điển trên máy tìm hai chữ đi liền không phải cụm từ nhưng nghe giống một cụm có thật. Với một dịch vụ, AI được hỏi riêng từng chỗ và quyết định; với AI của máy này, cụm của từ điển được dùng luôn.
+- **Phong cách riêng:** người dùng tả cách viết của mình hoặc dán một mẫu, dùng khi viết lại và viết từ ý. Từ riêng không bị báo và không bị sửa. Cả hai chỉ gửi kèm khi có yêu cầu.
+- **Các công tắc đều tắt mặc định.** Ngữ pháp và gợi ý từ tự đọc đoạn đang viết, nên chỉ chạy trong app người dùng đã bật ở trang "Viết cùng AI" hay ở menu. Trang "Dịch vụ AI" nói đúng thứ được gửi và gửi tới đâu.
+- **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ hỏi AI. Hai bên trao đổi trong bộ nhớ. Nội dung không vào log, cài đặt hay file.
+- **Trong terminal của D43**, app không cho đọc chữ, nên Lynk Key lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
 - Lynk Key không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
 
-**Hệ quả đã chấp nhận:** thay bằng chữ trơn nên định dạng trong đoạn có thể mất. Chữ chỉ đọc không dùng được. Lynk Key bị dừng đột ngột thì bản lưu của Antigravity còn lại. Tiến trình khác của cùng người dùng có thể mạo danh app phụ, cùng mức với giới hạn ở D37. LynkKey.app nằm trong `~/Applications` thì không dùng được, vì sandbox của bộ gõ không kiểm được chữ ký ở đó.
+**Hệ quả đã chấp nhận:** thay bằng chữ trơn nên định dạng trong đoạn có thể mất. Chữ chỉ đọc không dùng được. Từ điển trên máy sửa nhầm khoảng 1 trong 100 câu khi không có dịch vụ. Tiến trình khác của cùng người dùng có thể mạo danh app phụ, cùng mức với giới hạn ở D37.
 
-**Vì sao:** bộ gõ là nơi biết ô đang viết mà không cần thêm quyền, còn người dùng đã trả tiền cho công cụ AI của họ. Tách phần gọi AI ra app khác giữ nguyên lời hứa rằng tiến trình thấy mọi phím không vào được Internet.
+**Vì sao:** bộ gõ là nơi biết ô đang viết mà không cần thêm quyền. Tách phần hỏi AI ra app khác giữ nguyên lời hứa rằng tiến trình thấy mọi phím không vào được Internet. API thay cho công cụ dòng lệnh vì thêm dịch vụ nào cũng cùng một cách, không tốn bộ nhớ và không hỏng theo bản cập nhật của app khác.
 
-**Xem thêm:** thiết kế và số đo ở [`2026-12-22-ai-refine-design.md`](superpowers/specs/2026-12-22-ai-refine-design.md).
+**Số đo** (23/12/2026, macOS 26.5): AI của máy này sửa 55/65 lỗi hay gặp trong 40 câu, 0,33 giây một câu. DeepSeek, đo qua app của họ trước khi chuyển sang API, bắt 37/40 và 25/25 ở hai bộ câu, 0,4 giây.
 
 ## Đã biết nhưng không làm
 

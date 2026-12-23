@@ -21,6 +21,12 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<!-- A panel over the app being typed in: no Dock icon, no menu bar. -->
+	<!-- http reaches this Mac only (AIService.url): a service the user runs here. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSPrincipalClass</key>

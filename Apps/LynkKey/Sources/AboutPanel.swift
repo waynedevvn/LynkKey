@@ -4,7 +4,7 @@ import AppKit
 /// and its links. The copyright line is `NSHumanReadableCopyright` (InfoPlist.xcstrings).
 @MainActor
 enum AboutPanel {
-    static let websiteURL = URL(string: "https://lynkkey.codefastlabs.com")!
+    static let websiteURL = URL(string: "https://github.com/waynedevvn/LynkKey/releases")!
     static let sourceURL = URL(string: "https://github.com/waynedevvn/LynkKey")!
 
     static func show() {

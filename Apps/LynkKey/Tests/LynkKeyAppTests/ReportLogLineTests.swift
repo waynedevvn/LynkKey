@@ -35,8 +35,8 @@ struct ReportLogLineTests {
         let text = try #require(result.logText(timeZone: utc, inputMethodLabel: "bộ gõ"))
         #expect(
             text == """
-                09/12 23:55  Lynk Key    event=a  ×3
-                09/12 23:40  Lynk Key    event=b
+                09/12 23:55  Lynk Key  event=a  ×3
+                09/12 23:40  Lynk Key  event=b
                 """)
         #expect(result.logSummary == "4 lines in the last 7 days, merged into 2")
         #expect(diagnostics([fault(1, "event=a")]).logSummary == "1 lines in the last 7 days")

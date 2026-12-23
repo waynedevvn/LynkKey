@@ -1,10 +1,11 @@
 import Foundation
 
-/// Why an AI tool gave no answer.
+/// Why an AI service gave no answer; a text is the service's name.
 public enum RefineProblem: Codable, Equatable, Sendable {
-    case noTool
-    /// The tool's name.
-    case signedOut(String)
+    case noService
+    case wrongKey(String)
+    case noCredit(String)
+    case offline
     case failed
 }
 
@@ -12,7 +13,7 @@ public enum RefineProblem: Codable, Equatable, Sendable {
 /// has an ID of its own, and the input method takes an answer only for the ID it waits for.
 public enum RefineMessage: Codable, Equatable, Sendable {
     // Input method → helper.
-    /// The user may ask soon: start the AI tool. Carries no text.
+    /// The user may ask soon: connect to the AI service. Carries no text.
     case prepare
     case refine(RefineRequest, RefineAction)
     /// The user paused: check the text, or suggest what comes next.
@@ -57,7 +58,7 @@ public struct Mistake: Codable, Equatable, Sendable {
 public struct WritingHelp: Codable, Equatable, Sendable {
     /// On this Mac.
     public var spelling: Bool
-    /// These two send the text to the AI tool.
+    /// These two send the text to the AI service.
     public var grammar: Bool
     public var next: Bool
 

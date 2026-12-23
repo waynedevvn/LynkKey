@@ -42,15 +42,21 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public var advanced: Advanced
     /// The refine panel opens with its shortcut (D46).
     public var aiRefine: Bool
-    /// The AI tool the user chose (`AITool.rawValue`); nil takes the first one installed.
-    public var aiTool: String?
-    /// Mistakes are pointed out while writing (D46): spelling on this Mac, grammar by the AI tool.
+    /// The AI services the user added, in display order.
+    public private(set) var aiServices: [AIService]
+    /// The one in use; nil is the AI of this Mac, which sends nothing.
+    public var aiServiceID: String?
+    /// Mistakes are pointed out while writing (D46): spelling on this Mac, grammar by the AI service.
     public var checkSpelling: Bool
     public var checkGrammar: Bool
-    /// The next words are suggested while writing, by the AI tool (D46).
+    /// The next words are suggested while writing, by the AI service (D46).
     public var suggestNext: Bool
-    /// Bundle IDs of the apps whose text may go to the AI tool without being asked.
+    /// Bundle IDs of the apps whose text may go to the AI service without being asked.
     public var aiApps: [String]
+    /// How the user writes, in their words or as a sample: the AI writes that way (D46).
+    public var voice: String
+    /// Names and terms that are right as the user writes them.
+    public var ownWords: [String]
     /// Per-app rules (D5, D13), at most one per bundle ID, in display order.
     public private(set) var appRules: [AppRule]
 
@@ -62,11 +68,14 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         addMarksToTypedWords: Bool = true,
         advanced: Advanced = .off,
         aiRefine: Bool = false,
-        aiTool: String? = nil,
+        aiServices: [AIService] = [],
+        aiServiceID: String? = nil,
         checkSpelling: Bool = false,
         checkGrammar: Bool = false,
         suggestNext: Bool = false,
         aiApps: [String] = [],
+        voice: String = "",
+        ownWords: [String] = [],
         appRules: [AppRule] = []
     ) {
         self.typingMethod = typingMethod
@@ -76,11 +85,14 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         self.addMarksToTypedWords = addMarksToTypedWords
         self.advanced = advanced
         self.aiRefine = aiRefine
-        self.aiTool = aiTool
+        self.aiServices = aiServices
+        self.aiServiceID = aiServiceID
         self.checkSpelling = checkSpelling
         self.checkGrammar = checkGrammar
         self.suggestNext = suggestNext
         self.aiApps = aiApps
+        self.voice = voice
+        self.ownWords = ownWords
         self.appRules = Self.merged(appRules)
     }
 
@@ -88,7 +100,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public static let defaults = LynkKeySettings()
 
     /// What to do by itself while the user writes in `app` (D46); nil for nothing. Text goes to
-    /// the AI tool only in the apps the user turned on.
+    /// the AI service only in the apps the user turned on.
     public func writingHelp(in app: String) -> WritingHelp? {
         let sends = aiRefine && aiApps.contains(app)
         let help = WritingHelp(
@@ -96,20 +108,39 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         return help.isEmpty ? nil : help
     }
 
-    /// The "Refine and translate" switch. Turning it on keeps `tool`, the one the page names, so
-    /// a tool installed later does not take its place.
-    public subscript(aiRefineWith tool: String?) -> Bool {
-        get { aiRefine }
-        set {
-            aiRefine = newValue
-            if newValue { aiTool = aiTool ?? tool }
+    /// The AI service in use; nil is the AI of this Mac.
+    public var aiService: AIService? {
+        aiServices.first { $0.id == aiServiceID }
+    }
+
+    /// Adds `service` and uses it, or replaces the one with its ID.
+    public mutating func upsert(_ service: AIService) {
+        if let index = aiServices.firstIndex(where: { $0.id == service.id }) {
+            aiServices[index] = service
+        } else {
+            aiServices.append(service)
+            aiServiceID = service.id
         }
     }
 
-    /// The chosen AI tool, else `fallback`.
-    public subscript(aiToolOr fallback: String) -> String {
-        get { aiTool ?? fallback }
-        set { aiTool = newValue }
+    /// Text goes to another service only once the user chooses it: after the one in use comes the AI
+    /// of this Mac.
+    public mutating func removeService(_ id: String) {
+        aiServices.removeAll { $0.id == id }
+        if aiServiceID == id { aiServiceID = nil }
+    }
+
+    /// Most characters of `voice`, and most own words: both go with a request.
+    public static let maxVoice = 1_500
+    public static let maxOwnWords = 500
+
+    /// Adds a name or term, once whatever its case.
+    public mutating func learn(_ word: String) {
+        let word = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !word.isEmpty, ownWords.count < Self.maxOwnWords,
+            !ownWords.contains(where: { $0.lowercased() == word.lowercased() })
+        else { return }
+        ownWords.append(word)
     }
 
     // MARK: - D22: two switches over one value
@@ -178,8 +209,9 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
-        case advanced, aiRefine, aiTool, checkSpelling, checkGrammar, suggestNext, aiApps
-        case appRules
+        case advanced, aiRefine, aiServices, aiServiceID, checkSpelling, checkGrammar, suggestNext,
+            aiApps
+        case appRules, voice, ownWords
     }
 
     public init(from decoder: any Decoder) throws {
@@ -198,11 +230,14 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
             addMarksToTypedWords: value(.addMarksToTypedWords, d.addMarksToTypedWords),
             advanced: value(.advanced, d.advanced),
             aiRefine: value(.aiRefine, d.aiRefine),
-            aiTool: value(.aiTool, d.aiTool),
+            aiServices: value(.aiServices, [Lenient<AIService>]()).compactMap(\.value),
+            aiServiceID: value(.aiServiceID, d.aiServiceID),
             checkSpelling: value(.checkSpelling, d.checkSpelling),
             checkGrammar: value(.checkGrammar, d.checkGrammar),
             suggestNext: value(.suggestNext, d.suggestNext),
             aiApps: Array(value(.aiApps, d.aiApps).prefix(Self.maxAppRules)),
+            voice: String(value(.voice, d.voice).prefix(Self.maxVoice)),
+            ownWords: Array(value(.ownWords, d.ownWords).prefix(Self.maxOwnWords)),
             appRules: rules
         )
     }
@@ -234,11 +269,14 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         try c.encode(addMarksToTypedWords, forKey: .addMarksToTypedWords)
         try c.encode(advanced, forKey: .advanced)
         try c.encode(aiRefine, forKey: .aiRefine)
-        try c.encodeIfPresent(aiTool, forKey: .aiTool)
+        try c.encode(aiServices, forKey: .aiServices)
+        try c.encodeIfPresent(aiServiceID, forKey: .aiServiceID)
         try c.encode(checkSpelling, forKey: .checkSpelling)
         try c.encode(checkGrammar, forKey: .checkGrammar)
         try c.encode(suggestNext, forKey: .suggestNext)
         try c.encode(aiApps, forKey: .aiApps)
+        try c.encode(voice, forKey: .voice)
+        try c.encode(ownWords, forKey: .ownWords)
         try c.encode(appRules, forKey: .appRules)
     }
 }

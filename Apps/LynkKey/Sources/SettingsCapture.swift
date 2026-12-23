@@ -1,16 +1,14 @@
 #if DEBUG
     import AppKit
-    import LynkKeyRefine
     import LynkKeyShared
     import SwiftUI
 
-    /// Debug only: `LynkKey --capture-writing-settings <dir>` writes the Settings window on the
-    /// "Writing with AI" page in each state, and on the other pages, light and dark, as PNG
-    /// files and exits. The windows never take the focus, no tool is looked for and the user's
+    /// Debug only: `LynkKey --capture-settings <dir>` writes every page of the Settings window,
+    /// light and dark, as PNG files and exits. The windows never take the focus and the user's
     /// settings are neither read nor saved.
     @MainActor
-    enum WritingSettingsCapture {
-        static let flag = "--capture-writing-settings"
+    enum SettingsCapture {
+        static let flag = "--capture-settings"
 
         static func runIfRequested(_ arguments: [String] = CommandLine.arguments) {
             guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else {
@@ -26,27 +24,30 @@
         }
 
         private static func capture(to folder: URL) async {
-            let found: [AITool] = [.deepseek, .claude, .antigravity, .codex]
-            let on = LynkKeySettings(aiRefine: true, aiTool: "deepseek", checkSpelling: true)
-            var writing = on
-            writing.checkGrammar = true
-            writing.suggestNext = true
-            var apps = writing
-            apps.aiApps = ["com.apple.Notes", "com.apple.mail"]
-            let states: [(String, SettingsSection, LynkKeySettings, [AITool])] = [
-                ("1-off", .writing, LynkKeySettings(), found), ("2-on", .writing, on, found),
-                ("3-no-app", .writing, writing, found), ("4-apps", .writing, apps, found),
-                (
-                    "5-tool-gone", .writing, LynkKeySettings(aiRefine: true, aiTool: "codex"),
-                    [.claude]
-                ),
-                ("6-no-tool", .writing, LynkKeySettings(), []),
-                ("7-typing", .typing, on, found), ("8-smart", .smart, on, found),
-                ("9-apps", .apps, on, found),
+            let deepseek = AIService(
+                id: "a", name: "DeepSeek", address: "https://api.deepseek.com",
+                model: "deepseek-flash")
+            let claude = AIService(
+                id: "b", name: "Claude", address: "https://api.anthropic.com/v1",
+                model: "claude-haiku-5-5")
+            var on = LynkKeySettings(
+                aiRefine: true, aiServices: [deepseek, claude], aiServiceID: "a",
+                checkSpelling: true, checkGrammar: true, suggestNext: true,
+                aiApps: ["com.apple.Notes", "com.apple.mail"])
+            on.voice = "Ngắn gọn, thân thiện, xưng mình và gọi bạn. Không dùng dấu chấm than."
+            on.ownWords = ["Lynk Key", "deploy", "Zalo"]
+            let off = LynkKeySettings()
+            let states: [(String, SettingsSection, LynkKeySettings, ThisMacAI)] = [
+                ("1-general", .updates, on, .ready), ("2-typing", .typing, on, .ready),
+                ("3-smart", .smart, on, .ready), ("4-apps", .apps, on, .ready),
+                ("5-writing", .writing, on, .ready), ("5-writing-off", .writing, off, .ready),
+                ("6-services", .services, on, .ready), ("6-services-none", .services, off, .ready),
+                ("6-services-apple-off", .services, off, .off),
+                ("7-personal", .personal, on, .ready), ("7-personal-empty", .personal, off, .ready),
             ]
-            for (name, section, settings, tools) in states {
+            for (name, section, settings, thisMac) in states {
                 for appearance in [NSAppearance.Name.aqua, .darkAqua] {
-                    let window = window(section, settings, tools, appearance)
+                    let window = window(section, settings, thisMac, appearance)
                     let mode = appearance == .aqua ? "light" : "dark"
                     await DebugCapture.captureSettled(
                         window, to: folder.appendingPathComponent("\(name)-\(mode).png"), name)
@@ -62,7 +63,7 @@
             "lynkkey.capture.writing.\(ProcessInfo.processInfo.processIdentifier)"
 
         private static func window(
-            _ section: SettingsSection, _ settings: LynkKeySettings, _ tools: [AITool],
+            _ section: SettingsSection, _ settings: LynkKeySettings, _ thisMac: ThisMacAI,
             _ appearance: NSAppearance.Name
         ) -> NSWindow {
             let defaults = UserDefaults(suiteName: suite) ?? .standard
@@ -73,7 +74,7 @@
                 model: model, inputSource: InputSourceStatus(fixed: true, english: false),
                 actions: nil, layoutProbe: nil, openWindow: nil)
             let state = SettingsWindowState(section)
-            state.tools = tools
+            state.thisMac = thisMac
             let window = NSWindow(
                 contentRect: CGRect(origin: .zero, size: SettingsScene.defaultSize),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],

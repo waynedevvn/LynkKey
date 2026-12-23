@@ -120,6 +120,37 @@ public struct TextChanges: Equatable, Sendable {
         return kept.text
     }
 
+    /// The text with the accepted changes that look like a corrected misspelling: few letters
+    /// differ, marks aside. A small model also drops words, rewrites, or translates.
+    var careful: String {
+        var firstWord: Int?
+        if case .change(let change)? = pieces.first { firstWord = change.id }
+        return careful(firstWord)
+    }
+
+    private func careful(_ firstWord: Int?) -> String {
+        text(refusing: { change in
+            func letters(_ text: String) -> [Character] {
+                Array(
+                    text.trimmingCharacters(in: .whitespaces).lowercased()
+                        .folding(options: .diacriticInsensitive, locale: nil)
+                        .replacingOccurrences(of: "đ", with: "d")
+                        .filter { $0 != "'" && $0 != "’" })
+            }
+            let (before, after) = (letters(change.before), letters(change.after))
+            // A word dropped, added, or only capitalized further on is a matter of taste.
+            if before.isEmpty != after.isEmpty {
+                return before.contains(where: \.isLetter) || after.contains(where: \.isLetter)
+            }
+            if change.id != firstWord, change.before.lowercased() == change.after.lowercased() {
+                return true
+            }
+            let difference = after.difference(from: before)
+            let distance = max(difference.insertions.count, difference.removals.count)
+            return distance > max(2, max(before.count, after.count) / 3)
+        })
+    }
+
     // MARK: - Comparing
 
     private enum Run {

@@ -974,16 +974,22 @@ final class LynkKeyInputController: IMKInputController {
                     ),
                     action: #selector(toggleAIApp(_:)), keyEquivalent: "")
                 item.state = on ? .on : .off
+                item.image = Self.menuImage("sparkles")
                 menu.addItem(item)
             }
-            menu.addItem(
-                NSMenuItem(
-                    title: String(
-                        localized: "Lynk Key Settings…",
-                        comment: "Input menu: opens the Lynk Key app (Settings window)."),
-                    action: #selector(openHostApp(_:)), keyEquivalent: ""))
+            let open = NSMenuItem(
+                title: String(
+                    localized: "Lynk Key Settings…",
+                    comment: "Input menu: opens the Lynk Key app (Settings window)."),
+                action: #selector(openHostApp(_:)), keyEquivalent: "")
+            open.image = Self.menuImage("gearshape")
+            menu.addItem(open)
             return menu
         }
+    }
+
+    private static func menuImage(_ symbol: String) -> NSImage? {
+        NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
     }
 
     // IMK calls menu actions on the controller with an info dictionary as the argument
@@ -991,6 +997,14 @@ final class LynkKeyInputController: IMKInputController {
     @objc func toggleAIApp(_ sender: Any?) {
         nonisolated(unsafe) let controller = self
         _ = onMain(.refine) { controller.toggleAIApp() }
+    }
+    /// The word is one of the user's own from now on.
+    @MainActor
+    func learn(_ word: String) {
+        let store = SettingsStore.inputMethod
+        var new = store.load()
+        new.learn(word)
+        save(new, to: store)
     }
     private func toggleAIApp() {
         let store = SettingsStore.inputMethod

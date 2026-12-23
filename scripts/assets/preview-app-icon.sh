@@ -5,7 +5,7 @@
 # Usage: scripts/assets/preview-app-icon.sh [--out DIR]
 #   --out DIR   where the pictures go (default build/icon-check/, which git ignores)
 #   -h, --help  print this text
-# For AppIcon.icon and AppIconDev.icon, with ictool from Icon Composer.app (inside Xcode; no
+# For AppIcon.icon, with ictool from Icon Composer.app (inside Xcode; no
 # window is shown): <name>-<rendition>-<size>.png for the renditions Default, Dark, TintedLight,
 # TintedDark, ClearLight, ClearDark at 16, 32, 128, 512, 1024 px. The pictures are never
 # committed (docs/internal/Brand.md asks for the check by eye at 16–32 pt, and in the Clear and
@@ -30,7 +30,7 @@ IC="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ic
 mkdir -p "$OUT"
 
 log_step "Xuất biểu tượng ra $OUT"
-for name in AppIcon AppIconDev; do
+for name in AppIcon; do
   for rendition in Default Dark TintedLight TintedDark ClearLight ClearDark; do
     for px in 16 32 128 512 1024; do
       "$IC" "$ROOT/Apps/LynkKey/Resources/$name.icon" --export-image \

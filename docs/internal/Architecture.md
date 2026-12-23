@@ -23,7 +23,6 @@ lynkkey/
 ├─ Config/                     # xcconfig ký mã (Signing.xcconfig, Local.xcconfig.example)
 ├─ Resources/Brand/            # file nhận diện gốc (docs/internal/Brand.md)
 ├─ scripts/                    # script build, đo, phát hành: scripts/README.md
-├─ site/                       # trang web TanStack Start prerender tĩnh, kèm appcast.xml (D45; docs/internal/research/WebsiteStack.md)
 ├─ .github/                    # GitHub Actions và mẫu issue (docs/internal/Releasing.md)
 └─ docs/                       # mục lục: docs/README.md
 ```
@@ -349,7 +348,7 @@ Cơ chế này dùng khi thay bộ gõ (D37) và khi gỡ (D16 (Bảo trì và g
 
 ### Bundle: biểu tượng, ký, entitlements
 
-- Biểu tượng của bundle (hiện trong Finder) dùng chung hai file Icon Composer `Apps/LynkKey/Resources/AppIcon.icon` và `AppIconDev.icon` với app chủ, chọn theo cờ `LYNKKEY_OFFICIAL` (D25 (Nhận diện)). Kết quả là `CFBundleIconName`, `Assets.car` và `.icns` giống LynkKey.app. Tên hiển thị vẫn là "Lynk Key" (D24 (Tên và định danh)).
+- Biểu tượng của bundle (hiện trong Finder) dùng chung file Icon Composer `Apps/LynkKey/Resources/AppIcon.icon` với app chủ, chọn theo cờ `LYNKKEY_OFFICIAL` (D25 (Nhận diện)). Kết quả là `CFBundleIconName`, `Assets.car` và `.icns` giống LynkKey.app. Tên hiển thị vẫn là "Lynk Key" (D24 (Tên và định danh)).
 - Biểu tượng nguồn đầu vào (ô V trên thanh menu, chỉ báo ⌃Space) là một TIFF template khai trong Info.plist. TIS báo `kTISPropertyIconImageURL` = `ModeVietnamese.tiff`. Cờ template có ở cả bundle lẫn mode (`TISIconIsTemplate` trong từ điển của input mode). Thiếu cờ ở mode thì ô V hiện màu đen trên thanh menu tối của màn hình phụ và bong bóng ⌃Space trống, vì hai chỗ đó đọc cờ của mode (đo trên macOS 27.2 ngày 30/10/2026, sửa ở `b4f2cbe`).
 - Bản Release không có `get-task-allow` (`CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO`), nên không tiến trình nào gắn được debugger vào bộ gõ để đọc từ đang gõ. Bản Debug có quyền này và chỉ dùng khi thử (`scripts/dev/install-app.sh --debug`). `lynkkey_check_input_method` (`scripts/lib/build.sh`) kiểm điều này trên bộ gõ nhúng trước khi cài, cùng với việc bộ gõ là universal và không có quyền mạng.
 - Entitlements gồm App Sandbox, App Group và `temporary-exception.mach-register.global-name` cho tên kết nối IMK. Bộ gõ **không** có `com.apple.security.network.client`. Lynk Key giữ ngoại lệ dù trên macOS 27.2 app nối vào bộ gõ qua endpoint XPC mà `IMKServer` gửi cho `imklaunchagent`, vì bỏ nó không giúp notarize và việc bỏ chưa kiểm được trên macOS 14–26 ([`docs/internal/research/IMKAPINotes.md`](research/IMKAPINotes.md) mục "Kết nối của IMKServer và sandbox").

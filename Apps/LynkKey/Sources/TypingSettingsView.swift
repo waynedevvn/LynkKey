@@ -16,30 +16,35 @@ struct TypingSettingsView: View {
         @Bindable var model = model
         SettingsPage {
             Section {
-                PreviewCard(settings: model.settings)
+                TypingPreviewCard(settings: model.settings)
             }
 
-            Section(header: Text("Typing method")) {
-                // No row label: the section title names it. System Settings spans such a
-                // control across the row (Sound).
-                Picker("Typing method", selection: $model.settings.typingMethod) {
-                    ForEach(LynkKeySettings.TypingMethod.allCases, id: \.self) { method in
-                        Text(verbatim: method.title).tag(method)
+            Section {
+                LabeledContent("Typing method") {
+                    HStack(alignment: .top, spacing: 6) {
+                        ForEach(LynkKeySettings.TypingMethod.allCases, id: \.self) { method in
+                            PictureChoice(
+                                value: method, selection: $model.settings.typingMethod,
+                                title: Text(verbatim: method.title)
+                            ) { MethodPicture(method: method) }
+                        }
                     }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .modifier(FlexibleSegments())
                 .layoutProbe("segmented")
-                Picker(selection: $model.settings.tonePlacement) {
-                    ForEach(LynkKeySettings.TonePlacement.allCases, id: \.self) { placement in
-                        Text(verbatim: placement.title).tag(placement)
+                LabeledContent("Tone mark placement") {
+                    HStack(alignment: .top, spacing: 6) {
+                        ForEach(LynkKeySettings.TonePlacement.allCases, id: \.self) { placement in
+                            PictureChoice(
+                                value: placement, selection: $model.settings.tonePlacement,
+                                title: Text(verbatim: placement.title)
+                            ) {
+                                Text(verbatim: placement == .modern ? "hoà" : "hòa")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.primary)
+                            }
+                        }
                     }
-                } label: {
-                    Text("Tone mark placement")
-                    Text("Modern: hoà, thuý · Classic: hòa, thúy")
                 }
-                .pickerStyle(.segmented)
                 Toggle(isOn: $model.settings.freeMarking) {
                     Text("Free mark placement")
                     Text("Type mark keys anywhere after the vowel")
@@ -66,6 +71,23 @@ struct TypingSettingsView: View {
     }
 }
 
+/// What the chosen method types: the keys above, the letter below.
+private struct MethodPicture: View {
+    let method: LynkKeySettings.TypingMethod
+
+    var body: some View {
+        let example = SettingsSamples.picture(method)
+        VStack(spacing: 1) {
+            Text(verbatim: example.keys.map(String.init).joined(separator: " "))
+                .font(.system(size: 10, design: .monospaced))
+                .foregroundStyle(.secondary)
+            Text(verbatim: example.result)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(.primary)
+        }
+    }
+}
+
 /// Segments of equal width across the row (macOS 26+: flexible button sizing); the
 /// system's intrinsic width on macOS 14–15.
 struct FlexibleSegments: ViewModifier {
@@ -78,62 +100,27 @@ struct FlexibleSegments: ViewModifier {
     }
 }
 
-/// The "Preview" row: chips for the configuration, then keys › result from the engine with
-/// the current settings.
-struct PreviewCard: View {
+/// The card that opens the page: a sentence as the engine writes it with the current settings,
+/// above the keys typed.
+struct TypingPreviewCard: View {
     let settings: LynkKeySettings
 
     var body: some View {
         let example = SettingsSamples.preview(settings)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text("Preview")
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                Chip(Text(settings.typingMethod.title))
-                Chip(Text(settings.tonePlacement.title))
-            }
-            HStack(spacing: 10) {
-                // Two equal boxes would cut the keys at the window's fixed width.
-                PreviewBox(fills: false) {
-                    Text(verbatim: example.keys)
-                        .font(.system(size: 12, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 20)
-                    .accessibilityHidden(true)
-                PreviewBox {
-                    Text(verbatim: example.result)
-                        .font(.system(size: 16, weight: .semibold))
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("\(example.keys) becomes \(example.result)"))
+        VStack(spacing: 10) {
+            Text(verbatim: example.result)
+                .font(.system(size: 24, weight: .semibold))
+                .contentTransition(.opacity)
+            Text(verbatim: example.keys)
+                .font(.system(size: 13, design: .monospaced))
+                .foregroundStyle(.secondary)
         }
+        .animation(.easeOut(duration: 0.2), value: settings)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(example.keys) becomes \(example.result)"))
         .layoutProbe("firstRow")
-    }
-}
-
-/// One box of the preview, on a system fill. `fills` takes the room left in the row;
-/// otherwise it is as wide as its content.
-struct PreviewBox<Content: View>: View {
-    var fills = true
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .padding(.horizontal, 12)
-            .frame(
-                maxWidth: fills ? .infinity : nil, minHeight: 40, maxHeight: 40, alignment: .leading
-            )
-            .fixedSize(horizontal: !fills, vertical: false)
-            .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 

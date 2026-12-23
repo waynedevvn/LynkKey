@@ -18,7 +18,6 @@ private actor FakeTool: WritingAsking {
         return RefineAnswer(text: answer)
     }
     func next(_: RefineInput) async throws(RefineError) -> String? { words }
-    func prepare(_: Int) async {}
 }
 
 @Suite("Checking while the user writes (D46)")
@@ -44,7 +43,7 @@ struct WritingCheckerTests {
         return mistakes.map { "\($0.location):\($0.before)>\($0.after)" }
     }
 
-    @Test("spelling at once, then the AI tool's answer")
+    @Test("spelling at once, then the AI's answer")
     func order() async {
         let checker = checker()
         checker.check(

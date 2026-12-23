@@ -10,7 +10,7 @@ ReconcileCommand.runIfRequested()
 #if DEBUG
     // Debug checks without a window: each prints one value and exits.
     DebugSettingsCommand.runIfRequested()
-    WritingSettingsCapture.runIfRequested()
+    SettingsCapture.runIfRequested()
     if CommandLine.arguments.contains("--print-localizations") {
         print(Bundle.main.preferredLocalizations)
         exit(0)

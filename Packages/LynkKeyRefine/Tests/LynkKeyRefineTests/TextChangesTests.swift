@@ -17,6 +17,21 @@ struct TextChangesTests {
         #expect(changes.text == "nhưng chưa")
     }
 
+    @Test(
+        "a small model's answer: misspellings stay corrected, the rest is refused",
+        arguments: [
+            ("Em đã gữi báo cáo", "Em đã gửi báo cáo", "Em đã gửi báo cáo"),
+            ("Bác sỉ dặn phải kiêng", "Bác sĩ advised me", "Bác sỉ dặn phải kiêng"),
+            ("bày chí gọn gàng", "bày gọn gàng", "bày chí gọn gàng"),
+            ("She dont agree", "She doesn't agree", "She doesn't agree"),
+            ("nước ép ra từ quả", "nước ép từ quả", "nước ép ra từ quả"),
+            ("và phở mặn ngon", "Và Phở mặn ngon.", "Và phở mặn ngon."),
+            ("Chào anh", "Hello, how are you today?", "Chào anh"),
+        ])
+    func careful(text: String, answer: String, kept: String) {
+        #expect(TextChanges(from: text, to: answer).careful == kept)
+    }
+
     static let pairs: [(String, String)] = [
         ("👨‍👩‍👧 đi  chơi", "👨‍👩‍👧 đi chơi 🎉"),
         ("I seen him, he dont know.\nBye", "I saw him, he doesn't know.\nBye"),

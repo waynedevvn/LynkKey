@@ -10,7 +10,7 @@ struct WordView: View {
     let others: Int
     let act: (Act) -> Void
 
-    enum Act { case fix, fixAll, ignore }
+    enum Act { case fix, fixAll, ignore, learn }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -38,6 +38,11 @@ struct WordView: View {
                     ) { act(.fixAll) }
                 }
                 PanelRow(title: Text("Ignore"), glyph: Image(systemName: "xmark")) { act(.ignore) }
+                if mistake.isSpelling {
+                    PanelRow(title: Text("Learn Word"), glyph: Image(systemName: "plus")) {
+                        act(.learn)
+                    }
+                }
             }
         }
         .foregroundStyle(PanelInk.text)

@@ -10,7 +10,7 @@ import Testing
 struct UpdaterConfigurationTests {
     @Test("an updater only with both SUFeedURL (https) and SUPublicEDKey")
     func choice() {
-        let feed = "https://lynkkey.codefastlabs.com/appcast.xml"
+        let feed = "https://waynedevvn.github.io/LynkKey/appcast.xml"
         #expect(
             UpdaterConfiguration.isConfigured(info: ["SUFeedURL": feed, "SUPublicEDKey": "abc="]))
         // The development build: neither key (the "Sparkle keys" phase deletes them).
@@ -28,7 +28,8 @@ struct UpdaterConfigurationTests {
             ]))
         #expect(
             !UpdaterConfiguration.isConfigured(info: [
-                "SUFeedURL": "http://lynkkey.codefastlabs.com/appcast.xml", "SUPublicEDKey": "abc=",
+                "SUFeedURL": "http://waynedevvn.github.io/LynkKey/appcast.xml",
+                "SUPublicEDKey": "abc=",
             ]))
         #expect(
             !UpdaterConfiguration.isConfigured(info: ["SUFeedURL": 1, "SUPublicEDKey": "abc="]))

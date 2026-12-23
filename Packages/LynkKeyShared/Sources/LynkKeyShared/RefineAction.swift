@@ -14,7 +14,22 @@ public enum RefineAction: Codable, Hashable, Sendable {
     case shorten
     case formal
     case friendly
+    /// Fuller, with nothing invented.
+    case expand
+    /// As a person writes, not a machine.
+    case natural
+    case summarize
+    case keyPoints
+    /// The text says what to write: a note becomes the finished message.
+    case compose
     case translate(RefineLanguage)
+    /// Other words for a short selection, one a line. Shown to choose from.
+    case otherWords
+    /// How a reader would take the text (`ReaderView`). Shown, never put in the text.
+    case readerView
+
+    /// The answer takes the place of the text by itself.
+    public var replaces: Bool { self != .otherWords && self != .readerView }
 
     /// Vietnamese goes to English, anything else to Vietnamese.
     public static func defaultTranslation(of text: String) -> RefineAction {
