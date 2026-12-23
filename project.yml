@@ -242,6 +242,7 @@ targets:
     platform: macOS
     sources:
       - path: Apps/DauRefine/Sources
+      - path: Apps/DauRefine/Resources
     settings:
       base:
         PRODUCT_NAME: DauRefine

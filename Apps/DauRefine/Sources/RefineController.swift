@@ -6,7 +6,11 @@ import DauShared
 @MainActor
 final class RefineController {
     private let appGroup: String
-    private let runner = AIRunner()
+    private let runner = AIRunner(phrases: {
+        Bundle.main.url(forResource: "Viet74K", withExtension: "txt")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+            .map(PhraseBook.init(list:))
+    })
     private var port: RefinePort?
     private var asked: (id: UUID, task: Task<Void, Never>)?
     private var idle: Task<Void, Never>?

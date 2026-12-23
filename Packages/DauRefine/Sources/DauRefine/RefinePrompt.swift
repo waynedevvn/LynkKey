@@ -37,6 +37,22 @@ public enum RefinePrompt {
         }
     }
 
+    /// Whether a phrase the word list doubts is a mistake in this sentence.
+    static func question(_ doubt: PhraseDoubt, in text: String) -> String {
+        """
+        Sentence: "\(text)"
+        In this sentence, the writer wrote "\(doubt.written)". Which is it?
+        A: right as written, words that simply stand next to each other or a real term
+        B: a misspelling of the set phrase "\(doubt.phrase)"
+        C: a misspelling of something else
+        Reply with the letter only.
+        """
+    }
+
+    static func isMistake(_ answer: String?) -> Bool {
+        answer?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("B") == true
+    }
+
     /// The user message: the input as JSON, so quotes and braces in the text stay text.
     public static func user(_ input: RefineInput) throws -> String {
         let encoder = JSONEncoder()

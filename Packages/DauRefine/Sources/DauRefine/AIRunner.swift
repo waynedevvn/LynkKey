@@ -20,10 +20,17 @@ public struct AIRunner: Sendable {
     private let spare = Spare()
     private let server = DeepSeekServer()
     private let known = Known()
+    private let phrases: Task<PhraseBook?, Never>
 
-    public init(finder: AIToolFinder = .standard(), timeout: Duration = .seconds(60)) {
+    /// - Parameter phrases: reads the word list whose phrases an AI tool is asked about; it runs
+    ///   once, off the caller's thread.
+    public init(
+        finder: AIToolFinder = .standard(), timeout: Duration = .seconds(60),
+        phrases: @escaping @Sendable () -> PhraseBook? = { nil }
+    ) {
         self.finder = finder
         self.timeout = timeout
+        self.phrases = Task.detached(operation: phrases)
     }
 
     /// - Parameters:
@@ -39,8 +46,11 @@ public struct AIRunner: Sendable {
             action == .correct && tool == .deepseek
             ? TextPieces.split(input.selection) : [input.selection]
         guard pieces.count > 1 else {
-            let system = RefinePrompt.system(action, unfinished: unfinished)
-            return RefineAnswer(text: try await reply(system, input, chosen))
+            guard action == .correct, tool == .deepseek else {
+                let system = RefinePrompt.system(action, unfinished: unfinished)
+                return RefineAnswer(text: try await reply(system, input, chosen))
+            }
+            return RefineAnswer(text: try await corrected(input, chosen, unfinished))
         }
         let texts = await withTaskGroup(
             of: (Int, Result<String, RefineError>).self,
@@ -79,14 +89,50 @@ public struct AIRunner: Sendable {
         do throws(RefineError) {
             let new = TextPieces.keepingOuterSpace(
                 of: text,
-                in: try await reply(
-                    RefinePrompt.system(.correct, unfinished: isLast), around, chosen))
+                in: try await corrected(around, chosen, isLast))
             await known.keep(new, for: key)
             return .success(new)
         } catch {
             return .failure(error)
         }
     }
+
+    /// The corrected selection. What the word list doubts is asked about at the same time, one
+    /// question each: told of a doubt inside the main request, the tool takes nearly all of them.
+    private func corrected(
+        _ input: RefineInput, _ chosen: AITool?, _ unfinished: Bool
+    ) async throws(RefineError) -> String {
+        async let mistakes = mistakes(in: input.selection, chosen, unfinished)
+        let answer = try await reply(
+            RefinePrompt.system(.correct, unfinished: unfinished), input, chosen)
+        return await PhraseDoubt.settle(mistakes, in: input.selection, answer: answer)
+    }
+
+    private func mistakes(
+        in text: String, _ chosen: AITool?, _ unfinished: Bool
+    ) async -> [PhraseDoubt] {
+        guard let (_, url) = await finder.locate(chosen), let book = await phrases.value
+        else { return [] }
+        let doubts = book.doubts(in: text)
+            // The last word may be half written.
+            .filter { !unfinished || !text.hasSuffix($0.written) }
+            .prefix(Self.mostDoubts)
+        return await withTaskGroup(of: PhraseDoubt?.self) { group in
+            for doubt in doubts {
+                group.addTask {
+                    let answer = try? await server.ask(
+                        RefinePrompt.question(doubt, in: text), at: url, home: finder.home,
+                        timeout: Self.doubtTimeout)
+                    return RefinePrompt.isMistake(answer) ? doubt : nil
+                }
+            }
+            return await group.reduce(into: []) { if let doubt = $1 { $0.append(doubt) } }
+        }
+    }
+
+    private static let mostDoubts = 6
+    /// The correction does not wait longer for the answers about doubts.
+    private static let doubtTimeout = Duration.seconds(3)
 
     /// Corrected pieces, in memory only and gone with the process.
     private actor Known {
