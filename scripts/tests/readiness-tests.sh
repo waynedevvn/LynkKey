@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Offline test of scripts/release/readiness.sh and scripts/lib/release-tags.sh
 # Side effects: builds (build/readiness-test, deleted when it ends)
-# The five check scripts are stand-ins in a temporary directory (LYNKKEY_RELEASE_CHECKS) that exit with
+# The check scripts are stand-ins in a temporary directory (LYNKKEY_RELEASE_CHECKS) that exit with
 # the status each case sets, so no network and no measurement is used.
 # What it covers: --help exits 0; an unknown argument, --tag without a value, a tag of the wrong
 # shape and an unknown commit exit as documented; the next beta of a beta tag and none after a
@@ -50,7 +50,6 @@ stub() { # name [extra lines printed before exiting]
 }
 stub pending.sh 'print "due: ${DUE:-no}"; print "waited_days: 3"'
 stub compose-notes.sh 'print "✗ Thiếu file ghi chú" >&2'
-stub check-measurements.sh
 stub check-release-gate.sh
 stub check-appcast.sh
 run() { LYNKKEY_OUTPUT=agent LYNKKEY_RELEASE_CHECKS=$dir/checks $readiness --tag v9.9.9-beta.1 --commit $head 2>&1; }

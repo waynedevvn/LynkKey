@@ -68,7 +68,7 @@ done
 BARE=$(( ! DO && ! DRY && ! LISTED ))
 
 # A boundary after "lynkkey": com.waynedevvn.lynkkey and com.waynedevvn.lynkkey.* but not ….daufoo.
-ID_PATTERN='^com\.(codefastlabs|example)\.lynkkey(\.|$)'
+ID_PATTERN='^com\.(waynedevvn|example)\.lynkkey(\.|$)'
 # Same boundary for the process list: the line must end with the executable path.
 PROC_PATTERN='LynkKey\.app/Contents/MacOS/LynkKey$|LynkKeyInputMethod\.app/Contents/MacOS/LynkKeyInputMethod$'
 LIB="$HOME/Library"
@@ -155,14 +155,14 @@ group_end ${#bundles} "${(j: · :)${bundles[@]/#$HOME/~}}" "Thùng rác"
 
 log_phase "Dữ liệu app"
 data=()
-for d in "$LIB"/Containers/com.{codefastlabs,example}.lynkkey{,.*} \
-         "$LIB/Group Containers/"*{codefastlabs,example}.lynkkey{,.*} \
-         "$LIB"/Preferences/com.{codefastlabs,example}.lynkkey{,.*}.plist \
-         "$LIB/Saved Application State/"com.{codefastlabs,example}.lynkkey{,.*} \
-         "$LIB"/Caches/com.{codefastlabs,example}.lynkkey{,.*} \
-         "$LIB"/HTTPStorages/com.{codefastlabs,example}.lynkkey{,.*} \
-         "$LIB/Application Support/"com.{codefastlabs,example}.lynkkey{,.*} \
-         "$LIB"/Logs/com.{codefastlabs,example}.lynkkey{,.*} \
+for d in "$LIB"/Containers/com.{waynedevvn,example}.lynkkey{,.*} \
+         "$LIB/Group Containers/"*{waynedevvn,example}.lynkkey{,.*} \
+         "$LIB"/Preferences/com.{waynedevvn,example}.lynkkey{,.*}.plist \
+         "$LIB/Saved Application State/"com.{waynedevvn,example}.lynkkey{,.*} \
+         "$LIB"/Caches/com.{waynedevvn,example}.lynkkey{,.*} \
+         "$LIB"/HTTPStorages/com.{waynedevvn,example}.lynkkey{,.*} \
+         "$LIB/Application Support/"com.{waynedevvn,example}.lynkkey{,.*} \
+         "$LIB"/Logs/com.{waynedevvn,example}.lynkkey{,.*} \
          "$LIB"/Preferences/lynkkey.snapshot-settings.plist "$LIB"/Preferences/lynkkey.tests.*.plist; do
   # A word without wildcard characters (e.g. the brace expansion's exact name) stays in
   # the list even when nothing is there: keep what exists.

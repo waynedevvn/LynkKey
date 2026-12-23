@@ -22,7 +22,7 @@ Trang này là luật cho agent và người góp mã khi viết hay sửa mã, 
 
 Tên file theo thứ gọi tới nó. Xét lần lượt từng ý dưới đây, gặp ý đúng thì dừng:
 
-1. Tên do công cụ, chuẩn hay URL quy định thì giữ nguyên (`package.json`, `project.yml`, `main.swift`, tệp route, file trong `site/public/`; với trang web xem [`WebsiteStack.md`](research/WebsiteStack.md) mục 5). File lấy từ dự án khác giữ tên gốc.
+1. Tên do công cụ, chuẩn hay URL quy định thì giữ nguyên (`package.json`, `project.yml`, `main.swift`, tệp route, file trong `site/public/`). File lấy từ dự án khác giữ tên gốc.
 2. File mang tên một thứ có tên trong dự án thì viết PascalCase đúng tên đó: thành phần React (`DownloadButton.tsx`), entitlements của một target, bản phẳng của biểu tượng Xcode (`AppIcon.svg`), artboard và ảnh chụp của nó.
 3. File là một lệnh thì viết kebab-case: script zsh (`build-release.sh`), agent, lệnh, rule và hook trong `.claude/`, bước build của trang web (`subset-fonts.ts`).
 4. Còn lại theo quy ước của ngôn ngữ hay công cụ. Swift và file của Xcode viết PascalCase (file Swift đặt theo kiểu chính; `Info.plist`, `Signing.xcconfig`, mọi file ở cấp đầu của `Apps/*/Resources/`). Module TypeScript, CSS, JSON của trang web, YAML mà công cụ không quy định tên, dữ liệu và ảnh do script đọc hay ghi (kể cả Markdown làm dữ liệu) viết kebab-case. Python viết snake_case.

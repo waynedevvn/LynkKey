@@ -14,7 +14,7 @@ Cảm ơn bạn muốn góp sức cho Lynk Key. Lynk Key là phần mềm tự d
 - `.xcode-version` là bản Xcode mà CI và bản phát hành dùng. Mã phải build được trên bản đó, kể cả khi máy bạn chạy bản mới hơn. Bản ghim chỉ tăng khi image runner của GitHub đã có đúng bản build đó, trong một commit riêng. `scripts/dev/doctor.sh` tra image và báo khi tăng được.
 - Mọi lệnh và script dùng bản Xcode mà `xcode-select` chọn. Nếu `xcode-select -p` trỏ tới Command Line Tools, bạn chọn Xcode một lần bằng `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 - Bạn nên chạy `scripts/dev/doctor.sh` trước tiên. Script liệt kê những gì máy còn thiếu kèm lệnh sửa và không đổi gì trên hệ thống.
-- Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message, còn hook `pre-push` build trang trước mỗi lần đẩy có commit chạm `site/`.
+- Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message.
 
 ## Chạy test
 
@@ -30,7 +30,6 @@ Không bộ test nào cần Apple ID.
 | App chủ (`Apps/LynkKey`): cài bộ gõ, onboarding, cửa sổ Cài đặt dựng trong test và không hiện lên màn hình | `swift test --package-path Apps/LynkKey/Tests` |
 | Biên dịch project Xcode không ký: bộ gõ (`Apps/LynkKeyInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`LYNKKEY_OFFICIAL=YES`, D7). Workflow Test chạy bước này song song với các bộ test | `xcodegen generate`, rồi lệnh `xcodebuild build … CODE_SIGNING_ALLOWED=NO` ở job `build` của `.github/workflows/test.yml` |
 | Script (`scripts/`): quy ước của mọi script, đọc và sửa appcast, khoá và chữ ký Ed25519, hợp nhất `checksums.json`, cắt log chẩn đoán theo ô, báo cáo thời gian xử lý phím (`perf-report.sh`), dọn cài đặt WebStorm sau lượt gõ thử, các cờ của `install-app.sh`, worktree bản Release, phím tắt chuyển nguồn đầu vào, lưu và trả khoá `defaults`, khung của các trang gõ thử, hàng tiến độ của `log.sh` | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
-| Trang web (`site/`): kiểu, lint, định dạng, test chuỗi, build và kiểm đầu ra | `pnpm --dir site install --frozen-lockfile`, rồi `pnpm --dir site typecheck`, `lint`, `format:check`, `test`, `build`. Bản Node và pnpm theo `site/package.json`. |
 
 Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Mọi khẳng định về hiệu năng cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/LynkKeyEngine --filter Performance`.
 
@@ -119,7 +118,7 @@ Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý �
 ## Gỡ và quay về bản phát hành
 
 - Trên một máy chỉ có một bản Lynk Key, vì bản phát triển và bản phát hành có cùng Bundle ID (D37). Bản bạn dựng thay bản Lynk Key đang cài.
-- Muốn quay về bản phát hành, bạn cài lại từ DMG trên [lynkkey.codefastlabs.com](https://lynkkey.codefastlabs.com) hoặc bằng `brew install --cask codefastlabs/tap/lynkkey`. Nếu Lynk Key hiện banner "Cài lại", bạn bấm nút đó, vì bộ gõ đã cài mang Team ID của bạn.
+- Muốn quay về bản phát hành, bạn cài lại từ DMG ở [GitHub Releases](https://github.com/waynedevvn/LynkKey/releases).
 - Muốn gỡ, bạn dùng "Gỡ cài đặt" trong Lynk Key (D16 (Bảo trì và gỡ cài đặt)).
 - `scripts/dev/clean-lynkkey.sh --dry-run` chỉ liệt kê mọi dấu vết của Lynk Key trên máy (chạy không tham số cũng liệt kê rồi thoát 2).
 

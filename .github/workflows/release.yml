@@ -4,7 +4,7 @@
 # Release: two paths by tag (docs/internal/Releasing.md, "Phát hành một tag").
 # - vX.Y.Z-beta.N builds Lynk Key with scripts/release/build-release.sh and makes a DRAFT GitHub
 #   pre-release with the DMG, the dSYMs and the updated appcast. Nothing is published and the
-#   appcast on the site is not touched.
+#   published feed is not touched.
 # - vX.Y.Z (stable) builds NOTHING: scripts/release/promote-release.sh takes the DMG and dSYMs of
 #   the last beta on the same commit and makes a DRAFT release from them, same binary, same
 #   notarization ticket; the appcast.xml asset is the published appcast with the channel tag
@@ -36,8 +36,6 @@ jobs:
     if: contains(github.ref_name, '-')
     runs-on: xcode-27
     timeout-minutes: 90
-    # deployment: false keeps the secrets and the approval but creates no GitHub Deployment; each status
-    # of one would start a site.yml run (deployment_status) that only skips.
     environment:
       name: release
       deployment: false

@@ -1,17 +1,13 @@
 #!/bin/zsh
 # Types one text into real apps while the whole Mac is under CPU and memory load, and when it is not.
-# Side effects: unless --dry-run or a bare call: builds, takes the screen, changes input source, changes user settings; with --record: also writes repo files
+# Side effects: unless --dry-run or a bare call: builds, takes the screen, changes input source, changes user settings
 #
-# Usage: scripts/selftest/load/heavy.sh (--yes | --record --tag TAG) [--delay MS]
-#        scripts/selftest/load/heavy.sh --dry-run [--record --tag TAG] [--delay MS]
+# Usage: scripts/selftest/load/heavy.sh --yes [--delay MS]
+#        scripts/selftest/load/heavy.sh --dry-run [--delay MS]
 #   --yes         run it: the run takes the screen, changes the input source and loads the whole Mac
 #   --delay MS    pause between keys (default 50, 20 keys a second; at least 1)
-#   --record      after a run that ended with status 0, write the numbers into
-#                 site/src/data/measurements.json for the release tag of --tag
-#                 (scripts/release/record-measurements.sh, which refuses a run that breaks D42)
-#   --tag TAG     the release tag vX.Y.Z[-beta.N] of --record; it needs --record, which needs it
 #   --dry-run     print the plan and the estimated duration, run nothing (exit 0)
-# A call with neither --yes nor --record --tag prints the plan like --dry-run and exits 2.
+# A call without --yes prints the plan like --dry-run and exits 2.
 #
 # The question: when the Mac itself is busy (every core taken, memory under pressure),
 # does Lynk Key still type the right text, and do its per-key times grow. load/run.sh asks
@@ -86,7 +82,6 @@ source "$ROOT/scripts/selftest/load/perf-values.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 TEXTS="$ROOT/scripts/selftest/load/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
-RECORDER="$ROOT/scripts/release/record-measurements.sh"
 INSTALLED_IM="$HOME/Library/Input Methods/LynkKeyInputMethod.app"
 
 source "$ROOT/scripts/lib/args.sh"
@@ -94,13 +89,9 @@ source "$ROOT/scripts/lib/args.sh"
 DELAY_MS=50
 DRY_RUN=0
 YES=0
-RECORD=0
-RECORD_TAG=""
 while (( $# )); do
   case "$1" in
     --delay) arg_int "$@"; DELAY_MS=$2; shift 2 ;;
-    --record) RECORD=1; shift ;;
-    --tag) arg_value "$@"; RECORD_TAG=$2; shift 2 ;;
     --yes) YES=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) arg_help ;;
@@ -109,10 +100,6 @@ while (( $# )); do
 done
 (( DRY_RUN && YES )) && arg_conflict --dry-run --yes
 (( DELAY_MS >= 1 )) || arg_missing "--delay phải từ 1 ms trở lên (typing/run.sh không nhận 0)"
-(( RECORD && ! ${#RECORD_TAG} )) && arg_missing "--record cần --tag vX.Y.Z[-beta.N]"
-[[ -z "$RECORD_TAG" ]] || (( RECORD )) || arg_missing "--tag chỉ đi với --record"
-[[ -z "$RECORD_TAG" || "$RECORD_TAG" == v<->.<->.<-> || "$RECORD_TAG" == v<->.<->.<->-beta.<-> ]] \
-  || arg_missing "--tag cần dạng vX.Y.Z[-beta.N]; nhận '$RECORD_TAG'"
 
 TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 RAMP_S=15
@@ -136,9 +123,8 @@ TOTAL_S=$(( CELL_COUNT * (${#KEYS} * (DELAY_MS + 15) / 1000 + 12) + 2 * RAMP_S )
 log_step "Đo dưới tải: ${#PLAN} nhóm, $CELL_COUNT ô, ${#KEYS} phím mỗi ô, nghỉ $DELAY_MS ms giữa hai phím"
 log_detail "tải: $CORES tiến trình yes và memory_pressure -l warn, bật ở giữa lượt"
 log_detail "ước tính: khoảng $(log_duration $TOTAL_S)"
-if (( DRY_RUN || ! (YES || RECORD) )); then
+if (( DRY_RUN || ! YES )); then
   for g in $PLAN; do log_detail "$g"; done
-  [[ -n "$RECORD_TAG" ]] && log_detail "sau lần chạy trọn (mã thoát 0): sẽ ghi số đo vào site/src/data/measurements.json cho $RECORD_TAG (record-measurements.sh)"
   (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
   log_hint "Chạy này chiếm màn hình, đổi nguồn đầu vào và làm cả máy bận, nên chưa chạy gì."
   arg_missing "Chưa xác nhận: thêm --yes (hoặc --record --tag TAG, hoặc --dry-run để chỉ xem kế hoạch)"
@@ -352,23 +338,7 @@ stop_load
 restore_source
 print_summary
 
-RECORDED=""
-if (( RECORD )); then
-  if (( STATUS == 0 )); then
-    log_step "Ghi số đo cho $RECORD_TAG"
-    if "$RECORDER" --evidence "$OUT" --tag "$RECORD_TAG" > "$OUT/record.log" 2>&1; then
-      RECORDED="site/src/data/measurements.json cho $RECORD_TAG"
-      log_ok "Đã ghi số đo vào site/src/data/measurements.json cho $RECORD_TAG"
-    else
-      grep -E '^(✗|    )' "$OUT/record.log" >&2
-      log_error "Lần chạy trọn nhưng số đo chưa được ghi (xem lý do ở trên; nhật ký $OUT/record.log)."
-      STATUS=1
-    fi
-  else
-    log_warn "Lần chạy chưa trọn (mã thoát $STATUS): không ghi số đo cho $RECORD_TAG."
-  fi
-fi
-log_facts "recorded: ${RECORDED:-no}" "input_method_commit: $(cat "$OUT/input-method-commit.txt")" \
+log_facts "input_method_commit: $(cat "$OUT/input-method-commit.txt")" \
   "evidence: $OUT (mỗi nhóm một thư mục: chữ đọc lại, log perf, <app>.status, typing.log; summary.tsv, stats.tsv, input-method-commit.txt)" \
   "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "control_reference: $REF"
 if (( STATUS == 0 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"

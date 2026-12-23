@@ -10,15 +10,14 @@
 # anything to fix after the last beta is a new beta, on a new commit.
 #
 # Signed mode refuses to start (before the long build) unless, in order: the tagged commit is HEAD,
-# is on origin/main and passed the Test workflow (check-release-gate.sh); the measurements in
-# site/src/data/measurements.json are those of this tag and of this code (check-measurements.sh); the tag has no release
+# is on origin/main and passed the Test workflow (check-release-gate.sh); the tag has no release
 # yet, draft or published (a published tag is never built again; after a failed run, delete the
 # draft and the tag and tag a new commit); and the appcast on origin/main holds the newest
 # published beta (check-appcast.sh), and neither that appcast nor origin/main's checksums.json
 # (which keeps every published build, while generate_appcast prunes old items) already holds the
 # build number (Sparkle treats two builds with one number as one: a hotfix from an older branch
 # needs --build-number in the gap, docs/internal/Releasing.md "Số build"). The base appcast is
-# origin/main's file, not the one at the tagged commit: an item reaches site/appcast.xml only
+# origin/main's file, not the one at the tagged commit: an item reaches updates/appcast.xml only
 # after the tag, at the publish step.
 #
 # Usage:
@@ -62,9 +61,9 @@
 # signature, appcast.
 #
 # Output in --out: lynkkey-<version>.dmg (signed) or lynkkey-<version>-dev-unsigned.dmg,
-# lynkkey-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without
+# lynkkey-<version>.dSYMs.zip, checksums.json (origin/main's updates/checksums.json, "{}" without
 # origin/main, plus "<sparkle:version>": "<SHA-256 of the DMG>"; both modes, published like the
-# appcast), appcast/appcast.xml (signed only: origin/main's site/appcast.xml with this release
+# appcast), appcast/appcast.xml (signed only: origin/main's updates/appcast.xml with this release
 # added as a NEW item tagged <sparkle:channel>beta</sparkle:channel>, D7: an item without the tag
 # is a stable release every channel sees; publishing it is a separate act,
 # docs/internal/Releasing.md), release-notes.md (signed only: compose-notes.sh --markdown,
@@ -100,7 +99,7 @@ live_quiet() { # command...
   return $st
 }
 
-official_feed="https://lynkkey.codefastlabs.com/appcast.xml"
+official_feed="https://waynedevvn.github.io/LynkKey/appcast.xml"
 download_base="https://github.com/waynedevvn/LynkKey/releases/download"
 
 tag="" build_number="" force_unsigned=0 layout=0 out=$LYNKKEY_ROOT/build/release
@@ -175,8 +174,7 @@ fi
 
 # --- gates (signed mode only: an unsigned build only checks the pipeline) ----------------------
 # B0 the notes file of the release exists and has both languages (compose-notes.sh); B1 the tagged
-# commit is on origin/main and the Test workflow passed on it; B3 measurements.json carries this tag
-# and was measured on the code the tag ships (check-measurements.sh); B2 a published tag is never
+# commit is on origin/main and the Test workflow passed on it; B2 a published tag is never
 # built again; A1 the appcast on origin/main holds the newest published beta, so the new item does
 # not replace it. All before the long build, so a refusal costs nothing.
 base_appcast=""
@@ -189,7 +187,6 @@ else
     || log_die "Tag $tag không trỏ vào HEAD (${tag_commit[1,9]}): bản ký chỉ dựng đúng commit được tag."
   live_quiet "$LYNKKEY_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --check || exit 1
   live_quiet "$LYNKKEY_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
-  live_quiet "$LYNKKEY_ROOT/scripts/release/check-measurements.sh" --tag "$tag" --commit "$tag_commit" || exit 1
   command -v gh >/dev/null || log_die "Cần GitHub CLI để kiểm bản phát hành đã có: brew install gh"
   existing=$(gh release view "$tag" --json isDraft --jq .isDraft 2>&1) || existing=${existing:-error}
   case $existing in
@@ -200,12 +197,12 @@ else
   esac
   live_quiet "$LYNKKEY_ROOT/scripts/release/check-appcast.sh" || exit 1
   base_appcast=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-appcast.XXXXXX")
-  git -C "$LYNKKEY_ROOT" show origin/main:site/appcast.xml > "$base_appcast"
+  git -C "$LYNKKEY_ROOT" show origin/main:updates/appcast.xml > "$base_appcast"
   # A build number already published would make Sparkle treat two builds as one (a hotfix from an
   # older branch has a default number equal to a beta already out; docs/internal/Releasing.md,
   # "Số build"). The appcast keeps only the newest items, checksums.json every published build.
   published_checksums=$(checksums_from_ref origin/main) \
-    || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không biết số build nào đã công bố."
+    || log_die "origin/main không có updates/checksums.json hợp lệ: không biết số build nào đã công bố."
   if appcast_has_version "$base_appcast" "$build_number" \
      || [[ -n $(checksums_get =(print -r -- "$published_checksums") "$build_number") ]]; then
     log_die "Số build $build_number đã công bố (appcast hay checksums.json của origin/main): Sparkle coi hai bản cùng số là một." \
@@ -440,7 +437,7 @@ if (( signed )); then
   [[ -x $gen ]] || log_die "Không thấy generate_appcast trong $derived/SourcePackages/artifacts."
   work=$out/appcast
   mkdir -p "$work"
-  cp "$base_appcast" "$work/appcast.xml"   # site/appcast.xml of origin/main, checked above
+  cp "$base_appcast" "$work/appcast.xml"   # updates/appcast.xml of origin/main, checked above
   cp "$dmg" "$work/"
   # generate_appcast embeds a .html file named like the archive as the <description> of the new item
   # (the text of the update dialog); it is deleted with the DMG copy below.
@@ -489,7 +486,7 @@ log_phase Checksum "SHA-256 của DMG vào checksums.json"
 checksums=$out/checksums.json
 base_checksums=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-checksums.XXXXXX")
 checksums_from_ref origin/main > "$base_checksums" \
-  || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
+  || log_die "origin/main không có updates/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
 dmg_sha256=$(checksums_sha256 "$dmg")
 checksums_merge "$base_checksums" "$build_number" "$dmg_sha256" > "$checksums" \
   || log_die "checksums.json của origin/main đã ghi SHA-256 khác cho số build $build_number."

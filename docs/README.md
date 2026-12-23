@@ -28,7 +28,6 @@ Thư mục `docs/internal/` là tài liệu cho người phát triển Lynk Key 
 | [`CodeComments.md`](internal/CodeComments.md) | Luật viết mã tự nói và comment. |
 | [`RealRuns.md`](internal/RealRuns.md) | Luật chạy thật, đo và chẩn đoán lỗi. |
 | [`Brand.md`](internal/Brand.md) | Biểu tượng, màu, chữ và file nhận diện. |
-| [`Website.md`](internal/Website.md) | Nội dung và quy tắc của trang web. |
 | [`Compatibility.md`](internal/Compatibility.md) | Lynk Key gõ đúng hay sai ở từng ứng dụng, cách thử và giới hạn đã biết. |
 | [`Glossary.md`](internal/Glossary.md) | Thuật ngữ Anh – Việt cho chuỗi giao diện. |
 | [`Releasing.md`](internal/Releasing.md) | Cách phát hành, secret, tag và chứng chỉ. |
@@ -64,12 +63,9 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`ChromeShortcutOrder.md`](internal/research/ChromeShortcutOrder.md) | ⌘A, ⌘Z, ⌘⇧Z ở Chrome chạy sau các phím gõ tiếp: cơ chế và hướng sửa. |
 | [`ChromeStaleAnswerPastEditLimit.md`](internal/research/ChromeStaleAnswerPastEditLimit.md) | Chẩn đoán lượt Chrome 1 ms sai ngày 13/12/2026: câu trả lời cũ giữ lâu hơn 256 thao tác Lynk Key nhớ. |
 | [`UnseenEdits.md`](internal/research/UnseenEdits.md) | Phím mà app tự xử lý, không đưa cho bộ gõ, làm phép chứng minh app chậm sai; luật sửa D11 đã đo và đã loại. |
-| [`WebsiteStack.md`](internal/research/WebsiteStack.md) | Công nghệ, cấu hình và số đo của trang web. |
-| [`TanStackRedact.md`](internal/research/TanStackRedact.md) | TanStack Redact (phần chạy thay React) có nên dùng cho trang web không. |
 | [`MonacoInput.md`](internal/research/MonacoInput.md) | Monaco (VS Code, Cursor) đưa chữ cho bộ gõ thế nào. |
 | [`EditingTypedText.md`](internal/research/EditingTypedText.md) | Cách người gõ sửa chữ đang gõ và chỗ Lynk Key sai. |
 | [`WebEditorInput.md`](internal/research/WebEditorInput.md) | Bộ gõ nhập chữ vào Google Docs thế nào. |
 | [`VietnameseProse.md`](internal/research/VietnameseProse.md) | Thói quen câu tiếng Anh trong văn tiếng Việt và cách sửa. |
 | [`ProblemReporting.md`](internal/research/ProblemReporting.md) | Các app khác làm luồng báo lỗi trong app thế nào, mẫu nào gỡ năm chỗ vấp của luồng báo lỗi và mẫu Lynk Key đã chọn. |
-| [`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md) | Cách Apple dựng trang giới thiệu phần mềm (bố cục, chữ, hiệu ứng) và cách nào hợp với trang Lynk Key. |
 | [`TypingTestAppReuse.md`](internal/research/TypingTestAppReuse.md) | Bộ hồi quy gõ mở lại cửa sổ cho từng ô hay gõ nhiều ca trong một cửa sổ: thời gian của mỗi ô, lỗi nào cần cách nào và phép thử bằng bản đột biến. |

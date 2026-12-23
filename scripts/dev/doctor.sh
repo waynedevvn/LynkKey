@@ -311,68 +311,15 @@ else
     "Thường là một ô mật khẩu đang được chọn (trình duyệt, Terminal có Secure Keyboard Entry). Rời ô đó hoặc đóng tiến trình đó."
 fi
 
-# --- Site and git hook -------------------------------------------------------------------
-area "Trang web" "site/ và hook git"
+# --- Git hooks -------------------------------------------------------------------
+area "Hook git" "hook của repo"
 hooks_path=$(git -C "$root" config core.hooksPath 2>/dev/null)
 if [[ $hooks_path == .githooks || $hooks_path == $root/.githooks ]]; then
-  ok "hook git bật" "core.hooksPath = $hooks_path (pre-commit kiểm comment, commit-msg kiểm commit message, pre-push build trang trước khi đẩy commit chạm site/)"
+  ok "hook git bật" "core.hooksPath = $hooks_path (pre-commit kiểm comment, commit-msg kiểm commit message)"
 else
   warn "hook git chưa bật" \
-    "core.hooksPath là '${hooks_path:-(chưa đặt)}', không phải .githooks: hook pre-commit, commit-msg và pre-push không chạy, comment và commit message không được kiểm và một commit làm hỏng build trang có thể lên main." \
+    "core.hooksPath là '${hooks_path:-(chưa đặt)}', không phải .githooks: hook pre-commit và commit-msg không chạy, nên comment và commit message không được kiểm." \
     "git -C ${root/#$HOME/~} config core.hooksPath .githooks"
-fi
-# The wanted versions are the ones site/package.json pins (engines.node, packageManager).
-site_pkg=$root/site/package.json
-if [[ ! -f $site_pkg ]]; then
-  note "Bỏ qua kiểm Node và pnpm: chưa có site/package.json."
-elif ! command -v jq >/dev/null; then
-  warn "không có jq để kiểm Node, pnpm" "Không có jq, bỏ qua kiểm Node và pnpm của site/." "brew install jq"
-else
-  want_node=$(jq -r '.engines.node // empty' "$site_pkg" | grep -oE '[0-9]+' | head -1)
-  want_pnpm=$(jq -r '.packageManager // empty' "$site_pkg" | sed -n 's/^pnpm@\([^+]*\).*/\1/p')
-  node_v=$(node --version 2>/dev/null)
-  if [[ -z $want_node ]]; then
-    warn "site/package.json không ghi engines.node" \
-      "site/package.json không ghi engines.node: không biết cần Node nào." "Thêm engines.node vào site/package.json"
-  elif [[ $node_v == v$want_node.* ]]; then
-    ok "Node $node_v" "Node: $node_v (site/package.json: engines.node)"
-  elif [[ -n $node_v ]]; then
-    warn "Node $node_v, cần $want_node.x" \
-      "Node: $node_v, khác dòng $want_node.x mà site/package.json yêu cầu. Build trang có thể từ chối hoặc ra kết quả khác CI." \
-      "Cài Node $want_node.x (nvm hoặc fnm), mở lại terminal" \
-      "Cài Node $want_node.x (ví dụ bằng nvm hoặc fnm) rồi mở lại terminal."
-  else
-    warn "chưa có node" "Chưa có node: không build được site/ (chỉ cần khi sửa trang web)." \
-      "Cài Node $want_node.x (nvm hoặc fnm)" "Cài Node $want_node.x (ví dụ bằng nvm hoặc fnm)."
-  fi
-  # Inside site/: pnpm switches to the version "packageManager" pins, so that is the one builds use.
-  # Outside it runs the installed pnpm, which Homebrew keeps current; Dependabot never bumps the pin.
-  pnpm_v=$(cd $root/site && pnpm --version 2>/dev/null)
-  pnpm_installed=$(cd / && pnpm --version 2>/dev/null)
-  autoload -Uz is-at-least
-  if [[ -z $want_pnpm ]]; then
-    warn "site/package.json không ghim pnpm" \
-      "site/package.json không ghi packageManager dạng pnpm@X.Y.Z: không biết cần pnpm nào." \
-      "Thêm packageManager vào site/package.json"
-  elif [[ -n $pnpm_installed && $pnpm_installed != $want_pnpm ]] && is-at-least $want_pnpm $pnpm_installed; then
-    warn "pnpm ghim $want_pnpm, máy có $pnpm_installed" \
-      "pnpm: site/package.json ghim $want_pnpm, cũ hơn pnpm $pnpm_installed đã cài. Dependabot không nâng packageManager." \
-      "cd ${root/#$HOME/~}/site && pnpm self-update" \
-      "Lệnh này nâng packageManager và pnpm-lock.yaml của site/ lên pnpm mới nhất; commit hai file đó."
-  elif [[ $pnpm_v == $want_pnpm ]]; then
-    ok "pnpm $pnpm_v" "pnpm: $pnpm_v (site/package.json: packageManager)"
-  elif [[ -n $pnpm_v ]]; then
-    warn "pnpm $pnpm_v, cần $want_pnpm" \
-      "pnpm: $pnpm_v chạy trong site/, khác bản $want_pnpm mà site/package.json ghim: pnpm đã cài quá cũ để tự chuyển bản." \
-      "brew upgrade pnpm"
-  elif [[ -n $pnpm_installed ]]; then
-    warn "pnpm $pnpm_installed không chạy được bản $want_pnpm" \
-      "pnpm $pnpm_installed đã cài nhưng không chuyển được sang bản $want_pnpm mà site/package.json ghim: không build được site/ (chỉ cần khi sửa trang web)." \
-      "brew upgrade pnpm"
-  else
-    warn "chưa có pnpm" "Chưa có pnpm: không build được site/ (chỉ cần khi sửa trang web)." \
-      "brew install pnpm"
-  fi
 fi
 
 # --- Research data ---------------------------------------------------------------------

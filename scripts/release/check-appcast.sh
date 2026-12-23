@@ -3,9 +3,9 @@
 # Side effects: network (check 1 asks GitHub through gh, read-only; --beta and --promoted read only the given files)
 # Three checks, by option:
 #
-# 1. Base (no --beta, no --promoted). The item of a release reaches site/appcast.xml only at the
+# 1. Base (no --beta, no --promoted). The item of a release reaches updates/appcast.xml only at the
 # "publish" step, after the tag, so the appcast at the tagged commit can lack the previous
-# release. The base appcast is therefore the one on origin/main (what Vercel serves), and
+# release. The base appcast is therefore the one on origin/main (what GitHub Pages serves), and
 # build-release.sh (signed mode) refuses to build when it lacks the newest published beta. A
 # stable release adds no item (it is its beta's binary, D7), so the newest published beta is the
 # item that must be there. The item is found by its enclosure URL, which holds the tag
@@ -30,7 +30,7 @@
 #     --beta      check 2: the item of --tag must be tagged beta.
 #     --promoted  check 3: --tag is the beta tag that was promoted to stable.
 #     --tag       the beta tag (vX.Y.Z-beta.N); required by 2 and 3, not allowed by 1.
-#     --appcast   check this file instead of site/appcast.xml on origin/main (required by 2 and 3).
+#     --appcast   check this file instead of updates/appcast.xml on origin/main (required by 2 and 3).
 #     --latest    check 1 only: the newest published beta tag, instead of asking GitHub (gh release list).
 #     --base      check 2 only: the appcast the new one was made from.
 #     --before    check 3 only: the appcast before promotion.
@@ -153,8 +153,8 @@ if [[ -n $file ]]; then
 else
   git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
     || log_die 1 "Không thấy origin/main: chạy 'git fetch origin main' rồi thử lại (appcast nền lấy từ đó)."
-  content=$(git -C "$LYNKKEY_ROOT" show origin/main:site/appcast.xml) \
-    || log_die 1 "origin/main không có site/appcast.xml."
+  content=$(git -C "$LYNKKEY_ROOT" show origin/main:updates/appcast.xml) \
+    || log_die 1 "origin/main không có updates/appcast.xml."
 fi
 
 if [[ -z $latest ]]; then
@@ -172,5 +172,5 @@ if [[ -z $latest ]]; then
   exit 0
 fi
 [[ $content == *"/releases/download/$latest/"* ]] \
-  || log_die 1 "Appcast nền không có mục của $latest, bản beta mới nhất đã công bố: dựng bản mới sẽ làm mất nó. Chép appcast.xml của bản đó vào site/appcast.xml, đẩy lên main (bước Công bố, docs/internal/Releasing.md) rồi tag lại."
+  || log_die 1 "Appcast nền không có mục của $latest, bản beta mới nhất đã công bố: dựng bản mới sẽ làm mất nó. Chép appcast.xml của bản đó vào updates/appcast.xml, đẩy lên main (bước Công bố, docs/internal/Releasing.md) rồi tag lại."
 log_ok "Appcast nền có mục của $latest"

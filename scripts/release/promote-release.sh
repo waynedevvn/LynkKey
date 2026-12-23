@@ -9,11 +9,11 @@
 # also with --dry-run (D6). The appcast gets NO new item: the
 # beta's item is already there with the same sparkle:version. What changes is its channel tag:
 # every beta item carries <sparkle:channel>beta</sparkle:channel> (build-release.sh), and an item
-# without it is a stable release every channel sees (D7). So the script takes site/appcast.xml
+# without it is a stable release every channel sees (D7). So the script takes updates/appcast.xml
 # from origin/main (what is published, as build-release.sh does), removes that one tag from the
 # beta's item, leaves every other byte alone, checks the result (check-appcast.sh --promoted) and
 # ships it as appcast.xml, an asset of the stable draft like on the beta path: publishing is
-# copying that file into site/appcast.xml. The EdDSA signature (sparkle:edSignature on the
+# copying that file into updates/appcast.xml. The EdDSA signature (sparkle:edSignature on the
 # enclosure) covers the DMG, not the item's other elements, so it stays valid; an appcast that
 # signs itself (SURequireSignedFeed) is refused, since editing it would break that signature.
 # The beta's item must already be published in origin/main and still tagged beta.
@@ -114,11 +114,11 @@ log_step "Appcast: bỏ thẻ kênh beta khỏi mục của $beta"
 git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
   || log_die "Không thấy origin/main: chạy 'git fetch origin main' rồi thử lại."
 before=$out/appcast-before.xml appcast=$out/appcast.xml
-git -C "$LYNKKEY_ROOT" show origin/main:site/appcast.xml > "$before" || log_die "origin/main không có site/appcast.xml."
+git -C "$LYNKKEY_ROOT" show origin/main:updates/appcast.xml > "$before" || log_die "origin/main không có updates/appcast.xml."
 ! appcast_is_feed_signed "$before" || log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): sửa nó làm chữ ký hỏng."
 channel=$(appcast_item_channel "$before" "$beta")
 case $channel in
-  missing) log_die "site/appcast.xml trên origin/main không có mục của $beta: công bố $beta xong (chép appcast.xml của nó, đẩy lên main) rồi quảng bá." ;;
+  missing) log_die "updates/appcast.xml trên origin/main không có mục của $beta: công bố $beta xong (chép appcast.xml của nó, đẩy lên main) rồi quảng bá." ;;
   beta)    ;;
   -)       log_die "Mục của $beta đã không còn thẻ kênh: đã quảng bá rồi, hoặc appcast sai." ;;
   *)       log_die "Mục của $beta ghi kênh '$channel', không phải beta." ;;
@@ -136,7 +136,7 @@ beta_version=$(appcast_item_version "$before" "$beta") || log_die "Không đọc
 dmg_sha256=$(checksums_sha256 "$dmg")
 base_checksums=$out/checksums-before.json
 checksums_from_ref origin/main > "$base_checksums" \
-  || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
+  || log_die "origin/main không có updates/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
 recorded=$(checksums_get "$base_checksums" "$beta_version")
 [[ -z $recorded || $recorded == $dmg_sha256 ]] \
   || log_die "checksums.json của origin/main ghi SHA-256 $recorded cho build $beta_version, nhưng ${dmg:t} là $dmg_sha256: DMG của bản chính thức không phải DMG đã công bố."

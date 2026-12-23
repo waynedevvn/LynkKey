@@ -26,7 +26,7 @@
 # input method passes lynkkey_check_input_method.
 # Official (--signed): CFBundleIconName of the app and the input method is AppIcon (D25);
 # SUFeedURL and SUPublicEDKey are in the app (D7).
-# Development: CFBundleIconName is AppIconDev (D25); no SUFeedURL and no SUPublicEDKey in the
+# Development: no SUFeedURL and no SUPublicEDKey in the
 # app, so Sparkle does not start (D7).
 
 set -uo pipefail
@@ -90,7 +90,7 @@ im_bin="$im/Contents/MacOS/LynkKeyInputMethod"
 
 log_step "Kiểm bản build: $app"
 
-want_icon=AppIconDev; (( signed )) && want_icon=AppIcon
+want_icon=AppIcon
 for b in "$app" "$im"; do
   icon=$(plist "$b" CFBundleIconName)
   if [[ $icon == $want_icon ]]; then log_ok "${b:t}: CFBundleIconName = $want_icon (D25)"

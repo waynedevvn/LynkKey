@@ -48,7 +48,7 @@
 #   --pool                 one group named "all" for every app:
 #                          times of several apps or cells taken as one sample;
 #                          gaps stay per app. The caller removes duplicate lines
-#                          of concatenated logs (scripts/release/record-measurements.sh)
+#                          of concatenated logs ()
 #   -h, --help             print this text
 # Flags come in any order.
 # Exit status: 0 a report or "no data"; 1 the log or the tool failed; 2 a bad call (unknown

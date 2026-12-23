@@ -87,7 +87,7 @@ Claude Code nạp các file dưới đây khi công cụ Read, Edit hay Write ch
 - [`Packages/LynkKeyEngine/CLAUDE.md`](Packages/LynkKeyEngine/CLAUDE.md): engine và cách chọn giữa các bản thử của hành vi gõ.
 - [`Apps/LynkKeyInputMethod/CLAUDE.md`](Apps/LynkKeyInputMethod/CLAUDE.md): bộ gõ và `LynkKeyInputMethodCore`.
 - [`Apps/LynkKey/CLAUDE.md`](Apps/LynkKey/CLAUDE.md): giao diện của app chủ và luật chung của giao diện.
-- [`docs/canvas/CLAUDE.md`](docs/canvas/CLAUDE.md): canvas và trang web.
+- [`docs/canvas/CLAUDE.md`](docs/canvas/CLAUDE.md): canvas.
 - [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md) (kể cả mục "Tên file", đọc trước khi đặt tên file mới) và [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md): quy ước mã và comment.
 
 ## Lệnh thường dùng

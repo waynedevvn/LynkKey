@@ -8,16 +8,14 @@ Lynk Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), ch�
 
 ## Đang ở đâu
 
-- Bản beta mới nhất là `v0.1.0-beta.6`, ra ngày 21/12/2026 trên GitHub Releases; bản đầu tiên `v0.1.0-beta.1` ra ngày 28/11/2026. Từ `v0.1.0-beta.4`, bản beta ký bằng Developer ID và đã notarize; các bản trước ký bằng Personal Team và chưa notarize.
-- Trang [lynkkey.codefastlabs.com](https://lynkkey.codefastlabs.com) cho tải DMG và phát bản cập nhật cho Sparkle. Lệnh cài bằng Homebrew là `brew install --cask codefastlabs/tap/lynkkey`.
-- Các mốc M0 tới M8 đã xong, gồm engine, bộ gõ, app Cài đặt, onboarding, cài và gỡ, hiệu năng dưới tải, phát hành bản beta và trang web. Việc chuyển sang Developer ID cũng đã xong. Giao diện có tiếng Việt và tiếng Anh.
-- Lynk Key đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel.
+- Lynk Key tách ra từ bộ gõ Dấu ngày 23/12/2026 và chưa có bản phát hành nào (D24).
+- Engine, bộ gõ, app Cài đặt, onboarding, cài và gỡ đã xong từ dự án gốc. Lynk Key thêm phần viết cùng AI (D46), app Cài đặt mới và gõ trong terminal (D43).
+- Bản cập nhật sẽ đến từ GitHub (D6, D7).
 
 ## Tiếp theo
 
-- M11 (Gõ đúng sau beta) bắt đầu ngày 01/12/2026. Mốc này sửa các lỗi gõ sai đã đo và đóng các việc mở còn lại về độ đúng khi gõ.
-- M12 (Chuẩn bị bản chính thức) làm sau M11: dựng quy trình sửa gấp từ một nhánh và thử Lynk Key trên macOS 14 và macOS 26. Bản chính thức cần xong M11 và M12.
-- M9 (Đa ngôn ngữ) làm nốt phần tiếng Anh sau M12. M10 (Học cách gõ) thêm phần học gõ trong app và trang so sánh các bộ gõ, sau bản chính thức. Lynk Key đo nốt các ứng dụng còn lại khi người thử báo lỗi.
+- Đo phần viết cùng AI với từng dịch vụ thật và ghi số vào D46.
+- Lấy chứng chỉ Developer ID, đặt khoá ký trên GitHub rồi phát hành bản beta đầu tiên ([`Releasing.md`](internal/Releasing.md)).
 - Google Docs còn gõ sai khi thay tại chỗ vì trang báo sai vị trí con trỏ. Đây là giới hạn đã biết.
 
 ## Quyết định chính

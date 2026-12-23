@@ -188,7 +188,7 @@ Các ý dưới đây không ghi giờ đo. Bản Debug dựng từ thay đổi 
 
 Ở các nhịp nhanh hơn, Lynk Key cũng đúng mọi ô dưới tải. Ngày 13/12/2026, bản Debug của `9c3553a` đúng 14/14 ô ở mỗi nhịp 20, 10, 5, 2 và 1 ms. Cùng ngày, bản Debug bật log chẩn đoán đúng mọi ô ở 30–1 ms, gồm 36 ô trong pha tải. Riêng ở 1 ms, Telex của Apple trong Safari dưới tải ra chữ khác chữ của chính nó lúc rảnh: dấu phẩy sau "không" dời xuống cuối câu. Theo D42 (Ngưỡng hiệu năng), lượt 1 ms đó vì vậy không hợp lệ, và kết quả dưới tải của Lynk Key chỉ có đối chứng hợp lệ ở 30–2 ms. Mọi số đo dưới tải ở các nhịp này là của bản Debug, vì `heavy.sh` cần số đo theo phím, nên chưa có số đo dưới tải của bản Release. Câu của bài không có ⌫ hay phím di chuyển, nên không phím nào phải chờ.
 
-Số của bản đang cho tải nằm ở `site/src/data/measurements.json`.
+
 
 **Bộ hồi quy ngày 21/12/2026.** `regression.sh --all --changed` (mục 4.2) chạy trên máy M3 Max, macOS 27.3, với bản Release của `0e44da0`, chế độ Telex, nhịp 80 ± 30 ms, một lượt mỗi ô; mã sản phẩm đã đổi từ lượt trước nên mọi ô đều gõ lại. Bài có 13 ca trên TextEdit 1.21, Safari 27.3, Chrome 159.0.8154.112, trang thử TipTap trong Chrome, VS Code 1.151.1, WebStorm 2026.3.2, Zed 1.33.0, Notes 4.13 và Obsidian 1.15.1. Kết quả: 98 ô đạt, 1 ô sai, 18 ô bỏ qua theo cột app của ca. Ô sai là `undo-redo` ở Notes ("Hôm nay trời đ quá "), lỗi đã ghi ở mục 5.8. Hai ô `source-switch` ở TextEdit và Notes đạt kèm ghi chú macOS tự đổi "coffee" thành "Coffee" (ý dưới). Lượt chạy mất 18 phút 59 giây.
 

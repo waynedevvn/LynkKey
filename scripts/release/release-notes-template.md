@@ -15,16 +15,12 @@ Lynk Key là bộ gõ tiếng Việt cho macOS. Tải DMG bên dưới, mở ra 
 - Lynk Key cài vào macOS như một bàn phím (một nguồn đầu vào) và thay chữ tại chỗ. Lynk Key không cần quyền Trợ năng (Accessibility).
 - Phần gõ chữ của Lynk Key không có quyền vào Internet.
 
-Xem thêm tại https://lynkkey.codefastlabs.com/#day.
-
 **Có gì mới trong bản này**
 
 <!-- notes:vi -->
 <!-- limits:vi -->
 
 Khi bạn mở Lynk Key và có bản mới, Lynk Key báo cho bạn và hỏi trước khi cài.
-
-Các ứng dụng đã kiểm, kể cả những ứng dụng còn giới hạn đã biết, nằm trong danh sách ở https://lynkkey.codefastlabs.com/#typing-table.
 
 **English**
 
@@ -38,15 +34,11 @@ Lynk Key is a Vietnamese input method for macOS. Download the DMG below, open it
 - Lynk Key installs in macOS as a keyboard (an input source) and replaces text in place. It needs no Accessibility permission.
 - The typing part of Lynk Key can’t go online.
 
-More at https://lynkkey.codefastlabs.com/#day.
-
 **What's new in this build**
 
 <!-- notes:en -->
 <!-- limits:en -->
 
 When you open Lynk Key and a new build is out, Lynk Key tells you and asks before installing it.
-
-Apps checked with Lynk Key, including those with known limits, are listed at https://lynkkey.codefastlabs.com/#typing-table.
 
 <!-- changelog -->

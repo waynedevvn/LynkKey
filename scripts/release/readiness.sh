@@ -12,13 +12,11 @@
 # Checks, each by the script that owns it (docs/internal/Releasing.md, "Đường beta"):
 #   due           pending.sh: whether a beta is due (a warning, never a failure)
 #   notes         compose-notes.sh --check: the notes file of the version
-#   measurements  check-measurements.sh --commit: heavy load (D42) and engine test count carry the tag
-#                 and were measured on the commit's product code
 #   gate          check-release-gate.sh --commit: the commit is on origin/main and Test passed on it
 #   appcast       check-appcast.sh: the appcast on origin/main holds the newest published beta
 # Not checked, as no script can: the L3 run before a release (CONTRIBUTING.md, "Chọn test theo thay
 # đổi") and the releaser's approval to tag.
-# Environment: LYNKKEY_RELEASE_CHECKS, a directory holding the five scripts above in place of
+# Environment: LYNKKEY_RELEASE_CHECKS, a directory holding the four scripts above in place of
 # scripts/release; only scripts/tests/readiness-tests.sh sets it.
 # Exit status: 0 every check passes; 1 a check fails or the commit is not found; 2 bad usage (a tag of
 # the wrong shape, or no --tag after a stable release, included).
@@ -86,8 +84,6 @@ esac
 version=${tag#v}
 run_check notes "viết scripts/release/notes/$version.md (docs/internal/Releasing.md, \"Đường beta\", bước 2)" \
   compose-notes.sh --tag "$tag" --check
-run_check measurements "cài bản Debug của commit rồi chạy scripts/selftest/load/heavy.sh --record --tag $tag (chiếm màn hình, cần người bảo trì đồng ý) và cập nhật engineTests" \
-  check-measurements.sh --tag "$tag" --commit "$sha"
 run_check gate "đẩy commit lên main và đợi workflow Test đạt trên đúng commit đó" \
   check-release-gate.sh --tag "$tag" --commit "$sha"
 run_check appcast "công bố xong bản trước bằng scripts/release/publish.sh" \
@@ -96,7 +92,7 @@ run_check appcast "công bố xong bản trước bằng scripts/release/publish
 failed=(${(ok)result[(R)fail]})
 ready=$(( ${#failed} == 0 ))
 log_facts "tag: $tag" "commit: $short" "due: $due" \
-  "notes: ${result[notes]}" "measurements: ${result[measurements]}" "gate: ${result[gate]}" "appcast: ${result[appcast]}" \
+  "notes: ${result[notes]}" "gate: ${result[gate]}" "appcast: ${result[appcast]}" \
   "ready: $( (( ready )) && print yes || print no )" \
   "not_checked: L3 run, approval to tag"
 if (( ready )); then

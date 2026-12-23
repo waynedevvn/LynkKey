@@ -223,7 +223,7 @@ mkdir -p $mirror $logs
 log_phase "Mirror" "chép Packages/ vào $work"
 rsync -a --delete --exclude .build $root/Packages/ $mirror/ \
   || log_die 2 "rsync lỗi khi chép Packages/ vào $mirror"
-# Some tests read repo files relative to their own path (docs/, site/); link them beside the copy.
+# Some tests read repo files relative to their own path (docs/); link them beside the copy.
 for d in docs site; do
   [[ -e $root/$d ]] && ln -sfn $root/$d $work/$d
 done

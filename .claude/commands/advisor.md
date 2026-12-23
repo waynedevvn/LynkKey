@@ -26,7 +26,6 @@ The type of work decides what to read and whom to hand it to. One request can be
 | Typing rules in the engine | `Packages/LynkKeyEngine/CLAUDE.md`, `docs/internal/research/OpenKeyNotes.md`, `docs/internal/Glossary.md` | main session, or `developer` for a parallel piece |
 | Typing bug in one app, IMK, in-place replacement | `Apps/LynkKeyInputMethod/CLAUDE.md`, `scripts/CLAUDE.md`, `docs/internal/Compatibility.md`, the research doc for that app (by the link of the open item in `Progress.md`; if there is none, grep the app name in `docs/internal/research/`) | main session, or `developer` for a parallel piece |
 | Host app UI | `Apps/LynkKey/CLAUDE.md`, `docs/internal/UI.md`, `docs/internal/UIChecks.md` | main session, or `developer` for a parallel piece |
-| Website | `docs/canvas/CLAUDE.md`, `docs/internal/Website.md`, `docs/internal/Brand.md` | main session, or `developer` for a parallel piece |
 | Release, CI, signing, updates | `docs/internal/Releasing.md`, `docs/internal/research/ReleaseSigning.md` | main session, or `developer` for a parallel piece |
 | Research on Apple, OpenKey, other apps | `docs/internal/research/` (the "Hiện trạng" (Current state) section of each file) | `researcher` |
 | Measuring, typing trial runs, diagnosis | `scripts/CLAUDE.md`, `scripts/README.md`, `docs/internal/Compatibility.md` | the main session |

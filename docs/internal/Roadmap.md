@@ -23,7 +23,6 @@ Mỗi việc chỉ thuộc một mốc. Một mốc đóng khi đủ các điề
 | M5 Onboarding, cài, gỡ | Onboarding, phát hiện bộ gõ cũ, cài và gỡ bộ gõ. |
 | M6 Hiệu năng dưới tải | Lynk Key gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. |
 | M7 Phát hành | Beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew. |
-| M8 Website | Trang tải về song ngữ `lynkkey.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). |
 | Chuyển sang Developer ID | Bản phát hành ký Developer ID và notarize, nên Gatekeeper không chặn lần mở đầu (D6). |
 
 Phần nền của M9 (Đa ngôn ngữ) cũng đã xong: giao diện có tiếng Việt và tiếng Anh.
@@ -84,7 +83,6 @@ Mục đích của M10 là để người dùng biết và học được cách 
 Các việc dưới đây làm sau khi đã phát bản chính thức đầu tiên:
 - Lynk Key sẽ có phát hành theo đợt (D7) và quay về bản trước (D19 (Quay về bản trước)).
 - CI sẽ có artifact attestation và phép đếm cấp phát (`malloc_logger`).
-- Cask sẽ được gửi vào `homebrew/cask` khi repo đạt ngưỡng (D6).
 
 ## Tồn đọng chưa gắn mốc
 

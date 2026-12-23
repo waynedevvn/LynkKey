@@ -1,14 +1,14 @@
 #!/bin/zsh
-# Reading and merging site/src/data/checksums.json, the SHA-256 of each published DMG (sourced, not run).
+# Reading and merging updates/checksums.json, the SHA-256 of each published DMG (sourced, not run).
 # Side effects: none
 # Callers: scripts/release/build-release.sh, promote-release.sh, scripts/tests/checksums-tests.sh.
 # The file maps sparkle:version (the build number of an appcast item) to the lowercase hex SHA-256
 # of that item's DMG. It travels like appcast.xml: the release scripts start from origin/main's
 # copy and attach the result to the draft release as the asset checksums.json; the publish step
-# copies it to site/src/data/checksums.json (docs/internal/Releasing.md). Needs jq (macOS ships it).
+# copies it to updates/checksums.json (docs/internal/Releasing.md). Needs jq (macOS ships it).
 #
 #   checksums_sha256 FILE            SHA-256 of FILE, lowercase hex (stdout)
-#   checksums_from_ref REF           site/src/data/checksums.json at git ref REF (stdout), "{}" when
+#   checksums_from_ref REF           updates/checksums.json at git ref REF (stdout), "{}" when
 #                                    the ref does not exist. Status 1 when the ref exists but the
 #                                    file is missing or not a JSON object: starting from "{}" then
 #                                    would drop the SHA-256 of every published DMG.
@@ -27,7 +27,7 @@ checksums_from_ref() { # ref
     print -r -- '{}'
     return 0
   fi
-  json=$(git -C "$LYNKKEY_ROOT" show "${1}:site/src/data/checksums.json" 2>/dev/null) || return 1
+  json=$(git -C "$LYNKKEY_ROOT" show "${1}:updates/checksums.json" 2>/dev/null) || return 1
   print -r -- "$json" | jq -e 'type == "object"' >/dev/null 2>&1 || return 1
   print -r -- "$json"
 }
