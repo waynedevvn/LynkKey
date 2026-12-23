@@ -335,9 +335,7 @@ int main(int count, char** arguments) {
     HWND window = CreateWindowExW(
         WS_EX_TOPMOST, look.lpszClassName, L"Lynk Key", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 40, 40,
         640, 260, nullptr, nullptr, module, nullptr);
-    SetForegroundWindow(window);
-    pump(300);
-    if (GetForegroundWindow() != window) {
+    if (!bringToFront(window)) {
         printf("The window cannot come to the front, so no key would reach it\n");
         return 2;
     }

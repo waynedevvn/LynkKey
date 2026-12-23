@@ -15,10 +15,12 @@ lynkkey/
 │  │  └─ Tests/                # Swift Testing: ca Telex/VNI, ca biên, fuzz, hiệu năng
 │  ├─ LynkKeyShared/               # model cài đặt chung, App Group + Darwin notification, xem trước bằng engine thật, danh sách tương thích
 │  ├─ LynkKeyRefine/               # viết cùng AI: tìm và chạy công cụ AI, so chỗ sửa; bộ gõ không link gói này
+│  ├─ LynkKeyWindowsCore/          # lõi chung dưới dạng hai DLL cho bản Windows, giao diện C
 │  └─ LynkKeyInputMethodCore/      # phần logic của bộ gõ không cần InputMethodKit, test bằng swift test
 ├─ Apps/
 │  ├─ LynkKeyRefine/               # app phụ nằm trong LynkKey.app: bảng sửa và dịch (D46)
 │  ├─ LynkKeyInputMethod/          # bộ gõ (IMK), sandbox, không quyền mạng (N2 (Bộ gõ không có quyền mạng))
+│  ├─ LynkKeyWindows/              # bản Windows: bộ gõ TSF (C++), app cài đặt và AI (WPF), bộ cài
 │  └─ LynkKey/                     # app chủ SwiftUI, không sandbox (D37 (Cài bộ gõ)): Cài đặt, onboarding, cài/thay/gỡ bộ gõ, cập nhật (Sparkle), báo lỗi
 ├─ Config/                     # xcconfig ký mã (Signing.xcconfig, Local.xcconfig.example)
 ├─ Resources/Brand/            # file nhận diện gốc (docs/internal/Brand.md)
@@ -88,6 +90,16 @@ Các phím còn đi thẳng tới app (trả `false`) chỉ gồm ⌫ (bước 3
 - `EngineOptions` gồm kiểu gõ (`telex`, `simpleTelex`, `vni`), vị trí dấu (`modern`/`classic`), đặt dấu tự do (D28 (Đặt dấu tự do)), tự khôi phục (D4, D30 (Kiểm tra chính tả), D33) và `advanced: .off | .consonantShortcuts | .allowZFWJ`. `advanced` là một enum, nên hai mục của nó loại trừ nhau (D22 (Gõ tắt loại trừ z, f, w, j)).
 - Đường nóng không dùng `String`, `any Protocol` hay closure và không import Foundation. Engine dựng thẳng ký tự NFC từ bảng (D3 (Không macro, chỉ Unicode dựng sẵn)) và không chuẩn hoá lúc chạy.
 - `FuzzTests` (D18) và `PerformanceTests` chạy trong mọi lần `swift test --package-path Packages/LynkKeyEngine`. Ngưỡng của test hiệu năng đặt lỏng để bản Debug cũng đạt; số của bản Release đo bằng `swift test -c release --filter Performance`.
+
+## Bản Windows
+
+Bản Windows có hai phần, đều gọi lõi chung qua `Packages/LynkKeyWindowsCore`.
+
+- **Bộ gõ** (`Apps/LynkKeyWindows/TextService`) là một DLL mà Windows nạp vào từng app qua Text Services Framework. DLL này nạp `LynkKeyTyping.dll`, chỉ có engine và không có mã mạng. `WordComposer` giữ từ đang gõ và trả lời mỗi phím bằng một lệnh sửa composition.
+- **App** (`Apps/LynkKeyWindows/App`) có Cài đặt, biểu tượng ở khay hệ thống và bảng AI mở bằng Ctrl+Shift+R (sửa) hay Ctrl+Shift+D (dịch). App gọi `LynkKeyService.dll`, gồm cài đặt và phần hỏi AI. Khoá API nằm trong Credential Manager của Windows.
+- **Cài đặt** là một JSON trong hồ sơ người dùng, cùng dạng với bản macOS. Phần mà việc gõ cần nằm thêm ở một số trong registry (`PackedOptions`), để bộ gõ đọc được cả trong app chạy sandbox. Bộ gõ đọc lại số đó trước mỗi từ.
+- **Bộ cài** (Inno Setup) đặt bộ gõ của mỗi phiên bản vào một thư mục riêng, nên cập nhật không phải khởi động lại máy. App đang mở dùng bản cũ tới khi mở lại.
+- `Apps/LynkKeyWindows/build.ps1` dựng cả ba. `check.ps1` cài bản vừa dựng, gõ vào ô chữ của Windows, Notepad và Edge, thử bảng AI với một dịch vụ giả rồi gỡ. GitHub Actions chạy cả hai script ở mỗi lần push.
 
 ## LynkKeyShared
 

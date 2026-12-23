@@ -55,6 +55,7 @@ suite l10n scripts/check-l10n/check.sh &
 suite scripts script_tests &
 suite shared swift test --package-path Packages/LynkKeyShared &
 suite refine swift test --package-path Packages/LynkKeyRefine &
+suite windows swift test --package-path Packages/LynkKeyWindowsCore &
 suite helper swift test --package-path Apps/LynkKeyRefine/Tests &
 wait
 suite core swift test --package-path Packages/LynkKeyInputMethodCore &
@@ -64,7 +65,7 @@ wait
 suite engine swift test --package-path Packages/LynkKeyEngine
 
 failed=()
-for name in format comments l10n site scripts shared refine helper core app engine build; do
+for name in format comments l10n site scripts shared refine windows helper core app engine build; do
   if [[ ! -f $logs/$name.status ]]; then log_warn "$name: bỏ qua, máy không có node"; continue; fi
   if [[ $(<"$logs/$name.status") == 0 ]]; then log_ok "$name"
   else
