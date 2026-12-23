@@ -104,6 +104,7 @@ Artboard: [OnboardingEnableError](../canvas/OnboardingEnableError.png).
 
 Artboard: [Onboarding](../canvas/Onboarding.png), [Lynk Key chưa là nguồn đang dùng](../canvas/OnboardingNotSelected.png).
 
+- "Bắt đầu gõ" đóng onboarding và mở cửa sổ chính ở Trang chính, để người dùng thấy ngay các tính năng.
 - Ví dụ gõ thử phải đúng quy tắc của kiểu gõ đang chọn.
 - Dưới câu gợi ý gõ thử có câu chỉ cách sửa dấu thanh gõ sai: phím bỏ dấu (z, với VNI là 0) hoặc gõ luôn phím dấu đúng để đổi. Câu này cần vì ⌫ xoá chữ cuối cùng mọi dấu trên chữ đó (D32). Ví dụ trong câu do engine tính, như câu gợi ý gõ thử (N5).
 - Nếu Lynk Key chưa phải nguồn đang dùng, màn có câu gợi ý cách chọn Lynk Key, kèm phím tắt thật bằng keycap nếu đọc được (N5).

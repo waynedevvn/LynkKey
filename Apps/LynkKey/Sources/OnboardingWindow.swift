@@ -1114,6 +1114,7 @@ struct TypingStep: View {
     @Environment(OnboardingFlow.self) private var flow
     @Environment(SettingsModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openWindow) private var openWindow
     private let ui = SystemUINames.system()
 
     var body: some View {
@@ -1147,9 +1148,13 @@ struct TypingStep: View {
             }
             .layoutProbe("onbCard-3")
         } buttons: {
-            Button("Start Typing") { dismiss() }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
+            Button("Start Typing") {
+                // First: closing the last window quits the app.
+                openWindow(id: SettingsScene.id)
+                dismiss()
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.defaultAction)
         }
     }
 
