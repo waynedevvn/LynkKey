@@ -5340,6 +5340,57 @@
           }
         }
       }
+    },
+    "While you write" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While you write"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi đang viết"
+          }
+        }
+      }
+    },
+    "On this Mac" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trên máy này"
+          }
+        }
+      }
+    },
+    "Help" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trợ giúp"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

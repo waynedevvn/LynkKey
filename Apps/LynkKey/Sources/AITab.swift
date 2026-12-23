@@ -25,7 +25,9 @@ struct AITab: View {
             row(isUsed: settings.aiService == nil) {
                 model.settings.aiServiceID = nil
             } label: {
-                RowLabel(glyph: .thisMac, title: Text("This Mac"), detail: Self.thisMac)
+                SettingRow(
+                    tile: Tile(.thisMac, .gray), title: Text("This Mac"), detail: Self.thisMac
+                ) { EmptyView() }
             } trailing: {
                 if ThisMacAI.now == .off {
                     Button("Turn On…") { SystemSettings.openAppleIntelligence() }
@@ -36,9 +38,10 @@ struct AITab: View {
                 row(isUsed: settings.aiService?.id == service.id) {
                     model.settings.aiServiceID = service.id
                 } label: {
-                    RowLabel(
-                        glyph: .service, title: Text(verbatim: service.name),
-                        detail: Text(verbatim: service.model))
+                    SettingRow(
+                        tile: Tile(.service, .indigo), title: Text(verbatim: service.name),
+                        detail: Text(verbatim: service.model)
+                    ) { EmptyView() }
                 } trailing: {
                     Button("Edit…") { form = .edit(service) }
                 }
@@ -59,17 +62,15 @@ struct AITab: View {
 
         if let service = settings.aiService, settings.checkGrammar || settings.suggestNext {
             Section {
-                LabeledContent {
-                    Button("Choose Apps…") { isChoosingApps = true }
-                } label: {
-                    RowLabel(
-                        glyph: .reader, title: Text("Where \(service.name) may read as I write"),
-                        detail: settings.aiApps.isEmpty
-                            ? Text("No app yet. The AI of this Mac does it.")
-                            : Text(
-                                verbatim: settings.aiApps.map { AppDirectory.name(for: $0) }
-                                    .formatted(.list(type: .and))))
-                }
+                SettingRow(
+                    tile: Tile(.reader, .teal),
+                    title: Text("Where \(service.name) may read as I write"),
+                    detail: settings.aiApps.isEmpty
+                        ? Text("No app yet. The AI of this Mac does it.")
+                        : Text(
+                            verbatim: settings.aiApps.map { AppDirectory.name(for: $0) }
+                                .formatted(.list(type: .and)))
+                ) { Button("Choose Apps…") { isChoosingApps = true } }
             }
             .sheet(isPresented: $isChoosingApps) { ReadableAppsSheet(service: service.name) }
         }
@@ -145,7 +146,6 @@ struct AITab: View {
                         .foregroundStyle(.tint)
                         .opacity(isUsed ? 1 : 0)
                     label()
-                    Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
