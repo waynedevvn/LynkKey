@@ -27,13 +27,21 @@ public enum RefineAction: Codable, Hashable, Sendable {
     case ask(String)
     /// An answer to `message`, which the user copied; `note` says what to answer, if anything.
     case reply(to: String, note: String)
+    /// Messages that could come next in the conversation on the screen (`ReplyChoices`), which the
+    /// helper reads; `note` as in `reply`. Shown to choose from.
+    case replyHere(note: String)
     /// Other words for a short selection, one a line. Shown to choose from.
     case otherWords
     /// How a reader would take the text (`ReaderView`). Shown, never put in the text.
     case readerView
 
     /// The answer takes the place of the text by itself.
-    public var replaces: Bool { self != .otherWords && self != .readerView }
+    public var replaces: Bool {
+        switch self {
+        case .otherWords, .readerView, .replyHere: false
+        default: true
+        }
+    }
 
     /// Vietnamese goes to English, anything else to Vietnamese.
     public static func defaultTranslation(of text: String) -> RefineAction {

@@ -57,16 +57,17 @@ enum WordMarks {
         monitor = nil
     }
 
-    /// - Parameter types: the key types a letter where the caret is; any other may move text.
-    static func key(types: Bool) {
+    /// - Parameters:
+    ///   - types: the key types a letter where the caret is; any other may move text.
+    ///   - isReturn: the key may have sent the message and emptied the field.
+    static func key(types: Bool, isReturn: Bool) {
         guard !list.marks.isEmpty else { return }
         generation += 1
         popover.close(atOnce: true)
         guard types, let caret else {
             self.caret = nil
             hide()
-            // Return may have sent the message and emptied the field.
-            refresh(after: 0.25)
+            refresh(after: 0.25, isReturn: isReturn)
             return
         }
         list.edit(at: caret)
@@ -75,17 +76,39 @@ enum WordMarks {
     }
 
     /// Asks the app again which words are still there, and where.
-    static func refresh() {
+    static func refresh(afterReturn isReturn: Bool = false) {
         generation += 1
         let number = generation
         guard !list.marks.isEmpty, let controller else {
             clear()
             return
         }
+        if isReturn, let caret = controller.caretLocation() { list.returned(caretAt: caret) }
         guard let (checked, new) = controller.measure(list), number == generation else { return }
         (list, places) = (checked, new)
         draw()
         follow()
+        checkLater(isReturn: isReturn)
+    }
+
+    /// How often the app is asked whether the words are still there, in seconds: a message can be
+    /// sent, or a field emptied, in ways no key or click tells.
+    private static let checkTime: TimeInterval = 1.2
+
+    /// - Parameter isReturn: apps go on giving the text of a message they have just sent.
+    private static func checkLater(isReturn: Bool) {
+        guard !places.isEmpty else { return }
+        let number = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + (isReturn ? 0.5 : checkTime)) {
+            MainActor.assumeIsolated {
+                guard number == generation else { return }
+                if isReturn, let caret = controller?.caretLocation() {
+                    list.returned(caretAt: caret)
+                }
+                if isReturn || controller?.stands(list) == false { return refresh() }
+                checkLater(isReturn: false)
+            }
+        }
     }
 
     private static func draw() {
@@ -98,10 +121,10 @@ enum WordMarks {
         overlay.show(lines, after: applied && !PanelMotion.reduces ? TextShimmer.time * 0.85 : 0)
     }
 
-    private static func refresh(after wait: TimeInterval) {
+    private static func refresh(after wait: TimeInterval, isReturn: Bool = false) {
         let number = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
-            MainActor.assumeIsolated { if number == generation { refresh() } }
+            MainActor.assumeIsolated { if number == generation { refresh(afterReturn: isReturn) } }
         }
     }
 

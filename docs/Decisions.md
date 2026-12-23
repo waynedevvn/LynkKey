@@ -61,6 +61,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D45](#d45-trang-web) | Trang web | Trang chủ tĩnh ở lynkkey.e18.us, có ô gõ thử Telex và nút tải luôn trỏ vào bản mới nhất. |
 | [D46](#d46-viết-cùng-ai) | Viết cùng AI | Sửa lỗi, viết lại, dịch và soạn thảo tại chỗ. Mặc định dùng AI của máy này; người dùng thêm dịch vụ bằng khoá API. Tắt mặc định |
 | [D47](#d47-đọc-cùng-ai) | Đọc cùng AI | Bôi đen chữ ở bất kỳ app nào rồi nhấn ⌃⇧D: Lynk Key dịch, giải thích theo loại nội dung và viết giúp câu trả lời. |
+| [D48](#d48-xem-ứng-dụng-khác) | Xem ứng dụng khác | Viết câu trả lời theo cuộc trò chuyện đang hiện, và nút dịch cạnh chữ bôi đen ở mọi app. Cần quyền Trợ năng, chỉ xin khi dùng, chỉ app phụ có. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -113,7 +114,7 @@ Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 - Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
 - Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
 - Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
-- Lynk Key không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal.
+- Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, và chỉ khi người dùng bật nút dịch hay bấm "Trả lời cuộc trò chuyện này" (D48 (Xem ứng dụng khác)).
 
 ### N5. Chỉ hứa điều đã kiểm chứng
 
@@ -717,6 +718,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Bảng giữ bàn phím khi mở** (`FloatingPanel.takeKeys`): Chromium vẫn chuyển cho trang phím mà bộ gõ đã nhận, nên Return dành cho bảng sẽ gửi tin hay đè lên đoạn bôi đen.
 - **Chữ vừa sao chép:** ở dòng trống, bảng có thêm các việc trên chữ vừa sao chép: trả lời, sửa lỗi, viết hay hơn, dịch. Lynk Key chỉ đọc bảng nhớ tạm khi người dùng chọn việc này hay nhấn ⌘C theo lời nhắc, và macOS có thể hỏi người dùng trước. Chữ do app mật khẩu sao chép thì không dùng. Người dùng chưa gõ ý trả lời thì AI không nhận lời, từ chối hay hẹn giờ thay họ.
 - **Nút cạnh chữ vừa bôi đen:** Lynk Key nghe sự kiện nhấn và nhả chuột của app khác, thứ macOS cho mọi app mà không cần quyền, và không nghe phím. Lynk Key chỉ hỏi app có vùng chọn hay không và không đọc chữ cho tới khi người dùng bấm. Nút nằm trên dòng cuối, ngay sau chữ đang chọn; sau đó còn chữ thì nút móc xuống dưới góc cuối để không che chữ. Chọn bằng phím mà app không cho biết dòng cuối thì nút nằm trên dòng đầu (`SelectionSpot`). Nút mất khi gõ phím, bấm chỗ khác, đổi app hoặc sau vài giây. Nút không hiện trong terminal.
+- **Bảng nào cũng tự đóng khi hết việc:** thanh kết quả và báo lỗi sau 8 giây, lời nhắc ⌘V sau 12 giây, tin không cần trả lời sau 2 tới 4 giây, gợi ý từ sau 10 giây. Con trỏ đang ở trên thanh thì thanh ở lại. Bấm chuột trong app cũng đóng, trừ khi chữ mới có từ đang được đánh dấu để bấm vào.
 - **Báo lỗi khi ngừng gõ:** từ sai có gạch chân lượn sóng, đỏ là chính tả, xanh là ngữ pháp hay sai từ; bấm vào từ thì hiện chữ đúng, "Sửa hết", "Bỏ qua" và "Nhớ từ này". Chính tả kiểm trên máy bằng từ điển của macOS: một từ chỉ bị báo khi sai ở cả tiếng Việt lẫn tiếng Anh, từ có dấu thì chỉ xét tiếng Việt. App không cho biết từ nằm ở đâu thì lỗi được ghi ra cạnh con trỏ ("sem → xem"), bấm vào có cùng các lựa chọn. Chỉ khác chữ hoa hay dấu câu thì không báo, vì không đáng làm người viết dừng lại; "Sửa lỗi" vẫn sửa chúng.
 - **Gợi ý từ tiếp theo:** ngừng gõ sau dấu cách ở cuối đoạn thì hiện tối đa tám từ; Tab để nhận. AI phải viết lại cả câu đang dở rồi viết tiếp, và Lynk chỉ hiện phần viết thêm (`NextWords`). Câu trả về không mở đầu bằng câu của người dùng nghĩa là AI đang đáp lời họ, nên không hiện gì.
 - **AI của máy này là mặc định** (Apple Intelligence, macOS 26 trở lên): không cần khoá, không cần mạng, chữ không rời máy. Nó chỉ sửa lỗi và gợi ý từ. Dịch và viết lại cần một dịch vụ, vì mô hình này làm sai ý khi thử. Câu sửa của nó chỉ được nhận ở chỗ trông như lỗi gõ (`TextChanges.careful`).
@@ -727,7 +729,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Các công tắc đều bật mặc định.** Ngữ pháp và gợi ý từ tự đọc đoạn đang viết, nên mặc định do AI của máy này làm và chữ không rời máy. Một dịch vụ chỉ tự đọc trong app người dùng đã bật ở thẻ "Viết cùng AI" (`LynkKeySettings.reader`). Thẻ đó nói đúng thứ được gửi và gửi tới đâu.
 - **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ hỏi AI. Hai bên trao đổi trong bộ nhớ. Nội dung không vào log, cài đặt hay file.
 - **Trong terminal của D43**, app không cho đọc chữ, nên Lynk Key lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
-- Lynk Key không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
+- Lynk Key không làm gì khi ô mật khẩu đang được chọn. Bộ gõ không xin quyền Trợ năng (N4).
 
 **Hệ quả đã chấp nhận:** thay bằng chữ trơn nên định dạng trong đoạn có thể mất. Chữ chỉ đọc không dùng được. Từ điển trên máy sửa nhầm khoảng 1 trong 100 câu khi không có dịch vụ. Tiến trình khác của cùng người dùng có thể mạo danh app phụ, cùng mức với giới hạn ở D37.
 
@@ -749,9 +751,23 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 **Hệ quả đã chấp nhận:** app không có menu Dịch vụ thì phím tắt không lấy được chữ.
 
-**Vì sao:** người dùng gặp tiếng nước ngoài ở chữ của người khác nhiều hơn ở chữ của mình. Services là đường duy nhất cho mọi app mà không phải xin quyền Trợ năng (N4).
+**Vì sao:** người dùng gặp tiếng nước ngoài ở chữ của người khác nhiều hơn ở chữ của mình. Services là đường duy nhất cho mọi app mà không phải xin quyền Trợ năng (N4), nên vẫn là cách mặc định.
 
 **Số đo** (23/12/2026, macOS 26.5): bảng hiện sau 0,6 giây khi app phụ chưa chạy, dưới 10 mili giây khi đang chạy. Với dịch vụ dùng DeepSeek, tin nhắn mất 1,0 tới 3,4 giây, thực đơn 2,3 tới 2,8 giây, bài báo và tin rao bán 4,8 tới 6,4 giây.
+
+### D48. Xem ứng dụng khác
+
+- **Trả lời theo cuộc trò chuyện:** dưới một cuộc trò chuyện, bảng của ⌃⇧R có "Trả lời cuộc trò chuyện này". Trong app chat (`ChatApps`), bấm vào ô đang trống cũng hiện một nút làm việc đó. Lynk đọc các tin đang hiện, viết ba câu khác nhau để chọn, rồi đặt câu được chọn vào ô. Chữ đang viết dở được viết tiếp; ý gõ ở dòng yêu cầu được nói lại bằng ngôn ngữ của cuộc trò chuyện. Lynk không tự gửi tin.
+- **Ai nói câu nào** (`Conversation`): theo tên app cho biết, không thì theo bên trái hay bên phải. Cả hai đều không có thì AI được báo là không rõ. Người dùng ghi tên của mình trong chat ở thẻ "Viết cùng AI" để Lynk nhận ra tin của họ trong nhóm.
+- **Nút dịch cạnh chữ bôi đen ở mọi ứng dụng**, tắt mặc định. Nút chỉ hiện ở chỗ người dùng không sửa được chữ, vì trong ô đang viết đã có nút của D46. Bấm nút thì mở bảng của D47.
+- **Hai phần này cần quyền Trợ năng, và chỉ app phụ có quyền.** Quyền được xin đúng lúc người dùng bật hay bấm lần đầu, có người dẫn từng bước như D47. Từ chối thì công tắc tự tắt, mọi phần khác vẫn chạy.
+- **Chữ chỉ được đọc khi người dùng bấm.** Trước đó app phụ chỉ hỏi vùng bôi đen nằm ở đâu. Các tin của cuộc trò chuyện đi tới dịch vụ AI của người dùng, không vào log, cài đặt hay file. Câu lệnh nằm trong tin không được làm theo.
+
+**Hệ quả đã chấp nhận:** tin đọc được gồm cả chữ của người khác. Claude và các app cùng loại cần vài giây cho lần đọc đầu. App tự vẽ chữ mà không cho macOS biết thì không dùng được. Tiến trình khác của cùng người dùng có thể nhờ app phụ đọc cuộc trò chuyện của app đang ở trước, nhưng câu trả lời chỉ về cổng của bộ gõ, cùng mức với giới hạn ở D46.
+
+**Vì sao:** câu trả lời đúng phụ thuộc vào điều vừa được nói, còn bộ gõ chỉ thấy ô đang viết. Bắt người dùng bôi đen từng tin thì lâu hơn tự gõ.
+
+**Số đo** (23/12/2026, macOS 26.5): đọc cửa sổ mất 0,05 giây ở Telegram, 0,06 giây ở Discord, 2,2 giây ở Claude lần đầu. Viết ba câu mất 1,3 tới 3,5 giây với dịch vụ dùng DeepSeek, trên chín đoạn trò chuyện mẫu.
 
 ## Đã biết nhưng không làm
 

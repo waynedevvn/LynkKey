@@ -6,10 +6,13 @@ public struct Personal: Sendable {
     /// A description or a sample.
     let voice: String
     public let ownWords: [String]
+    /// In chats.
+    public let name: String
 
-    public init(voice: String = "", ownWords: [String] = []) {
+    public init(voice: String = "", ownWords: [String] = [], name: String = "") {
         self.voice = voice.trimmingCharacters(in: .whitespacesAndNewlines)
         self.ownWords = ownWords
+        self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     func prompt(for action: RefineAction) -> String {

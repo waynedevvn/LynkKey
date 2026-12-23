@@ -253,7 +253,7 @@ extension RefineProblem {
         case .wrongKey: "The service doesn’t take this key."
         case .noCredit: "This account is out of credit."
         case .offline: "Can’t reach the service. Check your connection."
-        case .failed: "That didn’t work."
+        case .failed, .needsPermission, .noConversation: "That didn’t work."
         }
     }
 }

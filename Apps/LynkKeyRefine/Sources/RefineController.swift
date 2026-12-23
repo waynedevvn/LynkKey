@@ -11,6 +11,8 @@ final class RefineController {
     private var asked: (id: UUID, task: Task<Void, Never>)?
     private var idle: Task<Void, Never>?
     private var reading: ReadingService?
+    private var settingsObserver: SettingsChangeObserver?
+    private lazy var anywhere = AnywhereButton { [weak self] in self?.reading?.open($0) }
     private lazy var checker = WritingChecker { [weak self] in self?.tell($0) }
 
     /// How long the helper waits for the next request, in seconds.
@@ -28,7 +30,38 @@ final class RefineController {
             inUse: { [weak self] isInUse in
                 if isInUse { self?.idle?.cancel() } else { self?.waitIdle() }
             })
-        waitIdle()
+        settingsObserver = SettingsStore.appGroup()?.observeChanges { [weak self] in
+            MainActor.assumeIsolated { self?.followAnywhere() }
+        }
+        followAnywhere()
+    }
+
+    /// The button beside text in any app, while the user wants it and macOS lets it.
+    private func followAnywhere() {
+        let isWanted = SettingsStore.appGroup()?.load().offersAnywhere ?? false
+        Task {
+            if isWanted, await Permission.selection.isGranted() {
+                anywhere.start()
+                idle?.cancel()
+            } else {
+                anywhere.stop()
+                waitIdle()
+            }
+        }
+    }
+
+    private func offerAnywhere() {
+        Task {
+            if await Permission.selection.isGranted() { return followAnywhere() }
+            reading?.lead(through: .selection) { [weak self] isGranted in
+                if !isGranted, let store = SettingsStore.appGroup() {
+                    var settings = store.load()
+                    settings.offersAnywhere = false
+                    store.save(settings)
+                }
+                self?.followAnywhere()
+            }
+        }
     }
 
     private func receive(_ message: RefineMessage) {
@@ -38,6 +71,9 @@ final class RefineController {
             Task { await asking.prepare() }
         case .readScreen: reading?.readScreen()
         case .readCopied: reading?.readCopied()
+        case .offerAnywhere: offerAnywhere()
+        case .refine(let request, .replyHere(let note)):
+            answerHere(request, note)
         case .refine(let request, let action):
             refine(request, action)
         case .check(let request, let help):
@@ -75,6 +111,38 @@ final class RefineController {
         asked = (request.id, task)
     }
 
+    private func answerHere(_ request: RefineRequest, _ note: String) {
+        asked?.task.cancel()
+        let asking = asking
+        let name = Self.name(of: request.app)
+        let task = Task {
+            guard await Permission.selection.isGranted() else {
+                tell(.failed(id: request.id, .needsPermission))
+                reading?.lead(through: .selection) { _ in }
+                return
+            }
+            // The app the request names, and only while it is the one the user is in.
+            guard let front = NSWorkspace.shared.frontmostApplication,
+                front.bundleIdentifier == request.app
+            else { return tell(.failed(id: request.id, .noConversation)) }
+            let (pid, user) = (front.processIdentifier, asking.personal.name)
+            let talk = await Task.detached { OtherApp.conversation(in: pid, user: user) }.value
+            guard !Task.isCancelled else { return }
+            guard let talk else { return tell(.failed(id: request.id, .noConversation)) }
+            do throws(RefineError) {
+                let choices = try await runner.answers(
+                    in: talk, app: name, draft: request.selection, wish: note,
+                    with: asking.account, personal: asking.personal)
+                tell(.answer(id: request.id, text: choices.text, changes: []))
+            } catch .cancelled {
+                return
+            } catch {
+                tell(.failed(id: request.id, error.problem(asking.name)))
+            }
+        }
+        asked = (request.id, task)
+    }
+
     static func answer(
         _ answer: RefineAnswer, to request: RefineRequest, _ action: RefineAction
     ) -> RefineMessage {
@@ -91,6 +159,7 @@ final class RefineController {
 
     private func waitIdle() {
         idle?.cancel()
+        guard !anywhere.isOn else { return }
         idle = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.standby))
             guard !Task.isCancelled else { return }
@@ -141,7 +210,8 @@ final class RefineController {
         return Asking(
             runner: runner, name: service?.name ?? "",
             account: service.map { .init($0, keys: AIServiceCommand.keys) } ?? .onDevice,
-            personal: Personal(voice: settings.voice, ownWords: settings.ownWords))
+            personal: Personal(
+                voice: settings.voice, ownWords: settings.ownWords, name: settings.chatName))
     }
 
     private struct Asking: WritingAsking {

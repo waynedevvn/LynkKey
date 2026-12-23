@@ -18,7 +18,105 @@
             }
         }
 
+        private struct Talk: Decodable {
+            var app: String
+            /// Who ("me", "them", "?" or a name) and what.
+            var lines: [[String]]
+            var draft: String
+            var wish: String
+        }
+
+        /// `--try-answers`: `[Talk]` on stdin, asked at the same time.
+        private static func answer() {
+            let data = FileHandle.standardInput.readDataToEndOfFile()
+            guard let talks = try? JSONDecoder().decode([Talk].self, from: data),
+                let service = SettingsStore.appGroup()?.load().aiService
+            else { exit(2) }
+            Task.detached {
+                let (runner, account) = (
+                    AIRunner(), AIRunner.Account(service, keys: AIServiceCommand.keys)
+                )
+                let results = await withTaskGroup(of: (Int, String).self) { group in
+                    for (index, talk) in talks.enumerated() {
+                        group.addTask {
+                            let start = ContinuousClock.now
+                            let lines = talk.lines.map { line in
+                                Conversation.Line(
+                                    speaker: ["me": .user, "them": .other, "?": .unknown][line[0]]
+                                        ?? .named(line[0]), text: line[1])
+                            }
+                            var text =
+                                "\(talk.lines.last?[1] ?? "") | nháp: \(talk.draft) | ý: \(talk.wish)"
+                            do throws(RefineError) {
+                                let choices = try await runner.answers(
+                                    in: Conversation(lines: lines), app: talk.app,
+                                    draft: talk.draft, wish: talk.wish, with: account)
+                                text += "\n   → \(choices.name ?? "?")"
+                                for reply in choices.replies { text += "\n   • \(reply)" }
+                            } catch { text += "\n   LỖI \(error)" }
+                            return (index, "[\(index + 1)] \(ContinuousClock.now - start) \(text)")
+                        }
+                    }
+                    var all: [Int: String] = [:]
+                    for await (index, text) in group { all[index] = text }
+                    return all
+                }
+                for index in talks.indices { print(results[index] ?? "") }
+                exit(0)
+            }
+            dispatchMain()
+        }
+
+        /// `--try-button`: the button beside selected text, for 25 seconds; prints what it reads.
+        private static func showButton() {
+            MainActor.assumeIsolated {
+                NSApplication.shared.setActivationPolicy(.prohibited)
+                let button = AnywhereButton { text in
+                    print("read: \(text)")
+                    fflush(stdout)
+                }
+                button.start()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 25) { exit(0) }
+                withExtendedLifetime(button) { NSApplication.shared.run() }
+            }
+        }
+
+        /// `--try-window <app name>…`: how each window is read as a conversation. Counts only, as
+        /// the messages are other people's.
+        private static func readWindows(_ names: ArraySlice<String>) {
+            let user = SettingsStore.appGroup()?.load().chatName ?? ""
+            for name in names {
+                guard
+                    let app = NSWorkspace.shared.runningApplications.first(where: {
+                        $0.localizedName == name && $0.activationPolicy == .regular
+                    })
+                else { continue }
+                let start = ContinuousClock.now
+                let talk = OtherApp.conversation(in: app.processIdentifier, user: user)
+                var counts: [String: Int] = [:]
+                for line in talk?.lines ?? [] {
+                    let kind =
+                        switch line.speaker {
+                        case .user: "me"
+                        case .other: "them"
+                        case .named: "named"
+                        case .unknown: "?"
+                        }
+                    counts[kind, default: 0] += 1
+                }
+                let characters = talk?.lines.map(\.text.count).reduce(0, +) ?? 0
+                print(
+                    "\(name): \(counts), \(characters) characters, \(ContinuousClock.now - start)")
+            }
+            exit(0)
+        }
+
         static func runIfRequested(_ arguments: [String] = CommandLine.arguments) {
+            if arguments.dropFirst().first == "--try-button" { return showButton() }
+            if arguments.dropFirst().first == "--try-window" {
+                return readWindows(arguments.dropFirst(2))
+            }
+            if arguments.dropFirst().first == "--try-answers" { return answer() }
             if arguments.dropFirst().first == "--try-guide" { return showGuide(arguments.last) }
             guard arguments.dropFirst().first == "--try-read" else { return }
             let input = String(

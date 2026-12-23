@@ -69,4 +69,20 @@ struct MistakeListTests {
         list.set([], in: paragraph)
         #expect(list.marks.isEmpty)
     }
+
+    @Test("a message sent with Return takes its marks along, though the app still gives its text")
+    func sent() {
+        let document = FakeDocument(text)
+        var list = list()
+        list.returned(caretAt: 0)
+        #expect(list.marks.isEmpty)
+
+        // A new line after the paragraph: the words are still there.
+        var kept = self.list()
+        kept.returned(caretAt: text.utf16.count + 1)
+        #expect(kept.marks.count == 3)
+        #expect(kept.stands(in: document))
+        document.text = ""
+        #expect(!kept.stands(in: document))
+    }
 }

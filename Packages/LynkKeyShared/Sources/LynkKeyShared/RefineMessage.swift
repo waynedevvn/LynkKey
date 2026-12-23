@@ -6,6 +6,10 @@ public enum RefineProblem: Codable, Equatable, Sendable {
     case wrongKey(String)
     case noCredit(String)
     case offline
+    /// The user is being asked for a permission, by the helper itself.
+    case needsPermission
+    /// The app shows no conversation the helper can read.
+    case noConversation
     case failed
 }
 
@@ -26,6 +30,8 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     case readScreen
     /// Tell what the text or the picture the user copied says.
     case readCopied
+    /// The user turned `LynkKeySettings.offersAnywhere` on: ask for the permission if it is missing.
+    case offerAnywhere
 
     // Helper → input method.
     /// The new text. `changes` are its places that differ, each with the old words as `after`;

@@ -64,13 +64,23 @@ final class ReadingService: NSObject {
         inUse(true)
         Task {
             if await Permission.screen.isGranted() { return await pickArea() }
-            NSApp.setActivationPolicy(.accessory)
-            guide = PermissionGuide(for: .screen) { [weak self] isGranted in
-                self?.guide = nil
+            lead(through: .screen) { [weak self] isGranted in
                 Task { isGranted ? await self?.pickArea() : self?.stopPicking() }
             }
-            guide?.start()
         }
+    }
+
+    /// Shows the user how to turn `permission` on, unless a guide is there already.
+    func lead(through permission: Permission, then finished: @escaping (Bool) -> Void) {
+        guard guide == nil else { return }
+        inUse(true)
+        NSApp.setActivationPolicy(.accessory)
+        guide = PermissionGuide(for: permission) { [weak self] isGranted in
+            self?.guide = nil
+            if self?.panel.isOpen == false, self?.isPicking == false { self?.panel.onClose() }
+            finished(isGranted)
+        }
+        guide?.start()
     }
 
     private func pickArea() async {
@@ -97,7 +107,7 @@ final class ReadingService: NSObject {
             .compactMap { pasteboard.data(forType: $0) }.first.flatMap(ScreenArea.picture)
     }
 
-    private func open(_ text: String) {
+    func open(_ text: String) {
         let app = NSWorkspace.shared.menuBarOwningApplication?.localizedName ?? ""
         show { desk.open(text, in: app) }
     }

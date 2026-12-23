@@ -10,7 +10,7 @@ enum WritingWatch {
     private static let pause: TimeInterval = 0.6
 
     /// How long a hint stays when nothing happens, in seconds.
-    private static let life: TimeInterval = 120
+    private static let life: TimeInterval = 10
 
     /// The text asked about; its ID is the only one whose answers count.
     private struct Asked {
@@ -69,11 +69,6 @@ enum WritingWatch {
             mistakes, in: asked.selection.range, caret: asked.selection.caret, applied: false,
             for: controller)
         show()
-        // Nothing comes back for that long: the hint has been seen.
-        let number = generation
-        DispatchQueue.main.asyncAfter(deadline: .now() + life) {
-            MainActor.assumeIsolated { if number == generation { stop() } }
-        }
     }
 
     static func suggest(_ text: String, for id: UUID) {
@@ -104,6 +99,10 @@ enum WritingWatch {
         panel.show(
             view, at: CGPoint(x: asked.place.minX - 4, y: asked.place.minY - 2),
             lineHeight: asked.place.height)
+        let id = asked.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + life) {
+            MainActor.assumeIsolated { if self.asked?.id == id { stop() } }
+        }
     }
 
     /// The mistake was clicked: the same choices as for an underlined word.

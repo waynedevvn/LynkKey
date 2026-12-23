@@ -18,6 +18,22 @@
         }
       }
     },
+    "Can’t see a conversation here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t see a conversation here"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thấy cuộc trò chuyện nào ở đây"
+          }
+        }
+      }
+    },
     "Close" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
@@ -269,6 +285,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bỏ từ này"
+          }
+        }
+      }
+    },
+    "Reply in This Chat" : {
+      "comment" : "The menu of an empty field in a chat, and the button beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply in This Chat"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời cuộc trò chuyện này"
+          }
+        }
+      }
+    },
+    "Reply to %@" : {
+      "comment" : "Title over the answers to choose from. %@ is a person's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply to %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời %@"
           }
         }
       }

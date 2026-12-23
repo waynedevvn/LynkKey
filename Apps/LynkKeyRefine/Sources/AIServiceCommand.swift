@@ -36,7 +36,8 @@ enum AIServiceCommand {
         do throws(RefineError) {
             let answer = try await AIRunner(phrases: PhraseBook.bundled).run(
                 .correct, input, with: service.map { .init($0, keys: keys) } ?? .onDevice,
-                personal: Personal(voice: settings.voice, ownWords: settings.ownWords))
+                personal: Personal(
+                    voice: settings.voice, ownWords: settings.ownWords, name: settings.chatName))
             let changes = TextChanges(from: text, to: answer.text)
             return .corrected(changes.text, changes: changes.changes.count)
         } catch {

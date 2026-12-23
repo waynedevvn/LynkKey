@@ -42,6 +42,15 @@ public struct MistakeList: Equatable {
         marks.removeAll { $0.range.location + $0.range.length > position }
     }
 
+    /// Return was pressed and the caret is at `caret` now. A new line moves it on, so words after it
+    /// were sent, whatever the app still says it holds.
+    public mutating func returned(caretAt caret: Int) { edit(at: caret) }
+
+    /// Whether the app still shows the last mark; one call to it.
+    public func stands(in client: some InPlaceClient) -> Bool {
+        marks.last.map { Self.holds($0, client) } ?? true
+    }
+
     /// Corrects mark `id` in the app and moves the later ones; false, with nothing sent, when the
     /// app shows other words there.
     @discardableResult

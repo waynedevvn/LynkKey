@@ -128,9 +128,10 @@ final class LynkKeyInputController: IMKInputController {
             }
             if takeSuggestion(event, sender: sender) { return true }
             let types = if case .character = route(event) { true } else { false }
+            let isReturn = KeyRouter.isReturn(event.keyCode, route(event))
             _ = onMain(.refine) {
                 WritingWatch.stop()
-                WordMarks.key(types: types)
+                WordMarks.key(types: types, isReturn: isReturn)
             }
             if event.modifierFlags.contains(.shift), route(event).movesCaret {
                 movedWithShift = true
@@ -550,6 +551,22 @@ final class LynkKeyInputController: IMKInputController {
             endsText: length != NSNotFound && length > 0 && end >= length, right: window.maxX)
     }
 
+    /// The caret of an empty field under a conversation, where an answer may be wanted.
+    @MainActor
+    func emptyChatField() -> CGRect? {
+        guard isActive, ChatApps.contains(clientApp), settings.aiService != nil,
+            !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput,
+            case .failure(.nothingToRead) = RefineSelection.read(TimedClient(client)),
+            RefineSelection.blank(TimedClient(client)) != nil
+        else { return nil }
+        return caretRect(in: client)
+    }
+
+    @MainActor
+    func replyHere() {
+        outsideKey { [self] in startRefine(sender: client(), fromButton: false, replies: true) }
+    }
+
     @MainActor
     func refineSelection() {
         outsideKey { [self] in startRefine(sender: client(), fromButton: true) }
@@ -649,6 +666,22 @@ final class LynkKeyInputController: IMKInputController {
         else { return false }
         session.reset(sender: sender)
         return next.selection.insert(next.text, in: TimedClient(client))
+    }
+
+    @MainActor
+    func caretLocation() -> Int? {
+        guard session.reentry.isIdle, let client = client() as? IMKTextInput else { return nil }
+        let caret = client.selectedRange().location
+        return caret == NSNotFound ? nil : caret
+    }
+
+    /// Whether the app still shows the marked words; true while a key is being handled.
+    @MainActor
+    func stands(_ list: MistakeList) -> Bool {
+        guard session.reentry.isIdle, !IsSecureEventInputEnabled(),
+            let client = client() as? IMKTextInput
+        else { return true }
+        return list.stands(in: TimedClient(client))
     }
 
     /// Which marks the app still shows, and where; nil while a key is being handled.
@@ -872,14 +905,16 @@ final class LynkKeyInputController: IMKInputController {
     /// Reads the text and opens the menu; false when the shortcut belongs to the app: the switch
     /// is off, a password field is in use, or there is nothing to read.
     @discardableResult
-    private func startRefine(sender: Any?, fromButton: Bool) -> Bool {
+    private func startRefine(
+        sender: Any?, fromButton: Bool, replies: Bool = false
+    ) -> Bool {
         guard settings.aiRefine, !IsSecureEventInputEnabled(),
             let client = sender as? IMKTextInput
         else { return false }
         nonisolated(unsafe) let controller = self
         nonisolated(unsafe) let text = client
         @MainActor func place(_ position: Int) -> CGRect {
-            fromButton ? SelectionButton.place : controller.place(at: position, in: text)
+            fromButton || replies ? SelectionButton.place : controller.place(at: position, in: text)
         }
         func request(_ before: String, _ selection: String, _ after: String) -> RefineRequest {
             RefineRequest(
@@ -927,7 +962,7 @@ final class LynkKeyInputController: IMKInputController {
                 RefineFlow.open(
                     .document(blank), asked,
                     at: place(blank.range.location),
-                    for: controller)
+                    for: controller, replies: replies)
             }
         case .failure(let failure):
             guard fromButton || failure == .tooLong else { return false }
@@ -980,7 +1015,8 @@ final class LynkKeyInputController: IMKInputController {
         case .failed(let id, let problem): RefineFlow.failed(id, problem)
         case .found(let id, let mistakes): WritingWatch.found(mistakes, for: id)
         case .suggestion(let id, let text): WritingWatch.suggest(text, for: id)
-        case .prepare, .refine, .check, .ignore, .cancel, .readScreen, .readCopied: break
+        case .prepare, .refine, .check, .ignore, .cancel, .readScreen, .readCopied, .offerAnywhere:
+            break
         }
     }
 

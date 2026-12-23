@@ -55,6 +55,11 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public var aiApps: [String]
     /// How the user writes, in their words or as a sample: the AI writes that way (D46).
     public var voice: String
+    /// The user's name in chats, which tells their messages from the others' (D48).
+    public var chatName: String
+    /// The button of selected text also stands beside text that is only read, in any app. Needs the
+    /// user's permission (D48).
+    public var offersAnywhere: Bool
     /// Names and terms that are right as the user writes them.
     public var ownWords: [String]
     /// Lynk Key's icon in place of the system's input menu (D2).
@@ -77,6 +82,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         suggestNext: Bool = true,
         aiApps: [String] = [],
         voice: String = "",
+        chatName: String = "",
+        offersAnywhere: Bool = false,
         ownWords: [String] = [],
         ownMenuBarIcon: Bool = true,
         appRules: [AppRule] = []
@@ -95,6 +102,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         self.suggestNext = suggestNext
         self.aiApps = aiApps
         self.voice = voice
+        self.chatName = chatName
+        self.offersAnywhere = offersAnywhere
         self.ownWords = ownWords
         self.ownMenuBarIcon = ownMenuBarIcon
         self.appRules = Self.merged(appRules)
@@ -218,7 +227,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
         case advanced, aiRefine, aiServices, aiServiceID, checkSpelling, checkGrammar, suggestNext,
             aiApps
-        case appRules, voice, ownWords, ownMenuBarIcon
+        case appRules, voice, chatName, offersAnywhere, ownWords, ownMenuBarIcon
     }
 
     public init(from decoder: any Decoder) throws {
@@ -244,6 +253,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
             suggestNext: value(.suggestNext, d.suggestNext),
             aiApps: Array(value(.aiApps, d.aiApps).prefix(Self.maxAppRules)),
             voice: String(value(.voice, d.voice).prefix(Self.maxVoice)),
+            chatName: String(value(.chatName, d.chatName).prefix(Self.maxChatName)),
+            offersAnywhere: value(.offersAnywhere, d.offersAnywhere),
             ownWords: Array(value(.ownWords, d.ownWords).prefix(Self.maxOwnWords)),
             ownMenuBarIcon: value(.ownMenuBarIcon, d.ownMenuBarIcon),
             appRules: rules
@@ -254,6 +265,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     /// to decode fast at every change notification, which any process can post (D18). The
     /// next save drops the rest.
     public static let maxAppRules = 4096
+    static let maxChatName = 60
 
     /// The `appRules` array up to `maxAppRules`, dropping malformed elements.
     private static func decodeRules(_ c: KeyedDecodingContainer<CodingKeys>) -> [AppRule] {
@@ -284,6 +296,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         try c.encode(suggestNext, forKey: .suggestNext)
         try c.encode(aiApps, forKey: .aiApps)
         try c.encode(voice, forKey: .voice)
+        try c.encode(chatName, forKey: .chatName)
+        try c.encode(offersAnywhere, forKey: .offersAnywhere)
         try c.encode(ownWords, forKey: .ownWords)
         try c.encode(ownMenuBarIcon, forKey: .ownMenuBarIcon)
         try c.encode(appRules, forKey: .appRules)

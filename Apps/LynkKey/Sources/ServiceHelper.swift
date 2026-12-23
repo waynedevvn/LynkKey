@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import LynkKeyShared
 import os
 
@@ -13,10 +13,28 @@ enum ServiceHelper {
         await Task.detached(priority: .userInitiated) { run(request) }.value
     }
 
+    private static let app = Bundle.main.bundleURL.appendingPathComponent(
+        "Contents/Library/Helpers/LynkKeyRefine.app")
+
+    /// Has the helper begin (`LynkKeySettings.offersAnywhere`); it leads the user through the
+    /// permission when that is missing.
+    @MainActor
+    static func offerAnywhere() {
+        guard let appGroup = SettingsStore.appGroupIdentifier() else { return }
+        let name = RefinePort.helperName(appGroup: appGroup)
+        RefinePort.send(.offerAnywhere, to: name) {
+            RefinePort.send(.offerAnywhere, to: name, waiting: 5)
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = false
+            configuration.addsToRecentItems = false
+            configuration.createsNewApplicationInstance = true
+            NSWorkspace.shared.openApplication(at: app, configuration: configuration)
+        }
+    }
+
     private static func run(_ request: AIServiceRequest) -> AIServiceReply {
         let process = Process()
-        process.executableURL = Bundle.main.bundleURL.appendingPathComponent(
-            "Contents/Library/Helpers/LynkKeyRefine.app/Contents/MacOS/LynkKeyRefine")
+        process.executableURL = app.appendingPathComponent("Contents/MacOS/LynkKeyRefine")
         process.arguments = [AIServiceRequest.argument]
         let (input, output) = (Pipe(), Pipe())
         process.standardInput = input

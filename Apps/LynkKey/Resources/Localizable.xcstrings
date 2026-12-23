@@ -364,6 +364,22 @@
         }
       }
     },
+    "As others see it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As others see it"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Như người khác nhìn thấy"
+          }
+        }
+      }
+    },
     "Automatically check for updates" : {
       "comment" : "Updates & Support switch row (official build).",
       "localizations" : {
@@ -1139,6 +1155,22 @@
         }
       }
     },
+    "In every app. You allow it once." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In every app. You allow it once."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện ở mọi ứng dụng. Bạn cho phép một lần."
+          }
+        }
+      }
+    },
     "Lynk can open GitHub or copy the report once it has read the log." : {
       "localizations" : {
         "en" : {
@@ -1808,6 +1840,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chuyển Lynk Key vào %@"
+          }
+        }
+      }
+    },
+    "My name in chats (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My name in chats (optional)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên của tôi trong chat (không bắt buộc)"
           }
         }
       }
@@ -2624,6 +2672,22 @@
         }
       }
     },
+    "So Lynk knows which messages are yours in a group." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So Lynk knows which messages are yours in a group."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để Lynk biết tin nào là của bạn trong nhóm."
+          }
+        }
+      }
+    },
     "So marks aren’t typed twice" : {
       "comment" : "Onboarding step 1 hint (sidebar).",
       "localizations" : {
@@ -3158,6 +3222,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dịch bất cứ chữ nào bạn bôi đen"
+          }
+        }
+      }
+    },
+    "Translate button beside selected text" : {
+      "comment" : "Home, While you read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate button beside selected text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nút dịch cạnh chữ bôi đen"
           }
         }
       }

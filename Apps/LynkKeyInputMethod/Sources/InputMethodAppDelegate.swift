@@ -1,5 +1,6 @@
 import AppKit
 import LynkKeyInputMethodCore
+import LynkKeyShared
 import os
 
 /// Application delegate of the input method process: opens the host app on a user launch
@@ -26,6 +27,8 @@ final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
         launchedAt = ProcessInfo.processInfo.systemUptime
         _ = MenuBarPanel.shared
         ScreenShortcut.register()
+        // The helper watches for selected text as long as it runs (D48).
+        if SettingsStore.inputMethod.load().offersAnywhere { RefineLink.ask(.prepare) }
         let ownPID = ProcessInfo.processInfo.processIdentifier
         let event = Self.currentLaunchEvent()
         let origin = LaunchPolicy.origin(of: event, ownPID: ownPID)

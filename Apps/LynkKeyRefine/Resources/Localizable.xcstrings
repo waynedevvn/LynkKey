@@ -150,6 +150,22 @@
         }
       }
     },
+    "It reads only what you click for." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It reads only what you click for."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk chỉ đọc khi bạn bấm nút."
+          }
+        }
+      }
+    },
     "Let Lynk read the screen" : {
       "localizations" : {
         "en" : {
@@ -166,18 +182,18 @@
         }
       }
     },
-    "Let Lynk see selected text" : {
+    "Let Lynk see other apps" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let Lynk see selected text"
+            "value" : "Let Lynk see other apps"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho Lynk thấy chữ bôi đen"
+            "value" : "Cho Lynk xem ứng dụng khác"
           }
         }
       }
@@ -348,22 +364,6 @@
         }
       }
     },
-    "So a button appears beside text you select anywhere." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So a button appears beside text you select anywhere."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Để nút dịch hiện cạnh chữ bạn bôi đen ở mọi nơi."
-          }
-        }
-      }
-    },
     "That didn’t work." : {
       "localizations" : {
         "en" : {
@@ -456,6 +456,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Để dịch, bạn kết nối một dịch vụ AI."
+          }
+        }
+      }
+    },
+    "Translate with Lynk" : {
+      "comment" : "VoiceOver, the button beside selected text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate with Lynk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch với Lynk"
           }
         }
       }

@@ -19,12 +19,28 @@ struct ResultBarView: View {
         case notice(LocalizedStringResource)
         /// A card shows the answer instead of the bar.
         case card
+
+        /// How long the bar stays with nothing done to it, in seconds; nil for as long as it takes.
+        func life(after action: RefineAction?) -> TimeInterval? {
+            switch self {
+            case .working, .card: nil
+            case .written: 2
+            // Nothing was wrong: the news needs no answer.
+            case .shown(changes: 0, original: false) where action == .correct: 2
+            case .notice: 4
+            case .shown, .failed: 8
+            // Time to find the place and press the keys.
+            case .hint: 12
+            }
+        }
     }
 
     static let margin: CGFloat = 20
 
     let action: RefineAction?
     let stage: Stage
+    /// The pointer came over the bar, or left it.
+    let hover: (Bool) -> Void
     let act: (Act) -> Void
 
     enum Act {
@@ -77,6 +93,7 @@ struct ResultBarView: View {
         .frame(height: 32)
         .fixedSize()
         .panelBackground(Capsule())
+        .onHover(perform: hover)
         // Room for the shadow.
         .padding(Self.margin)
         .environment(\.controlActiveState, .key)
@@ -109,7 +126,8 @@ struct ResultBarView: View {
         case .failed(.wrongKey(let name)): Text("The key for \(name) doesn’t work")
         case .failed(.noCredit(let name)): Text("\(name) is out of credit")
         case .failed(.offline): Text("No connection")
-        case .failed(.failed): Text("That didn’t work")
+        case .failed(.noConversation): Text("Can’t see a conversation here")
+        case .failed(.failed), .failed(.needsPermission): Text("That didn’t work")
         case .notice(let text), .hint(let text): Text(text)
         case .card: Text(verbatim: "")
         }

@@ -52,7 +52,7 @@ enum RefineFlow {
 
     static func open(
         _ target: Target, _ request: RefineRequest, at place: CGRect,
-        for new: LynkKeyInputController
+        for new: LynkKeyInputController, replies: Bool = false
     ) {
         close()
         WordMarks.clear()
@@ -60,13 +60,15 @@ enum RefineFlow {
         var offer = RefineOffer(
             text: request.selection, isSelected: target.isSelected,
             hasService: SettingsStore.inputMethod.load().aiService != nil,
-            hasCopied: hasCopiedText)
+            hasCopied: hasCopiedText,
+            isChat: ChatApps.contains(request.app) || HiddenText.mayBe(in: request.app))
         // A terminal's line is changed as a whole, and is no place for a letter.
         if case .line = target { offer.replies = false }
         job = Job(
             id: request.id, target: target, text: request, place: place, offer: offer,
             request: AskLine(options: new.askOptions))
         (menu.request, menu.showsMore) = ("", false)
+        if replies { return choose(.replyHere(note: "")) }
         RefineLink.prepare(for: new)
         showMenu()
     }
@@ -76,6 +78,8 @@ enum RefineFlow {
         popover.show(
             RefineMenuView(offer: offer, state: menu) { choice in
                 switch choice {
+                case .action(.replyHere):
+                    choose(.replyHere(note: RefineFlow.job?.request.finished() ?? ""))
                 case .action(let action): choose(action)
                 case .typed: askTyped()
                 case .copied(let job): useCopied(job)
@@ -226,9 +230,10 @@ enum RefineFlow {
         if old.applied != nil { WordMarks.clear() }
     }
 
-    /// A click in the app: it ends the menu, but not the bar, whose words can be clicked.
+    /// A click in the app ends it, unless words of the new text are marked, which can be clicked.
     static func clicked() {
-        if let job, job.stage == nil || job.stage == .card { close() }
+        guard let job, job.stage != .working, !job.waitsForCopy, job.changes.isEmpty else { return }
+        close()
     }
 
     /// Return and Esc belong to what is open; any other key ends it and goes to the app.
@@ -260,7 +265,7 @@ enum RefineFlow {
             askTyped()
             return true
         // An empty line has nothing to correct.
-        case _ where KeyRouter.isReturn(keyCode, route) && offer.words == 0: return true
+        case _ where KeyRouter.isReturn(keyCode, route) && offer.first.isEmpty: return true
         case _ where keyCode == KeyRouter.keyEscape && !isEmpty: job?.request.clear()
         default: return false
         }
@@ -333,6 +338,15 @@ enum RefineFlow {
             popover.show(ReaderCardView(view: view), at: place)
             return
         }
+        if case .replyHere = action, let choices = ReplyChoices(text) {
+            job?.stage = .card
+            popover.show(
+                ReplyChoicesView(choices: choices) {
+                    popover.close()
+                    replace(with: $0, [])
+                }, at: place)
+            return
+        }
         let words = text.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t-•*\"“”.")) }
             .filter { !$0.isEmpty && $0 != job?.text.selection }
@@ -353,8 +367,7 @@ enum RefineFlow {
         let isPage = HiddenText.mayBe(in: new.text.app) && !controller.pageShowsText
         if new.target.isUnseen || (new.target.isSelected && isPage) {
             if text != new.text.selection { return offerPaste(text) }
-            show(.shown(changes: 0, original: false))
-            return closeSoon(new.id)
+            return show(.shown(changes: 0, original: false))
         }
         var done = false
         var caret: NSRange?
@@ -399,7 +412,6 @@ enum RefineFlow {
         }
         mark()
         show(.shown(changes: changes.count, original: false))
-        if new.action == .correct, changes.isEmpty { closeSoon(new.id) }
     }
 
     /// A moment after `text` was typed at `caret` into an app that does not show it: the caret moved
@@ -415,7 +427,6 @@ enum RefineFlow {
                 if now == caret { return offerPaste(text) }
                 guard now?.location == caret.location + text.utf16.count else { return close() }
                 show(.written)
-                closeSoon(id)
             }
         }
     }
@@ -426,15 +437,25 @@ enum RefineFlow {
         show(.hint("Ready. Press ⌘V to replace"))
     }
 
-    /// Nothing was wrong: the news needs no answer.
-    private static func closeSoon(_ id: UUID) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            MainActor.assumeIsolated { if job?.id == id { close() } }
+    /// Closes the bar once its time is over; the user may need it while the pointer is on it.
+    private static func closeLater() {
+        shown += 1
+        guard let job, !job.waitsForCopy, let life = job.stage?.life(after: job.action) else {
+            return
+        }
+        let number = shown
+        DispatchQueue.main.asyncAfter(deadline: .now() + life) {
+            MainActor.assumeIsolated { if number == shown { close() } }
         }
     }
 
+    /// Tells the latest wait to close from older ones.
+    private static var shown = 0
+
     static func failed(_ id: UUID, _ problem: RefineProblem) {
         guard job?.id == id else { return }
+        // The helper shows what to do.
+        if problem == .needsPermission { return close() }
         TextShimmer.stop()
         show(.failed(problem))
     }
@@ -501,11 +522,14 @@ enum RefineFlow {
     private static func show(_ stage: ResultBarView.Stage) {
         guard let job else { return }
         self.job?.stage = stage
-        let view = ResultBarView(action: job.action, stage: stage) {
+        let view = ResultBarView(action: job.action, stage: stage) { isOver in
+            if isOver { shown += 1 } else { closeLater() }
+        } act: {
             act($0)
         }
         let bar = bar ?? FloatingPanel(view)
         self.bar = bar
         bar.show(view, by: job.place, margin: ResultBarView.margin)
+        closeLater()
     }
 }

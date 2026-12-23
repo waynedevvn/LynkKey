@@ -138,12 +138,12 @@ private struct PermissionGuideView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(isScreen ? "Let Lynk read the screen" : "Let Lynk see selected text")
+                Text(isScreen ? "Let Lynk read the screen" : "Let Lynk see other apps")
                     .font(.headline)
                 Text(
                     isScreen
                         ? "Only the area you pick, only when you ask."
-                        : "So a button appears beside text you select anywhere."
+                        : "It reads only what you click for."
                 )
                 .font(.callout)
                 .foregroundStyle(.secondary)

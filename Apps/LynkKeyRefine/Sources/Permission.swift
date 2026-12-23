@@ -6,7 +6,7 @@ import ApplicationServices
 enum Permission: Sendable {
     /// To read an area of the screen the user picks.
     case screen
-    /// To see text selected in any app.
+    /// To see selected text and conversations in other apps.
     case selection
 
     /// Read afresh: a running process keeps the first answer about the screen.

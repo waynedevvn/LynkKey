@@ -22,13 +22,16 @@ public struct RefineOffer: Equatable, Sendable {
     /// - Parameters:
     ///   - isSelected: the user selected the text; else it is the paragraph the caret is in.
     ///   - hasService: without one, this Mac corrects and does nothing else well enough.
-    public init(text: String, isSelected: Bool, hasService: Bool, hasCopied: Bool) {
+    ///   - isChat: there may be a conversation above the field.
+    public init(
+        text: String, isSelected: Bool, hasService: Bool, hasCopied: Bool, isChat: Bool = false
+    ) {
         words = text.split(whereSeparator: \.isWhitespace).count
         takesRequest = hasService
         replies = hasService && hasCopied
         more = []
         guard hasService, words > 0 else {
-            first = words > 0 ? [.correct] : []
+            first = words > 0 ? [.correct] : hasService && isChat ? [.replyHere(note: "")] : []
             return
         }
         let translation = RefineAction.defaultTranslation(of: text)
@@ -44,12 +47,14 @@ public struct RefineOffer: Equatable, Sendable {
         } else {
             more.insert(.summarize, at: 2)
         }
+        if isChat, !isSelected { first.insert(.replyHere(note: ""), at: 1) }
     }
 
     /// What may be wanted next, the result of `action` being there.
     public static func next(after action: RefineAction?) -> [RefineAction] {
         switch action {
-        case .clarify, .natural, .expand, .compose, .ask, .reply, .shorten, .friendly, .formal:
+        case .clarify, .natural, .expand, .compose, .ask, .reply, .shorten, .friendly, .formal,
+            .replyHere:
             [.shorten, .friendly, .formal].filter { $0 != action }
         case .summarize: [.keyPoints]
         case .keyPoints: [.summarize]

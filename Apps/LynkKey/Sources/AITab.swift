@@ -97,6 +97,19 @@ struct AITab: View {
         }
 
         Section {
+            TextField(
+                "My name in chats (optional)", text: $model.settings.chatName,
+                prompt: Text("As others see it")
+            )
+            .labelsHidden()
+            .multilineTextAlignment(.leading)
+        } header: {
+            SectionHeader(
+                title: Text("My name in chats (optional)"),
+                description: Text("So Lynk knows which messages are yours in a group."))
+        }
+
+        Section {
             if !settings.ownWords.isEmpty {
                 ScrollView {
                     WrappingHStack(spacing: 6) {

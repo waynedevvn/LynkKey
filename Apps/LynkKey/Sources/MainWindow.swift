@@ -184,6 +184,15 @@ struct HomeTab: View {
         }
 
         Section("While you read") {
+            SwitchRow(
+                tile: Tile(.selection, .teal), title: Text("Translate button beside selected text"),
+                detail: Text("In every app. You allow it once."),
+                isOn: Binding {
+                    settings.offersAnywhere
+                } set: { isOn in
+                    model.settings.offersAnywhere = isOn
+                    if isOn { ServiceHelper.offerAnywhere() }
+                })
             SettingRow(
                 tile: Tile(.translate, .orange), title: Text("Translate anything you select"),
                 detail: Text("Messages, web pages, menus, in any app.")
@@ -254,7 +263,7 @@ extension RefineProblem {
         case .noCredit: "This account is out of credit."
         case .offline: "Can’t reach the service."
         case .noService: "Turn on Apple Intelligence, or connect a service."
-        case .failed: "That didn’t work."
+        case .failed, .needsPermission, .noConversation: "That didn’t work."
         }
     }
 }

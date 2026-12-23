@@ -1,5 +1,6 @@
 import AppKit
 import LynkKeyInputMethodCore
+import LynkKeyShared
 import SwiftUI
 
 /// Shows `SelectionButtonView` where the mouse ends selecting text in the app being typed in.
@@ -84,6 +85,9 @@ enum SelectionButton {
         let point = NSEvent.mouseLocation
         guard type == .leftMouseUp else {
             hide()
+            // Not every app passes its clicks on to the input method.
+            RefineFlow.clicked()
+            WritingWatch.stop()
             offered = nil
             gesture.mouseDown(at: point)
             return
@@ -92,7 +96,7 @@ enum SelectionButton {
         log(
             "mouse-up selects=\(selects ? 1 : 0) clicks=\(clicks) field=\(controller == nil ? 0 : 1)"
         )
-        guard selects else { return }
+        guard selects else { return offerReply(generation) }
         copies = NSPasteboard.general.changeCount
         check(0, at: point, clicks: clicks, generation)
     }
@@ -135,8 +139,22 @@ enum SelectionButton {
         }
     }
 
-    private static func show(_ spot: SelectionSpot) {
-        let panel = panel ?? makePanel()
+    /// A click into the empty field of a chat: the user is about to answer.
+    private static func offerReply(_ number: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            MainActor.assumeIsolated {
+                guard number == generation, !RefineFlow.isOpen,
+                    let caret = controller?.emptyChatField()
+                else { return }
+                show(.overStart(caret), replies: true)
+            }
+        }
+    }
+
+    private static func show(_ spot: SelectionSpot, replies: Bool = false) {
+        let view = button(replies: replies)
+        let panel = panel ?? FloatingPanel(view)
+        panel.set(view)
         self.panel = panel
         let (margin, size) = (SelectionButtonView.margin, SelectionButtonView.size)
         var spot = spot
@@ -167,15 +185,19 @@ enum SelectionButton {
         }
     }
 
-    private static func makePanel() -> FloatingPanel<SelectionButtonView> {
-        let title = String(
-            localized: "Refine or Translate…",
-            comment: "VoiceOver, the button beside selected text.")
-        return FloatingPanel(
-            SelectionButtonView(title: title) {
-                let controller = controller
-                hide()
-                controller?.refineSelection()
-            })
+    private static func button(replies: Bool) -> SelectionButtonView {
+        let title =
+            replies
+            ? String(localized: "Reply in This Chat")
+            : String(
+                localized: "Refine or Translate…",
+                comment: "VoiceOver, the button beside selected text.")
+        return SelectionButtonView(
+            title: title, symbol: replies ? "arrowshape.turn.up.left.fill" : "sparkles"
+        ) {
+            let controller = controller
+            hide()
+            if replies { controller?.replyHere() } else { controller?.refineSelection() }
+        }
     }
 }
