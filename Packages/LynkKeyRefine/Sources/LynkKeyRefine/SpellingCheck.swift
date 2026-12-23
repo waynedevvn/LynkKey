@@ -37,8 +37,8 @@ public enum SpellingCheck {
                     checker.guesses(
                         forWordRange: range, in: text, language: language,
                         inSpellDocumentWithTag: 0) ?? []
-                let swapped = swappingHoiAndNga(word)
-                if let best = guesses.first(where: { $0 == swapped }) ?? guesses.first {
+                let mixedUp = language == "vi" ? mixUps(word).first(where: isVietnameseWord) : nil
+                if let best = mixedUp ?? guesses.first {
                     return Mistake(range: range, word: word, suggestion: best)
                 }
             }
@@ -78,7 +78,26 @@ public enum SpellingCheck {
         return found
     }
 
-    /// Mixing up hỏi and ngã is the commonest tone mistake, so that guess goes first.
+    /// The words a Vietnamese writer mixes `word` up with, the commonest first: hỏi for ngã, then
+    /// first letters that sound alike in some region. The order of the dictionary's own guesses
+    /// differs between macOS versions.
+    static func mixUps(_ word: String) -> [String] {
+        let tone = swappingHoiAndNga(word)
+        let first = alike.flatMap { group in
+            group.filter { word.hasPrefix($0) }.flatMap { written in
+                group.filter { $0 != written }.map { $0 + word.dropFirst(written.count) }
+            }
+        }
+        return (tone == word ? [] : [tone]) + first
+    }
+
+    private static let alike = [["s", "x"], ["ch", "tr"], ["gi", "d", "r"], ["l", "n"]]
+
+    @MainActor
+    private static func isVietnameseWord(_ word: String) -> Bool {
+        misspelled(word, "vi").isEmpty
+    }
+
     private static func swappingHoiAndNga(_ word: String) -> String {
         let (hoi, nga) = (Unicode.Scalar(0x0309 as UInt16)!, Unicode.Scalar(0x0303 as UInt16)!)
         var swapped = String.UnicodeScalarView()

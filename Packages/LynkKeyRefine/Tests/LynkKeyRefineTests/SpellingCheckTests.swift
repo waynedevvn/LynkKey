@@ -16,6 +16,14 @@ struct SpellingCheckTests {
                 == ["gữi>gửi", "phãn>phản", "sem>xem"])
     }
 
+    @Test("what a Vietnamese writer mixes up, whatever the dictionary guesses first")
+    func mixUps() {
+        #expect(SpellingCheck.mixUps("sem") == ["xem"])
+        #expect(SpellingCheck.mixUps("gữi") == ["gửi"])
+        #expect(SpellingCheck.mixUps("chả") == ["chã", "trả"])
+        #expect(SpellingCheck.mixUps("ofice").isEmpty)
+    }
+
     @Test("English mistakes")
     func english() {
         #expect(
