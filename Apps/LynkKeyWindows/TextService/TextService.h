@@ -62,9 +62,12 @@ private:
     };
     Key read(WPARAM key, LPARAM info) const;
     bool canType(ITfContext* context) const;
+    void prepare(ITfContext* context, const Key& read);
+    void passBy(const Key& read, WPARAM key);
     bool run(ITfContext* context, Work work, UINT32 key);
     void leaveWord();
     void afterWord(UINT message, WPARAM key, LPARAM info);
+    static LRESULT CALLBACK watchMessages(int code, WPARAM isRemoved, LPARAM info);
     static LRESULT CALLBACK relay(HWND window, UINT message, WPARAM key, LPARAM info);
     bool endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info);
     bool isCaretAtEnd(TfEditCookie cookie, ITfContext* context);

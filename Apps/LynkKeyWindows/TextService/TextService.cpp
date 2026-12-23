@@ -2,9 +2,6 @@
 
 #include <inputscope.h>
 
-#include <stdio.h>
-#include <string.h>
-
 #include <initializer_list>
 #include <new>
 
@@ -120,7 +117,7 @@ WCHAR onUSKeyboard(WPARAM key, bool shift) {
     }
 }
 
-// Posted to the relay window: a key, or a click at a place of the screen.
+// Posted to the relay window: a key, or a click in the field that has the focus.
 constexpr UINT kKeyAfterWord = WM_APP, kClickAfterWord = WM_APP + 1;
 // Added on the second of the two rounds each makes.
 constexpr UINT kSecondRound = 2;
@@ -132,39 +129,14 @@ bool isVietnameseLayout(HKL layout) {
     return LOWORD(layout) == kLanguage && HIWORD(layout) == kLanguage;
 }
 
-// Passwords and apps that turn input methods off get their characters straight from the layout:
-// theirs become those of a US keyboard too. Only this thread, and only while Lynk Key is on.
-LRESULT CALLBACK fixCharacters(int code, WPARAM isRemoved, LPARAM info) {
-    MSG* message = reinterpret_cast<MSG*>(info);
-    if (code == HC_ACTION && message->message == WM_CHAR && !isDown(VK_CONTROL) &&
-        isVietnameseLayout(GetKeyboardLayout(0))) {
-        const UINT key = MapVirtualKeyExW(
-            (message->lParam >> 16) & 0xFF, MAPVK_VSC_TO_VK, GetKeyboardLayout(0));
-        if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT)))
-            message->wParam = character;
-    }
-    return CallNextHookEx(nullptr, code, isRemoved, info);
-}
-
-void trace(const char* what, WPARAM key, bool isComposing) {
-    char path[MAX_PATH], line[160];
-    GetTempPathA(MAX_PATH, path);
-    strcat_s(path, "lynkkey-trace.txt");
-    HANDLE file = CreateFileA(path, FILE_APPEND_DATA, 7, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (file == INVALID_HANDLE_VALUE) return;
-    DWORD written = 0;
-    const int size = sprintf_s(
-        line, "%s %02X composing %d button %d\r\n", what, static_cast<unsigned>(key), isComposing,
-        isDown(VK_LBUTTON));
-    WriteFile(file, line, size, &written, nullptr);
-    CloseHandle(file);
-}
-
 // A field of the old kind, which gets its text from Windows as messages of an input method.
 bool isTransitory(ITfContext* context) {
     TF_STATUS status = {};
     return SUCCEEDED(context->GetStatus(&status)) && (status.dwStaticFlags & TF_SS_TRANSITORY);
 }
+
+// The one that is on in this thread.
+thread_local TextService* current = nullptr;
 
 template <typename Interface>
 void drop(Interface*& object) {
@@ -254,7 +226,8 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
         0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, module, nullptr);
     if (relay_)
         SetWindowLongPtrW(relay_, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&TextService::relay));
-    hook_ = SetWindowsHookExW(WH_GETMESSAGE, fixCharacters, nullptr, GetCurrentThreadId());
+    current = this;
+    hook_ = SetWindowsHookExW(WH_GETMESSAGE, watchMessages, nullptr, GetCurrentThreadId());
     options_ = writtenOptions();
     typing_.setOptions(options_);
     return S_OK;
@@ -266,6 +239,7 @@ STDMETHODIMP TextService::Deactivate() {
     relay_ = nullptr;
     if (hook_) UnhookWindowsHookEx(hook_);
     hook_ = nullptr;
+    if (current == this) current = nullptr;
     if (!manager_) return S_OK;
     ITfKeystrokeMgr* keys = nullptr;
     if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
@@ -364,23 +338,10 @@ STDMETHODIMP TextService::OnTestKeyDown(
     ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten = FALSE;
-    trace("test", key, composition_ != nullptr);
     const Key read = this->read(key, info);
     if (read.isNothing) return S_OK;
-    // A word that goes on in another context would edit the wrong text.
-    if (composition_ && context != context_) leaveWord();
-    if (!composition_) {
-        // Settings change between words, so a word follows one set of them.
-        const UINT32 options = writtenOptions();
-        if (options != options_) typing_.setOptions(options_ = options);
-    }
+    prepare(context, read);
     if (!canType(context)) return S_OK;
-    if (read.work == Work::endWord && !composition_ && key == endedBy_) return S_OK;
-    endedBy_ = 0;
-    // A click elsewhere in the text: the key belongs there.
-    if (composition_ && tellsCaret_ &&
-        (read.work == Work::type || read.work == Work::backspace))
-        run(context, Work::checkCaret, 0);
     if (composition_ || (read.work == Work::endWord && typing_.wantsEnd())) {
         // Keys the app is to get end the word first: apps read their text at the key.
         *eaten = read.work == Work::type || read.work == Work::backspace ||
@@ -392,14 +353,38 @@ STDMETHODIMP TextService::OnTestKeyDown(
         *eaten = TRUE;
         return S_OK;
     }
-    // The core counts what it does not take, to know where a very long word ends.
+    passBy(read, key);
+    return S_OK;
+}
+
+// Before each key, at whichever of the two calls the app makes first: some make only the second.
+void TextService::prepare(ITfContext* context, const Key& read) {
+    // A word that goes on in another context would edit the wrong text.
+    if (composition_ && context != context_) leaveWord();
+    if (!composition_) {
+        // Settings change between words, so a word follows one set of them.
+        const UINT32 options = writtenOptions();
+        if (options != options_) typing_.setOptions(options_ = options);
+    }
+    // A click elsewhere in the text: the key belongs there.
+    if (composition_ && tellsCaret_ && canType(context) &&
+        (read.work == Work::type || read.work == Work::backspace))
+        run(context, Work::checkCaret, 0);
+}
+
+// Tells the core of a key that goes to the app with no word open: it remembers the last word for a
+// Backspace into it, and where a very long word ends.
+void TextService::passBy(const Key& read, WPARAM key) {
     Edit ignored;
     switch (read.work) {
     case Work::type: typing_.type(read.character, nullptr, 0, ignored); break;
     case Work::backspace: typing_.backspace(ignored); break;
-    default: typing_.leave(ignored);
+    default:
+        // The second call for the key that ended the word is no other key.
+        if (key == endedBy_) return;
+        typing_.leave(ignored);
     }
-    return S_OK;
+    endedBy_ = 0;
 }
 
 // Ends the word before the app gets `key`; true when the app is to get it later, by itself.
@@ -435,24 +420,52 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
         PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
         return 0;
     }
-    POINT place = {static_cast<short>(LOWORD(info)), static_cast<short>(HIWORD(info))};
-    if (!ScreenToClient(field, &place)) return 0;
-    PostMessageW(field, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(place.x, place.y));
-    // Still down: the user is selecting, and lets go of the button themselves.
-    if (!isDown(VK_LBUTTON)) PostMessageW(field, WM_LBUTTONUP, 0, MAKELPARAM(place.x, place.y));
+    PostMessageW(field, WM_LBUTTONDOWN, key, info);
     return 0;
+}
+
+// What the text service is not asked about, on its thread only.
+LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM info) {
+    MSG* message = reinterpret_cast<MSG*>(info);
+    if (code != HC_ACTION || !current) return CallNextHookEx(nullptr, code, isRemoved, info);
+    if (message->message == WM_CHAR && !isDown(VK_CONTROL) &&
+        isVietnameseLayout(GetKeyboardLayout(0))) {
+        // Passwords and apps that turn input methods off get their characters straight from the
+        // layout: theirs become those of a US keyboard too.
+        const UINT key = MapVirtualKeyExW(
+            (message->lParam >> 16) & 0xFF, MAPVK_VSC_TO_VK, GetKeyboardLayout(0));
+        if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT)))
+            message->wParam = character;
+    } else if (
+        message->message == WM_LBUTTONDOWN && isRemoved == PM_REMOVE && current->relay_ &&
+        current->context_ && isTransitory(current->context_)) {
+        // A field of the old kind keeps the word open and the caret after it. The word ends, and
+        // the click comes once the field has it.
+        current->leaveWord();
+        if (message->hwnd == GetFocus()) {
+            current->afterWord(kClickAfterWord, message->wParam, message->lParam);
+            message->message = WM_NULL;
+        }
+    }
+    return CallNextHookEx(nullptr, code, isRemoved, info);
 }
 
 STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten = FALSE;
-    trace("down", key, composition_ != nullptr);
     const Key read = this->read(key, info);
-    if (read.isNothing || !canType(context)) return S_OK;
-    if (composition_ && (read.work == Work::endWord || read.work == Work::leave))
-        run(context, read.work, 0);
-    else if (read.work == Work::type || (read.work == Work::backspace && composition_))
+    if (read.isNothing) return S_OK;
+    prepare(context, read);
+    if (!canType(context)) return S_OK;
+    if (read.work == Work::type || (read.work == Work::backspace && composition_)) {
+        endedBy_ = 0;
         *eaten = run(context, read.work, read.character);
+    } else if (composition_ || (read.work == Work::endWord && typing_.wantsEnd())) {
+        run(context, read.work, 0);
+        if (read.work == Work::endWord) endedBy_ = key;
+    } else {
+        passBy(read, key);
+    }
     return S_OK;
 }
 
@@ -496,7 +509,6 @@ bool TextService::run(ITfContext* context, Work work, UINT32 key) {
 
 // The word stays as shown: a click, another field, another app.
 void TextService::leaveWord() {
-    trace("leaveWord", 0, composition_ != nullptr);
     Edit ignored;
     typing_.leave(ignored);
     ITfComposition* composition = composition_;
@@ -525,7 +537,6 @@ HRESULT TextService::edit(
     switch (work) {
     case Work::checkCaret:
         if (composition_ && !isCaretAtEnd(cookie, context)) {
-            trace("caret moved", 0, true);
             typing_.leave(edit);
             endComposition(cookie);
         }
@@ -747,11 +758,7 @@ void TextService::endComposition(TfEditCookie cookie) {
 
 // The app ended the word: a click in it, or an edit of its own.
 STDMETHODIMP TextService::OnCompositionTerminated(TfEditCookie, ITfComposition* composition) {
-    trace(isEnding_ ? "terminated by us" : "terminated", 0, composition == composition_);
     if (isEnding_ || composition != composition_) return S_OK;
-    // A field of the old kind puts the caret after the word and forgets where the click was.
-    if (relay_ && context_ && isDown(VK_LBUTTON) && isTransitory(context_))
-        afterWord(kClickAfterWord, 0, static_cast<LPARAM>(GetMessagePos()));
     Edit ignored;
     typing_.leave(ignored);
     drop(composition_);

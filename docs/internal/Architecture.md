@@ -98,7 +98,8 @@ Bản Windows có hai phần, đều gọi lõi chung qua `Packages/LynkKeyWindo
 - **Bộ gõ** (`Apps/LynkKeyWindows/TextService`) là một DLL mà Windows nạp vào từng app qua Text Services Framework. DLL này nạp `LynkKeyTyping.dll`, chỉ có engine và không có mã mạng. `WordComposer` giữ từ đang gõ và trả lời mỗi phím bằng một lệnh sửa composition.
   - Trước mỗi phím, bộ gõ so con trỏ với cuối composition. Con trỏ ở chỗ khác, như sau một cú bấm chuột, thì từ cũ kết thúc và phím bắt đầu từ mới tại con trỏ. Khi app từ chối sửa chữ, từ cũ cũng kết thúc.
   - Ô kiểu cũ (`EDIT`) nhận chữ qua thông điệp, nên phím kết thúc từ như Return được gửi lại vào sau chữ. Ô này không cho đọc chữ trước con trỏ, nên D20 không áp dụng ở đó.
-  - Ô mật khẩu và ô mã PIN nhận phím nguyên văn.
+  - Ở ô kiểu cũ, một cú bấm chuột kết thúc từ trước rồi mới tới ô, vì ô đó giữ con trỏ sau từ còn mở.
+  - Ô mật khẩu và ô mã PIN nhận phím nguyên văn. Bố cục bàn phím tiếng Việt của Windows có ă, â, ê và dấu ở hàng số, nên bộ gõ đổi ký tự của các phím đó về bàn phím US (`onUSKeyboard`), kể cả ở nơi Windows không hỏi bộ gõ.
 - **App** (`Apps/LynkKeyWindows/App`) có Cài đặt, biểu tượng ở khay hệ thống và bảng AI mở bằng Ctrl+Shift+R (sửa) hay Ctrl+Shift+D (dịch). Bảng lấy chữ bôi đen và đặt lại chữ đã sửa qua bộ nhớ tạm, rồi trả bộ nhớ tạm về như cũ. App gọi `LynkKeyService.dll`, gồm cài đặt và phần hỏi AI. Khoá API nằm trong Credential Manager của Windows.
 - **Cài đặt** là một JSON trong hồ sơ người dùng, cùng dạng với bản macOS. Phần mà việc gõ cần nằm thêm ở một số trong registry (`PackedOptions`), để bộ gõ đọc được cả trong app chạy sandbox. Bộ gõ đọc lại số đó trước mỗi từ.
 - **Bộ cài** (Inno Setup) đặt bộ gõ của mỗi phiên bản vào một thư mục riêng, nên cập nhật không phải khởi động lại máy. App đang mở dùng bản cũ tới khi mở lại. Khi gỡ, bộ cài hỏi có xoá cả cài đặt và khoá API không.

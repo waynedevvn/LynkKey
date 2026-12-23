@@ -435,17 +435,12 @@ int main(int count, char** arguments) {
         notepad();
         edge();
     }
-    if (mode == "trace") {
-        const Case one[] = {{"their <<<ir ", L"their ", L"", true}};
-        run(one, MSFTEDIT_CLASS, window, true, 60);
-        click(window);
-    }
     if (mode.empty()) {
         password(window);
         click(window);
     }
     for (const DWORD gap : {60u, 5u, 0u}) {
-        if (mode == "apps" || mode == "trace") break;
+        if (mode == "apps") break;
         if (mode == "vni") {
             run(kVNICases, MSFTEDIT_CLASS, window, true, gap);
             run(kVNICases, L"EDIT", window, false, gap);
