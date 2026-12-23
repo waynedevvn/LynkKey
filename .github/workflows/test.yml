@@ -4,7 +4,7 @@ name: Test
 
 on:
   push:
-    paths: ["Packages/**", "Apps/**", ".github/workflows/test.yml"]
+    paths: ["Packages/**", "Apps/**", ".gitattributes", ".github/workflows/test.yml"]
   workflow_dispatch:
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
         if: ${{ !cancelled() }}
 
   macos:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

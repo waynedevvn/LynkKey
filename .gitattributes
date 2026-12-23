@@ -1,0 +1,2 @@
+# The same line ends everywhere: tests and scripts read files by line.
+* text=auto eol=lf
