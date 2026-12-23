@@ -150,11 +150,18 @@ public struct RefineSelection: Equatable, Sendable {
     /// Where the caret is in `text`, in UTF-16 units.
     public var caretInText: Int { selected.location - range.location }
 
+    /// Whether the text and the caret are as `read` saw them. The caret is asked first: an app may go
+    /// on giving the text of a message it has just sent.
+    public func stands(in client: some InPlaceClient) -> Bool {
+        guard ClientRange.sanitized(client.selectedRange()) == selected,
+            let shown = client.text(in: range)
+        else { return false }
+        return shown.utf16.elementsEqual(text.utf16)
+    }
+
     /// Types `new` at the caret; false, with nothing sent, when the caret has moved.
     public func insert(_ new: String, in client: some InPlaceClient) -> Bool {
-        guard selected.length == 0, ClientRange.sanitized(client.selectedRange()) == selected,
-            let shown = client.text(in: range), shown.utf16.elementsEqual(text.utf16)
-        else { return false }
+        guard selected.length == 0, stands(in: client) else { return false }
         client.insertText(new, replacementRange: NSRange(location: NSNotFound, length: 0))
         return true
     }

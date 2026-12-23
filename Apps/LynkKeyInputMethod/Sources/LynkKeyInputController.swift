@@ -612,7 +612,9 @@ final class LynkKeyInputController: IMKInputController {
     private func waitForPause(after event: NSEvent?) {
         guard writingHelp != nil, isActive, let event,
             event.modifierFlags.isDisjoint(with: [.command, .control]),
-            event.keyCode != KeyRouter.keyEscape
+            event.keyCode != KeyRouter.keyEscape,
+            // It sends the message, or begins a paragraph with nothing in it yet.
+            !KeyRouter.isReturn(event.keyCode, route(event))
         else { return }
         nonisolated(unsafe) let controller = self
         _ = onMain(.refine) { WritingWatch.wait(for: controller) }
@@ -704,6 +706,14 @@ final class LynkKeyInputController: IMKInputController {
             return next.selection.replace(with: next.text, in: TimedClient(client))
         }
         return next.selection.insert(next.text, in: TimedClient(client))
+    }
+
+    /// Whether the user is still where `selection` was read; true while a key is being handled.
+    @MainActor
+    func stands(_ selection: RefineSelection) -> Bool {
+        guard session.reentry.isIdle else { return true }
+        guard isActive, let client = client() as? IMKTextInput else { return false }
+        return selection.stands(in: TimedClient(client))
     }
 
     @MainActor

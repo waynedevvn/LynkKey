@@ -98,13 +98,32 @@ enum WritingWatch {
     }
 
     static func suggest(_ text: String, for id: UUID) {
-        guard asked?.id == id, !text.isEmpty else { return }
+        guard asked?.id == id, !text.isEmpty, isStillThere(id) else { return }
         asked?.suggestion = text
         show()
+        checkLater(id)
+    }
+
+    /// What is suggested goes with the text it is about: a message can be sent, or a field emptied,
+    /// in ways no key or click tells. Ends the suggestions when that text is gone.
+    private static func isStillThere(_ id: UUID) -> Bool {
+        guard let asked, asked.id == id else { return false }
+        if controller?.stands(asked.selection) == true { return true }
+        stop()
+        return false
+    }
+
+    /// How often that is asked while something is shown, in seconds.
+    private static let checkTime: TimeInterval = 0.8
+
+    private static func checkLater(_ id: UUID) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + checkTime) {
+            MainActor.assumeIsolated { if isStillThere(id) { checkLater(id) } }
+        }
     }
 
     static func offer(_ versions: [String], for id: UUID) {
-        guard let asked, asked.id == id, !versions.isEmpty else { return }
+        guard let asked, asked.id == id, !versions.isEmpty, isStillThere(id) else { return }
         self.asked?.versions = versions
         panel?.hide(atOnce: true)
         let view = VersionsView(versions: versions, act: act)
@@ -117,6 +136,7 @@ enum WritingWatch {
                 y: asked.place.minY + VersionsView.margin - 6),
             lineHeight: asked.place.height - 2 * VersionsView.margin + 12)
         stopLater(asked.id, after: versionsLife)
+        checkLater(asked.id)
     }
 
     private static func act(_ act: VersionsView.Act) {

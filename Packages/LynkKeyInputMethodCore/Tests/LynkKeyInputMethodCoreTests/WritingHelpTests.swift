@@ -16,6 +16,21 @@ struct SelectedRangeTests {
         document.noAccess = true
         #expect(RefineSelection.selectedRange(document) == nil)
     }
+
+    @Test("a sent message is gone once the caret is, though the app still gives its text")
+    func sent() throws {
+        let document = FakeDocument("mai em nghỉ")
+        document.cursor = document.text.utf16.count
+        let read = try RefineSelection.read(document).get()
+        #expect(read.stands(in: document))
+        document.cursor = 0
+        #expect(!read.stands(in: document))
+        document.text = "mai em nghỉ nha"
+        document.cursor = 11
+        #expect(read.stands(in: document))
+        document.text = "mai em đi làm"
+        #expect(!read.stands(in: document))
+    }
 }
 
 @Suite("Help while writing (D46)")
