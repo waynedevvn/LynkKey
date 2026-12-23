@@ -245,8 +245,6 @@ STDMETHODIMP TextService::Deactivate() {
     relay_ = nullptr;
     if (hook_) UnhookWindowsHookEx(hook_);
     hook_ = nullptr;
-    if (mouseHook_) UnhookWindowsHookEx(mouseHook_);
-    mouseHook_ = nullptr;
     if (current == this) current = nullptr;
     if (!manager_) return S_OK;
     ITfKeystrokeMgr* keys = nullptr;
@@ -429,19 +427,24 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
         return 0;
     }
     PostMessageW(field, WM_LBUTTONDOWN, key, info);
+    // The release came with the click; otherwise it is still to come.
+    if (!isDown(VK_LBUTTON)) PostMessageW(field, WM_LBUTTONUP, key & ~MK_LBUTTON, info);
     return 0;
 }
 
-// A button of the mouse went down.
+// A button of the mouse went down, or the left one up: with a word open in an old field Windows may
+// keep the first of these to itself.
 void TextService::click(MSG& message) {
     // D20: a click forgets the last word.
-    if (!composition_) leaveWord();
+    if (!composition_ && message.message != WM_LBUTTONUP) leaveWord();
     if (!context_ || !isOldField(context_)) return;
     // A field of the old kind keeps an open word and the caret after it. The word ends, and the
     // click comes once the field has it.
     run(context_, Work::leave, 0);
-    if (!relay_ || message.message != WM_LBUTTONDOWN || message.hwnd != GetFocus()) return;
-    afterWord(kClickAfterWord, message.wParam, message.lParam);
+    if (!relay_ || message.hwnd != GetFocus() ||
+        (message.message != WM_LBUTTONDOWN && message.message != WM_LBUTTONUP))
+        return;
+    afterWord(kClickAfterWord, message.wParam | MK_LBUTTON, message.lParam);
     message.message = WM_NULL;
 }
 
@@ -459,30 +462,11 @@ LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM i
             message->wParam = character;
     } else if (
         isRemoved == PM_REMOVE &&
-        (message->message == WM_LBUTTONDOWN || message->message == WM_RBUTTONDOWN ||
-         message->message == WM_MBUTTONDOWN)) {
+        (message->message == WM_LBUTTONDOWN || message->message == WM_LBUTTONUP ||
+         message->message == WM_RBUTTONDOWN || message->message == WM_MBUTTONDOWN)) {
         current->click(*message);
     }
     return CallNextHookEx(nullptr, code, isRemoved, info);
-}
-
-// Windows keeps a press of the button in an old field with a word open from the app, and from
-// `watchMessages`.
-LRESULT CALLBACK TextService::watchMouse(int code, WPARAM what, LPARAM info) {
-    const auto* mouse = reinterpret_cast<const MOUSEHOOKSTRUCT*>(info);
-    if (code == HC_ACTION && what == WM_LBUTTONDOWN && mouse->wHitTestCode == HTCLIENT && current &&
-        current->composition_) {
-        POINT place = mouse->pt;
-        ScreenToClient(mouse->hwnd, &place);
-        MSG message = {};
-        message.hwnd = mouse->hwnd;
-        message.message = WM_LBUTTONDOWN;
-        message.wParam = MK_LBUTTON | (isDown(VK_SHIFT) ? MK_SHIFT : 0);
-        message.lParam = MAKELPARAM(place.x, place.y);
-        current->click(message);
-        if (message.message == WM_NULL) return 1;
-    }
-    return CallNextHookEx(nullptr, code, what, info);
 }
 
 STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
@@ -681,11 +665,6 @@ HRESULT TextService::begin(TfEditCookie cookie, ITfContext* context, LONG taken)
         drop(context_);
         context_ = context;
         context_->AddRef();
-        if (isOldField(context)) {
-            // Again for each word: the last one set is the first one asked, before that of Windows.
-            if (mouseHook_) UnhookWindowsHookEx(mouseHook_);
-            mouseHook_ = SetWindowsHookExW(WH_MOUSE, watchMouse, nullptr, GetCurrentThreadId());
-        }
     }
     if (compositions) compositions->Release();
     if (range) range->Release();

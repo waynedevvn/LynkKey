@@ -69,7 +69,6 @@ private:
     void afterWord(UINT message, WPARAM key, LPARAM info);
     void click(MSG& message);
     static LRESULT CALLBACK watchMessages(int code, WPARAM isRemoved, LPARAM info);
-    static LRESULT CALLBACK watchMouse(int code, WPARAM what, LPARAM info);
     static LRESULT CALLBACK relay(HWND window, UINT message, WPARAM key, LPARAM info);
     bool endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info);
     bool isCaretAtEnd(TfEditCookie cookie, ITfContext* context);
@@ -99,7 +98,6 @@ private:
     // Gets no picture: it passes on what the app is to get after the word (`afterWord`).
     HWND relay_ = nullptr;
     HHOOK hook_ = nullptr;
-    HHOOK mouseHook_ = nullptr;
     UINT32 options_ = 0;
     Typing typing_;
 };
