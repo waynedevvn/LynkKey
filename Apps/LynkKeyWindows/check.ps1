@@ -38,8 +38,10 @@ Test-Step 'the settings app and its core answer' {
     $code -eq 0
 }
 Test-Step 'joins the keyboard list' { (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0 }
-reg.exe query HKLM\SOFTWARE\Microsoft\CTF\TIP /s /f SubstituteLayout | Out-Host
-reg.exe query 'HKCU\Keyboard Layout' /s | Out-Host
+New-Item "$env:TEMP/lynkkey-trace.txt" -Force | Out-Null
+$null = Test-Typing 'trace'
+Get-Content "$env:TEMP/lynkkey-trace.txt" | ForEach-Object { Write-Host "TRACE $_" }
+Remove-Item "$env:TEMP/lynkkey-trace.txt"
 Test-Step 'types Telex' { Test-Typing @() }
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null

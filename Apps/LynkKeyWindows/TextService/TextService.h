@@ -93,6 +93,7 @@ private:
     WPARAM endedBy_ = 0;
     // Gets no picture: it passes on what the app is to get after the word (`afterWord`).
     HWND relay_ = nullptr;
+    HHOOK hook_ = nullptr;
     UINT32 options_ = 0;
     Typing typing_;
 };

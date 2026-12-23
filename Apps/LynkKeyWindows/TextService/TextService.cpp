@@ -2,6 +2,9 @@
 
 #include <inputscope.h>
 
+#include <stdio.h>
+#include <string.h>
+
 #include <initializer_list>
 #include <new>
 
@@ -117,20 +120,45 @@ WCHAR onUSKeyboard(WPARAM key, bool shift) {
     }
 }
 
-// A password field of Windows, where typing is off and the layout's own characters would go in.
-bool isPasswordField(HWND field) {
-    WCHAR name[64] = L"";
-    if (!field || !GetClassNameW(field, name, ARRAYSIZE(name))) return false;
-    CharUpperW(name);
-    return wcsstr(name, L"EDIT") && (GetWindowLongPtrW(field, GWL_STYLE) & ES_PASSWORD);
-}
-
 // Posted to the relay window: a key, or a click at a place of the screen.
 constexpr UINT kKeyAfterWord = WM_APP, kClickAfterWord = WM_APP + 1;
 // Added on the second of the two rounds each makes.
 constexpr UINT kSecondRound = 2;
 
 bool isDown(int key) { return (GetKeyState(key) & 0x8000) != 0; }
+
+// Windows may use the layout of the language rather than the one of the profile (Module.cpp).
+bool isVietnameseLayout(HKL layout) {
+    return LOWORD(layout) == kLanguage && HIWORD(layout) == kLanguage;
+}
+
+// Passwords and apps that turn input methods off get their characters straight from the layout:
+// theirs become those of a US keyboard too. Only this thread, and only while Lynk Key is on.
+LRESULT CALLBACK fixCharacters(int code, WPARAM isRemoved, LPARAM info) {
+    MSG* message = reinterpret_cast<MSG*>(info);
+    if (code == HC_ACTION && message->message == WM_CHAR && !isDown(VK_CONTROL) &&
+        isVietnameseLayout(GetKeyboardLayout(0))) {
+        const UINT key = MapVirtualKeyExW(
+            (message->lParam >> 16) & 0xFF, MAPVK_VSC_TO_VK, GetKeyboardLayout(0));
+        if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT)))
+            message->wParam = character;
+    }
+    return CallNextHookEx(nullptr, code, isRemoved, info);
+}
+
+void trace(const char* what, WPARAM key, bool isComposing) {
+    char path[MAX_PATH], line[160];
+    GetTempPathA(MAX_PATH, path);
+    strcat_s(path, "lynkkey-trace.txt");
+    HANDLE file = CreateFileA(path, FILE_APPEND_DATA, 7, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return;
+    DWORD written = 0;
+    const int size = sprintf_s(
+        line, "%s %02X composing %d button %d\r\n", what, static_cast<unsigned>(key), isComposing,
+        isDown(VK_LBUTTON));
+    WriteFile(file, line, size, &written, nullptr);
+    CloseHandle(file);
+}
 
 // A field of the old kind, which gets its text from Windows as messages of an input method.
 bool isTransitory(ITfContext* context) {
@@ -226,6 +254,7 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
         0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, module, nullptr);
     if (relay_)
         SetWindowLongPtrW(relay_, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&TextService::relay));
+    hook_ = SetWindowsHookExW(WH_GETMESSAGE, fixCharacters, nullptr, GetCurrentThreadId());
     options_ = writtenOptions();
     typing_.setOptions(options_);
     return S_OK;
@@ -235,6 +264,8 @@ STDMETHODIMP TextService::Deactivate() {
     leaveWord();
     if (relay_) DestroyWindow(relay_);
     relay_ = nullptr;
+    if (hook_) UnhookWindowsHookEx(hook_);
+    hook_ = nullptr;
     if (!manager_) return S_OK;
     ITfKeystrokeMgr* keys = nullptr;
     if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
@@ -263,8 +294,10 @@ TextService::Key TextService::read(WPARAM key, LPARAM info) const {
     case VK_SHIFT:
     case VK_CAPITAL:
     case VK_NUMLOCK:
+    case VK_PROCESSKEY:
     case VK_PACKET:
-        // The last one carries text another program made: it is not typed.
+        // VK_PROCESSKEY: a key Lynk Key took before. VK_PACKET carries text another program made:
+        // it is not typed.
         result.isNothing = key != VK_PACKET;
         return result;
     default: break;
@@ -288,8 +321,7 @@ TextService::Key TextService::read(WPARAM key, LPARAM info) const {
     const int count = ToUnicodeEx(
         static_cast<UINT>(key), (info >> 16) & 0xFF, state, text, ARRAYSIZE(text), 4,
         layout);
-    // Windows may use the layout of the language rather than the one of the profile (Module.cpp).
-    if (LOWORD(layout) == kLanguage && HIWORD(layout) == kLanguage && !control) {
+    if (isVietnameseLayout(layout) && !control) {
         if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT))) {
             result.isTranslated = count != 1 || character != text[0];
             result.work = Work::type;
@@ -332,6 +364,7 @@ STDMETHODIMP TextService::OnTestKeyDown(
     ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten = FALSE;
+    trace("test", key, composition_ != nullptr);
     const Key read = this->read(key, info);
     if (read.isNothing) return S_OK;
     // A word that goes on in another context would edit the wrong text.
@@ -341,10 +374,7 @@ STDMETHODIMP TextService::OnTestKeyDown(
         const UINT32 options = writtenOptions();
         if (options != options_) typing_.setOptions(options_ = options);
     }
-    if (!canType(context)) {
-        *eaten = read.isTranslated && isPasswordField(GetFocus());
-        return S_OK;
-    }
+    if (!canType(context)) return S_OK;
     if (read.work == Work::endWord && !composition_ && key == endedBy_) return S_OK;
     endedBy_ = 0;
     // A click elsewhere in the text: the key belongs there.
@@ -416,14 +446,9 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
 STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten = FALSE;
+    trace("down", key, composition_ != nullptr);
     const Key read = this->read(key, info);
-    if (read.isNothing) return S_OK;
-    if (!canType(context)) {
-        const HWND field = GetFocus();
-        *eaten = read.isTranslated && isPasswordField(field) &&
-                 PostMessageW(field, WM_CHAR, read.character, info);
-        return S_OK;
-    }
+    if (read.isNothing || !canType(context)) return S_OK;
     if (composition_ && (read.work == Work::endWord || read.work == Work::leave))
         run(context, read.work, 0);
     else if (read.work == Work::type || (read.work == Work::backspace && composition_))
@@ -471,6 +496,7 @@ bool TextService::run(ITfContext* context, Work work, UINT32 key) {
 
 // The word stays as shown: a click, another field, another app.
 void TextService::leaveWord() {
+    trace("leaveWord", 0, composition_ != nullptr);
     Edit ignored;
     typing_.leave(ignored);
     ITfComposition* composition = composition_;
@@ -499,6 +525,7 @@ HRESULT TextService::edit(
     switch (work) {
     case Work::checkCaret:
         if (composition_ && !isCaretAtEnd(cookie, context)) {
+            trace("caret moved", 0, true);
             typing_.leave(edit);
             endComposition(cookie);
         }
@@ -720,6 +747,7 @@ void TextService::endComposition(TfEditCookie cookie) {
 
 // The app ended the word: a click in it, or an edit of its own.
 STDMETHODIMP TextService::OnCompositionTerminated(TfEditCookie, ITfComposition* composition) {
+    trace(isEnding_ ? "terminated by us" : "terminated", 0, composition == composition_);
     if (isEnding_ || composition != composition_) return S_OK;
     // A field of the old kind puts the caret after the word and forgets where the click was.
     if (relay_ && context_ && isDown(VK_LBUTTON) && isTransitory(context_))
