@@ -18,6 +18,22 @@
         }
       }
     },
+    "Allow it once" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow it once"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép một lần"
+          }
+        }
+      }
+    },
     "Article" : {
       "comment" : "Title of the panel: a news article.",
       "localizations" : {
@@ -150,22 +166,6 @@
         }
       }
     },
-    "It reads only what you click for." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It reads only what you click for."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk chỉ đọc khi bạn bấm nút."
-          }
-        }
-      }
-    },
     "Let Lynk read the screen" : {
       "localizations" : {
         "en" : {
@@ -178,22 +178,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cho Lynk đọc màn hình"
-          }
-        }
-      }
-    },
-    "Let Lynk see other apps" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let Lynk see other apps"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho Lynk xem ứng dụng khác"
           }
         }
       }
@@ -211,6 +195,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lynk tự làm tiếp"
+          }
+        }
+      }
+    },
+    "Lynk has to see other apps. It reads only what you click for." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk has to see other apps. It reads only what you click for."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk cần xem được ứng dụng khác. Lynk chỉ đọc khi bạn bấm nút."
           }
         }
       }
@@ -460,6 +460,22 @@
         }
       }
     },
+    "Translate what you select, in any app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate what you select, in any app"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch chữ bạn bôi đen, ở mọi ứng dụng"
+          }
+        }
+      }
+    },
     "Translate with Lynk" : {
       "comment" : "VoiceOver, the button beside selected text.",
       "localizations" : {
@@ -526,19 +542,19 @@
         }
       }
     },
-    "Turn on the switch beside Lynk Key" : {
+    "Turn on the switch beside Lynk" : {
       "comment" : "Step 2 of turning a permission on.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on the switch beside Lynk Key"
+            "value" : "Turn on the switch beside Lynk"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bật công tắc cạnh Lynk Key"
+            "value" : "Bật công tắc cạnh Lynk"
           }
         }
       }

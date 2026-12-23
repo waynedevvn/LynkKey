@@ -2,14 +2,15 @@ import AppKit
 import LynkKeyShared
 import SwiftUI
 
-/// The window of `ReadingView`, by the pointer, over the app the text is in. It stays until it is
-/// closed: the translation is wanted beside the text.
+/// The window of `ReadingView`, by the pointer, over the app the text is in. A click outside closes
+/// it, as with the system's popovers; scrolling does not, so the text can be read beside it.
 @MainActor
 final class ReadingPanel: NSObject, NSWindowDelegate {
     private let panel: Panel
     private let desk: ReadingDesk
     /// The text it is about began near here; the panel grows down from it.
     private var top = CGPoint.zero
+    private var clicks: Any?
     /// Called when it closes.
     var onClose: () -> Void = {}
 
@@ -52,9 +53,26 @@ final class ReadingPanel: NSObject, NSWindowDelegate {
         panel.layoutIfNeeded()
         place()
         panel.makeKeyAndOrderFront(nil)
+        followClicks()
+    }
+
+    /// Clicks in other apps only: those in the panel are this process's own.
+    private func followClicks() {
+        guard clicks == nil else { return }
+        clicks = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                // macOS asks about the languages in a window of its own.
+                guard let self, self.desk.state != .needsLanguages else { return }
+                self.close()
+            }
+        }
     }
 
     func close() {
+        if let clicks { NSEvent.removeMonitor(clicks) }
+        clicks = nil
         guard panel.isVisible else { return }
         panel.orderOut(nil)
         desk.close()

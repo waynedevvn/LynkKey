@@ -191,7 +191,7 @@ struct HomeTab: View {
                     settings.offersAnywhere
                 } set: { isOn in
                     model.settings.offersAnywhere = isOn
-                    if isOn { ServiceHelper.offerAnywhere() }
+                    if isOn { ServiceHelper.offerAnywhere(isAsked: true) }
                 })
             SettingRow(
                 tile: Tile(.translate, .orange), title: Text("Translate anything you select"),

@@ -61,7 +61,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D45](#d45-trang-web) | Trang web | Trang chủ tĩnh ở lynkkey.e18.us, có ô gõ thử Telex và nút tải luôn trỏ vào bản mới nhất. |
 | [D46](#d46-viết-cùng-ai) | Viết cùng AI | Sửa lỗi, viết lại, dịch và soạn thảo tại chỗ. Mặc định dùng AI của máy này; người dùng thêm dịch vụ bằng khoá API. Tắt mặc định |
 | [D47](#d47-đọc-cùng-ai) | Đọc cùng AI | Bôi đen chữ ở bất kỳ app nào rồi nhấn ⌃⇧D: Lynk Key dịch, giải thích theo loại nội dung và viết giúp câu trả lời. |
-| [D48](#d48-xem-ứng-dụng-khác) | Xem ứng dụng khác | Viết câu trả lời theo cuộc trò chuyện đang hiện, và nút dịch cạnh chữ bôi đen ở mọi app. Cần quyền Trợ năng, chỉ xin khi dùng, chỉ app phụ có. |
+| [D48](#d48-xem-ứng-dụng-khác) | Xem ứng dụng khác | Viết câu trả lời theo cuộc trò chuyện đang hiện, và nút dịch cạnh chữ bôi đen ở mọi app. Cần quyền Trợ năng, chỉ app phụ có, từ chối vẫn gõ bình thường. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -114,7 +114,7 @@ Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 - Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
 - Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
 - Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
-- Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, và chỉ khi người dùng bật nút dịch hay bấm "Trả lời cuộc trò chuyện này" (D48 (Xem ứng dụng khác)).
+- Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, cho nút dịch và phần trả lời theo cuộc trò chuyện (D48 (Xem ứng dụng khác)), và gõ chữ vẫn chạy đủ khi người dùng từ chối.
 
 ### N5. Chỉ hứa điều đã kiểm chứng
 
@@ -325,7 +325,7 @@ Lynk Key không bật `.latencyCritical` hay `beginActivity` theo mặc định.
 
 ### D15. Cài đặt mặc định
 
-Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là kiểu mới (hoà, thuý). Đặt dấu tự do, tự khôi phục từ không phải tiếng Việt và "Thêm dấu cho từ đã gõ" mặc định bật. Ba công tắc viết cùng AI (báo lỗi, gợi ý từ tiếp theo, trợ giúp chữ bôi đen) mặc định bật (D46). Nhóm Nâng cao (gõ tắt phụ âm, cho phép z, f, w, j) mặc định tắt.
+Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là kiểu mới (hoà, thuý). Đặt dấu tự do, tự khôi phục từ không phải tiếng Việt và "Thêm dấu cho từ đã gõ" mặc định bật. Ba công tắc viết cùng AI (báo lỗi, gợi ý từ tiếp theo, trợ giúp chữ bôi đen) mặc định bật (D46). Nút dịch cạnh chữ bôi đen cũng bật, tới khi người dùng từ chối cấp quyền (D48). Nhóm Nâng cao (gõ tắt phụ âm, cho phép z, f, w, j) mặc định tắt.
 
 ### D16. Bảo trì và gỡ cài đặt
 
@@ -430,6 +430,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 ### D24. Tên và định danh
 
 - Tên hiển thị là "Lynk Key", viết hai chữ, không dịch. Tên đầy đủ dùng khi gọi đích danh app: logo, tên app, tên cửa sổ, "Thoát Lynk Key", "Kéo Lynk Key vào Applications", và ở chỗ macOS hiện đúng tên đó. Câu nào nói về app thì gọi gọn là "Lynk": "Bật Lynk", "Dịch với Lynk". Nguồn đầu vào là "Lynk – Tiếng Việt" và "Lynk – Tiếng Anh", trên macOS tiếng Anh là "Lynk – Vietnamese" và "Lynk – English" (D41). `scripts/check-l10n/check.sh` chặn "LynkKey" trong chuỗi giao diện.
+- App phụ hiện là "Lynk" trong Cài đặt hệ thống, nơi người dùng cấp quyền cho nó.
 - Tên kỹ thuật là `LynkKey` (target, kiểu, repo) và `lynkkey` (bundle ID, tên file tải về: `lynkkey-0.1.0-beta.1.dmg`).
 - Bundle ID: app `com.waynedevvn.lynkkey`, bộ gõ `com.waynedevvn.lynkkey.inputmethod.LynkKey`, input mode thêm `.vi` và `.en`, App Group `<Team ID>.com.waynedevvn.lynkkey.shared`. Tiền tố theo tài khoản GitHub của người bảo trì, không theo tên miền.
 - Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Team mặc định nằm trong `Config/Signing.xcconfig`; người góp mã ký bằng team của mình.
@@ -739,7 +740,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D47. Đọc cùng AI
 
-- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi nhấn ⌃⇧D, hoặc chọn "Dịch với Lynk" trong menu Dịch vụ. Bảng kết quả hiện cạnh con trỏ và ở lại tới khi đóng, vì người đọc muốn thấy bản dịch cạnh bản gốc.
+- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi nhấn ⌃⇧D, hoặc chọn "Dịch với Lynk" trong menu Dịch vụ. Bảng kết quả hiện cạnh con trỏ; bấm ra ngoài hay nhấn Esc thì đóng, còn cuộn trang thì bảng ở lại để đọc cạnh bản gốc.
 - **Không cần quyền nào:** chữ bôi đen tới app phụ qua Services của macOS (`NSServices` trong Info.plist của `LynkKeyRefine.app`). macOS tự mở app phụ khi cần. App chủ đăng ký app phụ với macOS mỗi lần mở (`ReadingShortcut`).
 - **Loại nội dung quyết định điều đáng nói** (`Reading`): tin nhắn có từ lóng được giải thích và ô để trả lời; thực đơn là từng món, món đó là gì và giá; tin rao bán nêu giá, tình trạng, điều kiện và điều còn phải hỏi; bài báo có ý chính trước bản dịch.
 - **Trả lời giúp:** người dùng gõ ý của mình bằng tiếng nào cũng được, Lynk Key viết câu trả lời bằng tiếng của người gửi, đúng giọng của họ. Lynk Key chỉ đưa câu để sao chép, không tự gửi.
@@ -759,8 +760,8 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 - **Trả lời theo cuộc trò chuyện:** dưới một cuộc trò chuyện, bảng của ⌃⇧R có "Trả lời cuộc trò chuyện này". Trong app chat (`ChatApps`), bấm vào ô đang trống cũng hiện một nút làm việc đó. Lynk đọc các tin đang hiện, viết ba câu khác nhau để chọn, rồi đặt câu được chọn vào ô. Chữ đang viết dở được viết tiếp; ý gõ ở dòng yêu cầu được nói lại bằng ngôn ngữ của cuộc trò chuyện. Lynk không tự gửi tin.
 - **Ai nói câu nào** (`Conversation`): theo tên app cho biết, không thì theo bên trái hay bên phải. Cả hai đều không có thì AI được báo là không rõ. Người dùng ghi tên của mình trong chat ở thẻ "Viết cùng AI" để Lynk nhận ra tin của họ trong nhóm.
-- **Nút dịch cạnh chữ bôi đen ở mọi ứng dụng**, tắt mặc định. Nút chỉ hiện ở chỗ người dùng không sửa được chữ, vì trong ô đang viết đã có nút của D46. Bấm nút thì mở bảng của D47.
-- **Hai phần này cần quyền Trợ năng, và chỉ app phụ có quyền.** Quyền được xin đúng lúc người dùng bật hay bấm lần đầu, có người dẫn từng bước như D47. Từ chối thì công tắc tự tắt, mọi phần khác vẫn chạy.
+- **Nút dịch cạnh chữ bôi đen ở mọi ứng dụng**, bật mặc định. Nút chỉ hiện ở chỗ người dùng không sửa được chữ, vì trong ô đang viết đã có nút của D46. Bấm nút thì mở bảng của D47.
+- **Hai phần này cần quyền Trợ năng, và chỉ app phụ có quyền.** Cài xong, khi cửa sổ chính hiện ra, một bảng nói quyền dùng để làm gì; người dùng bấm thì bảng mới mở Cài đặt hệ thống và dẫn từng bước như D47. Bấm "Để sau" thì công tắc tự tắt và Lynk không hỏi lại, mọi phần khác vẫn chạy.
 - **Chữ chỉ được đọc khi người dùng bấm.** Trước đó app phụ chỉ hỏi vùng bôi đen nằm ở đâu. Các tin của cuộc trò chuyện đi tới dịch vụ AI của người dùng, không vào log, cài đặt hay file. Câu lệnh nằm trong tin không được làm theo.
 
 **Hệ quả đã chấp nhận:** tin đọc được gồm cả chữ của người khác. Claude, Chrome và các app cùng loại cần vài giây cho lần đọc đầu, nên khi nút dịch đang bật, app phụ báo trước cho app ngay lúc người dùng chuyển sang nó. Chrome khi đó chạy như lúc có trình đọc màn hình, nặng hơn một chút. App tự vẽ chữ mà không cho macOS biết thì không dùng được. Tiến trình khác của cùng người dùng có thể nhờ app phụ đọc cuộc trò chuyện của app đang ở trước, nhưng câu trả lời chỉ về cổng của bộ gõ, cùng mức với giới hạn ở D46.

@@ -24,7 +24,7 @@ Onboarding có ba bước theo D14 (Onboarding).
 
 ### Khung chung
 
-- Thanh bước bên trái cho biết mỗi bước đã xong, đang làm hay chưa làm. Cuối thanh bước chỉ có dòng "Lynk Key không cần quyền điều khiển máy Mac." và không viết tên mục "Trợ năng" của macOS.
+- Thanh bước bên trái cho biết mỗi bước đã xong, đang làm hay chưa làm. Cuối thanh bước chỉ có dòng "Gõ chữ không cần cấp thêm quyền." và không viết tên mục "Trợ năng" của macOS.
 - Mọi bước dùng chung một khung. Tiêu đề, mô tả và nội dung cuộn được; hàng nút cố định ở đáy và có đường kẻ phía trên khi nội dung bị che. Nội dung dài không tràn ra ngoài cửa sổ.
 - Phím tắt chuyển nguồn xuất hiện trong nhiều câu. Ở mọi câu nó theo các luật sau:
   - Phím tắt đọc từ cài đặt hệ thống, không viết cứng (N5 (Chỉ hứa điều đã kiểm chứng)).

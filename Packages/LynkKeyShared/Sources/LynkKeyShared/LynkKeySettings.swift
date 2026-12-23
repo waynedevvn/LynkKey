@@ -57,8 +57,8 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public var voice: String
     /// The user's name in chats, which tells their messages from the others' (D48).
     public var chatName: String
-    /// The button of selected text also stands beside text that is only read, in any app. Needs the
-    /// user's permission (D48).
+    /// The button of selected text also stands beside text that is only read, in any app. On until the
+    /// user refuses the permission it needs (D48).
     public var offersAnywhere: Bool
     /// Names and terms that are right as the user writes them.
     public var ownWords: [String]
@@ -83,7 +83,7 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         aiApps: [String] = [],
         voice: String = "",
         chatName: String = "",
-        offersAnywhere: Bool = false,
+        offersAnywhere: Bool = true,
         ownWords: [String] = [],
         ownMenuBarIcon: Bool = true,
         appRules: [AppRule] = []

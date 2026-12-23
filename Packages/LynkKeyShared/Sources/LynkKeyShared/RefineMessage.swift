@@ -30,8 +30,9 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     case readScreen
     /// Tell what the text or the picture the user copied says.
     case readCopied
-    /// The user turned `LynkKeySettings.offersAnywhere` on: ask for the permission if it is missing.
-    case offerAnywhere
+    /// `LynkKeySettings.offersAnywhere` is on: ask for the permission if it is missing. `isAsked`
+    /// when the user has just turned it on.
+    case offerAnywhere(isAsked: Bool)
 
     // Helper → input method.
     /// The new text. `changes` are its places that differ, each with the old words as `after`;

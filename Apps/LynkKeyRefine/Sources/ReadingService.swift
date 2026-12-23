@@ -71,7 +71,12 @@ final class ReadingService: NSObject {
     }
 
     /// Shows the user how to turn `permission` on, unless a guide is there already.
-    func lead(through permission: Permission, then finished: @escaping (Bool) -> Void) {
+    ///
+    /// - Parameter atOnce: opens System Settings too, as the user has just asked for what needs it.
+    func lead(
+        through permission: Permission, atOnce: Bool = true,
+        then finished: @escaping (Bool) -> Void
+    ) {
         guard guide == nil else { return }
         inUse(true)
         NSApp.setActivationPolicy(.accessory)
@@ -80,7 +85,7 @@ final class ReadingService: NSObject {
             if self?.panel.isOpen == false, self?.isPicking == false { self?.panel.onClose() }
             finished(isGranted)
         }
-        guide?.start()
+        guide?.start(opensSettings: atOnce)
     }
 
     private func pickArea() async {

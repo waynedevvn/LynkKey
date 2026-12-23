@@ -91,7 +91,7 @@ struct OnboardingSidebar: View {
 
             Spacer(minLength: 0)
 
-            Hint(Text("Lynk doesn’t need permission to control your Mac."))
+            Hint(Text("Typing needs no extra permission."))
         }
         // Mockup: 16 pt inset, the 12 pt traffic lights, then 22 pt to the app name.
         .padding(.top, OnboardingScene.belowTitleBar(50))
@@ -1153,6 +1153,7 @@ struct TypingStep: View {
                 openWindow(id: SettingsScene.id)
                 dismiss()
                 LynkSource.chooseIfOther()
+                ServiceHelper.offerAnywhere(ifWantedIn: model.settings)
             }
             .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)

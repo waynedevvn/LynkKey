@@ -19,16 +19,30 @@ enum ServiceHelper {
     /// Has the helper begin (`LynkKeySettings.offersAnywhere`); it leads the user through the
     /// permission when that is missing.
     @MainActor
-    static func offerAnywhere() {
+    static func offerAnywhere(isAsked: Bool) {
         guard let appGroup = SettingsStore.appGroupIdentifier() else { return }
         let name = RefinePort.helperName(appGroup: appGroup)
-        RefinePort.send(.offerAnywhere, to: name) {
-            RefinePort.send(.offerAnywhere, to: name, waiting: 5)
+        RefinePort.send(.offerAnywhere(isAsked: isAsked), to: name) {
+            RefinePort.send(.offerAnywhere(isAsked: isAsked), to: name, waiting: 5)
             let configuration = NSWorkspace.OpenConfiguration()
             configuration.activates = false
             configuration.addsToRecentItems = false
             configuration.createsNewApplicationInstance = true
             NSWorkspace.shared.openApplication(at: app, configuration: configuration)
+        }
+    }
+
+    /// Asks once the user has the window of Lynk Key before them; until they answer, each time.
+    @MainActor
+    static func offerAnywhere(ifWantedIn settings: LynkKeySettings) {
+        #if DEBUG
+            // Captures and self-tests ask the user nothing.
+            if CommandLine.arguments.dropFirst().contains(where: { $0.hasPrefix("--") }) { return }
+        #endif
+        guard settings.offersAnywhere else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            offerAnywhere(isAsked: false)
         }
     }
 

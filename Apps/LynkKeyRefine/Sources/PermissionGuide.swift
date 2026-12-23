@@ -24,9 +24,9 @@ final class PermissionGuide {
         self.finished = finished
     }
 
-    func start() {
+    func start(opensSettings: Bool) {
         show()
-        openSettings()
+        if opensSettings { openSettings() }
         watch = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(600))
@@ -38,10 +38,10 @@ final class PermissionGuide {
     }
 
     #if DEBUG
-        /// Shows the step that waits for the user, with System Settings left alone.
-        func preview() {
+        /// Shows a step that waits for the user, with System Settings left alone.
+        func preview(_ step: Step) {
             show()
-            step = .turnOn
+            self.step = step
         }
     #endif
 
@@ -138,22 +138,27 @@ private struct PermissionGuideView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(isScreen ? "Let Lynk read the screen" : "Let Lynk see other apps")
-                    .font(.headline)
+                Text(
+                    isScreen ? "Let Lynk read the screen" : "Translate what you select, in any app"
+                )
+                .font(.headline)
                 Text(
                     isScreen
                         ? "Only the area you pick, only when you ask."
-                        : "It reads only what you click for."
+                        : "Lynk has to see other apps. It reads only what you click for."
                 )
                 .font(.callout)
                 .foregroundStyle(.secondary)
             }
-            row(.open, "Open System Settings") {
-                if guide.step == .turnOn {
+            row(.open, guide.step == .open ? "Allow it once" : "Open System Settings") {
+                if guide.step == .open {
+                    Button("Open System Settings") { guide.openSettings() }
+                        .buttonStyle(.borderedProminent)
+                } else if guide.step == .turnOn {
                     Button("Open Again") { guide.openSettings() }.buttonStyle(.link)
                 }
             }
-            row(.turnOn, "Turn on the switch beside Lynk Key") {
+            row(.turnOn, "Turn on the switch beside Lynk") {
                 if guide.step == .turnOn { example }
             }
             row(.done, "Lynk goes on by itself") { EmptyView() }
@@ -205,7 +210,7 @@ private struct PermissionGuideView: View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 9) {
                 icon.frame(width: 26, height: 26)
-                Text(verbatim: "Lynk Key")
+                Text(verbatim: "Lynk")
                 Spacer()
                 SwitchHint()
             }

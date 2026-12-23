@@ -1289,23 +1289,6 @@
         }
       }
     },
-    "Lynk doesn’t need permission to control your Mac." : {
-      "comment" : "Onboarding sidebar note.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk doesn’t need permission to control your Mac."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk không cần quyền điều khiển máy Mac."
-          }
-        }
-      }
-    },
     "Lynk isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing." : {
       "comment" : "Onboarding typing step. First %@ = the input source name as macOS shows it, in the system's language (D41, SystemUINames.lynkKeyInputSource); second %@ = the shortcut, e.g. ⌃Space.",
       "localizations" : {
@@ -3426,6 +3409,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kiểu gõ"
+          }
+        }
+      }
+    },
+    "Typing needs no extra permission." : {
+      "comment" : "Onboarding sidebar note.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typing needs no extra permission."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ chữ không cần cấp thêm quyền."
           }
         }
       }

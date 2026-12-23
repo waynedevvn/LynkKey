@@ -50,10 +50,10 @@ final class RefineController {
         }
     }
 
-    private func offerAnywhere() {
+    private func offerAnywhere(isAsked: Bool) {
         Task {
             if await Permission.selection.isGranted() { return followAnywhere() }
-            reading?.lead(through: .selection) { [weak self] isGranted in
+            reading?.lead(through: .selection, atOnce: isAsked) { [weak self] isGranted in
                 if !isGranted, let store = SettingsStore.appGroup() {
                     var settings = store.load()
                     settings.offersAnywhere = false
@@ -71,7 +71,7 @@ final class RefineController {
             Task { await asking.prepare() }
         case .readScreen: reading?.readScreen()
         case .readCopied: reading?.readCopied()
-        case .offerAnywhere: offerAnywhere()
+        case .offerAnywhere(let isAsked): offerAnywhere(isAsked: isAsked)
         case .refine(let request, .replyHere(let note)):
             answerHere(request, note)
         case .refine(let request, let action):
