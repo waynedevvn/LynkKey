@@ -16,13 +16,6 @@ enum SelectionButton {
     private static var panel: FloatingPanel<SelectionButtonView>?
     /// The selection the button was last shown for, until the next click.
     private static var offered: NSRange?
-    enum Spot {
-        /// Under the end of the text, as the bars that apps show over a selection stand above it.
-        case below(CGPoint)
-        /// Over the line at this rectangle.
-        case above(CGRect)
-    }
-
     /// Where the button stood, for the menu to open there.
     private(set) static var place = CGRect.zero
     /// What `NSPasteboard.changeCount` was when the text was selected.
@@ -32,6 +25,8 @@ enum SelectionButton {
 
     /// When the app may have applied the selection, in seconds after the mouse went up.
     private static let checks: [TimeInterval] = [0.12, 0.45]
+    /// Between the text and a button on its line.
+    private static let gap: CGFloat = 5
     /// The button leaves by itself after this long.
     private static let life: TimeInterval = 8
 
@@ -70,7 +65,7 @@ enum SelectionButton {
         hide()
         // ⌘C also comes here, after ⌘A.
         if offered == nil { copies = NSPasteboard.general.changeCount }
-        check(0, at: nil, generation)
+        check(0, at: nil, clicks: 0, generation)
     }
 
     /// A key was typed in `new`'s field, so that is the one in use, whatever order activations
@@ -99,7 +94,7 @@ enum SelectionButton {
         )
         guard selects else { return }
         copies = NSPasteboard.general.changeCount
-        check(0, at: point, generation)
+        check(0, at: point, clicks: clicks, generation)
     }
 
     /// Debug builds only: which step a missing button stopped at; numbers and words, no text (D8).
@@ -110,7 +105,7 @@ enum SelectionButton {
         #endif
     }
 
-    private static func check(_ index: Int, at point: CGPoint?, _ number: Int) {
+    private static func check(_ index: Int, at point: CGPoint?, clicks: Int, _ number: Int) {
         guard index < checks.count else { return }
         let wait = checks[index] - (index > 0 ? checks[index - 1] : 0)
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
@@ -125,32 +120,45 @@ enum SelectionButton {
                     // ⌘C on text already offered: the button does not come back.
                     guard point != nil || selected != offered else { return }
                     offered = selected
-                    let spot = controller.buttonSpot(of: selected, pointer: point)
-                    log("place told=\(spot == nil ? 0 : 1)")
+                    let spot = controller.buttonSpot(
+                        of: selected, pointer: point, clicks: clicks)
+                    log("place \(spot.map { "\($0)" } ?? "untold")")
                     // The pointer is by the text only when it has just selected it.
-                    let pointed = point.map { Spot.below(CGPoint(x: $0.x, y: $0.y - 12)) }
+                    let pointed = point.map {
+                        SelectionSpot.underEnd(CGPoint(x: $0.x, y: $0.y - 12))
+                    }
                     if let spot = spot ?? pointed { show(spot) }
                 } else {
-                    check(index + 1, at: point, number)
+                    check(index + 1, at: point, clicks: clicks, number)
                 }
             }
         }
     }
 
-    private static func show(_ spot: Spot) {
+    private static func show(_ spot: SelectionSpot) {
         let panel = panel ?? makePanel()
         self.panel = panel
         let (margin, size) = (SelectionButtonView.margin, SelectionButtonView.size)
+        var spot = spot
+        if case .onLine(let line) = spot {
+            let screen = NSScreen.screens.first { $0.frame.contains(line.origin) }?.frame
+            if line.maxX + gap + size > screen?.maxX ?? .infinity {
+                spot = .underEnd(CGPoint(x: line.maxX, y: line.minY))
+            }
+        }
         switch spot {
-        case .below(let point):
-            place = CGRect(x: point.x, y: point.y, width: 1, height: 20)
+        case .onLine(let line):
+            place = CGRect(x: line.maxX, y: line.minY, width: 1, height: line.height)
             panel.show(
-                at: CGPoint(x: point.x - size / 2 - margin, y: point.y + margin - 4),
-                lineHeight: 30)
-        case .above(let line):
+                at: CGPoint(x: line.maxX + gap - margin, y: line.midY + size / 2 + margin),
+                lineHeight: 0)
+        case .underEnd(let point):
+            place = CGRect(x: point.x, y: point.y, width: 1, height: 20)
+            panel.show(at: CGPoint(x: point.x - margin, y: point.y + margin - 2), lineHeight: 30)
+        case .overStart(let line):
             place = CGRect(x: line.minX + size / 2, y: line.minY, width: 1, height: line.height)
             panel.show(
-                at: CGPoint(x: line.minX - margin, y: line.maxY + 4 + size + margin), lineHeight: 0)
+                at: CGPoint(x: line.minX - margin, y: line.maxY + 2 + size + margin), lineHeight: 0)
         }
         if let controller { RefineLink.prepare(for: controller) }
         let number = generation

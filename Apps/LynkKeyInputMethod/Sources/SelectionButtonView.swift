@@ -6,16 +6,19 @@ struct SelectionButtonView: View {
     let title: String
     let action: () -> Void
 
-    static let size: CGFloat = 28
+    static let size: CGFloat = 24
     static let margin: CGFloat = 12
 
     var body: some View {
         Button(action: action) {
+            // Filled, as the system's main buttons are: glass is lost on a dark page.
             Image(systemName: "sparkles")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.tint)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
                 .frame(width: Self.size, height: Self.size)
-                .glassBackground(Circle(), interactive: true)
+                .background(Circle().fill(.tint))
+                .overlay(Circle().strokeBorder(.white.opacity(0.3), lineWidth: 0.75))
+                .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

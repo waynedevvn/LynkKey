@@ -535,30 +535,19 @@ final class LynkKeyInputController: IMKInputController {
     /// - Parameter pointer: where the mouse ended selecting, which is on the line that matters but
     ///   often far past the text; nil when keys selected.
     @MainActor
-    func buttonSpot(of selected: NSRange, pointer: CGPoint?) -> SelectionButton.Spot? {
+    func buttonSpot(of selected: NSRange, pointer: CGPoint?, clicks: Int) -> SelectionSpot? {
         guard let client = client() as? IMKTextInput else { return nil }
-        let last = NSRange(location: selected.location + selected.length - 1, length: 1)
-        if let rect = lines(of: last, in: client).first {
-            return .below(CGPoint(x: rect.maxX, y: rect.minY))
+        let end = selected.location + selected.length
+        if let last = lines(of: NSRange(location: end - 1, length: 1), in: client).first {
+            let next = lines(of: NSRange(location: end, length: 1), in: client).first
+            return SelectionSpot(last: last, next: next)
         }
-        // Chromium tells only where the selection began.
-        guard let start = caretRect(in: client), (Self.frontWindow() ?? .infinite).intersects(start)
-        else { return nil }
-        // Keys selected, and the last line is not told: nothing selected is above the first.
-        guard let pointer else { return .above(start) }
-        if abs(pointer.y - start.midY) < start.height {
-            // The text ends no farther than its own width. Neither the text (D46) nor the font is
-            // read, so that is near, not exact.
-            let end = start.minX + CGFloat(selected.length) * start.height * 0.37
-            return .below(
-                CGPoint(x: pointer.x < start.minX ? start.minX : min(pointer.x, end), y: start.minY)
-            )
-        }
-        // Over several lines the selection ends at the lower of the two.
-        return .below(
-            pointer.y > start.maxY
-                ? CGPoint(x: start.minX, y: start.minY)
-                : CGPoint(x: pointer.x, y: pointer.y - start.height * 0.6))
+        let window = Self.frontWindow() ?? .infinite
+        guard let start = caretRect(in: client), window.intersects(start) else { return nil }
+        let length = client.length()
+        return SelectionSpot(
+            start: start, length: selected.length, pointer: pointer, clicks: clicks,
+            endsText: length != NSNotFound && length > 0 && end >= length, right: window.maxX)
     }
 
     @MainActor
