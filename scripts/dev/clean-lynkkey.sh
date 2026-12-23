@@ -148,7 +148,7 @@ group_end ${#procs} "${(j: · :)proc_names}" "dừng"
 log_phase "Ứng dụng"
 bundles=()
 trashed_names=()
-for b in /Applications/LynkKey.app "/Applications/LynkKey.app" "$LIB/Input Methods/LynkKeyInputMethod.app"; do
+for b in /Applications/LynkKey.app "$LIB/Input Methods/LynkKeyInputMethod.app"; do
   [[ -e "$b" ]] && { bundles+=("$b"); note "$b"; }
 done
 group_end ${#bundles} "${(j: · :)${bundles[@]/#$HOME/~}}" "Thùng rác"
@@ -177,6 +177,11 @@ INPUT_SOURCE=$(lynkkey_swift_tool input-source "${0:A:h:h}/lib/InputSource.swift
 inputsource_entries() { # domain key
   defaults export "$1" - 2>/dev/null | "$INPUT_SOURCE" count "$2" "$ID_PATTERN"
 }
+listed_input_methods() {
+  defaults export com.apple.inputsources - 2>/dev/null | plutil -convert json -o - - 2>/dev/null \
+    | jq --arg id "$ID_PATTERN" '[.AppleEnabledThirdPartyInputSources[]?
+        | select((."Bundle ID" // "" | test($id)) and ."Input Mode" == null)] | length'
+}
 log_phase "Nguồn đầu vào"
 prefs=()
 pref_parts=()
@@ -185,6 +190,12 @@ for spec in "com.apple.inputsources AppleEnabledThirdPartyInputSources" \
             "com.apple.HIToolbox AppleEnabledInputSources" \
             "com.apple.HIToolbox AppleInputSourceHistory"; do
   n=$(inputsource_entries ${=spec})
+  # Modes without their input method are entries that "–" left behind: System Settings does not
+  # show them and nobody can remove them, so there is nothing to wait for (D16).
+  if [[ $spec == com.apple.inputsources* && $n != 0 && $(listed_input_methods) == 0 ]]; then
+    note "com.apple.inputsources: $n mục ẩn, macOS đã tắt và không cho xoá"
+    continue
+  fi
   if [[ -n $n && $n != 0 ]]; then
     prefs+=("$spec"); note "${spec/ / › }: $n mục của Lynk Key"
     pref_parts+=("${${spec%% *}#com.apple.} $n")
@@ -354,6 +365,10 @@ step_end $before "file bộ đệm của System Settings đã xoá"
 
 log_phase "Xoá dữ liệu"
 before=$removed step_unremoved=$unremoved
+# Lynk Key hid the system's input menu (SystemInputMenu): without either there is no menu at all.
+if [[ $(defaults read com.waynedevvn.lynkkey HidSystemInputMenu 2>/dev/null) == 1 ]]; then
+  defaults write com.apple.TextInputMenu visible -bool true
+fi
 for d in $data; do
   rm -rf -- "$d" 2>/dev/null   # its error lines would break the live row; the check below reports
   if [[ ! -e $d ]]; then
