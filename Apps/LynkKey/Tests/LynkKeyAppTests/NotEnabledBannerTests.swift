@@ -24,9 +24,6 @@ struct NotEnabledBannerTests {
         defaults.removePersistentDomain(forName: suite)
         let model = SettingsModel(store: SettingsStore(defaults: defaults, suiteName: suite))
         let probes = Probes()
-        // Drawing the real icon waits for the icon service of macOS, which never answers on the
-        // virtual Macs of GitHub Actions.
-        NSApplication.shared.applicationIconImage = NSImage(size: NSSize(width: 56, height: 56))
         let host = NSHostingController(
             rootView: MainWindow(tab: tab)
                 .environment(model)
