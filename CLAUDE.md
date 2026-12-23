@@ -1,8 +1,8 @@
-# Lynk Key — bộ gõ tiếng Việt cho macOS
+# Lynk Key — bộ gõ tiếng Việt cho macOS và Windows
 
 File này là luật cho agent làm việc trên repo Lynk Key; luật của từng vùng nằm ở mục "Luật theo loại việc".
 
-Lynk Key là input method tiếng Việt **chỉ dành cho macOS**, dựng trên InputMethodKit (IMK). Lynk Key thay chữ tại chỗ bằng `insertText(_:replacementRange:)` thay vì giả lập phím Backspace. Tên và định danh theo D24 (Tên và định danh).
+Lynk Key là input method tiếng Việt cho macOS, dựng trên InputMethodKit (IMK); bản Windows đang làm trên cùng một lõi Swift (D1 (Nền tảng)). Trên macOS, Lynk Key thay chữ tại chỗ bằng `insertText(_:replacementRange:)` thay vì giả lập phím Backspace. Tên và định danh theo D24 (Tên và định danh).
 
 ## Bắt đầu một việc
 
@@ -61,6 +61,7 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 ## Quy ước mã nguồn
 
+- **Lõi chung build được trên Windows** (D1): trong `LynkKeyShared` và `LynkKeyRefine`, mã cần framework của Apple nằm trong thư mục `Mac`, hoặc sau `#if canImport` khi chỉ vài dòng cần.
 - GPLv3. Engine viết từ đầu bằng Swift; không chép mã OpenKey hay UniKey. OpenKey là tài liệu tham khảo (D10), clone ra ngoài repo, ghi hiểu biết bằng lời của mình vào `docs/internal/research/OpenKeyNotes.md`.
 - Tên định danh, comment và commit message bằng tiếng Anh. Chuỗi giao diện nằm trong String Catalog, khoá là câu tiếng Anh, có bản tiếng Việt (D41).
 - Không ghi bí mật (chứng chỉ, mật khẩu, khoá, token) vào repo hay log.

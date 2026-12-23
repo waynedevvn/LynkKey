@@ -9,12 +9,31 @@ enum TextPieces {
     /// The pieces, which together are `text`.
     static func split(_ text: String) -> [String] {
         var pieces = [""]
-        text.enumerateSubstrings(in: text.startIndex..., options: [.bySentences]) {
-            _, _, place, _ in
+        for sentence in sentences(of: text) {
             if pieces[pieces.count - 1].count >= size { pieces.append("") }
-            pieces[pieces.count - 1] += text[place]
+            pieces[pieces.count - 1] += sentence
         }
         return pieces.joined() == text ? pieces : [text]
+    }
+
+    /// The sentences of `text`, each with the space after it.
+    private static func sentences(of text: String) -> [Substring] {
+        #if canImport(Darwin)
+            var sentences: [Substring] = []
+            text.enumerateSubstrings(in: text.startIndex..., options: [.bySentences]) {
+                _, _, place, _ in sentences.append(text[place])
+            }
+            return sentences
+        #else
+            // Foundation finds sentences only on Apple's systems.
+            var sentences: [Substring] = []
+            var start = text.startIndex
+            for end in text.matches(of: /[.?!…]+["'”’)\]]*\s+|\n\s*/).map(\.range.upperBound) {
+                sentences.append(text[start..<end])
+                start = end
+            }
+            return start < text.endIndex ? sentences + [text[start...]] : sentences
+        #endif
     }
 
     /// `answer` with the spaces and line breaks around `original`, which models drop or add.

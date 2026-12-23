@@ -5,6 +5,13 @@
 
 import PackageDescription
 
+/// Code that needs a framework of Apple is in `Mac`; the rest also builds on Windows (D1).
+#if os(macOS)
+    let macOnly: [String] = []
+#else
+    let macOnly = ["Mac"]
+#endif
+
 let package = Package(
     name: "LynkKeyRefine",
     platforms: [.macOS(.v14)],
@@ -13,8 +20,10 @@ let package = Package(
     ],
     dependencies: [.package(path: "../LynkKeyShared")],
     targets: [
-        .target(name: "LynkKeyRefine", dependencies: ["LynkKeyShared"]),
-        .testTarget(name: "LynkKeyRefineTests", dependencies: ["LynkKeyRefine", "LynkKeyShared"]),
+        .target(name: "LynkKeyRefine", dependencies: ["LynkKeyShared"], exclude: macOnly),
+        .testTarget(
+            name: "LynkKeyRefineTests", dependencies: ["LynkKeyRefine", "LynkKeyShared"],
+            exclude: macOnly),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -31,7 +31,7 @@ Không bộ test nào cần Apple ID.
 | Biên dịch project Xcode không ký: bộ gõ (`Apps/LynkKeyInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`LYNKKEY_OFFICIAL=YES`, D7). | bước `build` của `scripts/dev/test-all.sh` (bản Release) |
 | Script (`scripts/`): quy ước của mọi script, đọc và sửa appcast, khoá và chữ ký Ed25519, hợp nhất `checksums.json`, cắt log chẩn đoán theo ô, báo cáo thời gian xử lý phím (`perf-report.sh`), dọn cài đặt WebStorm sau lượt gõ thử, các cờ của `install-app.sh`, worktree bản Release, phím tắt chuyển nguồn đầu vào, lưu và trả khoá `defaults`, khung của các trang gõ thử, hàng tiến độ của `log.sh` | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
 
-`scripts/dev/test-all.sh` chạy hết các bộ trên. Đây là lần kiểm đầy đủ duy nhất trước khi phát hành. GitHub Actions (`.github/workflows/test.yml`) chỉ chạy các bộ `swift test` ở mỗi lần push: engine trên Windows và mọi gói trên macOS.
+`scripts/dev/test-all.sh` chạy hết các bộ trên. Đây là lần kiểm đầy đủ duy nhất trước khi phát hành. GitHub Actions (`.github/workflows/test.yml`) chỉ chạy các bộ `swift test` ở mỗi lần push: lõi chung trên Windows và mọi gói trên macOS (D1).
 
 Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Mọi khẳng định về hiệu năng cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/LynkKeyEngine --filter Performance`.
 

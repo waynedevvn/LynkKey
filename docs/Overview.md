@@ -4,7 +4,7 @@ Trang này cho người mới tới Lynk Key: Lynk Key là gì, đang ở đâu,
 
 ## Lynk Key là gì
 
-Lynk Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), chỉ dành cho macOS. Lynk Key cài vào macOS như một bàn phím và thay chữ tại chỗ qua InputMethodKit, không giả lập phím Backspace. Engine viết từ đầu bằng Swift.
+Lynk Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3) cho macOS. Bản Windows đang làm, dùng chung lõi Swift với bản macOS (D1). Lynk Key cài vào macOS như một bàn phím và thay chữ tại chỗ qua InputMethodKit, không giả lập phím Backspace. Engine viết từ đầu bằng Swift.
 
 ## Đang ở đâu
 
@@ -24,7 +24,7 @@ Lynk Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), ch�
 - [N2](Decisions.md#n2-bộ-gõ-không-có-quyền-mạng): bộ gõ không có quyền mạng.
 - [N4](Decisions.md#n4-không-tự-đổi-cài-đặt-hệ-thống): Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm nút làm việc đó.
 - [N5](Decisions.md#n5-chỉ-hứa-điều-đã-kiểm-chứng): Lynk Key chỉ hứa điều đã kiểm chứng.
-- [D1](Decisions.md#d1-nền-tảng): Lynk Key nhắm tới macOS 14 trở lên, là binary universal và chỉ hứa phiên bản macOS đã kiểm.
+- [D1](Decisions.md#d1-nền-tảng): Lynk Key có một lõi Swift chung cho macOS và Windows, vỏ riêng cho từng hệ điều hành và chỉ hứa phiên bản đã kiểm.
 - [D2](Decisions.md#d2-chuyển-việtanh): Lynk Key gõ tiếng Việt. Chế độ tiếng Anh, bật cùng lúc, cho phím đi thẳng và có phần viết cùng AI.
 - [D3](Decisions.md#d3-không-macro-chỉ-unicode-dựng-sẵn): Lynk Key không có macro hay bảng mã cũ.
 - [D4](Decisions.md#d4-từ-nước-ngoài): từ không phải tiếng Việt trở lại đúng các phím đã gõ, không cần từ điển.

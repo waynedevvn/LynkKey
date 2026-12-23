@@ -1,32 +1,30 @@
-import AppKit
-
 /// A key with modifiers that the user chose for something Lynk Key does (D47).
 public struct KeyShortcut: Codable, Equatable, Hashable, Sendable {
     /// The key's place on the keyboard.
     public var keyCode: UInt16
     /// What is printed on it, for the user.
     public var key: String
-    /// The four of `flags`, as `NSEvent.ModifierFlags` has them.
+    /// The four of `flags`, as `KeyModifiers` has them.
     private var modifiers: UInt
 
-    private static let counted: NSEvent.ModifierFlags = [.control, .option, .shift, .command]
+    private static let counted: KeyModifiers = [.control, .option, .shift, .command]
 
-    public var flags: NSEvent.ModifierFlags { .init(rawValue: modifiers) }
+    public var flags: KeyModifiers { .init(rawValue: modifiers) }
 
-    public init(keyCode: UInt16, key: String, flags: NSEvent.ModifierFlags) {
+    public init(keyCode: UInt16, key: String, flags: KeyModifiers) {
         self.keyCode = keyCode
         self.key = key
         modifiers = flags.intersection(Self.counted).rawValue
     }
 
     /// Caps Lock and the like do not matter.
-    public func matches(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Bool {
+    public func matches(keyCode: UInt16, flags: KeyModifiers) -> Bool {
         keyCode == self.keyCode && flags.intersection(Self.counted) == self.flags
     }
 
     /// In Apple's order.
     public var caps: [String] {
-        let named: [(NSEvent.ModifierFlags, String)] = [
+        let named: [(KeyModifiers, String)] = [
             (.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘"),
         ]
         return named.filter { flags.contains($0.0) }.map(\.1) + [key]

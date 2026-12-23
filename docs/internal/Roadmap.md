@@ -29,7 +29,7 @@ Phần nền của M9 (Đa ngôn ngữ) cũng đã xong: giao diện có tiếng
 
 ## Thứ tự các mốc còn lại
 
-Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc giữ nguyên. Bản chính thức chỉ cần xong M11 và M12, vì giao diện tiếng Anh đã có và M9 chỉ làm nốt phần còn lại. M10 thêm tính năng mới nên làm sau bản chính thức.
+Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc giữ nguyên. Bản chính thức chỉ cần xong M11 và M12, vì giao diện tiếng Anh đã có và M9 chỉ làm nốt phần còn lại. M10 thêm tính năng mới nên làm sau bản chính thức. M13 làm song song và không chặn mốc nào.
 
 ## M11 — Gõ đúng sau beta
 
@@ -77,6 +77,17 @@ Mục đích của M10 là để người dùng biết và học được cách 
   - Trang dẫn tới mục "Đã biết nhưng không làm" của `docs/Decisions.md`.
 - Nội dung có bản tiếng Việt và tiếng Anh nếu M9 đã xong.
 - M10 xong khi nội dung trên canvas đã duyệt, mọi ví dụ trong phần học có test engine tương ứng và kiểm toán ĐẠT.
+
+## M13 — Bản Windows
+
+Mục đích của M13 là đưa Lynk Key lên Windows với cùng lõi của bản macOS (D1). Mốc làm song song với các mốc trên và gồm bốn bước:
+
+1. Lõi chung build và đạt test trên Windows, bản macOS giữ nguyên hành vi.
+2. Bộ gõ Windows trên Text Services Framework gõ được Telex và VNI, chuyển Việt/Anh và đọc cài đặt từ một app WinUI.
+3. Viết và dịch cùng AI (D46, D47) chạy trên Windows, kể cả kiểm chính tả và cất khoá bằng API của Windows.
+4. Nút cạnh chữ bôi đen, gợi ý khi chat (D48) và dịch ảnh chạy trên Windows.
+
+Bước 2 trở đi cần một máy Windows để gõ thử, còn phát hành cần chứng chỉ ký mã. M13 xong khi đủ tiêu chí đóng mốc chung và bộ cài đã cài, bật và gõ đúng trên một máy Windows.
 
 ## Sau bản chính thức
 

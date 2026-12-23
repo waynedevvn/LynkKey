@@ -24,7 +24,7 @@ lynkkey/
 ├─ Resources/Brand/            # file nhận diện gốc (docs/internal/Brand.md)
 ├─ scripts/                    # script build, đo, phát hành: scripts/README.md
 ├─ site/                       # trang chủ lynkkey.e18.us (D45 (Trang web))
-├─ .github/                    # mẫu issue
+├─ .github/                    # mẫu issue, test chạy trên GitHub (Windows và macOS)
 └─ docs/                       # mục lục: docs/README.md
 ```
 
@@ -91,6 +91,7 @@ Các phím còn đi thẳng tới app (trả `false`) chỉ gồm ⌫ (bước 3
 
 ## LynkKeyShared
 
+- LynkKeyShared và LynkKeyRefine thuộc lõi chung của macOS và Windows (D1). `Package.swift` của mỗi gói bỏ thư mục `Mac` khi build ngoài macOS. Ở đó `RefineLanguage` nhận tiếng Việt theo các từ thông dụng thay cho NaturalLanguage và `TextPieces` tự chia câu, vì Foundation chỉ chia câu trên hệ của Apple.
 - LynkKeyShared phụ thuộc LynkKeyEngine để đổi cài đặt sang `EngineOptions` và chạy engine thật cho phần xem trước. LynkKeyShared không nằm trong đường nóng của engine.
 - `LynkKeySettings` là kiểu Sendable, Codable, có giá trị mặc định theo D15 (Cài đặt mặc định). `advanced` là một enum, nên không thể bật cả hai mục của D22.
 - `AppRule` (D5 (Quy tắc theo ứng dụng), D13) gồm bundle ID, tên hiển thị, lựa chọn gạch chân và nguồn của quy tắc ("Đề xuất" hay người dùng). Quy tắc không có chế độ Việt/Anh.

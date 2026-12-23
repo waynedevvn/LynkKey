@@ -1,11 +1,11 @@
-import AppKit
+import Foundation
 import Testing
 
 @testable import LynkKeyShared
 
 @Suite("Shortcuts the user can change (D47)")
 struct KeyShortcutTests {
-    private func key(_ code: UInt16, _ flags: NSEvent.ModifierFlags) -> KeyShortcut {
+    private func key(_ code: UInt16, _ flags: KeyModifiers) -> KeyShortcut {
         KeyShortcut(keyCode: code, key: "X", flags: flags)
     }
 
@@ -15,7 +15,7 @@ struct KeyShortcutTests {
         #expect(help.caps == ["⌃", "⇧", "R"])
         #expect(help.matches(keyCode: 0x0F, flags: [.control, .shift]))
         #expect(help.matches(keyCode: 0x0F, flags: [.control, .shift, .capsLock]))
-        for flags: NSEvent.ModifierFlags in [
+        for flags: KeyModifiers in [
             [], [.shift], [.control], [.control, .shift, .command], [.control, .shift, .option],
         ] {
             #expect(!help.matches(keyCode: 0x0F, flags: flags))

@@ -1,4 +1,4 @@
-# Runs the tests of the Swift packages: the engine on Windows, all of them on macOS.
+# Runs the tests of the Swift packages: the shared core on Windows, all of them on macOS (D1).
 # It holds no secret and releases nothing (D6).
 name: Test
 
@@ -9,10 +9,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: test-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   windows:
@@ -42,6 +38,10 @@ jobs:
           }
       - run: swift --version
       - run: swift test --package-path Packages/LynkKeyEngine
+      - run: swift test --package-path Packages/LynkKeyShared
+        if: ${{ !cancelled() }}
+      - run: swift test --package-path Packages/LynkKeyRefine
+        if: ${{ !cancelled() }}
 
   macos:
     runs-on: macos-26

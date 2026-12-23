@@ -1,9 +1,12 @@
 import Foundation
 import LynkKeyShared
 import Testing
-import os
 
 @testable import LynkKeyRefine
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
 
 /// A service on no network: `answer` replies to each request, which `seen` keeps.
 final class FakeService: URLProtocol, @unchecked Sendable {
@@ -13,8 +16,8 @@ final class FakeService: URLProtocol, @unchecked Sendable {
         var body: String
     }
     typealias Reply = @Sendable (Seen) async -> (Int, String)
-    private static let state = OSAllocatedUnfairLock<(reply: Reply, seen: [Seen])>(
-        initialState: ({ _ in (500, "") }, []))
+    private static let state = Locked<(reply: Reply, seen: [Seen])>(
+        ({ _ in (500, "") }, []))
 
     static var seen: [Seen] { state.withLock { $0.seen } }
     static func answer(_ reply: @escaping Reply) { state.withLock { $0 = (reply, []) } }
@@ -43,28 +46,32 @@ final class FakeService: URLProtocol, @unchecked Sendable {
             $0.seen.append(seen)
             return $0.reply
         }
+        // Off Apple's systems Foundation says that a `URLProtocol` is not `Sendable`.
+        struct Itself: @unchecked Sendable { let service: FakeService }
+        let itself = Itself(service: self)
         running = Task {
+            let this = itself.service
             let (status, text) = await reply(seen)
             guard !Task.isCancelled else { return }
             if status == 0 {
-                client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+                this.client?.urlProtocol(this, didFailWithError: URLError(.notConnectedToInternet))
                 return
             }
-            client?.urlProtocol(
-                self,
+            this.client?.urlProtocol(
+                this,
                 didReceive: HTTPURLResponse(
-                    url: request.url!, statusCode: status, httpVersion: nil,
+                    url: this.request.url!, statusCode: status, httpVersion: nil,
                     headerFields: status == 302 ? ["Location": "https://else.example/"] : nil)!,
                 cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: Data(text.utf8))
-            client?.urlProtocolDidFinishLoading(self)
+            this.client?.urlProtocol(this, didLoad: Data(text.utf8))
+            this.client?.urlProtocolDidFinishLoading(this)
         }
     }
     override func stopLoading() { running?.cancel() }
 }
 
 final class MemoryKeys: KeyStoring {
-    private let kept = OSAllocatedUnfairLock<[String: (String, String)]>(initialState: [:])
+    private let kept = Locked<[String: (String, String)]>([:])
     func key(for service: AIService) -> String? {
         kept.withLock { $0[service.id].flatMap { $0.0 == service.address ? $0.1 : nil } }
     }

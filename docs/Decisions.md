@@ -14,7 +14,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [N3](#n3-ít-lời-gọi-vào-ứng-dụng-đích) | Ít lời gọi vào ứng dụng đích | Mỗi phím gọi `insertText` tối đa một lần, trừ phím kết thúc lần giữ chữ sau phím tắt. Lynk Key chỉ hỏi vị trí hay đọc chữ trong các trường hợp được nêu. |
 | [N4](#n4-không-tự-đổi-cài-đặt-hệ-thống) | Không tự đổi cài đặt hệ thống | Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó. |
 | [N5](#n5-chỉ-hứa-điều-đã-kiểm-chứng) | Chỉ hứa điều đã kiểm chứng | Mọi chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng. |
-| [D1](#d1-nền-tảng) | Nền tảng | Lynk Key chỉ chạy trên macOS 14 trở lên, là binary universal và viết bằng Swift. |
+| [D1](#d1-nền-tảng) | Nền tảng | Lynk Key chạy trên macOS 14 trở lên và Windows (đang làm), chung một lõi Swift, vỏ riêng cho từng hệ điều hành. |
 | [D2](#d2-chuyển-việtanh) | Chuyển Việt/Anh | Lynk Key có chế độ tiếng Việt, và chế độ tiếng Anh cho phím đi thẳng để dùng được phần viết cùng AI. |
 | [D3](#d3-không-macro-chỉ-unicode-dựng-sẵn) | Không macro, chỉ Unicode dựng sẵn | Lynk Key không làm macro, bảng mã cũ hay công cụ chuyển mã và chỉ xuất NFC. |
 | [D4](#d4-từ-nước-ngoài) | Từ nước ngoài | Từ không phải âm tiết hợp lệ được khôi phục khi kết thúc từ. Lynk Key không dùng từ điển. |
@@ -124,11 +124,17 @@ Chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng
 
 ### D1. Nền tảng
 
-Lynk Key chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Apple silicon và Intel) và viết bằng Swift trong Xcode. Lynk Key không làm bản cho Windows, Linux hay web.
+Lynk Key chạy trên macOS và Windows từ một repo và một lõi Swift chung. Bản Windows đang làm và chưa phát hành. Lynk Key không làm bản cho Linux hay web.
 
-- Lynk Key mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14 hay macOS 26 tới khi kiểm (N5).
+- **Lõi chung** gồm luật gõ (`LynkKeyEngine`), cài đặt (`LynkKeyShared`) và phần hỏi AI (`LynkKeyRefine`). Mã cần framework của Apple nằm trong thư mục `Mac` của từng gói và chỉ build trên macOS. Test của lõi chạy trên cả hai hệ điều hành.
+- **Vỏ riêng** gồm lớp nối với hệ điều hành và giao diện. Trên macOS là InputMethodKit và SwiftUI. Trên Windows là Text Services Framework và WinUI, không dùng hook bàn phím kèm Backspace giả.
+- Hai bản cùng một số phiên bản. Tính năng nào hệ điều hành không có thì bản đó nói rõ là không có (N5).
+- Bản macOS cần macOS 14 trở lên và là binary universal (Apple silicon và Intel).
+- Lynk Key mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14, macOS 26 hay Windows tới khi kiểm (N5).
 
-**Vì sao:** Windows có UniKey, Android có Gboard của Google và iOS có bàn phím tiếng Việt của Apple, nên trên các nền tảng đó người dùng ít phải tìm bộ gõ khác. Trên macOS, khoảng hai chục bộ gõ tiếng Việt bên thứ ba ([`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md)) cho thấy bộ gõ có sẵn chưa đủ dùng, nên Lynk Key chỉ làm cho macOS.
+**Hệ quả đã chấp nhận:** đổi giao diện hay lớp nối với hệ điều hành phải làm ở từng bản. AI của máy (D46) dựa vào Apple Intelligence nên bản Windows không có.
+
+**Vì sao:** một luật gõ hay một câu lệnh AI chỉ sửa một lần thì hai bản không lệch nhau. Giao diện và cách nhận phím khác nhau ở từng hệ điều hành, nên dùng API riêng của mỗi bên để Lynk Key hoạt động như bàn phím của máy.
 
 ### D2. Chuyển Việt/Anh
 
@@ -801,7 +807,7 @@ Bộ gõ khác có các tính năng dưới đây, còn Lynk Key cố ý không 
 
 Các cách làm dưới đây đã bị loại.
 
-- Rust/WASM và đa nền tảng.
+- Lõi bằng Rust hay WASM.
 - Event tap kèm Backspace giả (cách của OpenKey).
 - Tự nhận ra terminal theo hành vi rồi mới gửi ký tự xoá (D43): một, hai từ đầu sau mỗi lần chuyển vào app luôn sai, và ký tự xoá lọt vào ô soạn thảo cùng cửa sổ. Lynk Key nhận theo bundle ID.
 - Gạch chân mặc định cho Ghostty (D13). Ghostty chỉ mang nhãn "Đề xuất" và người dùng tự bật gạch chân, vì mặc định theo bundle ID là mã Lynk Key phải giữ cho một app mà nhiều người dùng không cài.

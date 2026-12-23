@@ -1,7 +1,9 @@
 import Foundation
 import LynkKeyShared
-import NaturalLanguage
 
+#if canImport(NaturalLanguage)
+    import NaturalLanguage
+#endif
 #if canImport(Translation)
     import Translation
 #endif
@@ -18,7 +20,11 @@ public enum MacTranslation {
 
     /// The language of `text`, for the translator.
     public static func language(of text: String) -> Locale.Language? {
-        NLLanguageRecognizer.dominantLanguage(for: text).map { .init(identifier: $0.rawValue) }
+        #if canImport(NaturalLanguage)
+            NLLanguageRecognizer.dominantLanguage(for: text).map { .init(identifier: $0.rawValue) }
+        #else
+            nil
+        #endif
     }
 
     public static func state(for text: String, to language: RefineLanguage) async -> State {

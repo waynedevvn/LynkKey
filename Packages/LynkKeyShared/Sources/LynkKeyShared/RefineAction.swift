@@ -1,5 +1,8 @@
 import Foundation
-import NaturalLanguage
+
+#if canImport(NaturalLanguage)
+    import NaturalLanguage
+#endif
 
 /// The two languages Lynk Key writes and translates between.
 public enum RefineLanguage: String, Codable, Sendable {
@@ -59,6 +62,30 @@ extension RefineLanguage {
         }) {
             return true
         }
-        return NLLanguageRecognizer.dominantLanguage(for: text) == .vietnamese
+        #if canImport(NaturalLanguage)
+            return NLLanguageRecognizer.dominantLanguage(for: text) == .vietnamese
+        #else
+            return hasVietnameseWords(text)
+        #endif
     }
+
+    /// Where there is no recognizer: whether everyday words that only Vietnamese has, written with
+    /// or without marks, are there twice, or once in a text of up to three words.
+    static func hasVietnameseWords(_ text: String) -> Bool {
+        let words = text.precomposedStringWithCanonicalMapping.lowercased()
+            .split { !$0.isLetter }.map(String.init)
+        let known = words.count {
+            vietnameseWords.contains($0)
+                || vietnameseWords.contains($0.folding(options: .diacriticInsensitive, locale: nil))
+        }
+        return known >= (words.count > 3 ? 2 : 1)
+    }
+
+    private static let vietnameseWords: Set<String> = [
+        "anh", "biet", "chua", "cua", "cung", "duoc", "em", "gui", "khong", "lam", "minh", "muon",
+        "nay", "nguoi", "nha", "nhe", "nhieu", "nhu", "nhung", "phai", "roi", "thay", "toi", "vay",
+        "viec", "vui", "xin",
+        // Italian, Spanish or French has these without the marks.
+        "còn", "mới", "nói", "với",
+    ]
 }

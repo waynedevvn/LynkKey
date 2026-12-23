@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// Tells a mouse gesture that selects text (a drag, a double click) from a plain click, so the
 /// app is asked for its selection only when there may be a new one (N3).

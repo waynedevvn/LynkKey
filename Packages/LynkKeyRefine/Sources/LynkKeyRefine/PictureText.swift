@@ -1,6 +1,4 @@
-import CoreGraphics
 import Foundation
-import Vision
 
 /// The text in a picture, read on this Mac: the picture is sent nowhere.
 public enum PictureText {
@@ -8,24 +6,6 @@ public enum PictureText {
     struct Piece: Equatable, Sendable {
         var text: String
         var box: CGRect
-    }
-
-    /// Empty when there is none.
-    public static func read(_ picture: CGImage) async throws -> String {
-        try await Task.detached(priority: .userInitiated) {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            request.automaticallyDetectsLanguage = true
-            request.recognitionLanguages = ["vi-VT", "en-US"]
-            try VNImageRequestHandler(cgImage: picture).perform([request])
-            return lines(
-                (request.results ?? []).compactMap { found in
-                    found.topCandidates(1).first.map {
-                        Piece(text: $0.string, box: found.boundingBox)
-                    }
-                })
-        }.value
     }
 
     /// As a person reads: a dish and its price stand on one line, however far apart.

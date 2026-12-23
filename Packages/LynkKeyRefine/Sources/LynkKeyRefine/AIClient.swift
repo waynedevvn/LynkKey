@@ -1,6 +1,10 @@
 import Foundation
 import LynkKeyShared
 
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
 public enum RefineError: Error, Equatable, Sendable {
     case noService
     case wrongKey

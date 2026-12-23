@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// The conversation a window shows above the field the user writes in (D48).
