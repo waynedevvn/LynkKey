@@ -212,8 +212,7 @@ extension InPlaceComposer {
                 engine.isComposing || retype.composed.count == 1
             {
                 let shown = engine.isComposing ? engine.shown : []
-                retype.typed = 0
-                retype.composed = shown
+                retype.takeBack(leaving: shown)
                 firstRetypedKey = retype
             }
             return outcome
@@ -291,7 +290,7 @@ extension InPlaceComposer {
         }
         let end = engine.endWord()
         if case .passThrough = end, ending.lastShown != nil, let wordBefore {
-            restored = Self.restoredWord(ending, word: wordBefore, deleteCount: 0, insert: [])
+            restored = RestoredWord(ending, word: wordBefore, deleteCount: 0, insert: [])
         }
         if case .replace(let deleteCount, let insert) = end {
             if field.classification == .selectsThenTypes {
@@ -301,10 +300,10 @@ extension InPlaceComposer {
                     deleteCount: deleteCount, insert: insert, selection: nil, client: client,
                     word: wordBefore)
                 if result.kind != .mismatch, result.kind != .unsupported, let wordBefore {
-                    remembered = Self.restoredDouble(
+                    remembered = RestoredDouble(
                         ending, word: wordBefore, deleteCount: deleteCount,
                         insert: Array(insert))
-                    restored = Self.restoredWord(
+                    restored = RestoredWord(
                         ending, word: wordBefore, deleteCount: deleteCount,
                         insert: Array(insert))
                 }
@@ -329,7 +328,7 @@ extension InPlaceComposer {
                 return outcome
             }
             if retype.isRetyped(by: scalar),
-                retype.typed > 0 || !Self.startsNewWord(scalar, after: retype.word),
+                retype.typed > 0 || !VietEngine.startsNewWord(scalar, after: retype.word),
                 let outcome = retypeDeletedLetters(retype, scalar, engine: &engine, client: client)
             {
                 return outcome
@@ -348,7 +347,7 @@ extension InPlaceComposer {
         }
         // D20 reads at any pace, keys in a burst included (D20, "Phạm vi").
         if !engine.isComposing, addMarksEnabled, before == .unknown, !readUnavailable {
-            if Self.isMarkKey(scalar, method: engine.options.inputMethod) {
+            if VietEngine.isMarkKey(scalar, method: engine.options.inputMethod) {
                 return addMarks(scalar, letter: false, engine: &engine, client: client)
             }
             if Self.isLetter(scalar) {
@@ -357,7 +356,7 @@ extension InPlaceComposer {
         }
         if engine.isSpellingLocked, !checkedLockedWord, !readUnavailable,
             settled || wordGoesOnPastKeysTypedSinceAnswer(engine),
-            Self.isMarkKey(scalar, method: engine.options.inputMethod),
+            VietEngine.isMarkKey(scalar, method: engine.options.inputMethod),
             let outcome = checkLockedWord(scalar, settled: settled, engine: &engine, client: client)
         {
             return outcome
@@ -370,30 +369,10 @@ extension InPlaceComposer {
         return time - last >= Self.settleInterval || time < last
     }
 
-    /// Tone and transform keys of the typing method (D20 applies to both): Telex and
-    /// Telex đơn giản s f r x j z a e o w d (any case, D34), VNI digits.
-    static func isMarkKey(_ scalar: Unicode.Scalar, method: EngineOptions.InputMethod) -> Bool {
-        let v = scalar.value
-        switch method {
-        case .vni:
-            return v >= 0x30 && v <= 0x39
-        case .telex, .simpleTelex:
-            guard v < 0x80 else { return false }
-            let lower = (v >= 0x41 && v <= 0x5A) ? v + 0x20 : v
-            return "sfrxjzaeowd".unicodeScalars.contains { $0.value == lower }
-        }
-    }
-
     /// ASCII letters, any case.
     static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
         let v = scalar.value
         return (v >= 0x41 && v <= 0x5A) || (v >= 0x61 && v <= 0x7A)
-    }
-
-    /// The engine's word is still a valid prefix (D30): not locked by spelling, and not past
-    /// the longest syllable (D33: the engine tracks no letters, `lastShown` is nil).
-    static func isValidPrefix(_ engine: VietEngine) -> Bool {
-        !engine.isSpellingLocked && engine.lastShown != nil
     }
 
     /// A character with the engine's word (if any). `settled`: the previous key or click is
@@ -476,14 +455,14 @@ extension InPlaceComposer {
             if result.kind != .mismatch, result.kind != .unsupported, let ending, let wordBefore {
                 switch action {
                 case .replace(let deleteCount, let insert):
-                    restoredDouble = Self.restoredDouble(
+                    restoredDouble = RestoredDouble(
                         ending, word: wordBefore, deleteCount: deleteCount,
                         insert: Array(insert.dropLast()))
-                    restoredWord = Self.restoredWord(
+                    restoredWord = RestoredWord(
                         ending, word: wordBefore, deleteCount: deleteCount,
                         insert: Array(insert.dropLast()))
                 case .passThrough:
-                    restoredWord = Self.restoredWord(
+                    restoredWord = RestoredWord(
                         ending, word: wordBefore, deleteCount: 0, insert: [])
                 }
             }

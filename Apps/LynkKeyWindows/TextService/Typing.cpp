@@ -9,6 +9,7 @@ struct Core {
     void(__cdecl* destroy)(void*) = nullptr;
     void(__cdecl* setOptions)(void*, UINT32) = nullptr;
     INT32(__cdecl* wants)(void*, UINT32) = nullptr;
+    INT32(__cdecl* wantsEnd)(void*) = nullptr;
     void(__cdecl* type)(void*, UINT32, const WCHAR*, INT32, INT32*, WCHAR*) = nullptr;
     void(__cdecl* backspace)(void*, INT32*, WCHAR*) = nullptr;
     void(__cdecl* endWord)(void*, INT32*, WCHAR*) = nullptr;
@@ -25,6 +26,7 @@ struct Core {
         if (!library) return;
         ready = find(library, "lk_create", create) && find(library, "lk_destroy", destroy) &&
                 find(library, "lk_set_options", setOptions) && find(library, "lk_wants", wants) &&
+                find(library, "lk_wants_end", wantsEnd) &&
                 find(library, "lk_type", type) && find(library, "lk_backspace", backspace) &&
                 find(library, "lk_end_word", endWord) && find(library, "lk_leave", leave);
     }
@@ -57,6 +59,8 @@ void Typing::setOptions(UINT32 options) {
 }
 
 bool Typing::wants(UINT32 key) { return composer_ && core().wants(composer_, key) != 0; }
+
+bool Typing::wantsEnd() { return composer_ && core().wantsEnd(composer_) != 0; }
 
 void Typing::type(UINT32 key, const WCHAR* before, INT32 length, Edit& edit) {
     if (composer_) core().type(composer_, key, before, length, edit.numbers, edit.text);

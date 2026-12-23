@@ -611,17 +611,17 @@ struct InPlaceComposerTests {
     @Test("mark keys per typing method")
     func markKeys() {
         for c in "sfrxjzaeowdSFRXJZAEOWD".unicodeScalars {
-            #expect(InPlaceComposer.isMarkKey(c, method: .telex))
-            #expect(InPlaceComposer.isMarkKey(c, method: .simpleTelex))
-            #expect(!InPlaceComposer.isMarkKey(c, method: .vni))
+            #expect(VietEngine.isMarkKey(c, method: .telex))
+            #expect(VietEngine.isMarkKey(c, method: .simpleTelex))
+            #expect(!VietEngine.isMarkKey(c, method: .vni))
         }
         for c in "bcghklmnpqtuvy1".unicodeScalars {
-            #expect(!InPlaceComposer.isMarkKey(c, method: .telex))
+            #expect(!VietEngine.isMarkKey(c, method: .telex))
         }
         for c in "0123456789".unicodeScalars {
-            #expect(InPlaceComposer.isMarkKey(c, method: .vni))
+            #expect(VietEngine.isMarkKey(c, method: .vni))
         }
-        #expect(!InPlaceComposer.isMarkKey("ă", method: .telex))
+        #expect(!VietEngine.isMarkKey("ă", method: .telex))
     }
 
     @Test("trailing word: letters, combining marks and digits before the cursor")

@@ -1,5 +1,7 @@
 #include "TextService.h"
 
+#include <inputscope.h>
+
 #include <initializer_list>
 #include <new>
 
@@ -50,6 +52,45 @@ private:
     ITfContext* context_;
     TextService::Work work_;
     UINT32 key_;
+};
+
+// Ends one word as it is, whatever is typed by the time the app allows it.
+class EndSession final : public ITfEditSession {
+public:
+    // Takes over the reference to `composition`.
+    explicit EndSession(ITfComposition* composition) : composition_(composition) {
+        InterlockedIncrement(&objects);
+    }
+
+    STDMETHODIMP QueryInterface(REFIID id, void** object) override {
+        if (!object) return E_INVALIDARG;
+        *object = nullptr;
+        if (!IsEqualIID(id, IID_IUnknown) && !IsEqualIID(id, IID_ITfEditSession))
+            return E_NOINTERFACE;
+        *object = static_cast<ITfEditSession*>(this);
+        AddRef();
+        return S_OK;
+    }
+    STDMETHODIMP_(ULONG) AddRef() override { return InterlockedIncrement(&references_); }
+    STDMETHODIMP_(ULONG) Release() override {
+        const LONG left = InterlockedDecrement(&references_);
+        if (left == 0) delete this;
+        return left;
+    }
+
+    STDMETHODIMP DoEditSession(TfEditCookie cookie) override {
+        composition_->EndComposition(cookie);
+        return S_OK;
+    }
+
+private:
+    ~EndSession() {
+        composition_->Release();
+        InterlockedDecrement(&objects);
+    }
+
+    LONG references_ = 1;
+    ITfComposition* composition_;
 };
 
 // The character of `key` on a US keyboard for what the Vietnamese layout of Windows has other
@@ -171,8 +212,6 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
 
 STDMETHODIMP TextService::Deactivate() {
     leaveWord();
-    drop(composition_);
-    drop(context_);
     if (!manager_) return S_OK;
     ITfKeystrokeMgr* keys = nullptr;
     if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
@@ -227,7 +266,7 @@ TextService::Key TextService::read(WPARAM key, LPARAM info) const {
         static_cast<UINT>(key), (info >> 16) & 0xFF, state, text, ARRAYSIZE(text), 4,
         layout);
     // Windows may use the layout of the language rather than the one of the profile (Module.cpp).
-    if (LOWORD(layout) == kLanguage && !control) {
+    if (LOWORD(layout) == kLanguage && HIWORD(layout) == kLanguage && !control) {
         if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT))) {
             result.isTranslated = count != 1 || character != text[0];
             result.work = Work::type;
@@ -280,7 +319,11 @@ STDMETHODIMP TextService::OnTestKeyDown(
         if (options != options_) typing_.setOptions(options_ = options);
     }
     if (!canType(context)) return S_OK;
-    if (composition_) {
+    // A click elsewhere in the text: the key belongs there.
+    if (composition_ && tellsCaret_ &&
+        (read.work == Work::type || read.work == Work::backspace))
+        run(context, Work::checkCaret, 0);
+    if (composition_ || (read.work == Work::endWord && typing_.wantsEnd())) {
         // Keys the app is to get end the word first: apps read their text at the key.
         *eaten = read.work == Work::type || read.work == Work::backspace ||
                  endBefore(context, read.work, key, info);
@@ -292,10 +335,11 @@ STDMETHODIMP TextService::OnTestKeyDown(
     }
     // The core counts what it does not take, to know where a very long word ends.
     Edit ignored;
-    if (read.work == Work::type)
-        typing_.type(read.character, nullptr, 0, ignored);
-    else
-        typing_.leave(ignored);
+    switch (read.work) {
+    case Work::type: typing_.type(read.character, nullptr, 0, ignored); break;
+    case Work::backspace: typing_.backspace(ignored); break;
+    default: typing_.leave(ignored);
+    }
     return S_OK;
 }
 
@@ -304,16 +348,13 @@ bool TextService::endBefore(ITfContext* context, Work work, WPARAM key, LPARAM i
     const bool isOld = isTransitory(context);
     run(context, work, 0);
     if (!isOld || composition_ || key == VK_CONTROL || key == VK_MENU || key == VK_LWIN ||
-        key == VK_RWIN)
+        key == VK_RWIN || key == VK_PACKET)
         return false;
     // The word is still on its way to such a field, and Return would get there first. The same key
-    // once more comes after it.
-    INPUT input = {};
-    input.type = INPUT_KEYBOARD;
-    input.ki.wVk = static_cast<WORD>(key);
-    input.ki.wScan = static_cast<WORD>((info >> 16) & 0xFF);
-    input.ki.dwFlags = (info >> 24) & 1 ? KEYEVENTF_EXTENDEDKEY : 0;
-    return SendInput(1, &input, sizeof input) == 1;
+    // posted comes after the word and before the keys typed since.
+    const HWND field = GetFocus();
+    const bool isSystemKey = (HIWORD(info) & KF_ALTDOWN) != 0;
+    return field && PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
 }
 
 STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
@@ -358,25 +399,34 @@ bool TextService::run(ITfContext* context, Work work, UINT32 key) {
     HRESULT result = E_FAIL;
     const HRESULT asked = context->RequestEditSession(
         client_, session, TF_ES_SYNC | TF_ES_READWRITE, &result);
-    const bool consumed = SUCCEEDED(asked) && SUCCEEDED(result) && session->consumed;
+    const bool isDone = SUCCEEDED(asked) && SUCCEEDED(result);
+    const bool consumed = isDone && session->consumed;
     session->Release();
+    // The app gets the key by itself, so the word on screen is no longer the core's.
+    if (!isDone) leaveWord();
     return consumed;
 }
 
 // The word stays as shown: a click, another field, another app.
 void TextService::leaveWord() {
-    if (!composition_ || !context_) return;
+    Edit ignored;
+    typing_.leave(ignored);
+    ITfComposition* composition = composition_;
     ITfContext* context = context_;
-    context->AddRef();
-    auto* session = new (std::nothrow) EditSession(this, context, Work::leave, 0);
-    if (session) {
-        HRESULT result = E_FAIL;
-        // The app may be in the middle of its own edit: then this waits for its end.
-        context->RequestEditSession(
-            client_, session, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &result);
-        session->Release();
+    composition_ = nullptr;
+    context_ = nullptr;
+    if (composition && context) {
+        if (auto* session = new (std::nothrow) EndSession(composition)) {
+            composition = nullptr;
+            HRESULT result = E_FAIL;
+            // The app may be in the middle of its own edit: then this waits for its end.
+            context->RequestEditSession(
+                client_, session, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &result);
+            session->Release();
+        }
     }
-    context->Release();
+    drop(composition);
+    drop(context);
 }
 
 // MARK: - The app's text
@@ -385,7 +435,18 @@ HRESULT TextService::edit(
     TfEditCookie cookie, ITfContext* context, Work work, UINT32 key, bool& consumed) {
     Edit edit;
     switch (work) {
+    case Work::checkCaret:
+        if (composition_ && !isCaretAtEnd(cookie, context)) {
+            typing_.leave(edit);
+            endComposition(cookie);
+        }
+        return S_OK;
     case Work::type: {
+        if (!composition_ && isPassword(cookie, context)) {
+            typing_.leave(edit);
+            consumed = SUCCEEDED(insert(cookie, context, key));
+            return S_OK;
+        }
         WCHAR before[40];
         const LONG length =
             composition_ ? 0 : readBefore(cookie, context, before, ARRAYSIZE(before));
@@ -449,6 +510,7 @@ HRESULT TextService::apply(TfEditCookie cookie, ITfContext* context, const Edit&
                 property->Release();
             }
             placeCaretAfter(cookie, context, range);
+            tellsCaret_ = !isTransitory(context) && isCaretAtEnd(cookie, context);
         }
         range->Release();
         if (FAILED(result)) return result;
@@ -488,6 +550,63 @@ HRESULT TextService::begin(TfEditCookie cookie, ITfContext* context, LONG taken)
     if (compositions) compositions->Release();
     if (range) range->Release();
     if (insert) insert->Release();
+    return result;
+}
+
+// Whether the caret is right after the word, with nothing selected.
+bool TextService::isCaretAtEnd(TfEditCookie cookie, ITfContext* context) {
+    ITfRange* range = nullptr;
+    if (FAILED(composition_->GetRange(&range))) return false;
+    TF_SELECTION selection = {};
+    ULONG count = 0;
+    bool isAtEnd = false;
+    if (SUCCEEDED(context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count)) &&
+        count == 1 && selection.range) {
+        BOOL isEmpty = FALSE;
+        LONG order = 1;
+        isAtEnd = SUCCEEDED(selection.range->IsEmpty(cookie, &isEmpty)) && isEmpty &&
+                  SUCCEEDED(selection.range->CompareEnd(cookie, range, TF_ANCHOR_END, &order)) &&
+                  order == 0;
+    }
+    if (selection.range) selection.range->Release();
+    range->Release();
+    return isAtEnd;
+}
+
+// Whether the app says that the text at the caret is a password or a PIN.
+bool TextService::isPassword(TfEditCookie cookie, ITfContext* context) {
+    ITfReadOnlyProperty* property = nullptr;
+    if (FAILED(context->GetAppProperty(GUID_PROP_INPUTSCOPE, &property)) || !property)
+        return false;
+    TF_SELECTION selection = {};
+    ULONG count = 0;
+    bool result = false;
+    if (SUCCEEDED(context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count)) &&
+        count == 1 && selection.range) {
+        VARIANT value;
+        VariantInit(&value);
+        ITfInputScope* scope = nullptr;
+        if (property->GetValue(cookie, selection.range, &value) == S_OK &&
+            value.vt == VT_UNKNOWN && value.punkVal &&
+            SUCCEEDED(value.punkVal->QueryInterface(
+                IID_ITfInputScope, reinterpret_cast<void**>(&scope)))) {
+            InputScope* scopes = nullptr;
+            UINT scopeCount = 0;
+            if (SUCCEEDED(scope->GetInputScopes(&scopes, &scopeCount)) && scopes) {
+                for (UINT i = 0; i < scopeCount; ++i) {
+                    if (scopes[i] == IS_PASSWORD || scopes[i] == IS_NUMERIC_PASSWORD ||
+                        scopes[i] == IS_NUMERIC_PIN || scopes[i] == IS_ALPHANUMERIC_PIN ||
+                        scopes[i] == IS_ALPHANUMERIC_PIN_SET)
+                        result = true;
+                }
+                CoTaskMemFree(scopes);
+            }
+            scope->Release();
+        }
+        VariantClear(&value);
+    }
+    if (selection.range) selection.range->Release();
+    property->Release();
     return result;
 }
 

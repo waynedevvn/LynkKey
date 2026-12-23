@@ -20,7 +20,8 @@ struct ServiceTests {
     func noService() async {
         let keys = NoKeys()
         let service = Service(keys: keys)
-        let reply = await service.run(#"{"action":"correct","text":"xin chao"}"#, settings: .defaults)
+        let job = #"{"action":"correct","text":"xin chao"}"#
+        let reply = await service.run(job, settings: .defaults)
         #expect(reply == .init(problem: .noService))
         #expect(await service.run("{", settings: .defaults) == .init(problem: .failed))
     }

@@ -62,9 +62,10 @@ void type(const char* keys, DWORD gap) {
             send(LOBYTE(code), (HIBYTE(code) & 1) != 0);
         }
         }
-        pump(gap);
+        // Without a gap all the keys wait for the app at once.
+        if (gap) pump(gap);
     }
-    pump(150);
+    pump(gap ? 150 : 600);
 }
 
 std::string utf8(const std::wstring& text) {
@@ -107,6 +108,12 @@ const Case kCases[] = {
     {"1 [a] {} (b) 50%? \"c\"", L"1 [a] {} (b) 50%? \"c\""},
     {"j ", L"học ", L"hoc", true},
     {"bar ", L"foobar ", L"foo", true},
+    // Back into a word that just ended (D20).
+    {"their <<<ir ", L"their ", L"", true},
+    {"nhaamff <<f ", L"nhầm ", L"", true},
+    {"ddungsg\n<<<s ", L"đúng ", L"", true},
+    {"are <<<r<re ", L"are ", L"", true},
+    {"are <<<r<\n", L"a\n", L"", true},
 };
 
 const Case kVNICases[] = {
@@ -151,6 +158,49 @@ void run(const Case (&cases)[count], const WCHAR* fieldClass, HWND window, bool 
             utf8(fieldClass) + ", a key every " + std::to_string(gap) + " ms", one.keys,
             textOf(field), one.expected);
         DestroyWindow(field);
+        pump(30);
+    }
+}
+
+HWND makeField(HWND window, const WCHAR* fieldClass, DWORD style) {
+    HWND field = CreateWindowExW(
+        0, fieldClass, L"", WS_CHILD | WS_VISIBLE | style, 0, 0, 600, 200, window, nullptr, module,
+        nullptr);
+    if (lstrcmpW(fieldClass, L"EDIT") != 0)
+        SendMessageW(field, EM_SETEDITSTYLE, SES_USECTF, SES_USECTF);
+    SetFocus(field);
+    pump(100);
+    return field;
+}
+
+// A password goes in as typed, digits too.
+void password(HWND window) {
+    for (const WCHAR* fieldClass : {L"EDIT", MSFTEDIT_CLASS}) {
+        HWND edit = makeField(window, fieldClass, ES_PASSWORD);
+        type("tooi2026@", 30);
+        report(utf8(fieldClass) + ", password", "tooi2026@", textOf(edit), L"tooi2026@");
+        DestroyWindow(edit);
+        pump(30);
+    }
+}
+
+// A click in the text while a word is open: the next keys go where the caret is.
+void click(HWND window) {
+    for (const WCHAR* fieldClass : {MSFTEDIT_CLASS, L"EDIT"}) {
+        HWND edit = makeField(window, fieldClass, ES_MULTILINE);
+        type("xin tooi", 30);
+        POINT place = {2, 8};
+        ClientToScreen(edit, &place);
+        SetCursorPos(place.x, place.y);
+        INPUT inputs[2] = {};
+        inputs[0].type = inputs[1].type = INPUT_MOUSE;
+        inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+        inputs[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+        SendInput(2, inputs, sizeof(INPUT));
+        pump(300);
+        type("ddi ", 30);
+        report(utf8(fieldClass) + ", a click before the text", "ddi ", textOf(edit), L"đi xin tôi");
+        DestroyWindow(edit);
         pump(30);
     }
 }
@@ -377,7 +427,11 @@ int main(int count, char** arguments) {
         notepad();
         edge();
     }
-    for (const DWORD gap : {60u, 5u}) {
+    if (mode.empty()) {
+        password(window);
+        click(window);
+    }
+    for (const DWORD gap : {60u, 5u, 0u}) {
         if (mode == "apps") break;
         if (mode == "vni") {
             run(kVNICases, MSFTEDIT_CLASS, window, true, gap);

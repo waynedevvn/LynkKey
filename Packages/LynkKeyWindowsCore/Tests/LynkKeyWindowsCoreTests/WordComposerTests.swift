@@ -30,7 +30,10 @@ private struct Field {
             let edit: WordComposer.Edit
             switch key {
             case "⌫": edit = composer.backspace()
-            case "↩": edit = composer.endWord()
+            case "↩":
+                let isWanted = composer.wantsEndOfWord
+                edit = composer.endWord()
+                if edit != .pass { #expect(isWanted, "the end of a word not announced") }
             case "→": edit = composer.leave()
             default:
                 let isWanted = composer.wants(key)
@@ -82,12 +85,117 @@ struct WordComposerTests {
         ])
     func backspace(keys: String, text: String) { #expect(typed(keys) == text) }
 
+    /// The cases of InPlaceComposerRestoredDoubleTests and InPlaceComposerRetypedWordTests of
+    /// LynkKeyInputMethodCore: the same keys give the same text on both platforms.
+    @Test(
+        "⌫ back into a word that just ended, then its letters again (D20)",
+        arguments: [
+            ("nhaamff ⌫⌫f ", "nhầm "),
+            ("tieessn ⌫⌫⌫ns ", "tiến "),
+            ("truwowssc ⌫⌫⌫cs ", "trước "),
+            ("nhaamff,⌫⌫f,", "nhầm,"),
+            ("nhaamff↩⌫⌫f ", "nhầm "),
+            ("monsoon ", "monsoon "),
+            ("monsoom ⌫⌫n ", "monsoon "),
+            ("monsoon ⌫,", "monsoon,"),
+            ("worry ⌫.", "worry."),
+            ("worry ⌫⌫⌫ry ", "worry "),
+            ("express ⌫⌫⌫ss ", "express "),
+            ("Kansas ⌫⌫⌫as ", "Kansas "),
+            ("Kansas ⌫⌫⌫sas ", "Kanssas "),
+            ("worry ⌫⌫⌫rr ", "worrr "),
+            ("monsoon ⌫⌫⌫⌫on ", "monson "),
+            ("their ⌫⌫⌫ir ", "their "),
+            ("their ⌫⌫⌫irs ", "theirs "),
+            ("their,⌫⌫⌫ir,", "their,"),
+            ("their↩⌫⌫⌫ir ", "their "),
+            ("goossens ⌫⌫⌫⌫⌫⌫ssens ", "goossens "),
+            ("oroonoko ⌫⌫⌫⌫⌫⌫onoko ", "oroonoko "),
+            ("interest ⌫⌫⌫⌫⌫⌫⌫terest ", "interest "),
+            ("interest↩⌫⌫⌫⌫⌫⌫⌫terest ", "interest "),
+            ("pressure ⌫⌫⌫⌫⌫⌫⌫⌫ressure ", "pressure "),
+            ("ddungsg ⌫⌫⌫s ", "đúng "),
+            ("ddungsg ⌫⌫⌫⌫⌫⌫ungs ", "đúng "),
+            ("defender ⌫⌫⌫er ", "defender "),
+            ("defenders ⌫⌫⌫⌫ers ", "defenders "),
+            ("beseech ⌫⌫⌫⌫ech ", "beseech "),
+            ("caracas ⌫⌫⌫as ", "caracas "),
+            ("karajan ⌫⌫⌫an ", "karajan "),
+            ("defender ⌫⌫⌫e⌫er ", "defender "),
+            ("hocf ⌫⌫j ", "học "),
+            ("xinChaof ⌫⌫⌫⌫⌫⌫Chaof ", "xinChào "),
+            ("hoff ⌫⌫f ", "hò "),
+            ("carr ⌫⌫r ", "cả "),
+            ("nhaamff ⌫⌫f ", "nhầm "),
+            ("their ⌫⌫⌫e ", "thê "),
+            ("defender ⌫⌫⌫en ", "defenden "),
+            ("nhaamff ⌫⌫f⌫f ", "nhầm "),
+            ("express ⌫⌫s⌫s ", "ếp "),
+            ("worry ⌫⌫⌫r⌫ry ", "worry "),
+            ("defender ⌫⌫⌫e⌫e⌫er ", "defender "),
+            ("their ⌫⌫⌫i⌫ir ", "their "),
+            ("goossens ⌫⌫⌫⌫⌫⌫s⌫ssens ", "goossens "),
+            ("oroonoko ⌫⌫⌫⌫⌫⌫o⌫onoko ", "oroonoko "),
+            ("ddungsg ⌫⌫⌫s⌫s ", "đúng "),
+            ("are ⌫⌫⌫r⌫re ", "are "),
+            ("africa ⌫⌫⌫⌫⌫r⌫rica ", "africa "),
+            ("aff ⌫⌫f⌫f ", "à "),
+            ("interest ⌫⌫⌫⌫⌫⌫⌫t⌫eerest ", "ineerest "),
+            ("stress ⌫⌫⌫⌫⌫⌫t⌫Aress ", "sAress "),
+        ])
+    func retyped(keys: String, text: String) { #expect(typed(keys) == text) }
+
+    @Test(
+        "a key taken back at once with ⌫ leaves the word as if neither was typed (D20)",
+        arguments: [
+            ("defender ⌫⌫⌫e⌫a ", "defender ⌫⌫⌫a "),
+            ("are ⌫⌫⌫r⌫s ", "are ⌫⌫⌫s "),
+            ("carr ⌫⌫r⌫a ", "carr ⌫⌫a "),
+            ("ARE ⌫⌫E⌫r ", "ARE ⌫⌫r "),
+            ("aff ⌫⌫f⌫e ", "aff ⌫⌫e "),
+            ("defender ⌫⌫⌫e⌫ ", "defender ⌫⌫⌫ "),
+            ("nhaamff ⌫⌫f⌫j ", "nhaamff ⌫⌫j "),
+            ("defender ⌫⌫r⌫a ", "defender ⌫⌫a "),
+            ("DEFENDER ⌫⌫R⌫a ", "DEFENDER ⌫⌫a "),
+            ("goossens ⌫⌫s⌫1 ", "goossens ⌫⌫1 "),
+            ("defender ⌫⌫r⌫a⌫r ", "defender ⌫⌫a⌫r "),
+            ("defender ⌫⌫r⌫ab⌫↩", "defender ⌫⌫ab⌫↩"),
+            ("defender ⌫⌫r⌫r ", "defender "),
+            ("defender ⌫⌫r⌫e⌫↩", "defender ⌫⌫↩"),
+            ("goossens ⌫⌫s⌫sx⌫ ", "goossens ⌫⌫sx⌫ "),
+            ("strengths ⌫⌫⌫h⌫hs ", "strengths "),
+            ("strengths ⌫⌫⌫h⌫a ", "strengths ⌫⌫⌫a "),
+            ("interesting ⌫⌫⌫n⌫↩", "interesting ⌫⌫⌫↩"),
+            ("interesting ⌫⌫⌫n⌫s⌫ng ", "interesting ⌫⌫⌫s⌫ng "),
+            ("international ⌫⌫⌫a⌫al ", "international "),
+            ("abcdefghij ⌫⌫⌫⌫h⌫hij ", "abcdefghij "),
+            ("abcdefghij ⌫⌫⌫⌫h⌫x⌫hij ", "abcdefghij ⌫⌫⌫⌫x⌫hij "),
+            ("abcdefghij ⌫⌫⌫⌫h⌫x↩", "abcdefghij ⌫⌫⌫⌫x↩"),
+            ("defender ⌫⌫⌫e⌫↩", "defender ⌫⌫⌫↩"),
+            ("ARE ⌫⌫E⌫↩", "ARE ⌫⌫↩"),
+            ("are ⌫⌫⌫r⌫↩", "are ⌫⌫⌫↩"),
+            ("nhaamff ⌫⌫f⌫↩", "nhaamff ⌫⌫↩"),
+            ("interest ⌫⌫⌫⌫⌫⌫⌫t⌫terest ", "interest "),
+        ])
+    func takenBack(keys: String, without: String) { #expect(typed(keys) == typed(without)) }
+
+    @Test("what was remembered of a word is forgotten once the caret or the text moved")
+    func forgotten() {
+        #expect(typed("nhaamff ⌫⌫→f ") == typed("f ", after: "nhaamf"))
+        #expect(typed("their ⌫⌫⌫→i ") == typed("i ", after: "the"))
+        var field = Field()
+        field.type("nhaamff ⌫⌫")
+        field.text = "ban"
+        field.type("f ")
+        #expect(field.shown == "bàn ")
+    }
+
     @Test(
         "a mark goes onto the word before the caret (D20)",
         arguments: [
             ("hoc", "j ", "học "), ("Tôi hoc", "j", "Tôi học"), ("ca", "n ", "can "),
-            ("foo", "bar ", "foobar "), ("#Hà", "Nooij ", "#HàNội "), ("xin ", "chaof ", "xin chào "),
-            ("anh", "emx ", "anhẽm "),
+            ("foo", "bar ", "foobar "), ("#Hà", "Nooij ", "#HàNội "),
+            ("xin ", "chaof ", "xin chào "), ("anh", "emx ", "anhẽm "),
         ])
     func typedWord(before: String, keys: String, text: String) {
         #expect(typed(keys, after: before) == text)

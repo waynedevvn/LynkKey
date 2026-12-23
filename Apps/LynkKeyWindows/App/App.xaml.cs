@@ -35,6 +35,12 @@ public partial class App : Application
             Shutdown((e.Args is ["--turn-on"] ? Keyboards.Add() : Keyboards.Remove()) ? 0 : 1);
             return;
         }
+        if (e.Args is ["--forget"])
+        {
+            Settings.Forget();
+            Shutdown(0);
+            return;
+        }
         if (e.Args is ["--capture", var folder])
         {
             SelfCheck.Capture(folder);
@@ -102,7 +108,7 @@ public partial class App : Application
 
     private async void Help(bool isReading)
     {
-        if (!isReading && !Settings.Load().AiRefine) return;
+        if (!Settings.Load().AiRefine) return;
         var app = Selection.ForegroundApp();
         // Lynk Key's own windows have nothing to help with.
         if (app == IntPtr.Zero || Selection.IsOwn(app)) return;

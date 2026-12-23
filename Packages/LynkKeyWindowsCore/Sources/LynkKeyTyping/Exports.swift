@@ -58,6 +58,11 @@ public func wants(_ composer: UnsafeMutableRawPointer, _ key: UInt32) -> Int32 {
     return box(composer).composer.wants(key) ? 1 : 0
 }
 
+@_cdecl("lk_wants_end")
+public func wantsEnd(_ composer: UnsafeMutableRawPointer) -> Int32 {
+    box(composer).composer.wantsEndOfWord ? 1 : 0
+}
+
 @_cdecl("lk_type")
 public func type(
     _ composer: UnsafeMutableRawPointer, _ key: UInt32, _ before: UnsafePointer<UInt16>?,

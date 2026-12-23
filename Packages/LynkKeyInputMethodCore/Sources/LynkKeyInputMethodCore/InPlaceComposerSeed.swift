@@ -171,7 +171,7 @@ extension InPlaceComposer {
         }
     #endif
 
-    /// How `seedWord` decides whether the key joins the word read.
+    /// How `seedWord` decides whether the key joins the word read (`VietEngine.joins`).
     enum SeedRule {
         /// D11 re-sync: the key always applies to the word read.
         case resync
@@ -226,7 +226,7 @@ extension InPlaceComposer {
         }
         // Exception (a) wins: an upper-case key after a lower-case letter starts a new word.
         if rule != .resync, let restored = keyRestoredWord, restored.shown == word,
-            !Self.startsNewWord(scalar, after: word),
+            !VietEngine.startsNewWord(scalar, after: word),
             let outcome = retypeRestoredWord(
                 word, scalar, selection: selection, engine: &engine, client: client)
         {
@@ -249,9 +249,8 @@ extension InPlaceComposer {
         let lockedBefore = engine.isSpellingLocked
         let action = engine.handle(scalar)
         guard
-            Self.keyJoins(
-                scalar, word: word, action: action, rule: rule, lockedBefore: lockedBefore,
-                validPrefix: Self.isValidPrefix(engine))
+            rule == .resync
+                || engine.joins(scalar, to: word, action: action, lockedBefore: lockedBefore)
         else {
             engine.reset()
             return nil
@@ -306,35 +305,6 @@ extension InPlaceComposer {
         }
     }
 
-    /// Whether the key, applied with `action` to the seeded `word`, belongs to it: D20 and
-    /// its exceptions (a) and (c), D20 "Chữ cái gõ sát chữ có sẵn" for a letter. A word
-    /// locked by spelling before the key is not Vietnamese and takes every key (exception
-    /// (b), which wins over (a)); a re-sync always joins. `validPrefix`: the word after the
-    /// key (`isValidPrefix`).
-    static func keyJoins(
-        _ key: Unicode.Scalar, word: [Unicode.Scalar], action: Action, rule: SeedRule,
-        lockedBefore: Bool, validPrefix: Bool
-    ) -> Bool {
-        guard rule != .resync, !lockedBefore else { return true }
-        if startsNewWord(key, after: word) {
-            // A mark key that changed the word added no letter.
-            guard rule == .mark, case .replace(let deleteCount, _) = action, deleteCount > 0 else {
-                return false
-            }
-        }
-        if validPrefix { return true }
-        switch rule {
-        case .resync:
-            return true
-        case .letter:
-            return false
-        case .mark:
-            // (c): a mark key that was not applied starts a new word; a double key (D26) was.
-            if case .passThrough = action { return false }
-            return true
-        }
-    }
-
     /// The engine's word is the app's text: a word locked by spelling needs no D11 check
     /// against it (`checkLockedWord`).
     mutating func noteSeeded(_ word: [Unicode.Scalar], engine: VietEngine) {
@@ -353,15 +323,6 @@ extension InPlaceComposer {
         tracker.didReplace(
             NSRange(location: location, length: 0), text: String(Character(scalar)), atCaret: true)
         return Outcome(consumed: consumed, kind: .seedPass)
-    }
-
-    /// D20 exception (a): an upper-case key after a word that ends with a lower-case letter.
-    static func startsNewWord(_ key: Unicode.Scalar, after word: [Unicode.Scalar]) -> Bool {
-        guard Character(key).isUppercase else { return false }
-        var view = String.UnicodeScalarView()
-        view.append(contentsOf: word)
-        // The last character, not scalar: decomposed text ends with a mark.
-        return String(view).last?.isLowercase == true
     }
 
     /// D20 exception (b) for a word `seed` cannot take: if it is all letters, the key and the

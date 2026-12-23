@@ -50,6 +50,21 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 [Run]
 Filename: "{app}\LynkKey.exe"; Description: "Open Lynk Key"; Flags: postinstall nowait skipifsilent runasoriginaluser
 
+[UninstallDelete]
+; The folders of versions that open apps still used at an update.
+Type: filesandordirs; Name: "{app}\Typing"
+
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM LynkKey.exe"; Flags: runhidden; RunOnceId: Quit
 Filename: "{app}\LynkKey.exe"; Parameters: "--turn-off"; RunOnceId: TurnOff
+
+[Code]
+procedure CurUninstallStepChanged(Step: TUninstallStep);
+var
+  Code: Integer;
+begin
+  if (Step = usUninstall) and not UninstallSilent and
+    (MsgBox('Also delete your Lynk Key settings and the key of your AI service?', mbConfirmation,
+      MB_YESNO or MB_DEFBUTTON2) = IDYES) then
+    Exec(ExpandConstant('{app}\LynkKey.exe'), '--forget', '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;

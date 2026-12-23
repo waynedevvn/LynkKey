@@ -46,7 +46,7 @@ public:
     STDMETHODIMP GetDisplayAttributeInfo(REFGUID id, ITfDisplayAttributeInfo** info) override;
 
     // What one key asks for, carried out in an edit session.
-    enum class Work { type, backspace, endWord, leave };
+    enum class Work { type, backspace, endWord, leave, checkCaret };
     HRESULT edit(TfEditCookie cookie, ITfContext* context, Work work, UINT32 key, bool& consumed);
 
 private:
@@ -65,6 +65,8 @@ private:
     bool run(ITfContext* context, Work work, UINT32 key);
     void leaveWord();
     bool endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info);
+    bool isCaretAtEnd(TfEditCookie cookie, ITfContext* context);
+    bool isPassword(TfEditCookie cookie, ITfContext* context);
 
     HRESULT insert(TfEditCookie cookie, ITfContext* context, UINT32 key);
     HRESULT apply(TfEditCookie cookie, ITfContext* context, const Edit& edit);
@@ -83,6 +85,8 @@ private:
     ITfContext* context_ = nullptr;
     // Lynk Key ends the composition itself, so the word is not to be left again.
     bool isEnding_ = false;
+    // The app tells that the caret is right after the word, so one elsewhere was moved there.
+    bool tellsCaret_ = false;
     UINT32 options_ = 0;
     Typing typing_;
 };

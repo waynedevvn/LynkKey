@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
@@ -8,7 +9,9 @@ namespace LynkKey;
 /// what the user had there.</summary>
 public static partial class Selection
 {
-    private const ushort KeyC = 0x43, KeyV = 0x56, KeyControl = 0x11;
+    // Copies with Insert: Ctrl+C stops the program running in a terminal.
+    private const ushort KeyInsert = 0x2D, KeyV = 0x56, KeyControl = 0x11;
+    private const uint IsExtended = 1, IsUp = 2;
 
     /// <summary>INPUT of 64-bit Windows with a key in it; the mouse input it can also hold is
     /// larger.</summary>
@@ -44,10 +47,11 @@ public static partial class Selection
     public static async Task<string> ReadAsync()
     {
         await ReleaseKeysAsync();
-        var kept = Keep();
+        // What cannot be given back is not taken.
+        if (Keep() is not { } kept) return "";
         var before = GetClipboardSequenceNumber();
-        Press(KeyC);
-        for (var wait = 0; wait < 40 && GetClipboardSequenceNumber() == before; wait++)
+        Press(KeyInsert, IsExtended);
+        for (var wait = 0; wait < 66 && GetClipboardSequenceNumber() == before; wait++)
             await Task.Delay(15);
         if (GetClipboardSequenceNumber() == before) return "";
         await Task.Delay(20);
@@ -64,17 +68,31 @@ public static partial class Selection
         await Task.Delay(120);
         if (GetForegroundWindow() != app) return false;
         await ReleaseKeysAsync();
-        var kept = Keep();
-        if (!Copy(text)) return false;
+        if (Keep() is not { } kept) return false;
+        var answer = new DataObject(DataFormats.UnicodeText, text);
+        KeepOutOfHistory(answer);
+        if (!Put(answer)) return false;
         Press(KeyV);
         // The app reads the clipboard only once it handles the key.
-        await Task.Delay(400);
+        await Task.Delay(1000);
         Restore(kept);
         return true;
     }
 
-    public static bool Copy(string text) =>
-        Try(() => { Clipboard.SetDataObject(text, true); return "done"; }) is not null;
+    public static bool Copy(string text) => Put(new DataObject(DataFormats.UnicodeText, text));
+
+    private static bool Put(DataObject data) =>
+        Try(() => { Clipboard.SetDataObject(data, true); return "done"; }) is not null;
+
+    /// <summary>What only passes through the clipboard stays out of its history (Win+V), of the
+    /// user's other devices and of clipboard managers.</summary>
+    private static void KeepOutOfHistory(DataObject data)
+    {
+        foreach (var format in new[] {
+            "ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory",
+            "CanUploadToCloudClipboard" })
+            data.SetData(format, new MemoryStream(new byte[4]));
+    }
 
     /// <summary>The shortcut's own keys would mix with the ones sent.</summary>
     private static async Task ReleaseKeysAsync()
@@ -88,33 +106,45 @@ public static partial class Selection
     private static bool IsDown(Key key) =>
         (GetAsyncKeyState(KeyInterop.VirtualKeyFromKey(key)) & 0x8000) != 0;
 
-    private static void Press(ushort key)
+    /// <summary>`key` with Ctrl.</summary>
+    private static void Press(ushort key, uint flags = 0)
     {
-        KeyInput input(ushort code, bool isUp) => new() { Type = 1, Key = code, Flags = isUp ? 2u : 0 };
-        KeyInput[] inputs = [input(KeyControl, false), input(key, false), input(key, true), input(KeyControl, true)];
+        KeyInput input(ushort code, uint flags) => new() { Type = 1, Key = code, Flags = flags };
+        KeyInput[] inputs =
+        [
+            input(KeyControl, 0), input(key, flags), input(key, flags | IsUp), input(KeyControl, IsUp),
+        ];
         _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>());
     }
 
+    /// <summary>Everything on the clipboard, to be given back; null when it cannot be read.</summary>
     private static DataObject? Keep() => Try(() =>
     {
-        var now = Clipboard.GetDataObject();
-        if (now is null) return null;
         var kept = new DataObject();
-        foreach (var format in new[] {
-            DataFormats.UnicodeText, DataFormats.Rtf, DataFormats.Html, DataFormats.FileDrop, DataFormats.Bitmap })
+        if (Clipboard.GetDataObject() is not { } now) return kept;
+        var formats = now.GetFormats(false);
+        foreach (var format in formats)
         {
-            if (now.GetDataPresent(format, false) && now.GetData(format, false) is { } data)
-                kept.SetData(format, data);
+            // Some formats belong to the app that put them there and give nothing.
+            try
+            {
+                if (now.GetData(format, false) is { } data) kept.SetData(format, data, false);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { }
         }
-        return kept;
+        return formats.Length > 0 && kept.GetFormats(false).Length == 0 ? null : kept;
     });
 
-    private static void Restore(DataObject? kept) => Try(() =>
+    private static void Restore(DataObject kept)
     {
-        if (kept is null || kept.GetFormats().Length == 0) Clipboard.Clear();
-        else Clipboard.SetDataObject(kept, true);
-        return "done";
-    });
+        if (kept.GetFormats(false).Length == 0)
+        {
+            Try(() => { Clipboard.Clear(); return "done"; });
+            return;
+        }
+        KeepOutOfHistory(kept);
+        Put(kept);
+    }
 
     /// <summary>Another program may hold the clipboard for a moment.</summary>
     private static T? Try<T>(Func<T?> work) where T : class

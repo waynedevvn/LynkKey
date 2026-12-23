@@ -1,7 +1,9 @@
 import Foundation
 import LynkKeyEngine
 
-/// Words this composer remembers past their end, for the keys that follow a ⌫ (D20).
+/// Words this composer remembers past their end, for the keys that follow a ⌫ (D20). What the
+/// next key makes of them is decided by `RestoredDouble`, `RestoredWord` and `FirstRetypedKey` of
+/// the engine.
 extension InPlaceComposer {
     /// The last word this composer produced, as it was when a word-ending character typed
     /// here ended it (D20 "Từ hệ thống vừa sửa"). Lives for the next key, plus one ⌫ in
@@ -11,85 +13,6 @@ extension InPlaceComposer {
         var word: [Unicode.Scalar]
         /// One ⌫ (over the word-ending character) came after the word.
         var backspaced = false
-    }
-
-    /// D20 "Từ D4 vừa khôi phục sau gõ đúp": the engine just before a word end that dropped
-    /// a double key's baseline (D4 "Mốc khôi phục"), followed through each ⌫ into the word
-    /// the restore left. Lives until any other key or a reset.
-    struct RestoredDouble {
-        var composition: VietEngine
-        /// The restored word as the app shows it, less what ⌫ deleted.
-        var shown: [Unicode.Scalar]
-        /// Word-ending characters still before the caret.
-        var endings: Int
-        /// `VietEngine.lettersThroughDroppedDouble` of `composition` at the word end.
-        var letters: Int
-        /// `VietEngine.droppedDouble` of `composition` at the word end.
-        var double: (key: Unicode.Scalar, shown: [Unicode.Scalar])
-        /// ⌫ deleted the double key's letter and nothing before it: the next key applies to
-        /// `composition`. Deeper, the screen and `composition` no longer hold the same letters.
-        /// The double key typed twice must show the word it left again: ⌫ over a letter that
-        /// also held an earlier key's mark ("oroo" ⌫, the tone of r) loses that key.
-        var released: Bool {
-            guard endings == 0, composition.shown.count == letters - 1 else { return false }
-            var again = composition
-            _ = again.handle(double.key)
-            _ = again.handle(double.key)
-            return again.shown == double.shown
-        }
-
-        /// ⌫ deletes the last word-ending character, else the last character of both the
-        /// screen and the composition (D32).
-        mutating func backspace() {
-            if endings > 0 {
-                endings -= 1
-            } else if !shown.isEmpty {
-                shown.removeLast()
-                composition.backspace()
-            }
-        }
-    }
-
-    /// D20 "Gõ lại chữ vừa xoá": a word that a word end left as typed (D4), followed through
-    /// each ⌫ into it; forgotten at any key but ⌫ and at a reset.
-    struct RestoredWord: Equatable {
-        /// What of that word is still before the caret.
-        var shown: [Unicode.Scalar]
-        /// The letters ⌫ deleted from the end of the restored word, in order.
-        var deleted: [Unicode.Scalar] = []
-        /// Word-ending characters still before the caret.
-        var endings = 1
-
-        mutating func backspace() {
-            if endings > 0 {
-                endings -= 1
-            } else if let last = shown.popLast() {
-                deleted.insert(last, at: 0)
-            }
-        }
-
-        /// `key` types the first letter ⌫ deleted again, right after the word left on screen.
-        func isRetyped(by key: Unicode.Scalar) -> Bool {
-            endings == 0 && !shown.isEmpty && deleted.first == key
-        }
-    }
-
-    /// D20 "Gõ lại chữ vừa xoá" past the first key after the ⌫ run, when that key went on the
-    /// remembered composition (`RestoredDouble`) or on the word's keys again (`RestoredWord`):
-    /// the restored word, the letters ⌫ deleted from it, how many of them the screen holds
-    /// typed again (1 after that key, 0 after a ⌫ that took the key back), the word on screen
-    /// and the remembered composition as that key found it, if it went on it. Lives for one key.
-    struct FirstRetypedKey {
-        var word: [Unicode.Scalar]
-        var deleted: [Unicode.Scalar]
-        var typed: Int
-        var composed: [Unicode.Scalar]
-        var double: RestoredDouble?
-
-        /// `key` types the next deleted letter again.
-        func isRetyped(by key: Unicode.Scalar) -> Bool {
-            typed < deleted.count && deleted[typed] == key
-        }
     }
 
     // MARK: - D20 "Từ hệ thống vừa sửa"
@@ -175,10 +98,7 @@ extension InPlaceComposer {
         selection: NSRange, engine: inout VietEngine,
         client: some InPlaceClient
     ) -> Outcome? {
-        var composition = remembered.composition
-        composition.restoreFromAppText(remembered.shown)
-        _ = composition.handle(scalar)
-        guard composition.isComposing, Self.isValidPrefix(composition) else { return nil }
+        guard let composition = remembered.composition(after: scalar) else { return nil }
         engine = composition
         keySeededWord = remembered.shown
         noteSeeded(remembered.shown, engine: engine)
@@ -187,10 +107,7 @@ extension InPlaceComposer {
             word: remembered.shown, selection: selection, engine: &engine,
             client: client)
         if let restored = keyRestoredWord, restored.shown == remembered.shown {
-            rememberRetyped(
-                FirstRetypedKey(
-                    word: restored.shown, deleted: restored.deleted, typed: 0, composed: [],
-                    double: remembered), engine: engine)
+            rememberRetyped(restored, double: remembered, engine: engine)
         }
         return outcome
     }
@@ -205,27 +122,16 @@ extension InPlaceComposer {
         engine: inout VietEngine,
         client: some InPlaceClient
     ) -> Outcome? {
-        guard retype.word.allSatisfy({ $0.isASCII }) else { return nil }
-        var again = VietEngine(options: engine.options)
-        var target: [Unicode.Scalar] = []
-        for key in retype.word + retype.deleted.prefix(retype.typed) + [scalar] {
-            switch again.handle(key) {
-            case .passThrough:
-                target.append(key)
-            case .replace(let deleteCount, let insert):
-                guard deleteCount <= target.count else { return nil }
-                target.removeLast(deleteCount)
-                target.append(contentsOf: insert)
-            }
+        guard let (again, target) = retype.retyping(scalar, options: engine.options) else {
+            return nil
         }
-        guard again.isComposing, target.count <= TextBuffer.capacity else { return nil }
         if again.lastShown == nil {
             passThroughWord = target
         }
         let outcome = replaceComposed(
             retype.composed, with: target, scalar, by: again, engine: &engine,
             client: client)
-        if retype.typed == 0 { rememberRetyped(retype, engine: engine) }
+        if retype.typed == 0 { rememberRetypedAgain(retype, engine: engine) }
         return outcome
     }
 
@@ -237,70 +143,29 @@ extension InPlaceComposer {
         _ scalar: Unicode.Scalar, engine: inout VietEngine,
         client: some InPlaceClient
     ) -> Outcome? {
-        var composition = double.composition
-        composition.restoreFromAppText(double.shown)
-        _ = composition.handle(scalar)
-        guard composition.isComposing, Self.isValidPrefix(composition) else { return nil }
+        guard let composition = double.composition(after: scalar) else { return nil }
         let target = composition.shown
         let outcome = replaceComposed(
             retype.composed, with: target, scalar, by: composition, engine: &engine,
             client: client)
-        if retype.deleted.first == scalar { rememberRetyped(retype, engine: engine) }
+        if retype.deleted.first == scalar { rememberRetypedAgain(retype, engine: engine) }
         return outcome
     }
 
     /// The key right after a ⌫ that took the first key back, when it neither goes on the
-    /// remembered composition nor types the first deleted letter again: it goes as the first
-    /// key after the ⌫ run would on the restored word ("defender␣⌫⌫⌫e⌫a" → "defenda", as
-    /// "defender␣⌫⌫⌫a"), the word on screen replaced without a read. As there: the key joins
-    /// the word as D20 seeds it, a word that is not Vietnamese takes the key unchanged, and a
-    /// key that does not join (exception (a) included) or ends the word follows it.
+    /// remembered composition nor types the first deleted letter again
+    /// (`FirstRetypedKey.startingOver`): the word on screen replaced without a read.
     mutating func firstKeyAgain(
         _ retype: FirstRetypedKey, _ scalar: Unicode.Scalar,
         engine: inout VietEngine, client: some InPlaceClient
     ) -> Outcome {
-        let word = retype.word
-        var next = VietEngine(options: engine.options)
-        var target = word + [scalar]
-        if VietEngine.endsWord(scalar) {
-            let outcome = replaceComposed(
-                retype.composed, with: target, scalar, by: next, engine: &engine,
-                client: client)
-            engine.reset()
-            return outcome
-        }
-        let rule: SeedRule =
-            Self.isMarkKey(scalar, method: engine.options.inputMethod) ? .mark : .letter
-        if next.seed(displayed: word) {
-            let lockedBefore = next.isSpellingLocked
-            let action = next.handle(scalar)
-            if Self.keyJoins(
-                scalar, word: word, action: action, rule: rule, lockedBefore: lockedBefore,
-                validPrefix: Self.isValidPrefix(next))
-            {
-                switch action {
-                case .passThrough:
-                    target = word + [scalar]
-                case .replace(let deleteCount, let insert):
-                    guard deleteCount <= word.count else { break }
-                    target = word.dropLast(deleteCount) + Array(insert)
-                }
-                // D33: the engine lets the rest of the word through and shows none of it.
-                if next.lastShown == nil { passThroughWord = target }
-                return replaceComposed(
-                    retype.composed, with: target, scalar, by: next, engine: &engine,
-                    client: client)
-            }
-            next.reset()
-            _ = next.handle(scalar)
-            target = word + next.shown
-        } else {
-            next.seedOverflow(shown: word.count)
-            _ = next.handle(scalar)
-            passThroughWord = target
-        }
-        return replaceComposed(
+        let (next, target) = retype.startingOver(with: scalar, options: engine.options)
+        // D33: the engine lets the rest of the word through and shows none of it.
+        if next.isComposing, next.lastShown == nil { passThroughWord = target }
+        let outcome = replaceComposed(
             retype.composed, with: target, scalar, by: next, engine: &engine, client: client)
+        if VietEngine.endsWord(scalar) { engine.reset() }
+        return outcome
     }
 
     /// The screen still shows what the ⌫ after the first retyped key left.
@@ -333,11 +198,20 @@ extension InPlaceComposer {
 
     /// Remembers that the screen holds the first deleted letter typed again, so the next key
     /// may type the second or a ⌫ take it back.
-    private mutating func rememberRetyped(_ retype: FirstRetypedKey, engine: VietEngine) {
+    private mutating func rememberRetyped(
+        _ restored: RestoredWord, double: RestoredDouble?, engine: VietEngine
+    ) {
+        guard engine.isComposing, engine.lastShown != nil else { return }
+        firstRetypedKey = FirstRetypedKey(
+            word: restored.shown, deleted: restored.deleted, composed: engine.shown,
+            double: double)
+    }
+
+    /// The same after a ⌫ took that letter back once.
+    private mutating func rememberRetypedAgain(_ retype: FirstRetypedKey, engine: VietEngine) {
         guard engine.isComposing, engine.lastShown != nil else { return }
         var again = retype
-        again.typed = 1
-        again.composed = engine.shown
+        again.typeAgain(showing: engine.shown)
         firstRetypedKey = again
     }
 
@@ -391,28 +265,9 @@ extension InPlaceComposer {
             scalar, action: engine.replacement(of: word, typed: scalar), word: word,
             selection: selection, engine: &engine, client: client)
         if let restored = keyRestoredWord {
-            rememberRetyped(
-                FirstRetypedKey(
-                    word: word, deleted: restored.deleted, typed: 0, composed: [], double: nil),
-                engine: engine)
+            rememberRetyped(restored, double: nil, engine: engine)
         }
         return outcome
-    }
-
-    /// What to remember when a word end with `deleteCount` and `insert` (the word's part,
-    /// without the ending character) restored `ending`'s word past a double key; nil
-    /// otherwise.
-    static func restoredDouble(
-        _ ending: VietEngine, word: [Unicode.Scalar], deleteCount: Int,
-        insert: [Unicode.Scalar]
-    ) -> RestoredDouble? {
-        guard let letters = ending.lettersThroughDroppedDouble, let double = ending.droppedDouble,
-            deleteCount <= word.count
-        else { return nil }
-        let shown = Array(word.dropLast(deleteCount)) + insert
-        guard !shown.isEmpty else { return nil }
-        return RestoredDouble(
-            composition: ending, shown: shown, endings: 1, letters: letters, double: double)
     }
 
     /// `passThroughWord` after `scalar` and the engine's `action` on it. `word`: the word shown
@@ -435,16 +290,5 @@ extension InPlaceComposer {
             next = before + [scalar]
         }
         return next.count <= passThroughWordLimit ? next : nil
-    }
-
-    /// What to remember when a word end with `deleteCount` and `insert` (the word's part,
-    /// without the ending character) left `ending`'s word as typed (D4); nil otherwise.
-    static func restoredWord(
-        _ ending: VietEngine, word: [Unicode.Scalar], deleteCount: Int,
-        insert: [Unicode.Scalar]
-    ) -> RestoredWord? {
-        guard ending.wordEndRestores, deleteCount <= word.count else { return nil }
-        let shown = Array(word.dropLast(deleteCount)) + insert
-        return shown.isEmpty ? nil : RestoredWord(shown: shown)
     }
 }

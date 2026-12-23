@@ -25,6 +25,8 @@ public:
     bool ready() const { return composer_ != nullptr; }
     void setOptions(UINT32 options);
     bool wants(UINT32 key);
+    // Whether Return or Tab changes the app's text first.
+    bool wantsEnd();
     void type(UINT32 key, const WCHAR* before, INT32 length, Edit& edit);
     void backspace(Edit& edit);
     void endWord(Edit& edit);

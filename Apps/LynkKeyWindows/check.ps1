@@ -67,17 +67,37 @@ Start-Sleep 4
 Test-Step 'rewrites the text selected in Notepad' { Test-Typing 'help' }
 Receive-Job $service -ErrorAction Continue | Out-Host
 Remove-Job $service -Force
-reg.exe delete 'HKCU\Software\Lynk Key' /f | Out-Null
-Remove-Item "$env:LOCALAPPDATA/Lynk Key" -Recurse -ErrorAction Ignore
+Test-Step 'deletes the settings and the key when asked' {
+    $hadKey = (cmdkey.exe /list | Out-String) -match 'LynkKey/ai-service'
+    $code = Invoke-App "$app/LynkKey.exe" '--forget'
+    $hadKey -and $code -eq 0 -and -not (Test-Path "$env:LOCALAPPDATA/Lynk Key") -and
+        -not (Test-Path 'HKCU:\Software\Lynk Key') -and
+        (cmdkey.exe /list | Out-String) -notmatch 'LynkKey/ai-service'
+}
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
         (Get-ChildItem "$out/pictures/*.png").Count -eq 8
 }
+# An app that has the text service open during the update.
+$library = (Get-ItemProperty "$class\InprocServer32").'(default)'
+$user = Start-Job { [Runtime.InteropServices.NativeLibrary]::Load($using:library); Start-Sleep 600 }
+while (-not (Receive-Job $user -Keep) -and $user.State -eq 'Running') { Start-Sleep 1 }
+Test-Step 'updates over a version in use, without a restart' {
+    $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+    & $iscc /Qp /DVersion=999.0.0 "/DStage=$out/stage" "/DOutput=$out/update" "$PSScriptRoot/Installer/LynkKey.iss" | Out-Host
+    $code = Invoke-App "$out/update/LynkKey-999.0.0-windows-x64.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RESTARTEXITCODE=3010', "/LOG=$out/update.log" 300
+    Write-Host "Ended with $code; the old version is still there: $(Test-Path $library)"
+    $code -eq 0 -and (Test-Path $library) -and
+        (Get-ItemProperty "$class\InprocServer32").'(default)' -like '*999.0.0*'
+}
+Test-Step 'types with the update' { Test-Typing @() }
+Remove-Job $user -Force
 Test-Step 'uninstalls' {
     $code = Invoke-App "$app/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' 300
     # The uninstaller goes on in a copy of itself.
     for ($i = 0; $i -lt 60 -and (Test-Path "$app/LynkKey.exe"); $i++) { Start-Sleep 1 }
-    $code -eq 0 -and -not (Test-Path "$app/LynkKey.exe") -and -not (Test-Path $class)
+    $code -eq 0 -and -not (Test-Path "$app/LynkKey.exe") -and
+        -not (Test-Path "$app/Typing") -and -not (Test-Path $class)
 }
 if ($wrong) { Write-Host "Not as expected: $($wrong -join '; ')"; exit 1 }
 Write-Host 'All as expected'
