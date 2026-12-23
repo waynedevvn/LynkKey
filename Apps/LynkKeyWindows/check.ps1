@@ -39,6 +39,8 @@ Test-Step 'the settings app and its core answer' {
 }
 Test-Step 'joins the keyboard list' { (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0 }
 Test-Step 'types Telex' { Test-Typing @() }
+$env:LYNKKEY_TRIAL = '1'; Test-Step 'trial 1' { Test-Typing @() }
+$env:LYNKKEY_TRIAL = '2'; Test-Step 'trial 2' { Test-Typing @() }
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null
 Test-Step 'types VNI once the settings say so' { Test-Typing 'vni' }

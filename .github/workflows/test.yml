@@ -57,6 +57,20 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: Apps/LynkKeyWindows/check.ps1
+      - name: Pictures in the log
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($file in Get-ChildItem build/windows/pictures/*.png) {
+            $image = [System.Drawing.Image]::FromFile($file.FullName)
+            $small = [System.Drawing.Bitmap]::new($image, [int]($image.Width / 2), [int]($image.Height / 2))
+            $memory = [IO.MemoryStream]::new()
+            $small.Save($memory, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+            "PICTURE $($file.Name)"
+            [Convert]::ToBase64String($memory.ToArray(), 'InsertLineBreaks')
+            'END'
+          }
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         with:
@@ -82,7 +96,10 @@ jobs:
         if: ${{ !cancelled() }}
       - run: swift test --package-path Apps/LynkKeyRefine/Tests
         if: ${{ !cancelled() }}
-      - run: swift test --package-path Apps/LynkKey/Tests
+      - run: |
+          swift build --build-tests --package-path Apps/LynkKey/Tests
+          (sleep 90; for p in $(pgrep -f swiftpm-testing); do ps -p $p -o pid,command; sudo sample $p 3 -file /tmp/s.txt >/dev/null 2>&1; head -700 /tmp/s.txt; done; pkill -f swiftpm-testing) &
+          swift test --package-path Apps/LynkKey/Tests
         if: ${{ !cancelled() }}
       - run: swift test --package-path Packages/LynkKeyWindowsCore
         if: ${{ !cancelled() }}

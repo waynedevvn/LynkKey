@@ -47,14 +47,14 @@ void send(WORD key, bool shift) {
     SendInput(count, inputs, sizeof(INPUT));
 }
 
-// '<' is Backspace, '\n' Return, '{' the left arrow; the others are US keys.
+// '<' is Backspace, '\n' Return, '~' the left arrow; the others are US keys.
 void type(const char* keys, DWORD gap) {
     const HKL layout = reinterpret_cast<HKL>(static_cast<ULONG_PTR>(0x04090409));
     for (const char* key = keys; *key; ++key) {
         switch (*key) {
         case '<': send(VK_BACK, false); break;
         case '\n': send(VK_RETURN, false); break;
-        case '{': send(VK_LEFT, false); break;
+        case '~': send(VK_LEFT, false); break;
         default: {
             const SHORT code = VkKeyScanExW(static_cast<WCHAR>(*key), layout);
             send(LOBYTE(code), (HIBYTE(code) & 1) != 0);
@@ -100,7 +100,9 @@ const Case kCases[] = {
     {"vieetj<<eetj ", L"việt "},
     {"hoaf<f ", L"hò "},
     {"tooi\nddi ", L"tôi\nđi "},
-    {"nguowif{", L"người"},
+    {"nguowif~", L"người"},
+    {"nguowif~,", L"ngườ,i"},
+    {"1 [a] {} (b) 50%? \"c\"", L"1 [a] {} (b) 50%? \"c\""},
     {"j ", L"học ", L"hoc", true},
     {"bar ", L"foobar ", L"foo", true},
 };

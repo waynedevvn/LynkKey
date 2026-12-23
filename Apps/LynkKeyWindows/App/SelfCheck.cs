@@ -26,7 +26,8 @@ internal static class SelfCheck
             Expect("VNI", "tôi yêu tiếng Việt", Core.Preview(settings.Json, "to6i ye6u tie6ng1 Vie6t5"));
             Expect("options", "1", (Core.Options(settings.Json) & 3).ToString());
             Expect("presets", "True", (Core.Presets().Length > 3).ToString());
-            var answer = Core.WriteAsync(settings.Json, "correct", "xin chao").GetAwaiter().GetResult();
+            var answer = Task.Run(
+                () => Core.WriteAsync(settings.Json, "correct", "xin chao")).GetAwaiter().GetResult();
             Expect("no service", Text.Of("Add an AI service in Lynk Settings"), answer.Problem ?? "");
             foreach (var language in new[] { "en", "vi" })
             {

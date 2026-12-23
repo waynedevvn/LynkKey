@@ -52,7 +52,38 @@ private:
     UINT32 key_;
 };
 
+// The character of `key` on a US keyboard for what the Vietnamese layout of Windows has other
+// characters on: ă, â, ê, đ, ₫ and marks in the digit row and at the brackets. 0 for other keys.
+WCHAR onUSKeyboard(WPARAM key, bool shift) {
+    if (key >= '0' && key <= '9') return shift ? L")!@#$%^&*("[key - '0'] : static_cast<WCHAR>(key);
+    switch (key) {
+    case VK_OEM_1: return shift ? L':' : L';';
+    case VK_OEM_PLUS: return shift ? L'+' : L'=';
+    case VK_OEM_COMMA: return shift ? L'<' : L',';
+    case VK_OEM_MINUS: return shift ? L'_' : L'-';
+    case VK_OEM_PERIOD: return shift ? L'>' : L'.';
+    case VK_OEM_2: return shift ? L'?' : L'/';
+    case VK_OEM_3: return shift ? L'~' : L'`';
+    case VK_OEM_4: return shift ? L'{' : L'[';
+    case VK_OEM_5: return shift ? L'|' : L'\\';
+    case VK_OEM_6: return shift ? L'}' : L']';
+    case VK_OEM_7: return shift ? L'"' : L'\'';
+    default: return 0;
+    }
+}
+
 bool isDown(int key) { return (GetKeyState(key) & 0x8000) != 0; }
+
+int trial() {
+    WCHAR value[4] = L"";
+    GetEnvironmentVariableW(L"LYNKKEY_TRIAL", value, 4);
+    return value[0] - L'0';
+}
+
+bool isTransitory(ITfContext* context) {
+    TF_STATUS status = {};
+    return SUCCEEDED(context->GetStatus(&status)) && (status.dwStaticFlags & TF_SS_TRANSITORY);
+}
 
 template <typename Interface>
 void drop(Interface*& object) {
@@ -194,11 +225,21 @@ TextService::Key TextService::read(WPARAM key, LPARAM info) const {
     }
     BYTE state[256];
     if (!GetKeyboardState(state)) return result;
-    WCHAR text[8];
+    const HKL layout = GetKeyboardLayout(0);
+    WCHAR text[8] = {};
     // 4: leaves a dead key of the layout as it is (Windows 10 1607 and later).
     const int count = ToUnicodeEx(
         static_cast<UINT>(key), (info >> 16) & 0xFF, state, text, ARRAYSIZE(text), 4,
-        GetKeyboardLayout(0));
+        layout);
+    // Windows may use the layout of the language rather than the one of the profile (Module.cpp).
+    if (LOWORD(layout) == kLanguage && !control) {
+        if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT))) {
+            result.isTranslated = count != 1 || character != text[0];
+            result.work = Work::type;
+            result.character = character;
+            return result;
+        }
+    }
     if (count != 1 || text[0] < 0x20 || text[0] == 0x7F) return result;
     result.work = Work::type;
     result.character = text[0];
@@ -246,13 +287,23 @@ STDMETHODIMP TextService::OnTestKeyDown(
     if (!canType(context)) return S_OK;
     if (composition_) {
         // Keys the app is to get end the word first: apps read their text at the key.
-        if (read.work == Work::endWord || read.work == Work::leave)
+        const bool isOld = isTransitory(context);
+        if ((read.work == Work::endWord || read.work == Work::leave) && !(isOld && trial() == 1)) {
             run(context, read.work, 0);
-        else
+            if (isOld && trial() == 2) {
+                INPUT input = {};
+                input.type = INPUT_KEYBOARD;
+                input.ki.wVk = static_cast<WORD>(key);
+                input.ki.wScan = static_cast<WORD>((info >> 16) & 0xFF);
+                input.ki.dwFlags = (info >> 24) & 1 ? KEYEVENTF_EXTENDEDKEY : 0;
+                SendInput(1, &input, sizeof input);
+                *eaten = TRUE;
+            }
+        } else
             *eaten = TRUE;
         return S_OK;
     }
-    if (read.work == Work::type && typing_.wants(read.character)) {
+    if (read.work == Work::type && (read.isTranslated || typing_.wants(read.character))) {
         *eaten = TRUE;
         return S_OK;
     }
@@ -270,7 +321,9 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info
     *eaten = FALSE;
     const Key read = this->read(key, info);
     if (read.isNothing || !canType(context)) return S_OK;
-    if (read.work == Work::type || (read.work == Work::backspace && composition_))
+    if (composition_ && (read.work == Work::endWord || read.work == Work::leave))
+        run(context, read.work, 0);
+    else if (read.work == Work::type || (read.work == Work::backspace && composition_))
         *eaten = run(context, read.work, read.character);
     return S_OK;
 }

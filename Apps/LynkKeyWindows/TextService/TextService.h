@@ -57,6 +57,8 @@ private:
         UINT32 character = 0;
         // Nothing for Lynk Key to do, not even to end the word: Shift alone.
         bool isNothing = false;
+        // The app would get another character for this key.
+        bool isTranslated = false;
     };
     Key read(WPARAM key, LPARAM info) const;
     bool canType(ITfContext* context) const;
