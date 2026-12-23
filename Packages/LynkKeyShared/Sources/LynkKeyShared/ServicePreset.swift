@@ -1,13 +1,12 @@
-import LynkKeyShared
-import SwiftUI
+import Foundation
 
 /// The AI services that need only a key. Any other that answers like OpenAI is added by its address.
-enum ServicePreset: String, CaseIterable, Identifiable {
+public enum ServicePreset: String, CaseIterable, Identifiable, Sendable {
     case deepseek, openAI, claude, gemini, openRouter
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var name: String {
+    public var name: String {
         switch self {
         case .deepseek: "DeepSeek"
         case .openAI: "OpenAI"
@@ -17,7 +16,7 @@ enum ServicePreset: String, CaseIterable, Identifiable {
         }
     }
 
-    var address: String {
+    public var address: String {
         switch self {
         case .deepseek: "https://api.deepseek.com"
         case .openAI: "https://api.openai.com/v1"
@@ -28,7 +27,7 @@ enum ServicePreset: String, CaseIterable, Identifiable {
     }
 
     /// Small and fast ones, the best first: a sentence needs no more, and each pause asks.
-    var models: [String] {
+    public var models: [String] {
         switch self {
         case .deepseek: ["deepseek-flash", "deepseek-v4-pro"]
         case .openAI: ["gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-mini"]
@@ -39,7 +38,7 @@ enum ServicePreset: String, CaseIterable, Identifiable {
     }
 
     /// Where the user makes a key.
-    var keyPage: URL {
+    public var keyPage: URL {
         let page =
             switch self {
             case .deepseek: "https://platform.deepseek.com/api_keys"
@@ -51,7 +50,7 @@ enum ServicePreset: String, CaseIterable, Identifiable {
         return URL(string: page)!
     }
 
-    static func of(_ service: AIService) -> ServicePreset? {
+    public static func of(_ service: AIService) -> ServicePreset? {
         allCases.first { $0.address == service.address }
     }
 }

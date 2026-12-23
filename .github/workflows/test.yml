@@ -1,10 +1,10 @@
-# Runs the tests of the Swift packages: the shared core on Windows, all of them on macOS (D1).
-# It holds no secret and releases nothing (D6).
+# Tests and builds Lynk Key for macOS and for Windows from the one shared core (D1). The builds are
+# unsigned, for trying out. It holds no secret and releases nothing (D6).
 name: Test
 
 on:
   push:
-    paths: ["Packages/**", "Apps/**", ".gitattributes", ".github/workflows/test.yml"]
+    paths: ["Packages/**", "Apps/**", "project.yml", ".gitattributes", ".github/workflows/test.yml"]
   workflow_dispatch:
 
 permissions:
@@ -42,10 +42,33 @@ jobs:
         if: ${{ !cancelled() }}
       - run: swift test --package-path Packages/LynkKeyRefine
         if: ${{ !cancelled() }}
+      - run: swift test --package-path Packages/LynkKeyWindowsCore
+        if: ${{ !cancelled() }}
+      - uses: actions/setup-dotnet@v4
+        if: ${{ !cancelled() }}
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build the app and its installer
+        id: build
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: Apps/LynkKeyWindows/build.ps1
+      - name: Install it, type with it, uninstall it
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: Apps/LynkKeyWindows/check.ps1
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        with:
+          name: LynkKey-windows-x64
+          path: |
+            build/windows/*.exe
+            build/windows/*.log
+            build/windows/pictures
 
   macos:
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Select the Xcode of .xcode-version
@@ -61,3 +84,21 @@ jobs:
         if: ${{ !cancelled() }}
       - run: swift test --package-path Apps/LynkKey/Tests
         if: ${{ !cancelled() }}
+      - run: swift test --package-path Packages/LynkKeyWindowsCore
+        if: ${{ !cancelled() }}
+      - name: Build the app
+        id: build
+        if: ${{ !cancelled() }}
+        run: |
+          tools=$(scripts/build/install-xcodegen.sh)
+          "$tools/xcodegen" generate --quiet
+          xcodebuild build -project LynkKey.xcodeproj -scheme LynkKey -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData.noindex \
+            LYNKKEY_OFFICIAL=YES LYNKKEY_SPARKLE_PUBLIC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          ditto -c -k --keepParent "build/DerivedData.noindex/Build/Products/Release/LynkKey.app" build/LynkKey-macos-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        with:
+          name: LynkKey-macos-unsigned
+          path: build/LynkKey-macos-unsigned.zip

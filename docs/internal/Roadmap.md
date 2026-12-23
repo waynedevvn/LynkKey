@@ -83,7 +83,7 @@ Mục đích của M10 là để người dùng biết và học được cách 
 Mục đích của M13 là đưa Lynk Key lên Windows với cùng lõi của bản macOS (D1). Mốc làm song song với các mốc trên và gồm bốn bước:
 
 1. Lõi chung build và đạt test trên Windows, bản macOS giữ nguyên hành vi.
-2. Bộ gõ Windows trên Text Services Framework gõ được Telex và VNI, chuyển Việt/Anh và đọc cài đặt từ một app WinUI.
+2. Bộ gõ Windows trên Text Services Framework gõ được Telex và VNI, chuyển Việt/Anh và đọc cài đặt từ một app cài đặt.
 3. Viết và dịch cùng AI (D46, D47) chạy trên Windows, kể cả kiểm chính tả và cất khoá bằng API của Windows.
 4. Nút cạnh chữ bôi đen, gợi ý khi chat (D48) và dịch ảnh chạy trên Windows.
 

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The Windows 11 look of WPF is still marked as a preview. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <AssemblyName>LynkKey</AssemblyName>
+    <RootNamespace>LynkKey</RootNamespace>
+    <Product>Lynk Key</Product>
+    <AssemblyTitle>Lynk Key</AssemblyTitle>
+    <Version>0.1.0</Version>
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Both apps say the same things in the same words (D41). -->
+    <EmbeddedResource Include="..\..\LynkKey\Resources\Localizable.xcstrings" LogicalName="app.xcstrings" />
+    <EmbeddedResource Include="..\..\LynkKeyInputMethod\Resources\Localizable.xcstrings" LogicalName="input-method.xcstrings" />
+    <EmbeddedResource Include="Localizable.xcstrings" LogicalName="windows.xcstrings" />
+    <Resource Include="AppIcon.ico" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+</Project>

@@ -127,7 +127,7 @@ Chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng
 Lynk Key chạy trên macOS và Windows từ một repo và một lõi Swift chung. Bản Windows đang làm và chưa phát hành. Lynk Key không làm bản cho Linux hay web.
 
 - **Lõi chung** gồm luật gõ (`LynkKeyEngine`), cài đặt (`LynkKeyShared`) và phần hỏi AI (`LynkKeyRefine`). Mã cần framework của Apple nằm trong thư mục `Mac` của từng gói và chỉ build trên macOS. Test của lõi chạy trên cả hai hệ điều hành.
-- **Vỏ riêng** gồm lớp nối với hệ điều hành và giao diện. Trên macOS là InputMethodKit và SwiftUI. Trên Windows là Text Services Framework và WinUI, không dùng hook bàn phím kèm Backspace giả.
+- **Vỏ riêng** gồm lớp nối với hệ điều hành và giao diện. Trên macOS là InputMethodKit và SwiftUI. Trên Windows là Text Services Framework và WPF, không dùng hook bàn phím kèm Backspace giả.
 - Hai bản cùng một số phiên bản. Tính năng nào hệ điều hành không có thì bản đó nói rõ là không có (N5).
 - Bản macOS cần macOS 14 trở lên và là binary universal (Apple silicon và Intel).
 - Lynk Key mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14, macOS 26 hay Windows tới khi kiểm (N5).

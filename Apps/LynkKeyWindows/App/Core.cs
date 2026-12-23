@@ -1,0 +1,108 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace LynkKey;
+
+/// <summary>The shared core (Packages/LynkKeyWindowsCore, Sources/LynkKeyService).</summary>
+public static partial class Core
+{
+    private const string Library = "LynkKeyService.dll";
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_settings(string json);
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial uint lks_options(string json);
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_preview(string json, string keys);
+    [LibraryImport(Library)]
+    private static partial IntPtr lks_presets();
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_ai_service(string request);
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_write(string json, string job);
+    [LibraryImport(Library)]
+    private static partial void lks_free(IntPtr text);
+
+    public sealed record Preset(string Name, string Address, string[] Models, string KeyPage);
+
+    public sealed record Answer(string? Text, string[] Points, string[] Terms, string? Problem);
+
+    private static string Take(IntPtr text)
+    {
+        try { return Marshal.PtrToStringUTF8(text) ?? ""; }
+        finally { lks_free(text); }
+    }
+
+    static Core()
+    {
+        // The word list that finds set phrases written wrong; read by the core when it starts.
+        Environment.SetEnvironmentVariable(
+            "LYNKKEY_PHRASES", System.IO.Path.Combine(AppContext.BaseDirectory, "Viet74K.txt"));
+    }
+
+    /// <summary>The settings with every key present.</summary>
+    public static JsonObject Normalized(string json) =>
+        JsonNode.Parse(Take(lks_settings(json)))!.AsObject();
+
+    public static uint Options(string json) => lks_options(json);
+
+    public static string Preview(string json, string keys) => Take(lks_preview(json, keys));
+
+    public static Preset[] Presets() =>
+        JsonSerializer.Deserialize<Preset[]>(Take(lks_presets()), JsonSerializerOptions.Web)!;
+
+    /// <summary>Tries a service with its key and keeps both when it works; gives the service as it
+    /// works, or what to tell the user.</summary>
+    public static async Task<(JsonObject? Service, string? Problem)> SaveServiceAsync(
+        JsonObject service, string key, string[] models)
+    {
+        var request = new JsonObject
+        {
+            ["save"] = new JsonObject
+            {
+                ["_0"] = service.DeepClone(),
+                ["key"] = key,
+                ["preferring"] = new JsonArray([.. models.Select(name => JsonValue.Create(name))]),
+            },
+        }.ToJsonString();
+        var reply = JsonNode.Parse(await Task.Run(() => Take(lks_ai_service(request))))!.AsObject();
+        return reply["saved"]?["_0"] is JsonObject saved
+            ? ((JsonObject)saved.DeepClone(), null) : (null, Problem(reply["failed"]?["_0"]));
+    }
+
+    public static Task RemoveServiceAsync(string id)
+    {
+        var request = new JsonObject { ["remove"] = new JsonObject { ["id"] = id } }.ToJsonString();
+        return Task.Run(() => Take(lks_ai_service(request)));
+    }
+
+    public static async Task<Answer> WriteAsync(
+        string settings, string action, string text, string? note = null)
+    {
+        var job = new JsonObject { ["action"] = action, ["text"] = text, ["note"] = note }
+            .ToJsonString();
+        var reply = JsonNode.Parse(await Task.Run(() => Take(lks_write(settings, job))))!;
+        string[] list(string name) =>
+            [.. (reply[name]?.AsArray() ?? []).Select(one => one!.GetValue<string>())];
+        return new Answer(
+            reply["text"]?.GetValue<string>(), list("points"), list("terms"),
+            reply["text"] is null ? Problem(reply["problem"]) : null);
+    }
+
+    /// <summary>A `RefineProblem` in words.</summary>
+    private static string Problem(JsonNode? problem)
+    {
+        var (kind, value) = problem is JsonObject one && one.Count > 0
+            ? (one.First().Key, one.First().Value) : ("", null);
+        var service = value?["_0"]?.GetValue<string>() ?? "";
+        return kind switch
+        {
+            "noService" => Text.Of("Add an AI service in Lynk Settings"),
+            "wrongKey" => Text.Of("The key for %@ doesn’t work", service),
+            "noCredit" => Text.Of("%@ is out of credit", service),
+            "offline" => Text.Of("No connection"),
+            _ => Text.Of("That didn’t work"),
+        };
+    }
+}

@@ -1,0 +1,55 @@
+; The installer of Lynk Key for Windows, made by build.ps1:
+;   ISCC /DVersion=X.Y.Z /DStage=folder /DOutput=folder LynkKey.iss
+[Setup]
+AppId={{5D0B1C52-6E5C-4C0F-9E4B-0C1D5B7E9A33}
+AppName=Lynk Key
+AppVersion={#Version}
+AppPublisherURL=https://github.com/waynedevvn/LynkKey
+DefaultDirName={autopf}\Lynk Key
+DisableProgramGroupPage=yes
+DisableDirPage=yes
+LicenseFile={#Stage}\LICENSE.txt
+OutputDir={#Output}
+OutputBaseFilename=LynkKey-{#Version}-windows-x64
+SetupIconFile=..\App\AppIcon.ico
+UninstallDisplayIcon={app}\LynkKey.exe
+UninstallDisplayName=Lynk Key
+; Windows 10 1809, the oldest that .NET 10 runs on.
+MinVersion=10.0.17763
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=admin
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+; Every open app has the text service loaded, and none of them is to close for it.
+CloseApplications=force
+CloseApplicationsFilter=LynkKey.exe,LynkKeyService.dll
+RestartApplications=no
+
+[Tasks]
+Name: startup; Description: "Start with Windows, for the shortcuts Ctrl+Shift+R and Ctrl+Shift+D"
+
+[InstallDelete]
+; What older versions left; files that an app still has open stay until the next update.
+Type: filesandordirs; Name: "{app}\Typing"
+
+[Files]
+Source: "{#Stage}\App\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "{#Stage}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+; A folder for each version: an update goes in beside the one that open apps use, without a restart.
+Source: "{#Stage}\Typing\*"; Excludes: "LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#Stage}\Typing\LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}"; Flags: ignoreversion restartreplace uninsrestartdelete regserver
+
+[Icons]
+Name: "{autoprograms}\Lynk Key"; Filename: "{app}\LynkKey.exe"
+
+[Registry]
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Lynk Key"; ValueData: """{app}\LynkKey.exe"" --background"; Tasks: startup; Flags: uninsdeletevalue
+
+[Run]
+Filename: "{app}\LynkKey.exe"; Description: "Open Lynk Key"; Flags: postinstall nowait skipifsilent runasoriginaluser
+
+[UninstallRun]
+Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM LynkKey.exe"; Flags: runhidden; RunOnceId: Quit
+Filename: "{app}\LynkKey.exe"; Parameters: "--turn-off"; RunOnceId: TurnOff

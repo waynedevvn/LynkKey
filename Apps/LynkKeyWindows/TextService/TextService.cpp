@@ -1,0 +1,523 @@
+#include "TextService.h"
+
+#include <new>
+
+#include "DisplayAttribute.h"
+#include "Globals.h"
+
+namespace {
+
+// Runs `TextService::edit` with the lock the app gives.
+class EditSession final : public ITfEditSession {
+public:
+    EditSession(TextService* service, ITfContext* context, TextService::Work work, UINT32 key)
+        : service_(service), context_(context), work_(work), key_(key) {
+        service_->AddRef();
+        context_->AddRef();
+    }
+
+    STDMETHODIMP QueryInterface(REFIID id, void** object) override {
+        if (!object) return E_INVALIDARG;
+        *object = nullptr;
+        if (!IsEqualIID(id, IID_IUnknown) && !IsEqualIID(id, IID_ITfEditSession))
+            return E_NOINTERFACE;
+        *object = static_cast<ITfEditSession*>(this);
+        AddRef();
+        return S_OK;
+    }
+    STDMETHODIMP_(ULONG) AddRef() override { return InterlockedIncrement(&references_); }
+    STDMETHODIMP_(ULONG) Release() override {
+        const LONG left = InterlockedDecrement(&references_);
+        if (left == 0) delete this;
+        return left;
+    }
+
+    STDMETHODIMP DoEditSession(TfEditCookie cookie) override {
+        return service_->edit(cookie, context_, work_, key_, consumed);
+    }
+
+    bool consumed = false;
+
+private:
+    ~EditSession() {
+        context_->Release();
+        service_->Release();
+    }
+
+    LONG references_ = 1;
+    TextService* service_;
+    ITfContext* context_;
+    TextService::Work work_;
+    UINT32 key_;
+};
+
+bool isDown(int key) { return (GetKeyState(key) & 0x8000) != 0; }
+
+template <typename Interface>
+void drop(Interface*& object) {
+    if (Interface* old = object) {
+        object = nullptr;
+        old->Release();
+    }
+}
+
+}  // namespace
+
+TextService::TextService() { InterlockedIncrement(&objects); }
+
+TextService::~TextService() { InterlockedDecrement(&objects); }
+
+// MARK: - IUnknown
+
+STDMETHODIMP TextService::QueryInterface(REFIID id, void** object) {
+    if (!object) return E_INVALIDARG;
+    *object = nullptr;
+    if (IsEqualIID(id, IID_IUnknown) || IsEqualIID(id, IID_ITfTextInputProcessor) ||
+        IsEqualIID(id, IID_ITfTextInputProcessorEx)) {
+        *object = static_cast<ITfTextInputProcessorEx*>(this);
+    } else if (IsEqualIID(id, IID_ITfKeyEventSink)) {
+        *object = static_cast<ITfKeyEventSink*>(this);
+    } else if (IsEqualIID(id, IID_ITfCompositionSink)) {
+        *object = static_cast<ITfCompositionSink*>(this);
+    } else if (IsEqualIID(id, IID_ITfThreadMgrEventSink)) {
+        *object = static_cast<ITfThreadMgrEventSink*>(this);
+    } else if (IsEqualIID(id, IID_ITfDisplayAttributeProvider)) {
+        *object = static_cast<ITfDisplayAttributeProvider*>(this);
+    } else {
+        return E_NOINTERFACE;
+    }
+    AddRef();
+    return S_OK;
+}
+
+STDMETHODIMP_(ULONG) TextService::AddRef() { return InterlockedIncrement(&references_); }
+
+STDMETHODIMP_(ULONG) TextService::Release() {
+    const LONG left = InterlockedDecrement(&references_);
+    if (left == 0) delete this;
+    return left;
+}
+
+// MARK: - On and off
+
+STDMETHODIMP TextService::Activate(ITfThreadMgr* manager, TfClientId client) {
+    return ActivateEx(manager, client, 0);
+}
+
+STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, DWORD) {
+    manager_ = manager;
+    manager_->AddRef();
+    client_ = client;
+
+    ITfKeystrokeMgr* keys = nullptr;
+    HRESULT result = manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys));
+    if (SUCCEEDED(result)) {
+        result = keys->AdviseKeyEventSink(client_, static_cast<ITfKeyEventSink*>(this), TRUE);
+        keys->Release();
+    }
+    if (FAILED(result)) {
+        Deactivate();
+        return result;
+    }
+
+    // Without these two Lynk Key still types; a word may stay open longer, or be underlined.
+    ITfSource* source = nullptr;
+    if (SUCCEEDED(manager_->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source)))) {
+        if (FAILED(source->AdviseSink(
+                IID_ITfThreadMgrEventSink, static_cast<ITfThreadMgrEventSink*>(this),
+                &focusCookie_)))
+            focusCookie_ = TF_INVALID_COOKIE;
+        source->Release();
+    }
+    ITfCategoryMgr* categories = nullptr;
+    if (SUCCEEDED(CoCreateInstance(
+            CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfCategoryMgr,
+            reinterpret_cast<void**>(&categories)))) {
+        if (FAILED(categories->RegisterGUID(kPlainText, &plainText_)))
+            plainText_ = TF_INVALID_GUIDATOM;
+        categories->Release();
+    }
+    options_ = writtenOptions();
+    typing_.setOptions(options_);
+    return S_OK;
+}
+
+STDMETHODIMP TextService::Deactivate() {
+    leaveWord();
+    drop(composition_);
+    drop(context_);
+    if (!manager_) return S_OK;
+    ITfKeystrokeMgr* keys = nullptr;
+    if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
+        keys->UnadviseKeyEventSink(client_);
+        keys->Release();
+    }
+    if (focusCookie_ != TF_INVALID_COOKIE) {
+        ITfSource* source = nullptr;
+        if (SUCCEEDED(manager_->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source)))) {
+            source->UnadviseSink(focusCookie_);
+            source->Release();
+        }
+        focusCookie_ = TF_INVALID_COOKIE;
+    }
+    drop(manager_);
+    client_ = TF_CLIENTID_NULL;
+    return S_OK;
+}
+
+// MARK: - Keys
+
+// What `key` means for the word. Shortcuts, arrows and the like only leave it (D4).
+TextService::Key TextService::read(WPARAM key, LPARAM info) const {
+    Key result;
+    switch (key) {
+    case VK_SHIFT:
+    case VK_CAPITAL:
+    case VK_NUMLOCK:
+    case VK_PACKET:
+        // The last one carries text another program made: it is not typed.
+        result.isNothing = key != VK_PACKET;
+        return result;
+    default: break;
+    }
+    // AltGr is Ctrl and Alt together and types a character.
+    const bool control = isDown(VK_CONTROL), alt = isDown(VK_MENU);
+    if (control != alt || isDown(VK_LWIN) || isDown(VK_RWIN)) return result;
+    if (key == VK_BACK) {
+        result.work = control ? Work::leave : Work::backspace;
+        return result;
+    }
+    if (key == VK_RETURN || key == VK_TAB) {
+        result.work = Work::endWord;
+        return result;
+    }
+    BYTE state[256];
+    if (!GetKeyboardState(state)) return result;
+    WCHAR text[8];
+    // 4: leaves a dead key of the layout as it is (Windows 10 1607 and later).
+    const int count = ToUnicodeEx(
+        static_cast<UINT>(key), (info >> 16) & 0xFF, state, text, ARRAYSIZE(text), 4,
+        GetKeyboardLayout(0));
+    if (count != 1 || text[0] < 0x20 || text[0] == 0x7F) return result;
+    result.work = Work::type;
+    result.character = text[0];
+    return result;
+}
+
+// Not in a password or a field that takes no text.
+bool TextService::canType(ITfContext* context) const {
+    if (!context || !typing_.ready()) return false;
+    TF_STATUS status = {};
+    if (SUCCEEDED(context->GetStatus(&status)) && (status.dwDynamicFlags & TF_SD_READONLY))
+        return false;
+    ITfCompartmentMgr* compartments = nullptr;
+    if (FAILED(context->QueryInterface(
+            IID_ITfCompartmentMgr, reinterpret_cast<void**>(&compartments))))
+        return true;
+    bool isDisabled = false;
+    for (const GUID& id : {GUID_COMPARTMENT_KEYBOARD_DISABLED, GUID_COMPARTMENT_EMPTYCONTEXT}) {
+        ITfCompartment* compartment = nullptr;
+        if (FAILED(compartments->GetCompartment(id, &compartment))) continue;
+        VARIANT value;
+        VariantInit(&value);
+        if (compartment->GetValue(&value) == S_OK && value.vt == VT_I4 && value.lVal != 0)
+            isDisabled = true;
+        VariantClear(&value);
+        compartment->Release();
+    }
+    compartments->Release();
+    return !isDisabled;
+}
+
+STDMETHODIMP TextService::OnTestKeyDown(
+    ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
+    if (!eaten) return E_INVALIDARG;
+    *eaten = FALSE;
+    const Key read = this->read(key, info);
+    if (read.isNothing) return S_OK;
+    // A word that goes on in another context would edit the wrong text.
+    if (composition_ && context != context_) leaveWord();
+    if (!composition_) {
+        // Settings change between words, so a word follows one set of them.
+        const UINT32 options = writtenOptions();
+        if (options != options_) typing_.setOptions(options_ = options);
+    }
+    if (!canType(context)) return S_OK;
+    if (composition_) {
+        // Keys the app is to get end the word first: apps read their text at the key.
+        if (read.work == Work::endWord || read.work == Work::leave)
+            run(context, read.work, 0);
+        else
+            *eaten = TRUE;
+        return S_OK;
+    }
+    if (read.work == Work::type && typing_.wants(read.character)) {
+        *eaten = TRUE;
+        return S_OK;
+    }
+    // The core counts what it does not take, to know where a very long word ends.
+    Edit ignored;
+    if (read.work == Work::type)
+        typing_.type(read.character, nullptr, 0, ignored);
+    else
+        typing_.leave(ignored);
+    return S_OK;
+}
+
+STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
+    if (!eaten) return E_INVALIDARG;
+    *eaten = FALSE;
+    const Key read = this->read(key, info);
+    if (read.isNothing || !canType(context)) return S_OK;
+    if (read.work == Work::type || (read.work == Work::backspace && composition_))
+        *eaten = run(context, read.work, read.character);
+    return S_OK;
+}
+
+STDMETHODIMP TextService::OnTestKeyUp(ITfContext*, WPARAM, LPARAM, BOOL* eaten) {
+    if (!eaten) return E_INVALIDARG;
+    *eaten = FALSE;
+    return S_OK;
+}
+
+STDMETHODIMP TextService::OnKeyUp(ITfContext*, WPARAM, LPARAM, BOOL* eaten) {
+    if (!eaten) return E_INVALIDARG;
+    *eaten = FALSE;
+    return S_OK;
+}
+
+STDMETHODIMP TextService::OnPreservedKey(ITfContext*, REFGUID, BOOL* eaten) {
+    if (!eaten) return E_INVALIDARG;
+    *eaten = FALSE;
+    return S_OK;
+}
+
+STDMETHODIMP TextService::OnSetFocus(BOOL foreground) {
+    if (!foreground) leaveWord();
+    return S_OK;
+}
+
+// Whether the key was used up.
+bool TextService::run(ITfContext* context, Work work, UINT32 key) {
+    auto* session = new (std::nothrow) EditSession(this, context, work, key);
+    if (!session) return false;
+    HRESULT result = E_FAIL;
+    const HRESULT asked = context->RequestEditSession(
+        client_, session, TF_ES_SYNC | TF_ES_READWRITE, &result);
+    const bool consumed = SUCCEEDED(asked) && SUCCEEDED(result) && session->consumed;
+    session->Release();
+    return consumed;
+}
+
+// The word stays as shown: a click, another field, another app.
+void TextService::leaveWord() {
+    if (!composition_ || !context_) return;
+    ITfContext* context = context_;
+    context->AddRef();
+    auto* session = new (std::nothrow) EditSession(this, context, Work::leave, 0);
+    if (session) {
+        HRESULT result = E_FAIL;
+        // The app may be in the middle of its own edit: then this waits for its end.
+        context->RequestEditSession(
+            client_, session, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &result);
+        session->Release();
+    }
+    context->Release();
+}
+
+// MARK: - The app's text
+
+HRESULT TextService::edit(
+    TfEditCookie cookie, ITfContext* context, Work work, UINT32 key, bool& consumed) {
+    Edit edit;
+    switch (work) {
+    case Work::type: {
+        WCHAR before[40];
+        const LONG length =
+            composition_ ? 0 : readBefore(cookie, context, before, ARRAYSIZE(before));
+        typing_.type(key, before, length, edit);
+        break;
+    }
+    case Work::backspace: typing_.backspace(edit); break;
+    case Work::endWord: typing_.endWord(edit); break;
+    case Work::leave: typing_.leave(edit); break;
+    }
+    const HRESULT result = apply(cookie, context, edit);
+    if (FAILED(result)) {
+        // The text of the app and of the core differ now: start over with the next key.
+        Edit ignored;
+        typing_.leave(ignored);
+        endComposition(cookie);
+    }
+    consumed = SUCCEEDED(result) && edit.consumed();
+    // The app was told that this key is taken, so it must not come back to it.
+    if (work == Work::type && !consumed) consumed = SUCCEEDED(insert(cookie, context, key));
+    return S_OK;
+}
+
+// Types `key` as it is.
+HRESULT TextService::insert(TfEditCookie cookie, ITfContext* context, UINT32 key) {
+    ITfInsertAtSelection* insert = nullptr;
+    HRESULT result =
+        context->QueryInterface(IID_ITfInsertAtSelection, reinterpret_cast<void**>(&insert));
+    if (FAILED(result)) return result;
+    const WCHAR text = static_cast<WCHAR>(key);
+    ITfRange* range = nullptr;
+    result = insert->InsertTextAtSelection(cookie, 0, &text, 1, &range);
+    if (SUCCEEDED(result) && range) placeCaretAfter(cookie, context, range);
+    if (range) range->Release();
+    insert->Release();
+    return result;
+}
+
+HRESULT TextService::apply(TfEditCookie cookie, ITfContext* context, const Edit& edit) {
+    if (edit.hasText()) {
+        if (!composition_) {
+            const HRESULT begun = begin(cookie, context, edit.taken());
+            if (FAILED(begun)) return begun;
+        }
+        ITfRange* range = nullptr;
+        HRESULT result = composition_->GetRange(&range);
+        if (FAILED(result)) return result;
+        result = range->SetText(cookie, 0, edit.text, edit.length());
+        if (SUCCEEDED(result)) {
+            ITfProperty* property = nullptr;
+            if (plainText_ != TF_INVALID_GUIDATOM && edit.length() > 0 &&
+                SUCCEEDED(context->GetProperty(GUID_PROP_ATTRIBUTE, &property))) {
+                VARIANT value;
+                VariantInit(&value);
+                value.vt = VT_I4;
+                value.lVal = static_cast<LONG>(plainText_);
+                if (edit.ends())
+                    property->Clear(cookie, range);
+                else
+                    property->SetValue(cookie, range, &value);
+                property->Release();
+            }
+            placeCaretAfter(cookie, context, range);
+        }
+        range->Release();
+        if (FAILED(result)) return result;
+    }
+    if (edit.ends()) endComposition(cookie);
+    return S_OK;
+}
+
+// Starts the composition over the selection and the `taken` units before it.
+HRESULT TextService::begin(TfEditCookie cookie, ITfContext* context, LONG taken) {
+    ITfInsertAtSelection* insert = nullptr;
+    ITfContextComposition* compositions = nullptr;
+    ITfRange* range = nullptr;
+    HRESULT result =
+        context->QueryInterface(IID_ITfInsertAtSelection, reinterpret_cast<void**>(&insert));
+    if (SUCCEEDED(result))
+        result = insert->InsertTextAtSelection(cookie, TF_IAS_QUERYONLY, nullptr, 0, &range);
+    if (SUCCEEDED(result) && !range) result = E_FAIL;
+    if (SUCCEEDED(result) && taken > 0) {
+        LONG moved = 0;
+        result = range->ShiftStart(cookie, -taken, &moved, nullptr);
+        if (SUCCEEDED(result) && moved != -taken) result = E_FAIL;
+    }
+    if (SUCCEEDED(result))
+        result = context->QueryInterface(
+            IID_ITfContextComposition, reinterpret_cast<void**>(&compositions));
+    if (SUCCEEDED(result))
+        result = compositions->StartComposition(
+            cookie, range, static_cast<ITfCompositionSink*>(this), &composition_);
+    // Without an error, no composition means that the app refused it.
+    if (SUCCEEDED(result) && !composition_) result = E_FAIL;
+    if (SUCCEEDED(result)) {
+        drop(context_);
+        context_ = context;
+        context_->AddRef();
+    }
+    if (compositions) compositions->Release();
+    if (range) range->Release();
+    if (insert) insert->Release();
+    return result;
+}
+
+// The text right before the caret; none when something is selected or the app does not tell.
+LONG TextService::readBefore(
+    TfEditCookie cookie, ITfContext* context, WCHAR* text, LONG room) {
+    TF_STATUS status = {};
+    // An app of the old kind only has the text of the composition.
+    if (FAILED(context->GetStatus(&status)) || (status.dwStaticFlags & TF_SS_TRANSITORY)) return 0;
+    TF_SELECTION selection = {};
+    ULONG count = 0;
+    if (FAILED(context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count)) ||
+        count == 0 || !selection.range)
+        return 0;
+    LONG length = 0;
+    BOOL isEmpty = FALSE;
+    LONG moved = 0;
+    if (SUCCEEDED(selection.range->IsEmpty(cookie, &isEmpty)) && isEmpty &&
+        SUCCEEDED(selection.range->ShiftStart(cookie, -room, &moved, nullptr)) && moved < 0) {
+        ULONG read = 0;
+        if (SUCCEEDED(selection.range->GetText(cookie, 0, text, room, &read)) &&
+            static_cast<LONG>(read) == -moved)
+            length = static_cast<LONG>(read);
+    }
+    selection.range->Release();
+    return length;
+}
+
+void TextService::placeCaretAfter(TfEditCookie cookie, ITfContext* context, ITfRange* range) {
+    ITfRange* caret = nullptr;
+    if (FAILED(range->Clone(&caret))) return;
+    caret->Collapse(cookie, TF_ANCHOR_END);
+    TF_SELECTION selection = {};
+    selection.range = caret;
+    selection.style.ase = TF_AE_NONE;
+    selection.style.fInterimChar = FALSE;
+    context->SetSelection(cookie, 1, &selection);
+    caret->Release();
+}
+
+void TextService::endComposition(TfEditCookie cookie) {
+    if (composition_) {
+        isEnding_ = true;
+        composition_->EndComposition(cookie);
+        isEnding_ = false;
+    }
+    drop(composition_);
+    drop(context_);
+}
+
+// The app ended the word: a click in it, or an edit of its own.
+STDMETHODIMP TextService::OnCompositionTerminated(TfEditCookie, ITfComposition* composition) {
+    if (isEnding_ || composition != composition_) return S_OK;
+    Edit ignored;
+    typing_.leave(ignored);
+    drop(composition_);
+    drop(context_);
+    return S_OK;
+}
+
+// MARK: - Focus
+
+STDMETHODIMP TextService::OnInitDocumentMgr(ITfDocumentMgr*) { return S_OK; }
+STDMETHODIMP TextService::OnUninitDocumentMgr(ITfDocumentMgr*) { return S_OK; }
+STDMETHODIMP TextService::OnPushContext(ITfContext*) { return S_OK; }
+STDMETHODIMP TextService::OnPopContext(ITfContext*) { return S_OK; }
+
+STDMETHODIMP TextService::OnSetFocus(ITfDocumentMgr* focused, ITfDocumentMgr* previous) {
+    if (focused != previous) leaveWord();
+    return S_OK;
+}
+
+// MARK: - No underline
+
+STDMETHODIMP TextService::EnumDisplayAttributeInfo(IEnumTfDisplayAttributeInfo** all) {
+    if (!all) return E_INVALIDARG;
+    *all = new (std::nothrow) PlainTextAttributes();
+    return *all ? S_OK : E_OUTOFMEMORY;
+}
+
+STDMETHODIMP TextService::GetDisplayAttributeInfo(REFGUID id, ITfDisplayAttributeInfo** info) {
+    if (!info) return E_INVALIDARG;
+    *info = nullptr;
+    if (!IsEqualGUID(id, kPlainText)) return E_INVALIDARG;
+    *info = new (std::nothrow) PlainTextAttribute();
+    return *info ? S_OK : E_OUTOFMEMORY;
+}

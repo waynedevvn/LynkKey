@@ -1,0 +1,108 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ gets the text you ask about." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gets the text you ask about."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nhận đoạn chữ bạn yêu cầu."
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép"
+          }
+        }
+      }
+    },
+    "Lynk is in your keyboard list. Press Win + Space to choose it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk is in your keyboard list. Press Win + Space to choose it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk đã có trong danh sách bàn phím. Nhấn Win + Space để chọn."
+          }
+        }
+      }
+    },
+    "Press Win + Space to switch between Lynk and an English keyboard." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Win + Space to switch between Lynk and an English keyboard."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn Win + Space để chuyển giữa Lynk và bàn phím tiếng Anh."
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay"
+          }
+        }
+      }
+    },
+    "Select text in any app, then press Ctrl+Shift+R to improve it or Ctrl+Shift+D to translate it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select text in any app, then press Ctrl+Shift+R to improve it or Ctrl+Shift+D to translate it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bôi đen chữ ở bất kỳ ứng dụng nào, rồi nhấn Ctrl+Shift+R để sửa hoặc Ctrl+Shift+D để dịch."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

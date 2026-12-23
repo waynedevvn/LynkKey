@@ -36,3 +36,7 @@ Package.resolved
 # Per-developer signing team (Config/Local.xcconfig.example)
 Config/Local.xcconfig
 
+
+# .NET builds of the Windows app
+Apps/LynkKeyWindows/App/bin/
+Apps/LynkKeyWindows/App/obj/

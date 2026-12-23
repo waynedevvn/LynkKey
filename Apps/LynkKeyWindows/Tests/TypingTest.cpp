@@ -1,0 +1,325 @@
+// Types with the registered text service, as a person would, and reads the text back.
+// Usage: TypingTest.exe [vni | apps]
+//   (none)  the fields of Windows, in this program, with the default settings
+//   vni     the same fields, after the settings say VNI
+//   apps    Notepad and Edge
+// Exit status: 0 all as expected, 1 not, 2 the machine cannot run it.
+#include <windows.h>
+#include <msctf.h>
+#include <richedit.h>
+#include <stdio.h>
+
+#include <string>
+
+#include "../TextService/Globals.h"
+
+// From the library's Module.cpp, which this program does not link.
+HINSTANCE module = nullptr;
+
+namespace {
+
+void pump(DWORD time) {
+    const ULONGLONG end = GetTickCount64() + time;
+    do {
+        MSG message;
+        while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+        MsgWaitForMultipleObjects(0, nullptr, FALSE, 2, QS_ALLINPUT);
+    } while (GetTickCount64() < end);
+}
+
+void send(WORD key, bool shift) {
+    INPUT inputs[4] = {};
+    int count = 0;
+    const auto add = [&](WORD code, DWORD flags) {
+        INPUT& input = inputs[count++];
+        input.type = INPUT_KEYBOARD;
+        input.ki.wVk = code;
+        input.ki.wScan = static_cast<WORD>(MapVirtualKeyW(code, MAPVK_VK_TO_VSC));
+        input.ki.dwFlags = flags | (code == VK_LEFT ? KEYEVENTF_EXTENDEDKEY : 0);
+    };
+    if (shift) add(VK_SHIFT, 0);
+    add(key, 0);
+    add(key, KEYEVENTF_KEYUP);
+    if (shift) add(VK_SHIFT, KEYEVENTF_KEYUP);
+    SendInput(count, inputs, sizeof(INPUT));
+}
+
+// '<' is Backspace, '\n' Return, '{' the left arrow; the others are US keys.
+void type(const char* keys, DWORD gap) {
+    const HKL layout = reinterpret_cast<HKL>(static_cast<ULONG_PTR>(0x04090409));
+    for (const char* key = keys; *key; ++key) {
+        switch (*key) {
+        case '<': send(VK_BACK, false); break;
+        case '\n': send(VK_RETURN, false); break;
+        case '{': send(VK_LEFT, false); break;
+        default: {
+            const SHORT code = VkKeyScanExW(static_cast<WCHAR>(*key), layout);
+            send(LOBYTE(code), (HIBYTE(code) & 1) != 0);
+        }
+        }
+        pump(gap);
+    }
+    pump(150);
+}
+
+std::string utf8(const std::wstring& text) {
+    std::string result(text.size() * 3 + 1, 0);
+    const int size = WideCharToMultiByte(
+        CP_UTF8, 0, text.data(), static_cast<int>(text.size()), result.data(),
+        static_cast<int>(result.size()), nullptr, nullptr);
+    result.resize(size);
+    return result;
+}
+
+std::wstring textOf(HWND field) {
+    std::wstring text(static_cast<size_t>(GetWindowTextLengthW(field)) + 1, 0);
+    text.resize(GetWindowTextW(field, text.data(), static_cast<int>(text.size())));
+    std::wstring result;
+    for (const WCHAR c : text)
+        if (c != L'\r') result += c;
+    return result;
+}
+
+struct Case {
+    const char* keys;
+    const WCHAR* expected;
+    // Before the caret when the typing starts.
+    const WCHAR* before = L"";
+    // Only a field that tells its text can take a mark onto a word already there (D20).
+    bool needsText = false;
+};
+
+const Case kCases[] = {
+    {"tooi yeeu tieengs Vieetj.", L"tôi yêu tiếng Việt."},
+    {"chaof windows, car nhaf!", L"chào windows, cả nhà!"},
+    {"ddaay laf 2026 ddoongf ", L"đây là 2026 đồng "},
+    {"DDAATS NUWOWCS ", L"ĐẤT NƯỚC "},
+    {"vieetj<<eetj ", L"việt "},
+    {"hoaf<f ", L"hò "},
+    {"tooi\nddi ", L"tôi\nđi "},
+    {"nguowif{", L"người"},
+    {"j ", L"học ", L"hoc", true},
+    {"bar ", L"foobar ", L"foo", true},
+};
+
+const Case kVNICases[] = {
+    {"to6i ye6u tie6ng1 Vie6t5.", L"tôi yêu tiếng Việt."},
+    {"nam8 2026 ", L"năm 2026 "},
+    {"5 ", L"học ", L"hoc", true},
+};
+
+int failures = 0;
+
+void report(const std::string& place, const char* keys, const std::wstring& text,
+            const std::wstring& expected) {
+    const bool isRight = text == expected;
+    if (!isRight) ++failures;
+    printf(
+        "%s %s: %s -> \"%s\"%s%s\n", isRight ? "ok  " : "FAIL", place.c_str(), keys,
+        utf8(text).c_str(), isRight ? "" : ", not ", isRight ? "" : utf8(expected).c_str());
+}
+
+template <size_t count>
+void run(const Case (&cases)[count], const WCHAR* fieldClass, HWND window, bool tellsText,
+         DWORD gap) {
+    for (const Case& one : cases) {
+        if (one.needsText && !tellsText) continue;
+        HWND field = CreateWindowExW(
+            0, fieldClass, L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE, 0, 0, 600, 200,
+            window, nullptr, module, nullptr);
+        if (!field) {
+            printf("FAIL no field %ls\n", fieldClass);
+            ++failures;
+            return;
+        }
+        if (tellsText) SendMessageW(field, EM_SETEDITSTYLE, SES_USECTF, SES_USECTF);
+        SetFocus(field);
+        pump(100);
+        SetWindowTextW(field, one.before);
+        const int length = lstrlenW(one.before);
+        SendMessageW(field, EM_SETSEL, length, length);
+        pump(50);
+        type(one.keys, gap);
+        report(
+            utf8(fieldClass) + ", a key every " + std::to_string(gap) + " ms", one.keys,
+            textOf(field), one.expected);
+        DestroyWindow(field);
+        pump(30);
+    }
+}
+
+// MARK: - Other apps
+
+struct Search {
+    const WCHAR* className;
+    const WCHAR* title;
+    HWND found = nullptr;
+};
+
+HWND waitForWindow(const WCHAR* className, const WCHAR* title) {
+    Search search{className, title};
+    for (int attempt = 0; attempt < 300 && !search.found; ++attempt) {
+        EnumWindows(
+            [](HWND window, LPARAM info) -> BOOL {
+                auto& search = *reinterpret_cast<Search*>(info);
+                WCHAR name[256] = L"", title[256] = L"";
+                GetClassNameW(window, name, 256);
+                GetWindowTextW(window, title, 256);
+                if (!IsWindowVisible(window) || wcscmp(name, search.className) != 0 ||
+                    !wcsstr(title, search.title))
+                    return TRUE;
+                search.found = window;
+                return FALSE;
+            },
+            reinterpret_cast<LPARAM>(&search));
+        if (!search.found) pump(100);
+    }
+    return search.found;
+}
+
+bool bringToFront(HWND window) {
+    for (int attempt = 0; attempt < 20 && GetForegroundWindow() != window; ++attempt) {
+        // Windows lets only the program with the last key press choose the window in front.
+        send(VK_F15, false);
+        SetForegroundWindow(window);
+        pump(200);
+    }
+    return GetForegroundWindow() == window;
+}
+
+PROCESS_INFORMATION start(std::wstring command) {
+    STARTUPINFOW look = {sizeof look};
+    PROCESS_INFORMATION process = {};
+    CreateProcessW(
+        nullptr, command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &look, &process);
+    return process;
+}
+
+const char kSentence[] = "tooi yeeu tieengs Vieetj, chaof windows 2026.";
+const WCHAR kRead[] = L"tôi yêu tiếng Việt, chào windows 2026.";
+
+void notepad() {
+    const PROCESS_INFORMATION process = start(L"notepad.exe");
+    HWND window = waitForWindow(L"Notepad", L"");
+    HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
+    if (!field || !bringToFront(window)) {
+        printf("FAIL Notepad did not open\n");
+        ++failures;
+        return;
+    }
+    pump(1000);
+    type(kSentence, 40);
+    const int length = static_cast<int>(SendMessageW(field, WM_GETTEXTLENGTH, 0, 0));
+    std::wstring text(static_cast<size_t>(length) + 1, 0);
+    text.resize(SendMessageW(field, WM_GETTEXT, text.size(), reinterpret_cast<LPARAM>(text.data())));
+    report("Notepad", kSentence, text, kRead);
+    TerminateProcess(process.hProcess, 0);
+}
+
+// The page puts what it has in its title, which is the window's.
+void edge() {
+    WCHAR folder[MAX_PATH];
+    GetTempPathW(MAX_PATH, folder);
+    const std::wstring page = std::wstring(folder) + L"lynkkey-typing.html";
+    FILE* file = nullptr;
+    if (_wfopen_s(&file, page.c_str(), L"wb") != 0 || !file) return;
+    fputs(
+        "<!doctype html><meta charset=utf-8><title>LK:</title><textarea autofocus rows=5 "
+        "cols=60 oninput=\"document.title='LK:'+value\"></textarea>",
+        file);
+    fclose(file);
+    WCHAR programs[MAX_PATH];
+    GetEnvironmentVariableW(L"ProgramFiles(x86)", programs, MAX_PATH);
+    const PROCESS_INFORMATION process = start(
+        L"\"" + std::wstring(programs) + L"\\Microsoft\\Edge\\Application\\msedge.exe\" --app=\"" +
+        page + L"\" --no-first-run --user-data-dir=\"" + folder + L"lynkkey-edge\"");
+    HWND window = waitForWindow(L"Chrome_WidgetWin_1", L"LK:");
+    if (!window || !bringToFront(window)) {
+        printf("FAIL Edge did not open\n");
+        ++failures;
+        return;
+    }
+    pump(2000);
+    type(kSentence, 40);
+    pump(500);
+    std::wstring text = textOf(window);
+    if (text.rfind(L"LK:", 0) == 0) text = text.substr(3);
+    report("Edge", kSentence, text, kRead);
+    TerminateProcess(process.hProcess, 0);
+}
+
+}  // namespace
+
+int main(int count, char** arguments) {
+    const std::string mode = count > 1 ? arguments[1] : "";
+    SetConsoleOutputCP(CP_UTF8);
+    module = GetModuleHandleW(nullptr);
+    if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 2;
+    LoadLibraryW(L"Msftedit.dll");
+
+    WNDCLASSW look = {};
+    look.lpfnWndProc = DefWindowProcW;
+    look.hInstance = module;
+    look.lpszClassName = L"LynkKeyTypingTest";
+    RegisterClassW(&look);
+    HWND window = CreateWindowExW(
+        WS_EX_TOPMOST, look.lpszClassName, L"Lynk Key", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 40, 40,
+        640, 260, nullptr, nullptr, module, nullptr);
+    SetForegroundWindow(window);
+    pump(300);
+    if (GetForegroundWindow() != window) {
+        printf("The window cannot come to the front, so no key would reach it\n");
+        return 2;
+    }
+
+    ITfThreadMgr* manager = nullptr;
+    TfClientId client = 0;
+    ITfInputProcessorProfileMgr* profiles = nullptr;
+    HRESULT result = CoCreateInstance(
+        CLSID_TF_ThreadMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfThreadMgr,
+        reinterpret_cast<void**>(&manager));
+    if (SUCCEEDED(result)) result = manager->Activate(&client);
+    if (SUCCEEDED(result))
+        result = CoCreateInstance(
+            CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
+            IID_ITfInputProcessorProfileMgr, reinterpret_cast<void**>(&profiles));
+    if (SUCCEEDED(result))
+        result = profiles->ActivateProfile(
+            TF_PROFILETYPE_INPUTPROCESSOR, kLanguage, kTextServiceClass, kProfile, nullptr,
+            (mode == "apps" ? TF_IPPMF_FORSESSION : TF_IPPMF_FORPROCESS) |
+                TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
+    if (FAILED(result)) {
+        printf("FAIL the text service is not on: 0x%08lX\n", static_cast<unsigned long>(result));
+        return 1;
+    }
+    pump(300);
+    printf(
+        "text service loaded: %s; its core: %s; layout %p\n",
+        GetModuleHandleW(L"LynkKeyTextService.dll") ? "yes" : "no",
+        GetModuleHandleW(L"LynkKeyTyping.dll") ? "yes" : "no",
+        static_cast<void*>(GetKeyboardLayout(0)));
+
+    if (mode == "apps") {
+        notepad();
+        edge();
+    }
+    for (const DWORD gap : {60u, 5u}) {
+        if (mode == "apps") break;
+        if (mode == "vni") {
+            run(kVNICases, MSFTEDIT_CLASS, window, true, gap);
+            run(kVNICases, L"EDIT", window, false, gap);
+        } else {
+            run(kCases, MSFTEDIT_CLASS, window, true, gap);
+            run(kCases, L"EDIT", window, false, gap);
+        }
+    }
+    printf("%d wrong\n", failures);
+    fflush(stdout);
+    profiles->Release();
+    manager->Deactivate();
+    manager->Release();
+    return failures ? 1 : 0;
+}
