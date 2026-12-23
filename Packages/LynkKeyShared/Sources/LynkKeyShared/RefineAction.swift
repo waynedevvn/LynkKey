@@ -23,6 +23,10 @@ public enum RefineAction: Codable, Hashable, Sendable {
     /// The text says what to write: a note becomes the finished message.
     case compose
     case translate(RefineLanguage)
+    /// What the user typed about the text, or about a text to write.
+    case ask(String)
+    /// An answer to `message`, which the user copied; `note` says what to answer, if anything.
+    case reply(to: String, note: String)
     /// Other words for a short selection, one a line. Shown to choose from.
     case otherWords
     /// How a reader would take the text (`ReaderView`). Shown, never put in the text.

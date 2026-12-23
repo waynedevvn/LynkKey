@@ -76,7 +76,8 @@ struct AITab: View {
 
         Section {
             TextField(
-                "Write like me", text: $model.settings.voice, prompt: Text("Short and friendly…"),
+                "My writing style (optional)", text: $model.settings.voice,
+                prompt: Text("For example: short, friendly, no exclamation marks"),
                 axis: .vertical
             )
             .labelsHidden()
@@ -84,8 +85,8 @@ struct AITab: View {
             .multilineTextAlignment(.leading)
         } header: {
             SectionHeader(
-                title: Text("Write like me"),
-                description: Text("Say how you write, or paste a message of yours."))
+                title: Text("My writing style (optional)"),
+                description: Text("The AI writes this way when it rewrites or drafts for you."))
         }
 
         Section {
@@ -110,7 +111,7 @@ struct AITab: View {
                 .frame(maxHeight: 96)
                 .fixedSize(horizontal: false, vertical: settings.ownWords.count < 12)
             }
-            TextField("New word", text: $word, prompt: Text("Add…"))
+            TextField("New word", text: $word, prompt: Text("For example: Lynk Key"))
                 .labelsHidden()
                 .multilineTextAlignment(.leading)
                 .onSubmit {
@@ -119,7 +120,8 @@ struct AITab: View {
                 }
         } header: {
             SectionHeader(
-                title: Text("My words"), description: Text("Names and terms that are never wrong."))
+                title: Text("Words never marked as mistakes (optional)"),
+                description: Text("Names, products, jargon. Press Return after each."))
         }
     }
 

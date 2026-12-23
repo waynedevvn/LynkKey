@@ -16,6 +16,8 @@ extension RefineAction {
         case .compose: "Write from This"
         case .otherWords: "Other Words"
         case .readerView: "How It Reads"
+        case .ask: "Your Request"
+        case .reply: "Reply"
         case .translate(.english): "Translate to English"
         case .translate(.vietnamese): "Translate to Vietnamese"
         }
@@ -32,7 +34,7 @@ extension RefineAction {
         case .natural: .natural
         case .summarize: .summary
         case .keyPoints: .keyPoints
-        case .compose: .compose
+        case .compose, .ask, .reply: .compose
         case .otherWords: .otherWords
         case .readerView: .reader
         case .translate: .translate

@@ -7,6 +7,10 @@ public struct RefineInput: Codable, Equatable, Sendable {
     public var before: String
     public var selection: String
     public var after: String
+    /// What the user typed for `RefineAction.ask`, or the note for `reply`.
+    public var request: String?
+    /// The message `RefineAction.reply` answers.
+    public var message: String?
 
     public init(app: String, before: String, selection: String, after: String) {
         self.app = app

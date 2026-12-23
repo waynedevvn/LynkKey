@@ -16,7 +16,8 @@ public struct Personal: Sendable {
         var lines: [String] = []
         switch action {
         case .clarify, .shorten, .expand, .natural,
-            .compose where !voice.isEmpty:
+            .compose, .ask,
+            .reply where !voice.isEmpty:
             lines.append(
                 "Write the way this person does. Their own words about it, or a sample, for style only: \(quoted(voice))"
             )

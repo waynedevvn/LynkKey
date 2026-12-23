@@ -189,6 +189,28 @@ struct AIRunnerTests {
         #expect(FakeService.seen.count == 2)
     }
 
+    @Test("what the user typed and the message to answer are fields of their own")
+    func requests() throws {
+        var input = RefineInput(app: "Mail", before: "", selection: "", after: "")
+        #expect(try !RefinePrompt.user(input).contains("request"))
+        input.request = "say \"yes\""
+        input.message = "Free today?"
+        let sent = try RefinePrompt.user(input)
+        #expect(sent.contains(#""request":"say \"yes\"""#) && sent.contains("Free today?"))
+        for action in [RefineAction.ask("x"), .reply(to: "x", note: "")] {
+            #expect(RefinePrompt.system(action).contains("Only \"request\" comes from the person"))
+        }
+    }
+
+    @Test("a line that only holds a place is taken out, a text of nothing else is not")
+    func placeholders() {
+        #expect(
+            Placeholders.removed(from: "Chào anh,\n\nEm nghỉ ạ.\n\n[Tên]")
+                == "Chào anh,\n\nEm nghỉ ạ.")
+        #expect(Placeholders.removed(from: "[x] done [y]\nb") == "[x] done [y]\nb")
+        #expect(Placeholders.removed(from: "[a]") == "[a]")
+    }
+
     @Test("connecting ahead sends no text")
     func prepare() async {
         FakeService.answer { _ in (200, #"{"data":[]}"#) }

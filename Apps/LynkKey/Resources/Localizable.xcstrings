@@ -3896,23 +3896,6 @@
         }
       }
     },
-    "Add…" : {
-      "comment" : "Smart Typing page: opens the input sources in System Settings.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add…"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm…"
-          }
-        }
-      }
-    },
     "Press Tab to take them" : {
       "comment" : "Writing with AI page, under “Suggest the next words”.",
       "localizations" : {
@@ -4950,91 +4933,6 @@
         }
       }
     },
-    "Write like me" : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Write like me"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viết giống tôi"
-          }
-        }
-      }
-    },
-    "Say how you write, or paste a message of yours." : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Say how you write, or paste a message of yours."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tả cách bạn viết, hoặc dán một tin nhắn của bạn."
-          }
-        }
-      }
-    },
-    "Short and friendly…" : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Short and friendly…"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ngắn gọn, thân thiện…"
-          }
-        }
-      }
-    },
-    "My words" : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My words"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Từ của tôi"
-          }
-        }
-      }
-    },
-    "Names and terms that are never wrong." : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Names and terms that are never wrong."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tên riêng và thuật ngữ không bao giờ bị báo sai."
-          }
-        }
-      }
-    },
     "URL" : {
       "comment" : "Main window.",
       "localizations" : {
@@ -5320,6 +5218,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ra %@."
+          }
+        }
+      }
+    },
+    "My writing style (optional)" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My writing style (optional)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng văn của tôi (không bắt buộc)"
+          }
+        }
+      }
+    },
+    "The AI writes this way when it rewrites or drafts for you." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AI writes this way when it rewrites or drafts for you."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI viết theo giọng này khi viết lại hay soạn giúp bạn."
+          }
+        }
+      }
+    },
+    "For example: short, friendly, no exclamation marks" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: short, friendly, no exclamation marks"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ví dụ: ngắn gọn, thân thiện, không dùng dấu chấm than"
+          }
+        }
+      }
+    },
+    "Words never marked as mistakes (optional)" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words never marked as mistakes (optional)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ không bị báo sai (không bắt buộc)"
+          }
+        }
+      }
+    },
+    "Names, products, jargon. Press Return after each." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names, products, jargon. Press Return after each."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên người, sản phẩm, thuật ngữ. Nhấn Return sau mỗi từ."
+          }
+        }
+      }
+    },
+    "For example: Lynk Key" : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: Lynk Key"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ví dụ: Lynk Key"
           }
         }
       }

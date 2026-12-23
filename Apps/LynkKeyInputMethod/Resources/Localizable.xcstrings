@@ -970,6 +970,125 @@
           }
         }
       }
+    },
+    "Your Request" : {
+      "comment" : "The menu of a text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Request"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu của bạn"
+          }
+        }
+      }
+    },
+    "Reply" : {
+      "comment" : "The menu of a text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời"
+          }
+        }
+      }
+    },
+    "Say what to write…" : {
+      "comment" : "The menu of a text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say what to write…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn muốn viết gì…"
+          }
+        }
+      }
+    },
+    "Say what to change…" : {
+      "comment" : "The menu of a text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say what to change…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn muốn sửa gì…"
+          }
+        }
+      }
+    },
+    "%lld words" : {
+      "comment" : "The menu of a text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld words"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld từ"
+          }
+        }
+      }
+    },
+    "Reply to What I Copied" : {
+      "comment" : "The menu of a text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply to What I Copied"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời tin vừa sao chép"
+          }
+        }
+      }
+    },
+    "There is no copied text" : {
+      "comment" : "The menu of a text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no copied text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa sao chép chữ nào"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

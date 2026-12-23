@@ -72,12 +72,30 @@ public struct RefineSelection: Equatable {
                 selected: selected))
     }
 
+    /// The empty place the caret is at, to write something new there; nil when text is selected or
+    /// the app does not tell where the caret is.
+    public static func blank(_ client: some InPlaceClient) -> RefineSelection? {
+        let caret = ClientRange.sanitized(client.selectedRange())
+        guard caret.location != NSNotFound, caret.length == 0 else { return nil }
+        return RefineSelection(
+            range: caret, text: "",
+            before: clippedEnd(of: textBefore(caret.location, contextLimit, in: client).text),
+            after: clippedStart(of: textAfter(caret.location, contextLimit, in: client)),
+            selected: caret)
+    }
+
     /// Replaces the text in one `insertText`, as a key does; false, with nothing sent, when the
     /// text or the selection is no longer what `read` saw.
     public func replace(with new: String, in client: some InPlaceClient) -> Bool {
-        guard ClientRange.sanitized(client.selectedRange()) == selected,
-            let shown = client.text(in: range), shown.utf16.elementsEqual(text.utf16)
-        else { return false }
+        guard ClientRange.sanitized(client.selectedRange()) == selected else { return false }
+        // Asked for no characters, an app may answer nil.
+        guard !text.isEmpty else {
+            client.insertText(new, replacementRange: NSRange(location: NSNotFound, length: 0))
+            return true
+        }
+        guard let shown = client.text(in: range), shown.utf16.elementsEqual(text.utf16) else {
+            return false
+        }
         client.insertText(new, replacementRange: range)
         return true
     }

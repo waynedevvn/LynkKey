@@ -19,7 +19,7 @@ enum RefineFlow {
     private struct Job {
         var id: UUID
         let target: Target
-        let request: RefineRequest
+        let text: RefineRequest
         let place: CGRect
         var action: RefineAction?
         var stage: ResultBarView.Stage?
@@ -27,12 +27,15 @@ enum RefineFlow {
         /// In a terminal: the line that stands there and the one that does not.
         var line: (current: String, other: String)?
         var changes: [Mistake] = []
+        var offer = RefineMenuView.Offer.correctOnly
+        var request = AskLine(options: nil)
     }
 
     private weak static var controller: LynkKeyInputController?
     private static var job: Job?
     private static let popover = AnchoredPopover()
     private static var bar: FloatingPanel<ResultBarView>?
+    private static let typed = RefineMenuView.Typed()
 
     static var isOpen: Bool { job != nil }
 
@@ -43,12 +46,19 @@ enum RefineFlow {
         close()
         WordMarks.clear()
         controller = new
-        job = Job(id: request.id, target: target, request: request, place: place)
+        let offer = offer(target, request)
+        job = Job(
+            id: request.id, target: target, text: request, place: place, offer: offer,
+            request: AskLine(options: new.askOptions))
+        typed.request = ""
         RefineLink.prepare(for: new)
         popover.show(
             RefineMenuView(
-                offer: offer(target, request),
+                offer: offer, typed: typed,
+                words: request.selection.split(whereSeparator: \.isWhitespace).count,
+                canReply: hasCopiedText,
                 translation: .defaultTranslation(of: request.selection), choose: { choose($0) },
+                ask: askTyped, reply: reply,
                 addService: {
                     let controller = controller
                     close()
@@ -61,6 +71,7 @@ enum RefineFlow {
     private static func offer(_ target: Target, _ request: RefineRequest) -> RefineMenuView.Offer {
         guard SettingsStore.inputMethod.load().aiService != nil else { return .correctOnly }
         let words = request.selection.split(whereSeparator: \.isWhitespace)
+        if words.isEmpty { return .blank }
         guard case .document = target, request.caret == nil, words.count <= 3 else {
             return .everything
         }
@@ -70,7 +81,7 @@ enum RefineFlow {
     static func notice(_ text: LocalizedStringResource, at place: CGRect) {
         close()
         let request = RefineRequest(id: UUID(), app: "", before: "", selection: "", after: "")
-        job = Job(id: request.id, target: .line(""), request: request, place: place)
+        job = Job(id: request.id, target: .line(""), text: request, place: place)
         show(.notice(text))
     }
 
@@ -93,6 +104,7 @@ enum RefineFlow {
     /// Return and Esc belong to what is open; any other key ends it and goes to the app.
     static func key(_ route: KeyRoute, keyCode: UInt16) -> Bool {
         guard let job else { return false }
+        if job.stage == nil, typing(route, keyCode) { return true }
         switch (KeyRouter.isReturn(keyCode, route), keyCode == KeyRouter.keyEscape, job.stage) {
         case (true, _, nil): choose(.correct)
         case (true, _, .working): break
@@ -106,7 +118,60 @@ enum RefineFlow {
         return true
     }
 
+    /// Keys that go to the request line of the open menu.
+    private static func typing(_ route: KeyRoute, _ keyCode: UInt16) -> Bool {
+        guard let offer = job?.offer, offer == .everything || offer == .blank else { return false }
+        let isEmpty = typed.request.isEmpty
+        switch route {
+        case .character(let key): job?.request.type(key)
+        case .backspace where !isEmpty: job?.request.backspace()
+        case _ where KeyRouter.isReturn(keyCode, route) && !isEmpty:
+            askTyped()
+            return true
+        // An empty line has nothing to correct.
+        case _ where KeyRouter.isReturn(keyCode, route) && offer == .blank: return true
+        case _ where keyCode == KeyRouter.keyEscape && !isEmpty: job?.request.clear()
+        default: return false
+        }
+        typed.request = job?.request.text ?? ""
+        return true
+    }
+
     // MARK: - Steps
+
+    private static func askTyped() {
+        guard let request = job?.request.finished(), !request.isEmpty else { return }
+        choose(.ask(request))
+    }
+
+    /// The types alone tell, which macOS lets any app see. What a password manager copies is left
+    /// alone.
+    private static var hasCopiedText: Bool {
+        let types = NSPasteboard.general.types ?? []
+        return types.contains(.string)
+            && !types.contains(.init("org.nspasteboard.ConcealedType"))
+    }
+
+    /// The copied text is read only now. macOS may ask the user first, so the main thread, which
+    /// the app being typed in waits for, does not wait here.
+    private static func reply() {
+        guard let id = job?.id, let note = job?.request.finished() else { return }
+        popover.close()
+        show(.working)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let copied = NSPasteboard.general.string(forType: .string)?
+                .trimmingCharacters(in: .whitespacesAndNewlines).prefix(4_000)
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard job?.id == id else { return }
+                    guard let copied, !copied.isEmpty else {
+                        return show(.notice("There is no copied text"))
+                    }
+                    choose(.reply(to: String(copied), note: note))
+                }
+            }
+        }
+    }
 
     private static func choose(_ action: RefineAction) {
         guard var new = job, let controller else { return }
@@ -115,7 +180,7 @@ enum RefineFlow {
         new.id = UUID()
         new.stage = .working
         job = new
-        var request = new.request
+        var request = new.text
         request.id = new.id
         show(.working)
         if action.replaces, let range = new.applied?.range ?? new.target.range {
@@ -137,7 +202,7 @@ enum RefineFlow {
         }
         let words = text.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t-•*\"“”.")) }
-            .filter { !$0.isEmpty && $0 != job?.request.selection }
+            .filter { !$0.isEmpty && $0 != job?.text.selection }
         guard action == .otherWords, !words.isEmpty else { return show(.failed(.failed)) }
         job?.stage = .card
         popover.show(

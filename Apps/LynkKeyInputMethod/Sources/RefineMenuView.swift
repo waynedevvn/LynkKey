@@ -9,27 +9,55 @@ struct RefineMenuView: View {
         case words
         /// No AI service: this Mac corrects, and does nothing else well enough.
         case correctOnly
+        /// Nothing is written yet.
+        case blank
+    }
+
+    /// What the user has typed into the menu, and the text it is about.
+    @Observable
+    final class Typed {
+        var request = ""
     }
 
     let offer: Offer
+    let typed: Typed
+    /// Of the text the menu is about.
+    let words: Int
+    /// There is a copied text to answer.
+    let canReply: Bool
     /// The likelier direction comes first.
     let translation: RefineAction
     let choose: (RefineAction) -> Void
+    /// Does what was typed.
+    let ask: () -> Void
+    let reply: () -> Void
     let addService: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             switch offer {
+            case .blank:
+                request("Say what to write…")
+                if canReply { line }
+                replyRow
             case .everything:
+                request("Say what to change…")
+                    .padding(.bottom, 10)
                 tiles(.correct, .clarify)
                 line
                 rows([.friendly, .formal, .natural, .shorten, .expand])
                 line
                 rows([.summarize, .keyPoints, .compose])
+                replyRow
                 line
                 rows([.readerView])
                 line
                 rows([translation, otherTranslation])
+                Text("\(words) words")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
             case .words:
                 tiles(.otherWords, .correct)
                 line
@@ -48,6 +76,45 @@ struct RefineMenuView: View {
         .padding(.vertical, 16)
         .foregroundStyle(PanelInk.text)
         .frame(width: 259)
+    }
+
+    /// Shows the keys typed while the menu is open (`AskLine`): the app keeps the keyboard.
+    private func request(_ hint: LocalizedStringKey) -> some View {
+        HStack(spacing: 7) {
+            LynkGlyph(.compose, size: 16)
+            if typed.request.isEmpty {
+                Text(hint).foregroundStyle(.secondary)
+            } else {
+                Text(verbatim: typed.request).truncationMode(.head)
+            }
+            Spacer(minLength: 0)
+            if !typed.request.isEmpty {
+                Button(action: ask) {
+                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 17))
+                        .foregroundStyle(.tint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Your Request"))
+            }
+        }
+        .font(.system(size: 13))
+        .lineLimit(1)
+        .padding(.leading, 10)
+        .padding(.trailing, 6)
+        .frame(height: 32)
+        .background(.primary.opacity(0.07), in: Capsule())
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var replyRow: some View {
+        if canReply {
+            PanelRow(
+                title: Text("Reply to What I Copied"), glyph: LynkGlyph(.friendly, size: 17),
+                action: reply
+            )
+            .padding(.horizontal, 8)
+        }
     }
 
     private var otherTranslation: RefineAction {

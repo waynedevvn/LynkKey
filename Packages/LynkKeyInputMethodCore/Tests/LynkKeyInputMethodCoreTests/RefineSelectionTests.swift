@@ -147,4 +147,19 @@ struct RefineSelectionTests {
         let gone = applied.swap(in: document)
         #expect(!gone && document.text == "a b\nhe went home")
     }
+
+    @Test("an empty line: the answer goes to the caret, and can be taken back")
+    func blank() throws {
+        let document = document("Chào chị,\n|\nEm")
+        let blank = try #require(RefineSelection.blank(document))
+        #expect(blank.text.isEmpty && blank.before == "Chào chị,\n" && blank.after == "\nEm")
+        #expect(blank.replace(with: "Em gửi file ạ.", in: document))
+        #expect(document.text == "Chào chị,\nEm gửi file ạ.\nEm")
+        var applied = AppliedText(blank, new: "Em gửi file ạ.")
+        let back = applied.swap(in: document)
+        #expect(back && document.text == "Chào chị,\n\nEm")
+        document.cursor = 2
+        #expect(!blank.replace(with: "x", in: document))
+        #expect(RefineSelection.blank(self.document("[a]b")) == nil)
+    }
 }

@@ -832,6 +832,9 @@ final class LynkKeyInputController: IMKInputController {
         return startRefine(sender: sender, fromButton: false)
     }
 
+    /// How the request line of the menu is typed: Vietnamese, or as the keys are in English mode.
+    var askOptions: EngineOptions? { passesKeys ? nil : settings.engineOptions }
+
     /// Reads the text and opens the menu; false when the shortcut belongs to the app: the switch
     /// is off, a password field is in use, or there is nothing to read.
     @discardableResult
@@ -862,6 +865,16 @@ final class LynkKeyInputController: IMKInputController {
         }
         session.reset(sender: sender)
         switch RefineSelection.read(TimedClient(client)) {
+        case .failure(.nothingToRead)
+        where !fromButton && settings.aiService != nil:
+            guard let blank = RefineSelection.blank(TimedClient(client)) else { return false }
+            let asked = request(blank.before, "", blank.after)
+            _ = onMain(.refine) {
+                RefineFlow.open(
+                    .document(blank), asked,
+                    at: controller.place(at: blank.range.location, in: text),
+                    for: controller)
+            }
         case .failure(let failure):
             guard fromButton || failure == .tooLong else { return false }
             _ = onMain(.refine) {

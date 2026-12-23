@@ -46,7 +46,15 @@ public struct AIRunner: Sendable {
             // questions it was to translate.
             let system = RefinePrompt.system(
                 action, unfinished: unfinished, personal: personal)
-            return RefineAnswer(text: try await reply(system, input, account))
+            var input = input
+            switch action {
+            case .ask(let request): input.request = request
+            case .reply(let message, let note):
+                (input.message, input.request) = (message, note.isEmpty ? nil : note)
+            default: break
+            }
+            let text = try await reply(system, input, account)
+            return RefineAnswer(text: action.writes ? Placeholders.removed(from: text) : text)
         }
         let pieces = TextPieces.split(input.selection)
         guard pieces.count > 1 else {
