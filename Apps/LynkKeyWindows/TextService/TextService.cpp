@@ -2,9 +2,6 @@
 
 #include <inputscope.h>
 
-#include <stdio.h>
-#include <string.h>
-
 #include <initializer_list>
 #include <new>
 
@@ -143,23 +140,8 @@ bool isOldField(ITfContext* context) {
     return !field || !GetClassNameW(field, name, ARRAYSIZE(name)) || wcscmp(name, L"Chrome_") != 0;
 }
 
-// Those that are on in this thread: Windows may turn on one for itself beside the app's.
-thread_local TextService* firstOn = nullptr;
-
-void trace(const char* what, int a, int b, int c, int d) {
-    char path[MAX_PATH], line[200];
-    GetTempPathA(MAX_PATH, path);
-    strcat_s(path, "lynkkey-trace.txt");
-    HANDLE file = CreateFileA(path, FILE_APPEND_DATA, 7, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (file == INVALID_HANDLE_VALUE) return;
-    DWORD start = 0, end = 0, written = 0;
-    char name[40] = "";
-    GetClassNameA(GetFocus(), name, 40);
-    SendMessageW(GetFocus(), EM_GETSEL, reinterpret_cast<WPARAM>(&start), reinterpret_cast<LPARAM>(&end));
-    const int size = sprintf_s(line, "%s %d %d %d %d focus %s sel %lu %lu\r\n", what, a, b, c, d, name, start, end);
-    WriteFile(file, line, size, &written, nullptr);
-    CloseHandle(file);
-}
+// The one that is on in this thread.
+thread_local TextService* current = nullptr;
 
 template <typename Interface>
 void drop(Interface*& object) {
@@ -250,8 +232,7 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
         0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, module, nullptr);
     if (relay_)
         SetWindowLongPtrW(relay_, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&TextService::relay));
-    nextOn_ = firstOn;
-    firstOn = this;
+    current = this;
     hook_ = SetWindowsHookExW(WH_GETMESSAGE, watchMessages, nullptr, GetCurrentThreadId());
     options_ = writtenOptions();
     typing_.setOptions(options_);
@@ -264,12 +245,9 @@ STDMETHODIMP TextService::Deactivate() {
     relay_ = nullptr;
     if (hook_) UnhookWindowsHookEx(hook_);
     hook_ = nullptr;
-    for (TextService** one = &firstOn; *one; one = &(*one)->nextOn_) {
-        if (*one != this) continue;
-        *one = nextOn_;
-        break;
-    }
-    nextOn_ = nullptr;
+    if (mouseHook_) UnhookWindowsHookEx(mouseHook_);
+    mouseHook_ = nullptr;
+    if (current == this) current = nullptr;
     if (!manager_) return S_OK;
     ITfKeystrokeMgr* keys = nullptr;
     if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
@@ -450,24 +428,18 @@ LRESULT CALLBACK TextService::relay(HWND window, UINT message, WPARAM key, LPARA
         PostMessageW(field, isSystemKey ? WM_SYSKEYDOWN : WM_KEYDOWN, key, info);
         return 0;
     }
-    trace("replay", LOWORD(info), HIWORD(info), 0, 0);
     PostMessageW(field, WM_LBUTTONDOWN, key, info);
     return 0;
 }
 
 // A button of the mouse went down.
 void TextService::click(MSG& message) {
-    TF_STATUS status = {};
-    if (context_) context_->GetStatus(&status);
-    trace("click: composing, context, static flags, on focus", composition_ != nullptr, context_ != nullptr,
-          static_cast<int>(status.dwStaticFlags), message.hwnd == GetFocus());
     // D20: a click forgets the last word.
     if (!composition_) leaveWord();
     if (!context_ || !isOldField(context_)) return;
     // A field of the old kind keeps an open word and the caret after it. The word ends, and the
     // click comes once the field has it.
     run(context_, Work::leave, 0);
-    trace("left: composing", composition_ != nullptr, 0, 0, 0);
     if (!relay_ || message.message != WM_LBUTTONDOWN || message.hwnd != GetFocus()) return;
     afterWord(kClickAfterWord, message.wParam, message.lParam);
     message.message = WM_NULL;
@@ -476,10 +448,7 @@ void TextService::click(MSG& message) {
 // What the text service is not asked about, on its thread only.
 LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM info) {
     MSG* message = reinterpret_cast<MSG*>(info);
-    if (code != HC_ACTION) return CallNextHookEx(nullptr, code, isRemoved, info);
-    if (isRemoved == PM_REMOVE && (message->message == WM_LBUTTONUP || message->message == WM_NCLBUTTONDOWN ||
-        message->message == WM_LBUTTONDBLCLK || message->message == WM_POINTERDOWN || message->message == WM_CANCELMODE))
-        trace("message", static_cast<int>(message->message), LOWORD(message->lParam), HIWORD(message->lParam), 0);
+    if (code != HC_ACTION || !current) return CallNextHookEx(nullptr, code, isRemoved, info);
     if (message->message == WM_CHAR && !isDown(VK_CONTROL) &&
         isVietnameseLayout(GetKeyboardLayout(0))) {
         // Passwords and apps that turn input methods off get their characters straight from the
@@ -492,9 +461,28 @@ LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM i
         isRemoved == PM_REMOVE &&
         (message->message == WM_LBUTTONDOWN || message->message == WM_RBUTTONDOWN ||
          message->message == WM_MBUTTONDOWN)) {
-        for (TextService* one = firstOn; one; one = one->nextOn_) one->click(*message);
+        current->click(*message);
     }
     return CallNextHookEx(nullptr, code, isRemoved, info);
+}
+
+// Windows keeps a press of the button in an old field with a word open from the app, and from
+// `watchMessages`.
+LRESULT CALLBACK TextService::watchMouse(int code, WPARAM what, LPARAM info) {
+    const auto* mouse = reinterpret_cast<const MOUSEHOOKSTRUCT*>(info);
+    if (code == HC_ACTION && what == WM_LBUTTONDOWN && mouse->wHitTestCode == HTCLIENT && current &&
+        current->composition_) {
+        POINT place = mouse->pt;
+        ScreenToClient(mouse->hwnd, &place);
+        MSG message = {};
+        message.hwnd = mouse->hwnd;
+        message.message = WM_LBUTTONDOWN;
+        message.wParam = MK_LBUTTON | (isDown(VK_SHIFT) ? MK_SHIFT : 0);
+        message.lParam = MAKELPARAM(place.x, place.y);
+        current->click(message);
+        if (message.message == WM_NULL) return 1;
+    }
+    return CallNextHookEx(nullptr, code, what, info);
 }
 
 STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info, BOOL* eaten) {
@@ -693,6 +681,11 @@ HRESULT TextService::begin(TfEditCookie cookie, ITfContext* context, LONG taken)
         drop(context_);
         context_ = context;
         context_->AddRef();
+        if (isOldField(context)) {
+            // Again for each word: the last one set is the first one asked, before that of Windows.
+            if (mouseHook_) UnhookWindowsHookEx(mouseHook_);
+            mouseHook_ = SetWindowsHookExW(WH_MOUSE, watchMouse, nullptr, GetCurrentThreadId());
+        }
     }
     if (compositions) compositions->Release();
     if (range) range->Release();

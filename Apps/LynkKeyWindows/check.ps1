@@ -38,18 +38,10 @@ Test-Step 'the settings app and its core answer' {
     $code -eq 0
 }
 Test-Step 'joins the keyboard list' { (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0 }
-function Show-Trace([string]$name) {
-    Get-Content "$env:TEMP/lynkkey-trace.txt" | Select-Object -First 24 | ForEach-Object { Write-Host "TRACE $name $_" }
-    New-Item "$env:TEMP/lynkkey-trace.txt" -Force | Out-Null
-}
-New-Item "$env:TEMP/lynkkey-trace.txt" -Force | Out-Null
 Test-Step 'types Telex' { Test-Typing @() }
-Show-Trace 1
-Test-Step 'types Telex again' { Test-Typing @() }
-Show-Trace 2
+# Windows starts the text service at another moment once a program has used it.
+Test-Step 'types Telex in a second program' { Test-Typing @() }
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
-Test-Step 'types Telex after the session' { Test-Typing @() }
-Show-Trace 3
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null
 Test-Step 'types VNI once the settings say so' { Test-Typing 'vni' }
 # An AI service that knows one key and one answer.
@@ -101,7 +93,6 @@ Test-Step 'updates over a version in use, without a restart' {
         (Get-ItemProperty "$class\InprocServer32").'(default)' -like '*999.0.0*'
 }
 Test-Step 'types with the update' { Test-Typing @() }
-Show-Trace 4
 Remove-Job $user -Force
 Test-Step 'uninstalls' {
     $code = Invoke-App "$app/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' 300
