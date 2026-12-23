@@ -124,6 +124,8 @@ function render({ letters, tone }) {
 function isSyllable({ letters, tone, locked }) {
   // A key typed twice asks for the letter itself: "carr" is car.
   if (locked) {
+    // With a mark left, it was not that: "cheese".
+    if (tone || letters.some((l) => l.mark)) return false;
     const before = letters.slice(0, nucleusStart(letters)).map(shown).join("");
     return !letters.some(isVowel) || (ONSETS.has(before) && !letters[0].fromW);
   }
@@ -146,14 +148,33 @@ function isSyllable({ letters, tone, locked }) {
   return !STOPS.has(rime) || tone === "s" || tone === "j";
 }
 
+/** A syllable with a mark whose last key is pressed again and again: "choiwfiii" is "chờiiii". */
+function stretched(keys) {
+  const [run, last] = keys.match(/([aceghimnoptuy])\1+$/i) ?? [];
+  if (!run) return null;
+  const syllable = keys.slice(0, -run.length);
+  for (const own of [0, 1]) {
+    const word = compose(syllable + run.slice(0, own));
+    const { letters, tone, locked } = word;
+    const isMarked = tone || letters.some((l) => l.mark);
+    if (locked || !isMarked || letters.at(-1).base !== last.toLowerCase() || !isSyllable(word)) continue;
+    if (letters[0].fromW && !tone) return null;
+    // English ends in two of these too: "referee".
+    return run.length - own >= (/[aeo]/i.test(last) ? 3 : 1) ? render(word) + run.slice(own) : null;
+  }
+  return null;
+}
+
 export function typing(keys) {
-  return render(compose(keys));
+  const word = compose(keys);
+  return (word.locked && stretched(keys)) || render(word);
 }
 
 export function finished(keys) {
   const word = compose(keys);
   const text = render(word);
-  return text === keys || isSyllable(word) ? text : keys;
+  if (!word.locked && isSyllable(word)) return text;
+  return stretched(keys) ?? (text === keys || isSyllable(word) ? text : keys);
 }
 
 /** A whole text: words of letters go through Telex, the rest stays. */

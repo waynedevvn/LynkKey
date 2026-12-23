@@ -29,7 +29,7 @@
   <main id="main">
     <div class="wrap hero">
       <h1>Gõ tiếng Việt,<br>viết hay hơn.</h1>
-      <p class="lead">Bộ gõ cho Mac đặt dấu đúng chính tả, sửa lỗi và dịch ngay chỗ bạn đang viết.</p>
+      <p class="lead">Bộ gõ cho Mac đặt dấu đúng chính tả, sửa lỗi, gợi ý cách viết và dịch ngay chỗ bạn đang viết.</p>
       <p class="get"><a class="button" href="https://github.com/waynedevvn/LynkKey/releases" data-download>Tải cho Mac</a> <span>Miễn phí. Bản beta, cần macOS 14 trở lên.</span></p>
       <div class="try">
         <label for="try">Gõ thử kiểu Telex ngay tại đây</label>
@@ -53,11 +53,31 @@
       <p class="note">Đây là ví dụ dựng sẵn. Sửa lỗi chạy bằng AI có sẵn của Mac, trên macOS 26 trở lên. Viết lại và dịch cần một dịch vụ AI bạn tự kết nối, như DeepSeek, OpenAI, Claude hay Gemini.</p>
     </section>
 
+    <section class="wrap split chat">
+      <div>
+        <h2>Câu của bạn,<br>nói hay hơn.</h2>
+        <p class="lead">Khi chat, bạn ngừng gõ là Lynk gợi ý vài cách viết chính câu đó, đúng mạch chuyện và đúng giọng của bạn.</p>
+        <p class="note">Cần một dịch vụ AI bạn tự kết nối. Câu bạn viết và đoạn chat đang hiện được gửi tới dịch vụ đó.</p>
+      </div>
+      <div class="talk">
+        <p class="them">cuối tuần rảnh không, đi cà phê</p>
+        <div class="draft" role="group" aria-label="Ví dụ gợi ý khi chat">
+          <p class="mine" data-draft="t bận òi, để">t bận òi, để</p>
+          <div class="ways">
+            <button type="button"><span>t bận òi, để hôm khác nha</span><kbd>Tab</kbd></button>
+            <button type="button"><span>t bận òi, hôm khác nha</span></button>
+            <button type="button"><span>t bận òi, tiếc ghê, để hôm khác nha</span></button>
+          </div>
+          <button class="again" type="button" hidden>Thử lại</button>
+        </div>
+      </div>
+    </section>
+
     <div class="band">
       <div class="wrap window">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="/assets/window-vi-dark.webp">
-          <img src="/assets/window-vi-light.webp" width="1124" height="1306" loading="lazy" alt="Cửa sổ Lynk Key: chọn kiểu gõ và ba công tắc báo lỗi, gợi ý từ tiếp theo, trợ giúp chữ bôi đen">
+          <img src="/assets/window-vi-light.webp" width="1124" height="1618" loading="lazy" alt="Cửa sổ Lynk Key: chọn kiểu gõ, các công tắc khi viết và khi đọc">
         </picture>
         <div>
           <h2>Mọi thứ trong<br>một cửa sổ.</h2>
@@ -65,27 +85,28 @@
           <div><dt>Telex, VNI và Telex đơn giản</dt><dd>Dấu tự vào đúng chữ, kiểu mới (hoà) hay kiểu cũ (hòa).</dd></div>
           <div><dt>Xen tiếng Anh thoải mái</dt><dd>“Meeting” vẫn là “meeting”, không phải đổi bàn phím.</dd></div>
           <div><dt>Quên dấu thì thêm sau</dt><dd>Đặt con trỏ cuối từ rồi gõ phím dấu.</dd></div>
+          <div><dt>Chữ kéo dài vẫn đủ dấu</dt><dd>“chờiiii ơiiii” gõ sao ra vậy.</dd></div>
           <div><dt>Báo lỗi và gợi ý khi đang viết</dt><dd>Từ sai được báo ngay. Từ tiếp theo hiện mờ, bấm Tab để nhận.</dd></div>
           </dl>
         </div>
       </div>
     </div>
 
-    <section class="wrap private">
+    <section class="wrap split">
       <div>
-        <h2>Chữ bạn gõ<br>ở lại máy bạn.</h2>
-        <p class="lead">Bộ gõ nào cũng thấy mọi chữ bạn gõ. Lynk được dựng để không mang chữ đó đi đâu.</p>
+        <h2>Dịch cả thứ<br>bạn đang đọc.</h2>
+        <p class="lead">Bôi đen chữ trong hầu hết ứng dụng rồi bấm nút hiện bên cạnh. Với ảnh, khoanh vùng có chữ là xong.</p>
       </div>
       <dl class="facts">
-          <div><dt>Phần gõ chữ không vào được Internet</dt><dd>macOS chặn, không chỉ là lời hứa.</dd></div>
-          <div><dt>AI có sẵn của Mac chạy ngay trên máy</dt><dd>Chữ chỉ gửi đi khi bạn tự kết nối một dịch vụ AI, và app nói rõ gửi gì, tới đâu.</dd></div>
-          <div><dt>Gõ chữ không cần cấp quyền</dt><dd>Chỉ nút dịch và gợi ý khi chat cần quyền, và bạn có thể từ chối.</dd></div>
-          <div><dt>Mã nguồn mở</dt><dd>Ai cũng đọc được <a href="https://github.com/waynedevvn/LynkKey">trên GitHub</a>.</dd></div>
+          <div><dt>Tin nhắn</dt><dd>Bản dịch, kèm nghĩa của từ lóng.</dd></div>
+          <div><dt>Thực đơn</dt><dd>Từng món là gì, giá bao nhiêu, có phụ thu không.</dd></div>
+          <div><dt>Tin rao bán</dt><dd>Tình trạng, điều kiện và điều nên hỏi thêm.</dd></div>
+          <div><dt>Bài báo</dt><dd>Ý chính trước, bản dịch sau.</dd></div>
       </dl>
     </section>
 
     <section class="wrap">
-      <h2>Cài trong một phút.</h2>
+      <h2>Cách cài.</h2>
       <ol class="steps">
         <li><strong>Tải và mở file</strong> Kéo Lynk Key vào thư mục Applications.</li>
         <li><strong>Mở Lynk Key</strong> Bấm Bật Lynk, rồi bấm Allow khi macOS hỏi.</li>
@@ -96,11 +117,11 @@
     <section class="wrap">
       <h2>Câu hỏi thường gặp</h2>
       <div class="asks">
-        <details><summary>Vì sao macOS cảnh báo bộ gõ có thể thấy chữ tôi gõ?</summary><p>macOS hiện câu đó với mọi bộ gõ cài thêm, vì bộ gõ nào cũng phải nhận phím bạn bấm. Phần gõ chữ của Lynk không có quyền vào Internet.</p></details>
+        <details><summary>Vì sao macOS cảnh báo bộ gõ có thể thấy chữ tôi gõ?</summary><p>macOS hiện câu đó với mọi bộ gõ cài thêm, vì bộ gõ nào cũng phải nhận phím bạn bấm.</p></details>
         <details><summary>Lynk có mất tiền không?</summary><p>Không. Nếu bạn kết nối một dịch vụ AI riêng thì bạn trả tiền cho dịch vụ đó theo giá của họ.</p></details>
         <details><summary>Có dùng được trong Google Docs không?</summary><p>Được. Gõ tiếng Việt bình thường. Riêng kết quả của AI thì bạn dán bằng ⌘V.</p></details>
         <details><summary>Đang dùng bộ gõ khác thì sao?</summary><p>Bạn tắt bộ gõ đó trước, để dấu không bị gõ hai lần. Lynk nhắc bạn lúc cài.</p></details>
-        <details><summary>Gỡ thế nào?</summary><p>Mở Lynk, vào Nâng cao rồi bấm Gỡ cài đặt. Một bước là xong.</p></details>
+        <details><summary>Gỡ thế nào?</summary><p>Mở Lynk, vào Nâng cao rồi bấm Gỡ cài đặt.</p></details>
       </div>
     </section>
 

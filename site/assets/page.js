@@ -105,6 +105,21 @@ menu.addEventListener("keydown", (event) => {
 });
 after.querySelector("button").addEventListener("click", () => use());
 
+// The message in a chat and the ways to say it: a prepared example too.
+const [mine, ways, again] = [".mine", ".ways", ".again"].map((name) => document.querySelector(name));
+function say(version) {
+  mine.textContent = version ?? mine.dataset.draft;
+  mine.classList.toggle("sent", Boolean(version));
+  ways.hidden = Boolean(version);
+  again.hidden = !version;
+  (version ? again : ways.querySelector("button")).focus({ preventScroll: true });
+}
+ways.addEventListener("click", (event) => {
+  const way = event.target.closest("button");
+  if (way) say(way.querySelector("span").textContent);
+});
+again.addEventListener("click", () => say());
+
 // The newest build, from the feed the app itself reads. Without it the buttons open the list of
 // builds.
 try {

@@ -100,8 +100,21 @@ section h2 + .lead { margin-top: 16px; }
 .facts dt { font-weight: 600; font-size: 19px; }
 .facts dd { color: var(--soft); }
 
-.private { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 84px); }
-.private .facts { margin-top: 6px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 84px); }
+.split .facts { margin-top: 6px; }
+
+.chat { align-items: center; }
+.talk { display: grid; gap: 18px; font-size: 18px; line-height: 1.4; }
+.talk .them { justify-self: start; max-width: 80%; padding: 12px 18px; border-radius: 22px 22px 22px 6px; background: var(--band); }
+.draft { display: grid; gap: 12px; }
+.mine { min-height: 52px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 26px; }
+.mine:not(.sent)::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.18em; background: var(--accent); }
+.ways { display: grid; gap: 2px; padding: 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 34px rgb(0 0 0 / .16); }
+.ways button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 46px; padding: 10px 13px; border: 0; border-radius: 11px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ways button:first-child { background: var(--select); font-weight: 500; }
+.ways button:not(:first-child):hover, .ways button:not(:first-child):focus-visible { background: var(--over); }
+.ways kbd { flex: none; padding: 1px 8px; border-radius: 6px; background: var(--over); font: 600 12px/20px inherit; font-family: inherit; }
+.again { justify-self: start; padding: 10px 0; border: 0; background: none; color: var(--link); font: inherit; font-size: 16px; cursor: pointer; }
 
 .steps { list-style: none; counter-reset: step; padding: 0; margin-top: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 4vw, 56px); }
 .steps li { counter-increment: step; color: var(--soft); }
@@ -122,7 +135,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 26px; }
 footer p { margin-right: auto; }
 
 @media (max-width: 760px) {
-  .window, .private, .steps { grid-template-columns: minmax(0, 1fr); }
+  .window, .split, .steps { grid-template-columns: minmax(0, 1fr); }
   .window img { max-width: 420px; }
   .top { gap: 18px; }
   .keys li { min-width: 36px; height: 40px; padding: 0 8px; }

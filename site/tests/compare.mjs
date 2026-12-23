@@ -24,6 +24,13 @@ for (const onset of onsets)
     }
   }
 
+for (const word of ["choiwf", "chowf", "oiw", "khoong", "vaang", "dduwngf", "treex", "daj", "boos", "quas", "ddepj", "yeeu", "roi", "thoois"])
+  for (let more = 2; more < 9; more += 1) {
+    const last = { choiwf: "i", chowf: "i", oiw: "i", treex: "e", daj: "a", boos: "o", quas: "a", ddepj: "p", thoois: "i" }[word] ?? word.replace(/[sfrxj]$/, "").at(-1);
+    cases.add(word + last.repeat(more) + " ");
+  }
+for (const word of "cheese roommate retest guru siri tiara Wii greenness hmmmm hiiii dduuw".split(" ")) cases.add(word + " ");
+
 const input = [...cases];
 const engine = execFileSync(process.argv[2], { input: input.join("\n") + "\n", maxBuffer: 1e8 }).toString().split("\n");
 // While a word is typed the engine already stops at one that cannot be Vietnamese; the page waits

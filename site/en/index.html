@@ -29,7 +29,7 @@
   <main id="main">
     <div class="wrap hero">
       <h1>Type Vietnamese.<br>Write it better.</h1>
-      <p class="lead">A Mac keyboard that puts every mark where it belongs, and fixes or translates your text right where you write.</p>
+      <p class="lead">A Mac keyboard that puts every mark where it belongs, and fixes, improves or translates your text right where you write.</p>
       <p class="get"><a class="button" href="https://github.com/waynedevvn/LynkKey/releases" data-download>Download for Mac</a> <span>Free. A beta, for macOS 14 or later.</span></p>
       <div class="try">
         <label for="try">Try Telex right here</label>
@@ -53,11 +53,31 @@
       <p class="note">This is a prepared example. Fixing mistakes runs on the AI built into your Mac, on macOS 26 or later. Rewriting and translating need an AI service you connect yourself, such as DeepSeek, OpenAI, Claude or Gemini.</p>
     </section>
 
+    <section class="wrap split chat">
+      <div>
+        <h2>Your words, said better.</h2>
+        <p class="lead">Pause while you chat, and Lynk suggests a few ways to say that very message, in step with the conversation and in your own tone.</p>
+        <p class="note">Needs an AI service you connect yourself. Your message and the chat on the screen are sent to it.</p>
+      </div>
+      <div class="talk">
+        <p class="them">Great. Tom might join, is that ok? also can you book the table?</p>
+        <div class="draft" role="group" aria-label="Example of chat suggestions">
+          <p class="mine" data-draft="yes tom ok, i will booking table for">yes tom ok, i will booking table for</p>
+          <div class="ways">
+            <button type="button"><span>yes tom is ok, i’ll book the table</span><kbd>Tab</kbd></button>
+            <button type="button"><span>yep tom’s fine, i’ll book the table</span></button>
+            <button type="button"><span>yes of course tom can join, i’ll book the table for us</span></button>
+          </div>
+          <button class="again" type="button" hidden>Try Again</button>
+        </div>
+      </div>
+    </section>
+
     <div class="band">
       <div class="wrap window">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="/assets/window-en-dark.webp">
-          <img src="/assets/window-en-light.webp" width="1124" height="1306" loading="lazy" alt="The Lynk Key window: the typing method and three switches for mistakes, next words and selected text">
+          <img src="/assets/window-en-light.webp" width="1124" height="1576" loading="lazy" alt="The Lynk Key window: the typing method, and switches for writing and reading">
         </picture>
         <div>
           <h2>Everything in one window.</h2>
@@ -65,27 +85,28 @@
           <div><dt>Telex, VNI and Simple Telex</dt><dd>Marks land on the right vowel, in the new style (hoà) or the old one (hòa).</dd></div>
           <div><dt>English in the middle of a sentence</dt><dd>“Meeting” stays “meeting”, with no keyboard to switch.</dd></div>
           <div><dt>Forgot a mark? Add it later</dt><dd>Put the cursor after the word and type the mark key.</dd></div>
+          <div><dt>Stretched words keep their marks</dt><dd>“chờiiii ơiiii” comes out as you mean it.</dd></div>
           <div><dt>Help while you write</dt><dd>Mistakes are pointed out at once. The next words appear dimmed; press Tab to take them.</dd></div>
           </dl>
         </div>
       </div>
     </div>
 
-    <section class="wrap private">
+    <section class="wrap split">
       <div>
-        <h2>What you type stays on your Mac.</h2>
-        <p class="lead">Every input method sees every letter you type. Lynk is built so that it can’t take them anywhere.</p>
+        <h2>Translate what you read.</h2>
+        <p class="lead">Select text in most apps and click the button beside it. For a picture, draw a box around the text.</p>
       </div>
       <dl class="facts">
-          <div><dt>The typing part can’t go online</dt><dd>macOS blocks it. It isn’t only a promise.</dd></div>
-          <div><dt>The built-in AI runs on your Mac</dt><dd>Text leaves only if you connect an AI service yourself, and the app says what is sent, and where.</dd></div>
-          <div><dt>No permission needed to type</dt><dd>Only the translate button and chat suggestions need one, and you can say no.</dd></div>
-          <div><dt>Open source</dt><dd>Anyone can read it <a href="https://github.com/waynedevvn/LynkKey">on GitHub</a>.</dd></div>
+          <div><dt>Messages</dt><dd>A translation, with the slang explained.</dd></div>
+          <div><dt>Menus</dt><dd>What each dish is, its price, and any extra charge.</dd></div>
+          <div><dt>Offers</dt><dd>The condition, the terms, and what to ask about.</dd></div>
+          <div><dt>Articles</dt><dd>The main points first, then the translation.</dd></div>
       </dl>
     </section>
 
     <section class="wrap">
-      <h2>Installed in a minute.</h2>
+      <h2>How to install.</h2>
       <ol class="steps">
         <li><strong>Download and open the file</strong> Drag Lynk Key to Applications.</li>
         <li><strong>Open Lynk Key</strong> Click Turn On Lynk, then Allow when macOS asks.</li>
@@ -96,11 +117,11 @@
     <section class="wrap">
       <h2>Questions</h2>
       <div class="asks">
-        <details><summary>Why does macOS warn that it can see what I type?</summary><p>macOS says so for every input method you add, because each of them has to receive your keys. The typing part of Lynk has no access to the Internet.</p></details>
+        <details><summary>Why does macOS warn that it can see what I type?</summary><p>macOS says so for every input method you add, because each of them has to receive your keys.</p></details>
         <details><summary>Does it cost anything?</summary><p>No. If you connect an AI service of your own, you pay that service at its own price.</p></details>
         <details><summary>Does it work in Google Docs?</summary><p>Yes. Typing works as usual. What the AI wrote is pasted with ⌘V.</p></details>
         <details><summary>I already use another Vietnamese app.</summary><p>Turn it off first, so marks aren’t typed twice. Lynk reminds you during setup.</p></details>
-        <details><summary>How do I remove it?</summary><p>Open Lynk, go to Advanced and click Uninstall. That’s all.</p></details>
+        <details><summary>How do I remove it?</summary><p>Open Lynk, go to Advanced and click Uninstall.</p></details>
       </div>
     </section>
 
