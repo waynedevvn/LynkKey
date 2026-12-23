@@ -11,9 +11,13 @@ struct RefineMenuView: View {
         var showsMore = false
     }
 
+    /// What to do with the text the user copied.
+    enum CopiedJob { case reply, correct, clarify, translate }
+
     enum Choice {
         case action(RefineAction)
-        case typed, reply, more, addService
+        case typed, more, addService
+        case copied(CopiedJob)
     }
 
     let offer: RefineOffer
@@ -27,7 +31,17 @@ struct RefineMenuView: View {
                     .padding(.bottom, offer.words == 0 && !offer.replies ? 0 : 8)
             }
             ForEach(offer.first, id: \.self, content: row)
-            if offer.replies, offer.words == 0 { reply }
+            if offer.replies, offer.words == 0 {
+                Text("The text you copied")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 5)
+                row(Text("Reply"), .reply, .copied(.reply))
+                row(Text(RefineAction.correct.title), .mistakes, .copied(.correct))
+                row(Text(RefineAction.clarify.title), .rewrite, .copied(.clarify))
+                row(Text("Translate"), .translate, .copied(.translate))
+            }
             if !offer.takesRequest {
                 line
                 row(Text("Rewrite, Translate and More…"), .selection, .addService)
@@ -55,7 +69,7 @@ struct RefineMenuView: View {
     }
 
     private var reply: some View {
-        row(Text("Reply to What I Copied"), .reply, .reply)
+        row(Text("Reply to What I Copied"), .reply, .copied(.reply))
     }
 
     private func row(_ action: RefineAction) -> some View {

@@ -10,6 +10,8 @@ struct ResultBarView: View {
         case working
         /// The new text stands in the app, with `changes` words corrected; or the user's own does.
         case shown(changes: Int, original: Bool)
+        /// The new text was put where Lynk Key cannot see it.
+        case written
         case failed(RefineProblem)
         /// The app gave no text, too much of it, or changed it meanwhile.
         case notice(LocalizedStringResource)
@@ -82,6 +84,7 @@ struct ResultBarView: View {
         case .shown(_, original: true): OriginalGlyph()
         case .shown where action == .correct:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+        case .written: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         case .shown: action.map { LynkGlyph($0.glyph, size: 15) }
         case .card: EmptyView()
         case .failed, .notice:
@@ -96,6 +99,7 @@ struct ResultBarView: View {
         case .shown(let changes, _) where action == .correct:
             changes == 0 ? Text("No mistakes found") : Text("\(changes) fixed")
         case .shown: action.map { Text($0.title) } ?? Text(verbatim: "")
+        case .written: Text("Done. ⌘Z to undo")
         case .failed(.noService): Text("Add an AI service in Lynk Key Settings")
         case .failed(.wrongKey(let name)): Text("The key for \(name) doesn’t work")
         case .failed(.noCredit(let name)): Text("\(name) is out of credit")

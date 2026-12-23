@@ -33,6 +33,7 @@ final class RefineController {
         case .refine(let request, let action):
             refine(request, action)
         case .check(let request, let help):
+            let asking = asking(whileWritingIn: request.app)
             checker.ownWords = asking.personal.ownWords
             checker.check(request, help, app: Self.name(of: request.app), asking: asking)
         case .ignore(let mistake):
@@ -107,9 +108,15 @@ final class RefineController {
             ?? app
     }
 
-    private var asking: Asking {
+    /// For what the user asks.
+    private var asking: Asking { asking { $0.aiService } }
+
+    /// For what is read without being asked.
+    private func asking(whileWritingIn app: String) -> Asking { asking { $0.reader(in: app) } }
+
+    private func asking(_ choose: (LynkKeySettings) -> AIService?) -> Asking {
         let settings = SettingsStore.appGroup()?.load() ?? .defaults
-        let service = settings.aiService
+        let service = choose(settings)
         return Asking(
             runner: runner, name: service?.name ?? "",
             account: service.map { .init($0, keys: AIServiceCommand.keys) } ?? .onDevice,

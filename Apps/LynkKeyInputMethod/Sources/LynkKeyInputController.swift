@@ -491,7 +491,7 @@ final class LynkKeyInputController: IMKInputController {
             terminal: TerminalMode.isOn(
                 settings: new, bundleID: clientApp, debugForced: sending != nil),
             sending: sending ?? .withKey)
-        let help = session.terminal ? nil : new.writingHelp(in: clientApp)
+        let help = session.terminal ? nil : new.writingHelp
         if help != writingHelp, isActive {
             _ = onMain(.refine) {
                 WritingWatch.stop()

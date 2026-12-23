@@ -8,7 +8,8 @@ public struct RefineOffer: Equatable, Sendable {
     public var more: [RefineAction]
     /// Has a line to type any request.
     public var takesRequest: Bool
-    /// A copied message can be answered; first when nothing is written yet.
+    /// A copied text can be answered, or worked on where the app does not show the user's own; first
+    /// when there is nothing to read.
     public var replies: Bool
     /// Of the text.
     public var words: Int

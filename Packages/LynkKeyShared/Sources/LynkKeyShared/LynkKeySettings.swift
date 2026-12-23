@@ -46,12 +46,12 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     public private(set) var aiServices: [AIService]
     /// The one in use; nil is the AI of this Mac, which sends nothing.
     public var aiServiceID: String?
-    /// Mistakes are pointed out while writing (D46): spelling on this Mac, grammar by the AI service.
+    /// Mistakes are pointed out while writing (D46): spelling by the dictionary, grammar by AI (`reader`).
     public var checkSpelling: Bool
     public var checkGrammar: Bool
-    /// The next words are suggested while writing, by the AI service (D46).
+    /// The next words are suggested while writing (D46).
     public var suggestNext: Bool
-    /// Bundle IDs of the apps whose text may go to the AI service without being asked.
+    /// Bundle IDs of the apps whose text the AI service may read without being asked.
     public var aiApps: [String]
     /// How the user writes, in their words or as a sample: the AI writes that way (D46).
     public var voice: String
@@ -67,12 +67,12 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
         autoRestore: Bool = true,
         addMarksToTypedWords: Bool = true,
         advanced: Advanced = .off,
-        aiRefine: Bool = false,
+        aiRefine: Bool = true,
         aiServices: [AIService] = [],
         aiServiceID: String? = nil,
-        checkSpelling: Bool = false,
-        checkGrammar: Bool = false,
-        suggestNext: Bool = false,
+        checkSpelling: Bool = true,
+        checkGrammar: Bool = true,
+        suggestNext: Bool = true,
         aiApps: [String] = [],
         voice: String = "",
         ownWords: [String] = [],
@@ -99,14 +99,16 @@ public struct LynkKeySettings: Sendable, Codable, Equatable {
     /// D15.
     public static let defaults = LynkKeySettings()
 
-    /// What to do by itself while the user writes in `app` (D46); nil for nothing. Text goes to
-    /// an AI service only in the apps the user turned on.
-    public func writingHelp(in app: String) -> WritingHelp? {
-        // Nothing leaves the Mac without a service, so there is nothing to ask first.
-        let sends = aiService == nil || aiApps.contains(app)
-        let help = WritingHelp(
-            spelling: checkSpelling, grammar: checkGrammar && sends, next: suggestNext && sends)
+    /// What to do by itself while the user writes (D46); nil for nothing.
+    public var writingHelp: WritingHelp? {
+        let help = WritingHelp(spelling: checkSpelling, grammar: checkGrammar, next: suggestNext)
         return help.isEmpty ? nil : help
+    }
+
+    /// Who reads what is written in `app` without being asked: the service only where the user let
+    /// it, else the AI of this Mac (nil), which sends nothing.
+    public func reader(in app: String) -> AIService? {
+        aiApps.contains(app) ? aiService : nil
     }
 
     /// The AI service in use; nil is the AI of this Mac.

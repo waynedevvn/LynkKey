@@ -162,4 +162,16 @@ struct RefineSelectionTests {
         #expect(!blank.replace(with: "x", in: document))
         #expect(RefineSelection.blank(self.document("[a]b")) == nil)
     }
+
+    @Test(
+        "a caret at 1, as Google Docs always says: its text is not read, new text goes to the caret"
+    )
+    func unseen() throws {
+        let document = document("n| chữ không phải của người dùng")
+        #expect(RefineSelection.read(document) == .failure(.nothingToRead))
+        let blank = try #require(RefineSelection.blank(document))
+        #expect(blank.before.isEmpty && blank.after.isEmpty)
+        #expect(blank.replace(with: "x", in: document))
+        #expect(document.text == "nx chữ không phải của người dùng")
+    }
 }

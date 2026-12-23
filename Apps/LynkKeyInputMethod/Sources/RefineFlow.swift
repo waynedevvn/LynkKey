@@ -31,6 +31,8 @@ enum RefineFlow {
         /// In a terminal: the line that stands there and the one that does not.
         var line: (current: String, other: String)?
         var changes: [Mistake] = []
+        /// The new text went into an app that does not show it.
+        var isUnseen = false
         var offer: RefineOffer?
         var request = AskLine(options: nil)
     }
@@ -71,7 +73,7 @@ enum RefineFlow {
                 switch choice {
                 case .action(let action): choose(action)
                 case .typed: askTyped()
-                case .reply: reply()
+                case .copied(let job): useCopied(job)
                 case .more:
                     menu.showsMore = true
                     showMenu()
@@ -159,7 +161,7 @@ enum RefineFlow {
 
     /// The copied text is read only now. macOS may ask the user first, so the main thread, which
     /// the app being typed in waits for, does not wait here.
-    private static func reply() {
+    private static func useCopied(_ copiedJob: RefineMenuView.CopiedJob) {
         guard let id = job?.id, let note = job?.request.finished() else { return }
         popover.close()
         show(.working)
@@ -172,7 +174,19 @@ enum RefineFlow {
                     guard let copied, !copied.isEmpty else {
                         return show(.notice("There is no copied text"))
                     }
-                    choose(.reply(to: String(copied), note: note))
+                    let text = String(copied)
+                    switch copiedJob {
+                    case .reply: return choose(.reply(to: text, note: note))
+                    case .correct:
+                        job?.text.selection = text
+                        choose(.correct)
+                    case .clarify:
+                        job?.text.selection = text
+                        choose(.clarify)
+                    case .translate:
+                        job?.text.selection = text
+                        choose(.defaultTranslation(of: text))
+                    }
                 }
             }
         }
@@ -230,7 +244,12 @@ enum RefineFlow {
                 } else {
                     done = selection.replace(with: text, in: client)
                 }
-                if done { new.applied = AppliedText(selection, new: text) }
+                guard done else { break }
+                let applied = AppliedText(selection, new: text)
+                // An app that does not show the text cannot give it back either.
+                let isSeen = !selection.text.isEmpty || applied.stands(in: client)
+                new.applied = isSeen ? applied : nil
+                new.isUnseen = !isSeen
             case .line(let line):
                 done = controller.replaceLine(new.line?.current ?? line, with: text, client)
                 if done { new.line = (text, line) }
@@ -249,6 +268,10 @@ enum RefineFlow {
                 changes: changes.map { NSRange(location: $0.location, length: $0.length) })
         } else {
             TextShimmer.stop()
+        }
+        guard !new.isUnseen else {
+            show(.written)
+            return closeSoon(new.id)
         }
         mark()
         show(.shown(changes: changes.count, original: false))

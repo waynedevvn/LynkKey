@@ -123,7 +123,7 @@ Cửa sổ có ba thẻ trên thanh công cụ (D9). Banner, khi có, đứng đ
 - "Máy Mac này" luôn đứng đầu, rồi tới các dịch vụ đã thêm. Bấm một hàng là dùng nó; hàng đang dùng có dấu kiểm. Dòng dưới danh sách nói thứ được gửi và gửi tới đâu (D8).
 - Sheet thêm dịch vụ có Dịch vụ, URL, Khoá API và Mô hình. Chọn một dịch vụ quen thì URL và mô hình tự điền, ô nào cũng sửa được. Dán khoá thì app nhận ra khoá của ai khi phần đầu của khoá cho biết điều đó, rồi tải danh sách mô hình thật.
 - Khoá được thử thật trước khi lưu; lỗi hiện ngay trong sheet: khoá sai, hết tiền, không kết nối được. Khoá đã lưu không hiện lại.
-- Danh sách "Nơi … được đọc khi tôi viết" chỉ có khi đang dùng một dịch vụ và một trong hai công tắc đầu của Trang chính bật. Nó gồm các app đã chọn và các app đang mở.
+- Danh sách "Nơi … được đọc khi tôi viết" chỉ có khi đang dùng một dịch vụ và một trong hai công tắc đầu của Trang chính bật. App không có trong danh sách thì AI của máy này làm. Nó gồm các app đã chọn và các app đang mở.
 - "Viết giống tôi" nhận một câu tả hay một mẫu, tối đa 1.500 ký tự. "Từ của tôi" cũng nhận từ thêm bằng "Nhớ từ này" lúc bấm vào chữ có gạch chân.
 
 ### Nâng cao

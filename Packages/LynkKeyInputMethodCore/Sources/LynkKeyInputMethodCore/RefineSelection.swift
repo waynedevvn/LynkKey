@@ -36,6 +36,11 @@ public struct RefineSelection: Equatable {
     /// A selection longer than this many UTF-16 units is not even read.
     static let selectionLimit = textLimit * 4
 
+    /// Where Google Docs says the caret is, wherever it is and whatever is selected. The text it
+    /// gives there is not the user's, and replacing in it breaks the page. In any other app only
+    /// one character stands before the caret, which is nothing to work on.
+    private static let unseen = NSRange(location: 1, length: 0)
+
     /// What the app has selected, nil for nothing; asks for the range only.
     public static func selectedRange(_ client: some InPlaceClient) -> NSRange? {
         let selected = ClientRange.sanitized(client.selectedRange())
@@ -47,6 +52,7 @@ public struct RefineSelection: Equatable {
     ) -> Result<RefineSelection, Failure> {
         let selected = ClientRange.sanitized(client.selectedRange())
         guard selected.location != NSNotFound else { return .failure(.nothingToRead) }
+        guard selected != unseen else { return .failure(.nothingToRead) }
         guard selected.length <= selectionLimit else { return .failure(.tooLong) }
         let end = selected.location + selected.length
         var before = textBefore(selected.location, reach, in: client)
@@ -80,6 +86,9 @@ public struct RefineSelection: Equatable {
     public static func blank(_ client: some InPlaceClient) -> RefineSelection? {
         let caret = ClientRange.sanitized(client.selectedRange())
         guard caret.location != NSNotFound, caret.length == 0 else { return nil }
+        guard caret != unseen else {
+            return RefineSelection(range: caret, text: "", before: "", after: "", selected: caret)
+        }
         return RefineSelection(
             range: caret, text: "",
             before: clippedEnd(of: textBefore(caret.location, contextLimit, in: client).text),
@@ -226,6 +235,11 @@ public struct AppliedText: Equatable {
         range = NSRange(location: selection.range.location, length: new.utf16.count)
         current = new
         other = selection.text
+    }
+
+    /// The app shows the text where it was put.
+    public func stands(in client: some InPlaceClient) -> Bool {
+        client.text(in: range)?.utf16.elementsEqual(current.utf16) == true
     }
 
     /// Exchanges the two texts; false, with nothing sent, when the app shows another text.

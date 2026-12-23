@@ -1157,6 +1157,57 @@
           }
         }
       }
+    },
+    "The text you copied" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text you copied"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ bạn vừa sao chép"
+          }
+        }
+      }
+    },
+    "Translate" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch"
+          }
+        }
+      }
+    },
+    "Done. ⌘Z to undo" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done. ⌘Z to undo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong. ⌘Z để hoàn tác"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

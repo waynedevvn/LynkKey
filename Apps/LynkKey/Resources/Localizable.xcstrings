@@ -4916,23 +4916,6 @@
         }
       }
     },
-    "Elsewhere it only sees text you ask about." : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elsewhere it only sees text you ask about."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nơi khác thì chỉ thấy chữ bạn yêu cầu."
-          }
-        }
-      }
-    },
     "URL" : {
       "comment" : "Main window.",
       "localizations" : {
@@ -5120,23 +5103,6 @@
         }
       }
     },
-    "No app yet, so no grammar and no next words." : {
-      "comment" : "Main window.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No app yet, so no grammar and no next words."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa chọn ứng dụng nên chưa báo ngữ pháp hay gợi ý từ."
-          }
-        }
-      }
-    },
     "Open an app to see it here." : {
       "comment" : "Main window.",
       "localizations" : {
@@ -5320,6 +5286,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ví dụ: Lynk Key"
+          }
+        }
+      }
+    },
+    "No app yet. The AI of this Mac does it." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app yet. The AI of this Mac does it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chọn ứng dụng nào. AI của máy này làm thay."
+          }
+        }
+      }
+    },
+    "Elsewhere the AI of this Mac does it, and nothing is sent." : {
+      "comment" : "Main window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elsewhere the AI of this Mac does it, and nothing is sent."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ở nơi khác, AI của máy này làm thay và không gửi gì đi."
+          }
+        }
+      }
+    },
+    "Type Vietnamese and write better" : {
+      "comment" : "Main window, under the name of the app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type Vietnamese and write better"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ tiếng Việt và viết hay hơn"
           }
         }
       }

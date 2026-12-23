@@ -119,6 +119,8 @@ final class MenuBarPanel: NSObject {
     private func open(under place: CGRect, on screen: NSScreen?) {
         close()
         state.reload()
+        // Nothing here works while another keyboard is in use, and nothing would say so.
+        if state.source == .other { state.useLast() }
         let size = MenuBarView.size
         let area = (screen ?? NSScreen.main)?.visibleFrame ?? .infinite
         let x = min(max(place.midX - size.width / 2, area.minX + 6), area.maxX - size.width - 6)
@@ -213,6 +215,9 @@ final class MenuBarState {
         let id = current.flatMap(Self.id) ?? ""
         let own = Bundle.main.bundleIdentifier ?? ""
         source = id == own + ".en" ? .english : id == own + ".vi" ? .vietnamese : .other
+        if source != .other {
+            UserDefaults.standard.set(source == .english, forKey: Self.lastWasEnglish)
+        }
     }
 
     func change(_ edit: (inout LynkKeySettings) -> Void) {
@@ -221,6 +226,11 @@ final class MenuBarState {
         SettingsStore.inputMethod.save(new)
         settings = new
     }
+
+    /// The language used before another keyboard was chosen, Vietnamese the first time.
+    func useLast() { use(english: UserDefaults.standard.bool(forKey: Self.lastWasEnglish)) }
+
+    private static let lastWasEnglish = "LastSourceWasEnglish"
 
     /// A source that is off is turned on first: the user asks for it here.
     func use(english: Bool) {

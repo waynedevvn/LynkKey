@@ -130,6 +130,19 @@ struct HomeTab: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(isWorking)
             }
+        } header: {
+            HStack(spacing: 12) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 56, height: 56)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: "Lynk Key").font(.title2.weight(.semibold))
+                    Subtitle(Text("Type Vietnamese and write better")).fontWeight(.regular)
+                }
+            }
+            .padding(.leading, -4)
+            .padding(.bottom, 6)
         }
         .onChange(of: text) { if !isWorking { note = nil } }
 

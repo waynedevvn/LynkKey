@@ -65,7 +65,7 @@ struct AITab: View {
                     RowLabel(
                         glyph: .reader, title: Text("Where \(service.name) may read as I write"),
                         detail: settings.aiApps.isEmpty
-                            ? Text("No app yet, so no grammar and no next words.")
+                            ? Text("No app yet. The AI of this Mac does it.")
                             : Text(
                                 verbatim: settings.aiApps.map { AppDirectory.name(for: $0) }
                                     .formatted(.list(type: .and))))
@@ -180,7 +180,8 @@ private struct ReadableAppsSheet: View {
                 } header: {
                     SectionHeader(
                         title: Text("Where \(service) may read as I write"),
-                        description: Text("Elsewhere it only sees text you ask about."))
+                        description: Text(
+                            "Elsewhere the AI of this Mac does it, and nothing is sent."))
                 }
             }
             .formStyle(.grouped)

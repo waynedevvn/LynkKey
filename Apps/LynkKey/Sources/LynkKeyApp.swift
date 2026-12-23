@@ -131,6 +131,7 @@ struct LynkKeyApp: App {
                     .environment(\.layoutProbe, DebugCapture.probe)
                 #endif
                 .modifier(LaunchRouting(opens: opensOnboarding))
+                .onAppear { if !opensOnboarding { LynkSource.chooseIfOther() } }
                 // Any process of the user can replace the installed input method.
                 .onReceive(
                     NotificationCenter.default.publisher(

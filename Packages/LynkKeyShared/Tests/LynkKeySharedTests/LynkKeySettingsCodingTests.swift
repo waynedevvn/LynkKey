@@ -89,9 +89,9 @@ struct LynkKeySettingsCodingTests {
         let json = String(decoding: try encoder.encode(LynkKeySettings.defaults), as: UTF8.self)
         #expect(
             json == """
-                {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":false,\
-                "aiServices":[],"appRules":[],"autoRestore":true,"checkGrammar":false,"checkSpelling":false,\
-                "freeMarking":true,"ownWords":[],"suggestNext":false,"tonePlacement":"modern",\
+                {"addMarksToTypedWords":true,"advanced":"off","aiApps":[],"aiRefine":true,\
+                "aiServices":[],"appRules":[],"autoRestore":true,"checkGrammar":true,"checkSpelling":true,\
+                "freeMarking":true,"ownWords":[],"suggestNext":true,"tonePlacement":"modern",\
                 "typingMethod":"telex","voice":""}
                 """)
     }
@@ -131,12 +131,17 @@ struct RefineSettingsTests {
         #expect(service.url?.absoluteString == url)
     }
 
-    @Test("off without a saved value; the services survive, a wrong type is dropped")
+    @Test(
+        "on without a saved value, off when saved off; the services survive, a wrong type is dropped"
+    )
     func coding() throws {
         func decode(_ json: String) throws -> LynkKeySettings {
             try JSONDecoder().decode(LynkKeySettings.self, from: Data(json.utf8))
         }
-        #expect(try decode("{}").aiRefine == false)
+        #expect(
+            try decode("{}").writingHelp == WritingHelp(spelling: true, grammar: true, next: true))
+        #expect(try decode("{}").aiRefine)
+        #expect(try !decode(#"{"aiRefine":false}"#).aiRefine)
         #expect(try decode("{}").aiService == nil)
         #expect(
             try decode(#"{"aiRefine":"yes","aiServices":[3],"typingMethod":"vni"}"#).typingMethod
@@ -154,19 +159,17 @@ struct RefineSettingsTests {
         #expect(try JSONDecoder().decode(LynkKeySettings.self, from: saved) == settings)
     }
 
-    @Test("a service reads by itself only in the apps turned on; the AI of this Mac everywhere")
-    func writingHelp() {
-        let all = WritingHelp(spelling: true, grammar: true, next: true)
+    @Test("a service reads by itself only in the apps turned on, the AI of this Mac elsewhere")
+    func reader() {
         var settings = LynkKeySettings(
-            aiServices: [service("a")], aiServiceID: "a", checkSpelling: true, checkGrammar: true,
-            suggestNext: true, aiApps: ["a"])
-        #expect(settings.writingHelp(in: "a") == all)
-        #expect(settings.writingHelp(in: "b") == WritingHelp(spelling: true))
+            aiServices: [service("a")], aiServiceID: "a", aiApps: ["notes"])
+        #expect(settings.reader(in: "notes")?.id == "a")
+        #expect(settings.reader(in: "mail") == nil)
         settings.removeService("a")
-        #expect(settings.writingHelp(in: "b") == all)
+        #expect(settings.reader(in: "notes") == nil)
         (settings.checkSpelling, settings.checkGrammar, settings.suggestNext) = (
             false, false, false
         )
-        #expect(settings.writingHelp(in: "a") == nil)
+        #expect(settings.writingHelp == nil)
     }
 }

@@ -135,6 +135,7 @@ Lynk Key chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal 
 - Người dùng chuyển nguồn bằng phím tắt nguồn đầu vào của macOS.
 - Chỉ báo dưới con trỏ do hệ thống hiển thị (N1 (Không làm lại việc hệ thống đã có)).
 - **Chỉ một biểu tượng trên thanh menu.** macOS vẽ menu nguồn đầu vào và không cho bộ gõ đặt bảng riêng ở đó. Khi người dùng ẩn menu của macOS, Lynk Key hiện biểu tượng của mình với bảng điều khiển; khi menu của macOS hiện thì Lynk Key không hiện gì. Công tắc ở thẻ "Nâng cao" đổi giữa hai cách (N4).
+- **Mở Lynk Key thì Lynk Key được chọn.** Khi bàn phím khác đang được chọn, mở app hay bảng trên thanh menu sẽ chọn nguồn Lynk dùng gần nhất, lần đầu là Tiếng Việt. Không có bước này thì mọi công tắc trông như hỏng.
 - Lynk Key không có phím chuyển riêng, không có thông báo nổi và không phát âm thanh.
 - Từ tiếng Anh lẫn trong câu tiếng Việt do D4 xử lý.
 
@@ -320,7 +321,7 @@ Lynk Key không bật `.latencyCritical` hay `beginActivity` theo mặc định.
 
 ### D15. Cài đặt mặc định
 
-Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là kiểu mới (hoà, thuý). Đặt dấu tự do, tự khôi phục từ không phải tiếng Việt và "Thêm dấu cho từ đã gõ" mặc định bật. Nhóm Nâng cao (gõ tắt phụ âm, cho phép z, f, w, j) mặc định tắt.
+Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là kiểu mới (hoà, thuý). Đặt dấu tự do, tự khôi phục từ không phải tiếng Việt và "Thêm dấu cho từ đã gõ" mặc định bật. Ba công tắc viết cùng AI (báo lỗi, gợi ý từ tiếp theo, trợ giúp chữ bôi đen) mặc định bật (D46). Nhóm Nâng cao (gõ tắt phụ âm, cho phép z, f, w, j) mặc định tắt.
 
 ### D16. Bảo trì và gỡ cài đặt
 
@@ -705,7 +706,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Bảng chọn việc theo tình huống, không phải danh sách chức năng** (`RefineOffer`). Bảng có một dòng để gõ yêu cầu và tối đa bốn việc hay cần nhất cho đoạn chữ đó: sửa lỗi, viết hay hơn, dịch, thêm tóm tắt khi đoạn dài. Bôi đen tới ba từ thì việc đầu là "Từ khác". Phần còn lại nằm sau "Thêm": tự nhiên hơn, chi tiết hơn, ý chính, viết từ ý này, "Người đọc sẽ hiểu gì".
 - **Chỉnh sau khi thấy kết quả:** "Ngắn hơn", "Thân thiện hơn", "Trang trọng hơn" nằm trên thanh cạnh chữ mới, vì người dùng chỉ biết mình muốn đổi gì khi đã đọc nó. Hoàn tác luôn trả về chữ của người dùng.
 - **Yêu cầu tự gõ:** bảng chọn việc có một dòng ở đầu, và phím gõ lúc bảng đang mở vào dòng đó. App đang viết vẫn giữ bàn phím, vì bảng mà nhận bàn phím thì app mất con trỏ. Ở dòng trống, ⌃⇧R mở bảng chỉ có dòng này để viết chữ mới; phần này cần một dịch vụ.
-- **Trả lời tin vừa sao chép:** Lynk Key chỉ đọc bảng nhớ tạm khi người dùng chọn việc này, và macOS có thể hỏi người dùng trước. Chữ do app mật khẩu sao chép thì không dùng. Người dùng chưa gõ ý trả lời thì AI không nhận lời, từ chối hay hẹn giờ thay họ.
+- **Chữ vừa sao chép:** ở chỗ Lynk Key không đọc được chữ (Google Docs luôn báo con trỏ ở vị trí 1, `RefineSelection.unseen`) hay ở dòng trống, bảng làm việc trên chữ vừa sao chép: trả lời, sửa lỗi, viết hay hơn, dịch. Chữ mới vào chỗ con trỏ hay thay vùng đang bôi đen; app không cho đọc lại thì hoàn tác bằng ⌘Z. Lynk Key chỉ đọc bảng nhớ tạm khi người dùng chọn việc này, và macOS có thể hỏi người dùng trước. Chữ do app mật khẩu sao chép thì không dùng. Người dùng chưa gõ ý trả lời thì AI không nhận lời, từ chối hay hẹn giờ thay họ.
 - **Nút cạnh chữ vừa bôi đen:** Lynk Key nghe sự kiện nhấn và nhả chuột của app khác, thứ macOS cho mọi app mà không cần quyền, và không nghe phím. Lynk Key chỉ hỏi app có vùng chọn hay không và không đọc chữ cho tới khi người dùng bấm. Nút mất khi gõ phím, bấm chỗ khác, đổi app hoặc sau vài giây. Nút không hiện trong terminal.
 - **Báo lỗi khi ngừng gõ:** từ sai có gạch chân lượn sóng, đỏ là chính tả, xanh là ngữ pháp hay sai từ; bấm vào từ thì hiện chữ đúng, "Sửa hết", "Bỏ qua" và "Nhớ từ này". Chính tả kiểm trên máy bằng từ điển của macOS: một từ chỉ bị báo khi sai ở cả tiếng Việt lẫn tiếng Anh, từ có dấu thì chỉ xét tiếng Việt. App không cho biết từ nằm ở đâu thì chỉ hiện số lỗi cạnh con trỏ.
 - **Gợi ý từ tiếp theo:** ngừng gõ sau dấu cách ở cuối đoạn thì hiện tối đa tám từ; Tab để nhận.
@@ -714,7 +715,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Khoá nằm trong Keychain và chỉ app phụ `LynkKeyRefine.app` đọc.** Khoá cất cùng địa chỉ của dịch vụ và chỉ dùng cho địa chỉ đó, vì tiến trình khác của người dùng sửa được cài đặt. Chữ chỉ đi qua https, hoặc http tới chính máy này; Lynk Key không theo chuyển hướng.
 - **Cụm từ hay viết sai** ("tựu chung", "sáng lạng"): từ điển trên máy tìm hai chữ đi liền không phải cụm từ nhưng nghe giống một cụm có thật. Với một dịch vụ, AI được hỏi riêng từng chỗ và quyết định; với AI của máy này, cụm của từ điển được dùng luôn.
 - **Phong cách riêng:** người dùng tả cách viết của mình hoặc dán một mẫu, dùng khi viết lại và viết từ ý. Từ riêng không bị báo và không bị sửa. Cả hai chỉ gửi kèm khi có yêu cầu.
-- **Các công tắc đều tắt mặc định.** Ngữ pháp và gợi ý từ tự đọc đoạn đang viết, nên chỉ gửi chữ cho một dịch vụ trong app người dùng đã bật ở thẻ "Viết cùng AI". AI của máy này chạy ở mọi app, vì chữ không rời máy. Thẻ đó nói đúng thứ được gửi và gửi tới đâu.
+- **Các công tắc đều bật mặc định.** Ngữ pháp và gợi ý từ tự đọc đoạn đang viết, nên mặc định do AI của máy này làm và chữ không rời máy. Một dịch vụ chỉ tự đọc trong app người dùng đã bật ở thẻ "Viết cùng AI" (`LynkKeySettings.reader`). Thẻ đó nói đúng thứ được gửi và gửi tới đâu.
 - **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ hỏi AI. Hai bên trao đổi trong bộ nhớ. Nội dung không vào log, cài đặt hay file.
 - **Trong terminal của D43**, app không cho đọc chữ, nên Lynk Key lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
 - Lynk Key không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
