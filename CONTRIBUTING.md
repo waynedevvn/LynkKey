@@ -1,10 +1,10 @@
-# Đóng góp cho Dấu
+# Đóng góp cho Lynk Key
 
-Cảm ơn bạn muốn góp sức cho Dấu. Dấu là phần mềm tự do theo giấy phép GPLv3 ([LICENSE](LICENSE)). Mọi đóng góp gửi vào repo cũng theo giấy phép này.
+Cảm ơn bạn muốn góp sức cho Lynk Key. Lynk Key là phần mềm tự do theo giấy phép GPLv3 ([LICENSE](LICENSE)). Mọi đóng góp gửi vào repo cũng theo giấy phép này.
 
 ## Trước khi bắt đầu
 
-- Bạn hãy đọc [`docs/Decisions.md`](docs/Decisions.md) trước. Sổ này là nguồn chuẩn duy nhất cho các nguyên tắc (N) và quyết định (D). Dấu không nhận thay đổi trái với một mục trong sổ. Muốn đổi một quyết định thì bạn mở issue nêu lý do trước khi viết mã.
+- Bạn hãy đọc [`docs/Decisions.md`](docs/Decisions.md) trước. Sổ này là nguồn chuẩn duy nhất cho các nguyên tắc (N) và quyết định (D). Lynk Key không nhận thay đổi trái với một mục trong sổ. Muốn đổi một quyết định thì bạn mở issue nêu lý do trước khi viết mã.
 - Việc lớn như thêm tính năng, đổi hành vi gõ hay đổi giao diện cần một issue để thống nhất hướng làm trước. Lỗi nhỏ thì bạn gửi PR thẳng.
 - [`docs/Overview.md`](docs/Overview.md) tóm tắt dự án. Kiến trúc và đường đi của một phím nằm ở [`docs/internal/Architecture.md`](docs/internal/Architecture.md).
 
@@ -22,17 +22,17 @@ Không bộ test nào cần Apple ID.
 
 | Phần | Lệnh |
 |---|---|
-| Engine: quy tắc gõ, đặt dấu, chính tả, khôi phục từ (`Packages/DauEngine`) | `swift test --package-path Packages/DauEngine` |
-| Phần dùng chung (`Packages/DauShared`) | `swift test --package-path Packages/DauShared` |
-| Logic của bộ gõ không cần InputMethodKit: phiên gõ, định tuyến phím, theo dõi con trỏ, hai chế độ thay chữ (`Packages/DauInputMethodCore`) | `swift test --package-path Packages/DauInputMethodCore` |
-| Kiểm lỗi, viết lại và dịch bằng AI: yêu cầu gửi đi, danh sách chỗ sửa, cách chạy Claude và Codex với công cụ giả (`Packages/DauRefine`) | `swift test --package-path Packages/DauRefine` |
-| Bảng sửa lỗi và dịch (`Apps/DauRefine`): trạng thái của bảng, chỗ đặt bảng trên màn hình | `swift test --package-path Apps/DauRefine/Tests` |
-| App chủ (`Apps/Dau`): cài bộ gõ, onboarding, cửa sổ Cài đặt dựng trong test và không hiện lên màn hình | `swift test --package-path Apps/Dau/Tests` |
-| Biên dịch project Xcode không ký: bộ gõ (`Apps/DauInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`DAU_OFFICIAL=YES`, D7). Workflow Test chạy bước này song song với các bộ test | `xcodegen generate`, rồi lệnh `xcodebuild build … CODE_SIGNING_ALLOWED=NO` ở job `build` của `.github/workflows/test.yml` |
+| Engine: quy tắc gõ, đặt dấu, chính tả, khôi phục từ (`Packages/LynkKeyEngine`) | `swift test --package-path Packages/LynkKeyEngine` |
+| Phần dùng chung (`Packages/LynkKeyShared`) | `swift test --package-path Packages/LynkKeyShared` |
+| Logic của bộ gõ không cần InputMethodKit: phiên gõ, định tuyến phím, theo dõi con trỏ, hai chế độ thay chữ (`Packages/LynkKeyInputMethodCore`) | `swift test --package-path Packages/LynkKeyInputMethodCore` |
+| Kiểm lỗi, viết lại và dịch bằng AI: yêu cầu gửi đi, danh sách chỗ sửa, cách chạy Claude và Codex với công cụ giả (`Packages/LynkKeyRefine`) | `swift test --package-path Packages/LynkKeyRefine` |
+| Bảng sửa lỗi và dịch (`Apps/LynkKeyRefine`): trạng thái của bảng, chỗ đặt bảng trên màn hình | `swift test --package-path Apps/LynkKeyRefine/Tests` |
+| App chủ (`Apps/LynkKey`): cài bộ gõ, onboarding, cửa sổ Cài đặt dựng trong test và không hiện lên màn hình | `swift test --package-path Apps/LynkKey/Tests` |
+| Biên dịch project Xcode không ký: bộ gõ (`Apps/LynkKeyInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`LYNKKEY_OFFICIAL=YES`, D7). Workflow Test chạy bước này song song với các bộ test | `xcodegen generate`, rồi lệnh `xcodebuild build … CODE_SIGNING_ALLOWED=NO` ở job `build` của `.github/workflows/test.yml` |
 | Script (`scripts/`): quy ước của mọi script, đọc và sửa appcast, khoá và chữ ký Ed25519, hợp nhất `checksums.json`, cắt log chẩn đoán theo ô, báo cáo thời gian xử lý phím (`perf-report.sh`), dọn cài đặt WebStorm sau lượt gõ thử, các cờ của `install-app.sh`, worktree bản Release, phím tắt chuyển nguồn đầu vào, lưu và trả khoá `defaults`, khung của các trang gõ thử, hàng tiến độ của `log.sh` | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
 | Trang web (`site/`): kiểu, lint, định dạng, test chuỗi, build và kiểm đầu ra | `pnpm --dir site install --frozen-lockfile`, rồi `pnpm --dir site typecheck`, `lint`, `format:check`, `test`, `build`. Bản Node và pnpm theo `site/package.json`. |
 
-Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Mọi khẳng định về hiệu năng cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/DauEngine --filter Performance`.
+Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Mọi khẳng định về hiệu năng cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/LynkKeyEngine --filter Performance`.
 
 ### Chọn test theo thay đổi
 
@@ -49,20 +49,20 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 **Tìm tầng cần chạy:**
 
 - Thay đổi chỉ ở tài liệu hay comment cần L0.
-- Thay đổi mã cần L1. Các gói phụ thuộc nhau theo `Package.swift` và `project.yml`: `DauShared` dùng `DauEngine`; `DauInputMethodCore` dùng cả hai; app chủ dùng `DauShared`; bộ gõ dùng cả ba. Sửa `DauEngine` vì thế cần cả bốn bộ test.
-- Thay đổi trong `Packages/DauEngine/Sources` hay `Packages/DauInputMethodCore/Sources` cần thêm bước đột biến của gói đó. Mỗi bản sửa lỗi ở hai gói này thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến đưa lỗi đó quay lại, ngay ở commit sau commit sửa vì cột `fix` ghi mã của commit sửa, và bản đó phải bị test bắt. Một bản sống sót nghĩa là test chưa phủ lỗi đó: thêm test trong commit của bản đột biến, không gộp vào commit sửa, vì gộp làm đổi mã mà cột `fix` đã ghi.
+- Thay đổi mã cần L1. Các gói phụ thuộc nhau theo `Package.swift` và `project.yml`: `LynkKeyShared` dùng `LynkKeyEngine`; `LynkKeyInputMethodCore` dùng cả hai; app chủ dùng `LynkKeyShared`; bộ gõ dùng cả ba. Sửa `LynkKeyEngine` vì thế cần cả bốn bộ test.
+- Thay đổi trong `Packages/LynkKeyEngine/Sources` hay `Packages/LynkKeyInputMethodCore/Sources` cần thêm bước đột biến của gói đó. Mỗi bản sửa lỗi ở hai gói này thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến đưa lỗi đó quay lại, ngay ở commit sau commit sửa vì cột `fix` ghi mã của commit sửa, và bản đó phải bị test bắt. Một bản sống sót nghĩa là test chưa phủ lỗi đó: thêm test trong commit của bản đột biến, không gộp vào commit sửa, vì gộp làm đổi mã mà cột `fix` đã ghi.
 - Thay đổi cần thêm L2 khi kết quả của nó phụ thuộc vào cách app đích trả lời bộ gõ. Đó là các trường hợp sau:
-  - Lớp nối InputMethodKit (`Apps/DauInputMethod`): lớp này chưa có test offline.
-  - Đường thay chữ và theo dõi vị trí trong `DauInputMethodCore` (`TypingSession`, `InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
+  - Lớp nối InputMethodKit (`Apps/LynkKeyInputMethod`): lớp này chưa có test offline.
+  - Đường thay chữ và theo dõi vị trí trong `LynkKeyInputMethodCore` (`TypingSession`, `InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
   - Thay đổi engine làm đổi số ký tự bộ gõ xoá hay chèn: ⌫, khôi phục từ (D4), thêm dấu cho từ đã gõ (D20).
   - Script gõ thử.
 - Thay đổi cần L3 trong các trường hợp sau:
   - Trước mỗi bản phát hành, cùng bài tải nặng.
-  - Khi macOS hay một app trong danh sách tương thích lên phiên bản chính mới: app đổi hành vi mà mã của Dấu không đổi.
+  - Khi macOS hay một app trong danh sách tương thích lên phiên bản chính mới: app đổi hành vi mà mã của Lynk Key không đổi.
 
-**Chỉ gõ lại ô đã đổi.** Lượt L3 trước phát hành chạy `regression.sh --all --changed`. Mỗi ô gõ bằng một bản Dấu dựng từ commit sạch được ghi vào sổ `build/regression/ledger.tsv` của máy đó, kèm khoá của ô. Khoá gồm bản macOS, chip, cài đặt của Dấu, cài đặt sửa chữ và các nguồn đầu vào đang bật của macOS, nhịp gõ, app và phiên bản của nó, chuỗi phím và đáp án của ca. Với `--changed`, script bỏ qua một ô khi lần gõ mới nhất của khoá đó đã đạt trên một bản có cùng mã sản phẩm với bản đang cài. Mã sản phẩm là các đường dẫn đi vào DMG (`scripts/lib/product-paths.sh`), cùng định nghĩa mà `scripts/release/pending.sh` và `check-measurements.sh` dùng. Vì vậy, một app tự cập nhật chỉ làm gõ lại các ô của app đó, còn một commit chỉ đổi tài liệu, test hay script thì không làm gõ lại ô nào. Cấu hình Debug hay Release được ghi nhưng không nằm trong khoá: ở thang nhịp ngày 13/12/2026, bản Release, bản Debug tắt log và bản Debug bật log cho cùng chữ ([`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) đầu mục 5). Mức tải của máy không nằm trong khoá, nên lượt L3 chạy khi máy rảnh. Khi so một ô trượt với bản gốc, luật trùng điều kiện ở đoạn "Đáp án và bản gốc" vẫn áp.
+**Chỉ gõ lại ô đã đổi.** Lượt L3 trước phát hành chạy `regression.sh --all --changed`. Mỗi ô gõ bằng một bản Lynk Key dựng từ commit sạch được ghi vào sổ `build/regression/ledger.tsv` của máy đó, kèm khoá của ô. Khoá gồm bản macOS, chip, cài đặt của Lynk Key, cài đặt sửa chữ và các nguồn đầu vào đang bật của macOS, nhịp gõ, app và phiên bản của nó, chuỗi phím và đáp án của ca. Với `--changed`, script bỏ qua một ô khi lần gõ mới nhất của khoá đó đã đạt trên một bản có cùng mã sản phẩm với bản đang cài. Mã sản phẩm là các đường dẫn đi vào DMG (`scripts/lib/product-paths.sh`), cùng định nghĩa mà `scripts/release/pending.sh` và `check-measurements.sh` dùng. Vì vậy, một app tự cập nhật chỉ làm gõ lại các ô của app đó, còn một commit chỉ đổi tài liệu, test hay script thì không làm gõ lại ô nào. Cấu hình Debug hay Release được ghi nhưng không nằm trong khoá: ở thang nhịp ngày 13/12/2026, bản Release, bản Debug tắt log và bản Debug bật log cho cùng chữ ([`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) đầu mục 5). Mức tải của máy không nằm trong khoá, nên lượt L3 chạy khi máy rảnh. Khi so một ô trượt với bản gốc, luật trùng điều kiện ở đoạn "Đáp án và bản gốc" vẫn áp.
 
-Đổi `InPlaceComposer`, `CursorTracker`, ngưỡng `settleInterval` hay đường xử lý câu trả lời muộn cần L1, bước đột biến và các ô L2 có chủ đích, không cần L3. Đổi `DauInputController` hay `TypingSession` cần L1 và các ô L2 có chủ đích. Phép thử bằng bản đột biến ([`docs/internal/research/TypingTestAppReuse.md`](docs/internal/research/TypingTestAppReuse.md) mục 4) cho thấy test offline bắt cả ba bản đột biến, còn các ô trên app thật chỉ bắt hai bản, và chỉ ở nhịp phím dồn.
+Đổi `InPlaceComposer`, `CursorTracker`, ngưỡng `settleInterval` hay đường xử lý câu trả lời muộn cần L1, bước đột biến và các ô L2 có chủ đích, không cần L3. Đổi `LynkKeyInputController` hay `TypingSession` cần L1 và các ô L2 có chủ đích. Phép thử bằng bản đột biến ([`docs/internal/research/TypingTestAppReuse.md`](docs/internal/research/TypingTestAppReuse.md) mục 4) cho thấy test offline bắt cả ba bản đột biến, còn các ô trên app thật chỉ bắt hai bản, và chỉ ở nhịp phím dồn.
 
 **Chọn ô ở L2.** Lần ngược từ hàm hay kiểu vừa sửa tới chỗ gọi nó (`git grep <tên>`), rồi chạy các ô có đường đi qua chỗ đó.
 - Với mã sản phẩm, chọn một app cho mỗi công nghệ giao diện mà hành vi bị chạm có nghĩa ở đó. Các công nghệ giao diện nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) mục 3. Một app đại diện chỉ bắt được lỗi chung của công nghệ đó; lỗi riêng của từng app chỉ L3 bắt được.
@@ -78,13 +78,13 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 Kết quả của một lần chạy cũ chỉ thay được lần chạy bản gốc khi hai lần chạy trùng mọi điều kiện sau:
 - máy và bản macOS;
 - phiên bản app;
-- commit và cấu hình (Debug hay Release) của Dấu;
+- commit và cấu hình (Debug hay Release) của Lynk Key;
 - cách gõ;
 - các cài đặt nguồn đầu vào;
 - mức tải của máy;
 - nhịp gõ.
 
-`regression.sh` ghi vào `environment.txt` bản macOS, commit, bản Dấu đã cài, cài đặt của Dấu, nhịp gõ và phiên bản từng app. Máy, mức tải và cài đặt nguồn đầu vào của macOS không có trong file đó, nên người chạy ghi kèm khi định dùng lại kết quả. Thiếu một điều kiện thì không so hai lần chạy với nhau.
+`regression.sh` ghi vào `environment.txt` bản macOS, commit, bản Lynk Key đã cài, cài đặt của Lynk Key, nhịp gõ và phiên bản từng app. Máy, mức tải và cài đặt nguồn đầu vào của macOS không có trong file đó, nên người chạy ghi kèm khi định dùng lại kết quả. Thiếu một điều kiện thì không so hai lần chạy với nhau.
 
 **Chứng minh tương đương thay cho bản gốc.** Thay đổi chỉ di chuyển mã mà không sửa nội dung thì chứng minh bằng văn bản. Ví dụ là tách một script thành các file nạp bằng `source`. Ghép các phần trở lại vào chỗ dòng nạp phải cho ra đúng từng byte của bản cũ. Công cụ ghép phải báo trượt khi cố ý đổi chỗ, xoá, nhân đôi hay sửa một dòng. Khi phép ghép đạt, L2 chỉ còn mỗi file mới một ô để chứng minh file nạp và chạy được, không cần bản gốc. Thay đổi có sửa nội dung, kể cả đổi tên, không dùng cách này.
 
@@ -100,15 +100,15 @@ Bộ gõ và app chủ dùng chung cài đặt qua một App Group. macOS chỉ 
    ```
 
    Git bỏ qua file này. Bạn đừng sửa Team trong `project.yml` hay `Config/Signing.xcconfig`.
-3. Bạn build và cài Dấu.app vào `/Applications`:
+3. Bạn build và cài LynkKey.app vào `/Applications`:
 
    ```sh
    scripts/dev/install-app.sh
    ```
 
-   Script sinh project, build bản Release (bộ gõ nằm trong app), kiểm bản build rồi đặt app vào `/Applications`. Bản Dấu.app cũ ở đó chuyển vào Thùng rác. Chỉ Dấu.app trong thư mục Applications mới cài và thay bộ gõ (D37 (Cài bộ gõ)), nên bản mở từ thư mục build không cài được.
-4. Lần đầu trên một máy, bạn mở Dấu trong `/Applications`, bấm "Bật Dấu" rồi bấm Allow trong hộp thoại của macOS. Bạn không cần đăng xuất. Nếu không bật được, bạn làm theo màn "Chưa bật được Dấu" của app. Script không cài bộ gõ lần đầu và không bật gì (N4 (Không tự đổi cài đặt hệ thống)).
-5. Những lần sau, bạn chỉ cần chạy lại `scripts/dev/install-app.sh`. Dấu.app vừa cài tự thay bộ gõ đã cài và giữ nguyên danh sách nguồn đầu vào bạn đã bật.
+   Script sinh project, build bản Release (bộ gõ nằm trong app), kiểm bản build rồi đặt app vào `/Applications`. Bản LynkKey.app cũ ở đó chuyển vào Thùng rác. Chỉ LynkKey.app trong thư mục Applications mới cài và thay bộ gõ (D37 (Cài bộ gõ)), nên bản mở từ thư mục build không cài được.
+4. Lần đầu trên một máy, bạn mở Lynk Key trong `/Applications`, bấm "Bật Lynk Key" rồi bấm Allow trong hộp thoại của macOS. Bạn không cần đăng xuất. Nếu không bật được, bạn làm theo màn "Chưa bật được Lynk Key" của app. Script không cài bộ gõ lần đầu và không bật gì (N4 (Không tự đổi cài đặt hệ thống)).
+5. Những lần sau, bạn chỉ cần chạy lại `scripts/dev/install-app.sh`. LynkKey.app vừa cài tự thay bộ gõ đã cài và giữ nguyên danh sách nguồn đầu vào bạn đã bật.
 
 Script build bản Release trong worktree `.claude/worktrees/release` từ đúng một commit, nên bản cài vẫn là bản của một commit dù cây làm việc còn thay đổi chưa commit. Commit mặc định là HEAD. `--ref <commit>` chọn một commit khác, còn `--main` fetch rồi lấy `origin/main`. Với `--debug`, script cài bản Debug của cây làm việc, kể cả thay đổi chưa commit. Bản Debug là bản duy nhất ghi nhật ký theo từng phím để đo (D8 (Không telemetry)); cách đo nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) mục 4. Với `--no-build`, script cài lại bản Release đã build trong worktree mà không build lại. Để gõ hằng ngày, bạn hãy dùng bản Release.
 
@@ -118,16 +118,16 @@ Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý �
 
 ## Gỡ và quay về bản phát hành
 
-- Trên một máy chỉ có một bản Dấu, vì bản phát triển và bản phát hành có cùng Bundle ID (D37). Bản bạn dựng thay bản Dấu đang cài.
-- Muốn quay về bản phát hành, bạn cài lại từ DMG trên [dau.codefastlabs.com](https://dau.codefastlabs.com) hoặc bằng `brew install --cask codefastlabs/tap/dau`. Nếu Dấu hiện banner "Cài lại", bạn bấm nút đó, vì bộ gõ đã cài mang Team ID của bạn.
-- Muốn gỡ, bạn dùng "Gỡ cài đặt" trong Dấu (D16 (Bảo trì và gỡ cài đặt)).
-- `scripts/dev/clean-dau.sh --dry-run` chỉ liệt kê mọi dấu vết của Dấu trên máy (chạy không tham số cũng liệt kê rồi thoát 2).
+- Trên một máy chỉ có một bản Lynk Key, vì bản phát triển và bản phát hành có cùng Bundle ID (D37). Bản bạn dựng thay bản Lynk Key đang cài.
+- Muốn quay về bản phát hành, bạn cài lại từ DMG trên [lynkkey.codefastlabs.com](https://lynkkey.codefastlabs.com) hoặc bằng `brew install --cask codefastlabs/tap/lynkkey`. Nếu Lynk Key hiện banner "Cài lại", bạn bấm nút đó, vì bộ gõ đã cài mang Team ID của bạn.
+- Muốn gỡ, bạn dùng "Gỡ cài đặt" trong Lynk Key (D16 (Bảo trì và gỡ cài đặt)).
+- `scripts/dev/clean-lynkkey.sh --dry-run` chỉ liệt kê mọi dấu vết của Lynk Key trên máy (chạy không tham số cũng liệt kê rồi thoát 2).
 
 ## Quy ước
 
 - Quy ước mã nguồn nằm ở [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md), cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Trước khi commit, bạn chạy `scripts/check-comments/check.sh` để kiểm comment trong diff đang stage. Mã Swift định dạng bằng `swift-format`: `scripts/check-format/check.sh --fix` định dạng lại, còn hook `pre-commit` và workflow Test kiểm định dạng. Để `git blame` bỏ qua các commit chỉ đổi định dạng, bạn chạy `git config blame.ignoreRevsFile .git-blame-ignore-revs` một lần cho mỗi bản clone. Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
 - Mỗi việc là một commit, theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat:`, `fix:`, `docs:`. Tiêu đề dài không quá 72 ký tự. Thân ngắn, nói vì sao đổi và đã kiểm bằng gì, không liệt kê file đã sửa.
-- `Dau.xcodeproj` sinh từ `project.yml`. Bạn sửa `project.yml` và không sửa hay commit `.xcodeproj`.
+- `LynkKey.xcodeproj` sinh từ `project.yml`. Bạn sửa `project.yml` và không sửa hay commit `.xcodeproj`.
 - Giao diện dùng thành phần của macOS và bố cục theo System Settings (D9 (Giao diện)). Nội dung từng màn hình nằm ở [`docs/internal/UI.md`](docs/internal/UI.md). Muốn đổi giao diện thì bạn mở issue kèm ảnh chụp hoặc bản phác thảo trước.
 - Chuỗi giao diện nằm trong String Catalog, khoá là câu tiếng Anh và có bản tiếng Việt (D41 (Ngôn ngữ giao diện)). Thuật ngữ nằm ở [`docs/internal/Glossary.md`](docs/internal/Glossary.md). Chuỗi không hứa điều chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)). `scripts/check-l10n/check.sh` kiểm các chuỗi này.
 - Tài liệu viết theo [`docs/CLAUDE.md`](docs/CLAUDE.md) và D44 (Văn xuôi tiếng Việt). Cách đo độ đúng khi gõ nằm ở [`scripts/CLAUDE.md`](scripts/CLAUDE.md), cách viết script ở [`scripts/README.md`](scripts/README.md).

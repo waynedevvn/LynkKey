@@ -55,7 +55,7 @@ if [[ $mode == register ]]; then
     || arg_missing "--register: $bundle không phải bộ gõ InputMethodKit (Info.plist không có InputMethodConnectionName)"
 fi
 
-tool=$(dau_swift_tool secure-input-probe "${0:A:h}/SecureInputProbe.swift") || exit 1
+tool=$(lynkkey_swift_tool secure-input-probe "${0:A:h}/SecureInputProbe.swift") || exit 1
 
 case $mode in
   list|current)

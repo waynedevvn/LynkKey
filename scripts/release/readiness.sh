@@ -18,7 +18,7 @@
 #   appcast       check-appcast.sh: the appcast on origin/main holds the newest published beta
 # Not checked, as no script can: the L3 run before a release (CONTRIBUTING.md, "Chọn test theo thay
 # đổi") and the releaser's approval to tag.
-# Environment: DAU_RELEASE_CHECKS, a directory holding the five scripts above in place of
+# Environment: LYNKKEY_RELEASE_CHECKS, a directory holding the five scripts above in place of
 # scripts/release; only scripts/tests/readiness-tests.sh sets it.
 # Exit status: 0 every check passes; 1 a check fails or the commit is not found; 2 bad usage (a tag of
 # the wrong shape, or no --tag after a stable release, included).
@@ -27,8 +27,8 @@ set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/release-tags.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-checks_dir=${DAU_RELEASE_CHECKS:-$DAU_ROOT/scripts/release}
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+checks_dir=${LYNKKEY_RELEASE_CHECKS:-$LYNKKEY_ROOT/scripts/release}
 
 tag="" commit=origin/main
 while (( $# )); do
@@ -40,12 +40,12 @@ while (( $# )); do
   esac
 done
 
-sha=$(git -C "$DAU_ROOT" rev-parse --verify --quiet "$commit^{commit}") \
+sha=$(git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet "$commit^{commit}") \
   || log_die 1 "Không thấy commit $commit" "    chạy 'git fetch origin main --tags' rồi thử lại"
 short=${sha[1,8]}
 
 if [[ -z $tag ]]; then
-  latest=$(git -C "$DAU_ROOT" tag -l 'v*' --sort=-creatordate | head -n1)
+  latest=$(git -C "$LYNKKEY_ROOT" tag -l 'v*' --sort=-creatordate | head -n1)
   [[ -n $latest ]] || log_die 2 "Chưa có tag v* nào: cần --tag."
   tag=$(release_next_beta "$latest") \
     || log_die 2 "Tag mới nhất $latest là bản chính thức: cần --tag cho bản tiếp theo."
@@ -59,7 +59,7 @@ typeset -A result
 run_check() { # name fix script args...
   local name=$1 fix=$2 script=$3; shift 3
   local out rc
-  out=$(DAU_OUTPUT=plain NO_COLOR=1 "$checks_dir/$script" "$@" 2>&1); rc=$?
+  out=$(LYNKKEY_OUTPUT=plain NO_COLOR=1 "$checks_dir/$script" "$@" 2>&1); rc=$?
   if (( rc == 0 )); then
     result[$name]=ok
     log_ok "$name: đạt"
@@ -74,7 +74,7 @@ run_check() { # name fix script args...
   return 0
 }
 
-pending_out=$(DAU_OUTPUT=agent "$checks_dir/pending.sh" --ref "$sha" 2>&1)
+pending_out=$(LYNKKEY_OUTPUT=agent "$checks_dir/pending.sh" --ref "$sha" 2>&1)
 due=$(print -r -- "$pending_out" | sed -n 's/^due: //p' | head -n1)
 waited=$(print -r -- "$pending_out" | sed -n 's/^waited_days: //p' | head -n1)
 case $due in

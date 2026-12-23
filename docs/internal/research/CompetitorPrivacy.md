@@ -32,11 +32,11 @@ Mỗi khẳng định ghi nguồn theo một trong ba nhãn. "Đọc mã" là đ
 
 ### Kết luận
 
-- **Chương trình khác bật được ghi phím mà không cần quyền** ở VieLotus (thông báo phân tán hay file trong `/tmp`, mục 1) và Gõ Nhanh (file trong `/tmp`, mục 4). VietIME bản V1.0 ghi mọi phím vào `/tmp` mà không cần bật gì (mục 17). Cả ba trông như công cụ gỡ lỗi để lại, nhưng hệ quả là chương trình bất kỳ đọc được chữ người dùng gõ mà macOS không hỏi quyền Theo dõi đầu vào. D8 cấm đúng điều này cho Dấu.
+- **Chương trình khác bật được ghi phím mà không cần quyền** ở VieLotus (thông báo phân tán hay file trong `/tmp`, mục 1) và Gõ Nhanh (file trong `/tmp`, mục 4). VietIME bản V1.0 ghi mọi phím vào `/tmp` mà không cần bật gì (mục 17). Cả ba trông như công cụ gỡ lỗi để lại, nhưng hệ quả là chương trình bất kỳ đọc được chữ người dùng gõ mà macOS không hỏi quyền Theo dõi đầu vào. D8 cấm đúng điều này cho Lynk Key.
 - **Chỉ XKey gửi chữ người dùng ra ngoài**, khi người dùng bật dịch (mục 10).
 - **Chỉ PHTV gửi định danh theo bản cài**, cho dịch vụ GIF có quảng cáo (mục 5).
 - **Lời hứa trái với mã** có ở Gõ Nhanh ("Offline 100%"), XKey ("chạy hoàn toàn cục bộ"), Vikey (không nhắc báo cáo crash), GoTV (README gọi từ điển là offline) và VieLotus (ghi vết "do người dùng bắt đầu").
-- **VieLotus, VietTelex, fcitx5-macos và GoTV gọi mạng ngay trong tiến trình bộ gõ.** Dấu không làm vậy (N2).
+- **VieLotus, VietTelex, fcitx5-macos và GoTV gọi mạng ngay trong tiến trình bộ gõ.** Lynk Key không làm vậy (N2).
 - **Các bộ gõ không gọi mạng và không ghi việc gõ** là Phím Việt, goxkey, DauKey, VnKey, KeyIn, InputKey, rustype và VietIME từ sau bản V1.0.
 - **Bản phát hành không gắn được với mã nguồn** ở OpenKey, EVKey, goxkey, VietTelex, XKey, Phím Việt, Vikey, VietIME và KeyIn, vì tác giả tải lên tay hay build trên máy riêng.
 
@@ -46,7 +46,7 @@ Mỗi khẳng định ghi nguồn theo một trong ba nhãn. "Đọc mã" là đ
 - **Bản phát hành (đọc qua API GitHub):** bản v2.0.11 do GitHub Actions đăng. Workflow `release.yml` build gói `.pkg` từ mã nguồn ở commit `1adb2e8` của tag, rồi ký và notarize. Commit `1adb2e8` chỉ khác `0d87d6e` ở một file test của bản WASM. Script build (`scripts/build_imk.sh`, `scripts/build_pkg.sh`) không tải tệp nhị phân nào. `Package.swift` không có thư viện ngoài.
 - **Mạng (đọc mã):**
   - Chỉ `UpdateManager` gọi mạng. Lớp này hỏi API GitHub Releases khi người dùng mở cửa sổ cài đặt hoặc bấm kiểm tra cập nhật và chỉ tải gói cài khi người dùng bấm cập nhật. Yêu cầu mang phiên bản đang dùng trong User-Agent, không mang gì khác.
-  - Updater chạy trong chính tiến trình bộ gõ (target `VieLotusIM`), tức tiến trình nhận phím. Dấu để mọi kết nối ở app chủ (N2).
+  - Updater chạy trong chính tiến trình bộ gõ (target `VieLotusIM`), tức tiến trình nhận phím. Lynk Key để mọi kết nối ở app chủ (N2).
   - Mã không có thư viện thống kê hay báo lỗi nào. Lần đọc đã grep Firebase, Sentry, Crashlytics, Mixpanel, Amplitude, PostHog, AppCenter, Bugsnag, Datadog, "telemetry" và "analytics".
   - Phần góp ý trong app không gửi gì ngầm. Người dùng tự điền chữ vào ô, rồi app mở GitHub, email hay Zalo với nội dung đó và chép nội dung đó vào bảng nhớ tạm.
   - Trang góp ý trên web lưu báo cáo, kể cả email nếu người dùng điền, vào Cloudflare D1. Tác giả ghi trong `PRIVACY.md` rằng repo không quy định thời hạn giữ và cách xoá.
@@ -58,7 +58,7 @@ Mỗi khẳng định ghi nguồn theo một trong ba nhãn. "Đọc mã" là đ
   - Thông báo phân tán không cho biết ai gửi. Thư mục trên do chính người dùng sở hữu. Vì vậy mọi chương trình chạy dưới tài khoản người dùng bật được kênh này mà không cần quyền Theo dõi đầu vào hay Accessibility của macOS. Giao diện không báo khi đang ghi.
   - Kênh này có vài giới hạn. Kênh không ghi khi Secure Input bật và không ghi ở các trình quản lý mật khẩu có trong danh sách của nó (1Password, Bitwarden, KeePassXC…). Mỗi phiên tự hết sau 30 phút. File ghi có quyền 0600. Bộ gõ chỉ ghi vào file JSONL đã có sẵn. Công cụ "VieLotus Lab" tạo file đó không có trong repo.
   - `PRIVACY.md` của VieLotus ghi rằng ghi vết cần một phiên do người dùng bắt đầu. Theo mã, tiến trình khác cũng bắt đầu được phiên đó.
-  - Kênh này trông như công cụ gỡ lỗi của tác giả, không phải công cụ theo dõi (suy luận, cần kiểm chứng). Dấu không có kênh tương đương, vì bản Release không ghi gì theo từng phím (D8).
+  - Kênh này trông như công cụ gỡ lỗi của tác giả, không phải công cụ theo dõi (suy luận, cần kiểm chứng). Lynk Key không có kênh tương đương, vì bản Release không ghi gì theo từng phím (D8).
 - **Chưa kiểm:** bản iOS và Android không có mã nguồn trong repo. Bản Windows và Linux viết bằng C++ chưa đọc.
 
 ## 2. OpenKey

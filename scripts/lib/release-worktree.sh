@@ -3,7 +3,7 @@
 # needs scripts/lib/log.sh sourced first).
 # Side effects: as scripts/dev/install-app.sh, which sources it
 #
-#   dau_worktree_prepare REPO WORKTREE COMMIT
+#   lynkkey_worktree_prepare REPO WORKTREE COMMIT
 #       Puts WORKTREE on COMMIT, detached: `main` is checked out in the main tree, so the
 #       worktree never holds a branch. A missing directory is created (stale worktree records
 #       pruned first, `**/.claude/worktrees/` added to the repo's info/exclude once, and the
@@ -11,7 +11,7 @@
 #       is moved to COMMIT, unless tracked files in it have uncommitted changes: then it
 #       stops with status 1 naming the path and touches nothing. Nothing here deletes it.
 
-dau_worktree_prepare() { # repo worktree commit
+lynkkey_worktree_prepare() { # repo worktree commit
   local repo=$1 wt=$2 commit=$3 sha
   sha=$(git -C "$repo" rev-parse --verify --quiet "$commit^{commit}") \
     || { log_error "Không thấy commit $commit trong repo."; return 1; }
@@ -21,7 +21,7 @@ dau_worktree_prepare() { # repo worktree commit
     local out
     out=$(git -C "$repo" worktree add --detach "$wt" "$sha" 2>&1) \
       || { log_error "Không tạo được worktree $wt."; log_hint "${(@f)out}"; return 1; }
-    _dau_worktree_exclude "$repo"
+    _lynkkey_worktree_exclude "$repo"
   elif [[ ! -e $wt/.git ]]; then
     log_error "$wt có sẵn nhưng không phải worktree của git."
     log_hint "Xoá thư mục đó rồi chạy lại: script tạo lại worktree."
@@ -42,7 +42,7 @@ dau_worktree_prepare() { # repo worktree commit
 }
 
 # Git reads info/exclude from the common directory, so one line covers every worktree.
-_dau_worktree_exclude() { # repo
+_lynkkey_worktree_exclude() { # repo
   local common file
   common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir) || return 0
   file=$common/info/exclude

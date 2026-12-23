@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Offline test of scripts/perf/PerfReport.swift and scripts/perf/perf-report.sh, the per-app
-# timing report of a Debug Dấu, on hand-made `log show --style compact` lines.
+# timing report of a Debug Lynk Key, on hand-made `log show --style compact` lines.
 # Side effects: builds
 #
 # Usage: scripts/tests/perf-report-tests.sh
@@ -19,14 +19,14 @@ source $ROOT/scripts/lib/swift-tool.sh
 source $ROOT/scripts/lib/test.sh
 [[ ${1:-} == (-h|--help) ]] && { log_usage $0; exit 0; }
 
-TOOL=$(dau_swift_tool perf-report $ROOT/scripts/perf/PerfReport.swift) || exit 2
+TOOL=$(lynkkey_swift_tool perf-report $ROOT/scripts/perf/PerfReport.swift) || exit 2
 WORK=$(mktemp -d)
 trap 'rm -rf $WORK' EXIT
 
 # One key line: app kind [field=value...].
-key() { print -r -- "2026-01-01 10:00:00.000 Df DauInputMethod[100:1a] [dau.test:perf] key kind=$2 app=$1 ${(j: :)@[3,-1]}" }
+key() { print -r -- "2026-01-01 10:00:00.000 Df LynkKeyInputMethod[100:1a] [lynkkey.test:perf] key kind=$2 app=$1 ${(j: :)@[3,-1]}" }
 # One line of another kind: the message after the process and category.
-other() { print -r -- "2026-01-01 10:00:00.000 Df DauInputMethod[100:2b] [dau.test:perf] $*" }
+other() { print -r -- "2026-01-01 10:00:00.000 Df LynkKeyInputMethod[100:2b] [lynkkey.test:perf] $*" }
 
 # Reads the log from stdin and runs the tool with "$@"; sets REPORT.
 report() { REPORT=$("$TOOL" "$@") }
@@ -84,7 +84,7 @@ expect_eq "sự kiện của app khác --app bị bỏ" "$(row com.apple.Safari 
 other "event name=activate app=com.apple.Safari" | report
 expect_eq "sự kiện theo app" "$(row com.apple.Safari event_activate)" "1"
 
-print -r -- "2026-01-01 10:00:00.000 Df DauInputMethod[100:1a] [dau.test:perf] something else" > $WORK/none.log
+print -r -- "2026-01-01 10:00:00.000 Df LynkKeyInputMethod[100:1a] [lynkkey.test:perf] something else" > $WORK/none.log
 report < $WORK/none.log
 expect_eq "nhật ký không có số đo: công cụ không in gì" "$REPORT" ""
 expect_status "perf-report.sh trên nhật ký không có số đo: cảnh báo, mã thoát 0" 0 $ROOT/scripts/perf/perf-report.sh --input $WORK/none.log

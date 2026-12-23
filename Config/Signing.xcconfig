@@ -2,6 +2,6 @@
 // Default: the maintainer's team (D24). To sign with your own team, copy
 // Config/Local.xcconfig.example to Config/Local.xcconfig (git-ignored) and set
 // DEVELOPMENT_TEAM there; CONTRIBUTING.md explains why a real team is needed.
-DEVELOPMENT_TEAM = M58DANM3ZP
+DEVELOPMENT_TEAM = 5R3BP67QL8
 
 #include? "Local.xcconfig"

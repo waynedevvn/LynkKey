@@ -1,4 +1,4 @@
-# Câu tiếng Việt hiện đại, tự viết cho Dấu (GPLv3). Mỗi dòng một câu.
+# Câu tiếng Việt hiện đại, tự viết cho Lynk Key (GPLv3). Mỗi dòng một câu.
 Sáng nay mình dậy muộn nên phải bắt taxi đi làm.
 Chiều nay anh có rảnh không, mình đi uống cà phê nhé.
 Em gửi lại bản báo cáo đã sửa theo góp ý của chị.

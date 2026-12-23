@@ -1,12 +1,12 @@
 #!/bin/zsh
-# Types the cells of docs/internal/research/UnseenEdits.md (section 1) in Terminal.app at a human pace, with Dấu and Apple's Vietnamese Telex as the control: keys a shell's line editor acts on, to learn which ones reach the input method.
+# Types the cells of docs/internal/research/UnseenEdits.md (section 1) in Terminal.app at a human pace, with Lynk Key and Apple's Vietnamese Telex as the control: keys a shell's line editor acts on, to learn which ones reach the input method.
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
 #
 # Usage: scripts/research/terminal-unseen-keys/run.sh (--all | --cases ID,ID) [--runs N] [--dry-run]
 #   --all        every cell, in table order
 #   --cases A,B  ids or glob patterns from the table below, comma-separated; quote a pattern so the
 #                shell does not expand it
-#   --runs N     runs of each Dấu cell (default 1, at least 1); the Apple cells run once
+#   --runs N     runs of each Lynk Key cell (default 1, at least 1); the Apple cells run once
 #   --dry-run    print the cells that would run, type nothing (exit 0)
 # A call with neither --all nor --cases prints the plan like --dry-run and exits 2: the run takes
 # the screen and switches the input source.
@@ -15,8 +15,8 @@
 # Terminal window runs zsh with the settings in zshrc next to this script (no plugins, one
 # history entry, a folder holding hanoi.txt for Tab, prompt "$ "), started with a leading
 # space so a shell that ignores such lines keeps it out of the user's history. Needs the
-# Debug input method for the perf log, which tells which keys reached it (a key Dấu sees
-# leaves a line of its own: pass, reset…); Dấu and Apple's Telex must be enabled already
+# Debug input method for the perf log, which tells which keys reached it (a key Lynk Key sees
+# leaves a line of its own: pass, reset…); Lynk Key and Apple's Telex must be enabled already
 # (N4). The text, the perf/diag log and the full output of each cell go to
 # build/terminal-unseen-keys/<time>/<cell>-<run>/, a table of all cells to summary.md there.
 # Exit status: 0 when every cell gave the expected text; 1 when a cell gave other text; 5
@@ -88,7 +88,7 @@ for w in $WANT; do
   (( n > 0 )) || arg_missing "Không có ô \"$w\" (--cases nhận id hoặc mẫu glob của bảng trên)"
 done
 if (( DRY_RUN || ! (ALL || ${#WANT}) )); then
-  log_step "Ô sẽ gõ (${DELAY} ms giữa hai phím; ô của Dấu $RUNS lượt, ô của Apple 1 lượt):"
+  log_step "Ô sẽ gõ (${DELAY} ms giữa hai phím; ô của Lynk Key $RUNS lượt, ô của Apple 1 lượt):"
   for i in $ids; do wanted $i && log_detail $i; done
   (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
   arg_missing "Chưa chọn ô: thêm --all hoặc --cases ID,ID (hoặc --dry-run để chỉ xem kế hoạch)"
@@ -111,7 +111,7 @@ for cell in $CELLS; do
   parts=("${(@s:|:)cell}")
   id=$parts[1] keys=$parts[2] expect=$parts[3]
   wanted "$id" || continue
-  for src in dau apple; do
+  for src in lynkkey apple; do
     runs=$RUNS; [[ $src == apple ]] && runs=1
     for (( r = 1; r <= runs; r++ )); do
       dir="$OUT/$id-$src-$r"; mkdir -p "$dir"

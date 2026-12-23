@@ -16,7 +16,7 @@
 //   warn<TAB>name<TAB>text               a resource of the board did not load
 //   fail<TAB>name<TAB>text               the board was not written
 // Exit status 0 when every board was written, 1 otherwise (also when Chrome did not start).
-// With DAU_CANVAS_TRACE set in the environment, every protocol command goes to stderr with
+// With LYNKKEY_CANVAS_TRACE set in the environment, every protocol command goes to stderr with
 // its board and the seconds since start, so a run that hangs shows the board and the step.
 //
 // One headless Chrome serves the whole run. It is driven over the DevTools protocol on
@@ -51,9 +51,9 @@ func fail(_ message: String) -> Never {
 }
 
 let traceStart = Date()
-let tracing = ProcessInfo.processInfo.environment["DAU_CANVAS_TRACE"] != nil
+let tracing = ProcessInfo.processInfo.environment["LYNKKEY_CANVAS_TRACE"] != nil
 nonisolated(unsafe) var tracedBoard = "-"
-/// With DAU_CANVAS_TRACE set, writes each protocol step to stderr with the seconds since start.
+/// With LYNKKEY_CANVAS_TRACE set, writes each protocol step to stderr with the seconds since start.
 func trace(_ text: String) {
     guard tracing else { return }
     let line = String(

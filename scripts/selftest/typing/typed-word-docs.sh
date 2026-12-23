@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Checks "Thêm dấu cho từ đã gõ" (D20) in Google Docs (Chrome, Safari) and Word for the web (Chrome): a
 # sentence that goes back over the space (⌫) to add a tone or a vowel mark to the word just
-# typed, with a ⌫ inside an English word, typed at a human pace. Dấu three times per
+# typed, with a ⌫ inside an English word, typed at a human pace. Lynk Key three times per
 # document, then the macOS Vietnamese Telex once as the control (same keys, same document).
 # Side effects: builds, takes the screen, changes input source, changes user settings, changes online accounts
 #
@@ -11,7 +11,7 @@
 #                     gdocssafari   Google Docs in Safari
 #                     wordweb       Word for the web in Chrome
 #   --all           the three documents above. Not together with --apps.
-#   --runs N        Dấu runs per document (default 3, at least 1)
+#   --runs N        Lynk Key runs per document (default 3, at least 1)
 #   --dry-run       check the call and print the plan; nothing is built, opened or typed
 # Without --apps or --all the script prints the plan and exits 2, opening nothing.
 #
@@ -22,17 +22,17 @@
 # input sources must be enabled already (N4). Text read back and the documents' links:
 # build/typed-word-docs/<time>/ (git-ignored).
 #
-# Dấu must be set to Telex (the keys are Telex): another typing method stops the run before
+# Lynk Key must be set to Telex (the keys are Telex): another typing method stops the run before
 # anything opens, exit 3.
 #
-# Exit status, run.sh's codes with the same meaning: 0 every Dấu cell gave the expected text; 1 a
-# Dấu cell gave other text; 2 a bad call, or a cell did not run (preparation failed); 3, 4 a cell
+# Exit status, run.sh's codes with the same meaning: 0 every Lynk Key cell gave the expected text; 1 a
+# Lynk Key cell gave other text; 2 a bad call, or a cell did not run (preparation failed); 3, 4 a cell
 # stopped (front/focus check or the typing method, input source); 6 a cell left something it
 # made (a document's text is not emptied, a window is open); each of 2, 3, 4 and 6 ends the whole
 # run; 5 a cell had no result (the text could not be read back), the run went on. When there are
 # several the order is 6, then 2, 3, 4, then 5, then 1. The control (Apple Telex) is reported,
 # and its wrong text does not change the status: Apple's Telex has no D20.
-# The summary block counts the Dấu cells apart: pass, wrong, no_result.
+# The summary block counts the Lynk Key cells apart: pass, wrong, no_result.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
@@ -69,20 +69,20 @@ done
 (( RUNS >= 1 )) || arg_missing "--runs phải là số nguyên dương"
 if (( ! ${#APPS} )); then
   log_step "Chưa chọn ô: dùng --apps A,B hoặc --all"
-  log_detail "mỗi ô tạo một tài liệu mới trong tài khoản đã đăng nhập trong trình duyệt (gdocs, gdocssafari, wordweb), gõ $RUNS lượt bằng Dấu rồi một lượt bằng Telex của Apple"
+  log_detail "mỗi ô tạo một tài liệu mới trong tài khoản đã đăng nhập trong trình duyệt (gdocs, gdocssafari, wordweb), gõ $RUNS lượt bằng Lynk Key rồi một lượt bằng Telex của Apple"
   log_die 2 "Không mở app, không gõ (xem ${0:A} --help)"
 fi
 if (( DRY_RUN )); then
   log_step "Chỉ kiểm lời gọi (--dry-run), không mở app, không gõ"
-  log_detail "ô: ${APPS[*]}; mỗi ô $RUNS lượt Dấu và một lượt Telex của Apple"
+  log_detail "ô: ${APPS[*]}; mỗi ô $RUNS lượt Lynk Key và một lượt Telex của Apple"
   log_done "lời gọi hợp lệ"
   exit 0
 fi
-# The keys are Telex: under another typing method every Dấu cell would read as wrong text.
+# The keys are Telex: under another typing method every Lynk Key cell would read as wrong text.
 TYPING_METHOD="$(typing_method)"
 if [[ "$TYPING_METHOD" != telex ]]; then
-  log_error "Dừng: phím thử gõ theo Telex, mà Dấu đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
-  log_hint "Đổi về Telex trong cài đặt của Dấu rồi chạy lại."
+  log_error "Dừng: phím thử gõ theo Telex, mà Lynk Key đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
+  log_hint "Đổi về Telex trong cài đặt của Lynk Key rồi chạy lại."
   exit 3
 fi
 
@@ -118,15 +118,15 @@ cell() { # app run-label [run.sh options]
   fi
   return $st
 }
-DAU_WRONG=0 DAU_NO_RESULT=0
+LYNKKEY_WRONG=0 LYNKKEY_NO_RESULT=0
 for app in "${APPS[@]}"; do
   for i in {1..$RUNS}; do
-    cell "$app" "dau-$i"
+    cell "$app" "lynkkey-$i"
     case $? in
       0) ;;
-      1) DAU_WRONG=1; log_error "$app dau-$i: chữ khác chữ mong đợi" ;;
-      5) DAU_NO_RESULT=1; log_error "$app dau-$i: không có kết quả" ;;
-      *) log_error "Dừng cả lượt sau ô $app dau-$i."; break 2 ;;
+      1) LYNKKEY_WRONG=1; log_error "$app lynkkey-$i: chữ khác chữ mong đợi" ;;
+      5) LYNKKEY_NO_RESULT=1; log_error "$app lynkkey-$i: không có kết quả" ;;
+      *) log_error "Dừng cả lượt sau ô $app lynkkey-$i."; break 2 ;;
     esac
   done
   cell "$app" apple --source "$APPLE_TELEX"
@@ -145,8 +145,8 @@ log_detail "chữ đọc lại: $OUT"
 log_facts "evidence: $OUT (mỗi ô một thư mục <app>-<lượt>: chữ đọc lại, log perf, <app>.status)" \
   "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT"
 if (( STOP )); then FAILED=$STOP
-elif (( DAU_NO_RESULT )); then FAILED=5
-elif (( DAU_WRONG )); then FAILED=1
+elif (( LYNKKEY_NO_RESULT )); then FAILED=5
+elif (( LYNKKEY_WRONG )); then FAILED=1
 else FAILED=0; fi
 log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
 exit $FAILED

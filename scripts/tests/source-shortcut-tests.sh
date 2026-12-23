@@ -43,26 +43,26 @@ chmod +x $WORK/input-source
 INPUT_SOURCE=$WORK/input-source
 next_source_keys() { print -r -- "{ctrl+kc:49}"; }
 press() { # keys
-  local -A next=(us telex telex dau dau us)
+  local -A next=(us telex telex lynkkey lynkkey us)
   print -r -- "$1" >> $WORK/sent
   print -r -- $next[$(<$WORK/current)] > $WORK/current
 }
 begin() { print -r -- $1 > $WORK/current; : > $WORK/sent; }
 presses() { wc -l < $WORK/sent | tr -d ' '; }
-begin dau
-expect_status "nguồn đã đúng" 0 switch_to_source dau press
+begin lynkkey
+expect_status "nguồn đã đúng" 0 switch_to_source lynkkey press
 expect_eq "nguồn đã đúng thì không gửi phím" "$(presses)" 0
 begin us
-expect_status "tới nguồn cách hai lần nhấn" 0 switch_to_source dau press
-expect_eq "nhấn đúng hai lần" "$(presses) $(<$WORK/current)" "2 dau"
+expect_status "tới nguồn cách hai lần nhấn" 0 switch_to_source lynkkey press
+expect_eq "nhấn đúng hai lần" "$(presses) $(<$WORK/current)" "2 lynkkey"
 expect_eq "gửi đúng phím tắt" "$(head -1 $WORK/sent)" "{ctrl+kc:49}"
 begin us
-expect_status "không gửi được phím" 2 switch_to_source dau false
+expect_status "không gửi được phím" 2 switch_to_source lynkkey false
 expect_status "nguồn không có trong vòng" 3 switch_to_source other press
 expect_eq "dừng sau 10 lần nhấn" "$(presses)" 10
 next_source_keys() { return 1; }
 begin us
-expect_status "phím tắt đang tắt thì không nhấn" 1 switch_to_source dau press
+expect_status "phím tắt đang tắt thì không nhấn" 1 switch_to_source lynkkey press
 expect_eq "không gửi phím nào khi phím tắt đang tắt" "$(presses)" 0
 
 test_done

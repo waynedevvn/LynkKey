@@ -18,7 +18,7 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
 
 ref=origin/main days=7
 while (( $# )); do
@@ -32,14 +32,14 @@ done
 
 source "${${(%):-%x}:A:h:h}/lib/product-paths.sh"
 
-git -C "$DAU_ROOT" rev-parse --verify --quiet "$ref^{commit}" >/dev/null \
+git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet "$ref^{commit}" >/dev/null \
   || log_die 1 "Không thấy $ref" "    chạy 'git fetch origin main --tags' rồi thử lại"
-tag=$(git -C "$DAU_ROOT" tag -l 'v*' --sort=-creatordate | head -n1)
+tag=$(git -C "$LYNKKEY_ROOT" tag -l 'v*' --sort=-creatordate | head -n1)
 [[ -n $tag ]] || log_die 1 "Chưa có tag v* nào trong repo (đã fetch tag chưa?)."
-tag_date=$(git -C "$DAU_ROOT" log -1 --format=%cs "$tag^{commit}")
+tag_date=$(git -C "$LYNKKEY_ROOT" log -1 --format=%cs "$tag^{commit}")
 
-all=$(git -C "$DAU_ROOT" rev-list --count "$tag..$ref")
-product=("${(@f)$(git -C "$DAU_ROOT" log --reverse --format='%h %cs %s' "$tag..$ref" -- $product_paths)}")
+all=$(git -C "$LYNKKEY_ROOT" rev-list --count "$tag..$ref")
+product=("${(@f)$(git -C "$LYNKKEY_ROOT" log --reverse --format='%h %cs %s' "$tag..$ref" -- $product_paths)}")
 product=(${product:#})
 
 log_step "So $ref với $tag ($tag_date)"

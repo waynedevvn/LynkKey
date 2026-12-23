@@ -42,7 +42,7 @@ set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
 
 mode="" file="" latest="" tag="" base="" before="" given=()
 while (( $# )); do
@@ -86,7 +86,7 @@ if [[ $mode == beta ]]; then
     || log_die 1 "Mục của $tag ghi kênh '$channel', cần <sparkle:channel>beta</sparkle:channel>: thiếu thẻ thì mọi người dùng, kể cả kênh Chính thức, nhận bản beta (D7)."
   log_ok "Mục của $tag mang thẻ kênh beta"
   [[ -n $(appcast_item_signature "$file" "$tag") ]] \
-    || log_die 1 "Mục của $tag không có sparkle:edSignature trên <enclosure>: Sparkle của người dùng không cài bản không ký. Thường do DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+    || log_die 1 "Mục của $tag không có sparkle:edSignature trên <enclosure>: Sparkle của người dùng không cài bản không ký. Thường do LYNKKEY_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (docs/internal/Releasing.md, \"Việc của người phát hành\")."
   log_ok "Mục của $tag có chữ ký EdDSA"
   appcast_item_has_description "$file" "$tag" \
     || log_die 1 "Mục của $tag không có <description>: hộp thoại cập nhật của Sparkle sẽ không nói gì về bản mới. build-release.sh đặt file <tên DMG>.html (compose-notes.sh --html) cạnh DMG trước generate_appcast."
@@ -151,9 +151,9 @@ if [[ -n $file ]]; then
   [[ -f $file ]] || log_die 2 "Không thấy $file (--appcast)."
   content=$(<"$file")
 else
-  git -C "$DAU_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
+  git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
     || log_die 1 "Không thấy origin/main: chạy 'git fetch origin main' rồi thử lại (appcast nền lấy từ đó)."
-  content=$(git -C "$DAU_ROOT" show origin/main:site/appcast.xml) \
+  content=$(git -C "$LYNKKEY_ROOT" show origin/main:site/appcast.xml) \
     || log_die 1 "origin/main không có site/appcast.xml."
 fi
 

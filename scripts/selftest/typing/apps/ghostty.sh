@@ -13,7 +13,7 @@
 #   Ghostty passes Return on: the raw bytes then hold <0d>). Ghostty drops most keys that commit
 #   marked text (Return, ⌃C…, docs/internal/research/GhosttyInput.md), so with --underline and
 #   keys that do not end a word the first ⌃D may only commit it: run_ghostty sends a second one;
-# - sets the window title to dau-selftest just before the line editor reads its first key: the
+# - sets the window title to lynkkey-selftest just before the line editor reads its first key: the
 #   guard waits for that title, so no key is sent before the editor is ready.
 # Not used: the terminal's own line mode (`cat` in canonical mode), whose erase is not a zsh
 # prompt's line editor and takes one byte unless iutf8 is set; and a named pipe in place of the
@@ -37,7 +37,7 @@ stty raw -echo </dev/tty
   bindkey "^D" accept-line
   print -n "\e]2;$4\a"
   line=
-  vared -p "dau> " line
+  vared -p "lynkkey> " line
   print -rn -- "$line" > $3
 ' zsh "${size[1]:-0}" "${size[2]:-0}" "$2" "$3" < <(exec /usr/bin/tee "$1" </dev/tty)
 /usr/bin/pkill -P $$ -x tee
@@ -116,7 +116,7 @@ run_ghostty() { # [vim]
     return 0
   fi
   wait_until -i 0.3 15 ghostty_front "$win"
-  select_dau
+  select_lynkkey
   if [[ $mode == vim ]]; then
     # vim writes the buffer once typing pauses; then the window is closed with vim running.
     if type_keys "$GHOSTTY_PROC" "$SELFTEST_TITLE"; then

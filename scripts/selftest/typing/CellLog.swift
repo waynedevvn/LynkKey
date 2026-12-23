@@ -1,4 +1,4 @@
-// Cuts one cell's lines out of a Debug Dấu's diagnostics log (DiagnosticLog), by record
+// Cuts one cell's lines out of a Debug Lynk Key's diagnostics log (DiagnosticLog), by record
 // sequence number rather than by time: `log show --start` takes whole seconds, so a window can
 // hold the lines of the cell before. Called by typing/run.sh (save_cell_evidence) and checked by
 // scripts/tests/cell-log-tests.sh.
@@ -107,7 +107,7 @@ func messageStart(_ bytes: [UInt8]) -> Int? {
     return nil
 }
 
-/// The pid in the process column, `DauInputMethod[pid:tid]`.
+/// The pid in the process column, `LynkKeyInputMethod[pid:tid]`.
 func processID(_ line: String) -> String? {
     let columns = line.split(whereSeparator: { $0 == " " || $0 == "\t" })
     guard columns.count >= 4 else { return nil }

@@ -24,10 +24,10 @@ trap 'rm -rf "$T"' EXIT
 TMP="$T/tmp"                     # stands for $TMPDIR
 S="$T/settings"
 mkdir -p "$TMP/tmp.LIVErun1" "$S/options" "$S/workspace" "$T/state"
-: > "$TMP/tmp.LIVErun1/dau-selftest-webstorm.txt"   # a run in progress
-GONE_PROJECT="$TMP/dau-selftest-webstorm.txt"
-LIVE_FILE="$TMP/tmp.LIVErun1/dau-selftest-webstorm.txt"
-GONE_FILE="$TMP/tmp.GONErun1/dau-selftest-webstormterm.txt"
+: > "$TMP/tmp.LIVErun1/lynkkey-selftest-webstorm.txt"   # a run in progress
+GONE_PROJECT="$TMP/lynkkey-selftest-webstorm.txt"
+LIVE_FILE="$TMP/tmp.LIVErun1/lynkkey-selftest-webstorm.txt"
+GONE_FILE="$TMP/tmp.GONErun1/lynkkey-selftest-webstormterm.txt"
 LEDGER_FILE="$TMP/elsewhere/typed.txt"               # the self test's only by the ledger
 USER_FILE="$TMP/notes.txt"
 
@@ -98,7 +98,7 @@ cp -Rp "$S" "$T/original"
 
 # webstorm-cleanup.sh keeps its ledger under build/; this test gives the tool a ledger of its own.
 source "$ROOT/scripts/lib/swift-tool.sh"
-TOOL="$(dau_swift_tool webstorm-settings "$ROOT/scripts/selftest/typing/WebStormSettings.swift")" || exit 2
+TOOL="$(lynkkey_swift_tool webstorm-settings "$ROOT/scripts/selftest/typing/WebStormSettings.swift")" || exit 2
 prune() { "$TOOL" prune --settings "$S" --tmp "$TMP" --ledger "$T/state/ledger.tsv" --backup "$T/backup" "$@"; }
 
 has() { grep -qF -- "$2" "$S/$1"; }

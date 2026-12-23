@@ -1,10 +1,10 @@
 # Kiểm tra giao diện
 
-Danh sách này dành cho người sửa giao diện app Dấu: chạy hết trước khi báo xong bất kỳ thay đổi giao diện nào. Mỗi mục là một lỗi người dùng đã gặp.
+Danh sách này dành cho người sửa giao diện app Lynk Key: chạy hết trước khi báo xong bất kỳ thay đổi giao diện nào. Mỗi mục là một lỗi người dùng đã gặp.
 
 ## Khi nào chạy, đạt nghĩa là gì
 
-- Danh sách chạy sau mọi thay đổi giao diện, trước khi trình bản build ([`Apps/Dau/CLAUDE.md`](../../Apps/Dau/CLAUDE.md)).
+- Danh sách chạy sau mọi thay đổi giao diện, trước khi trình bản build ([`Apps/LynkKey/CLAUDE.md`](../../Apps/LynkKey/CLAUDE.md)).
 - File này không ghi số. Mức đạt nằm ở [`scripts/selftest/settings-window/Reference.swift`](../../scripts/selftest/settings-window/Reference.swift), kèm nguồn của từng số. Số đo System Settings gốc nằm ở [`docs/internal/research/SystemSettingsReference.md`](research/SystemSettingsReference.md) (D9 (Giao diện)).
 - Mỗi hàng của bảng kết quả mang một trong ba giá trị:
   - `ok` nghĩa là đạt.
@@ -38,7 +38,7 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 ### 3. Màu không theo HIG
 
 - **Lỗi:** mã tự pha màu nền hoặc dùng màu chữ cố định.
-- **Cách kiểm:** chạy `grep -rnE 'Color\(red|#[0-9a-fA-F]{6}|\.opacity\(|gradient|blended' Apps/Dau/Sources`.
+- **Cách kiểm:** chạy `grep -rnE 'Color\(red|#[0-9a-fA-F]{6}|\.opacity\(|gradient|blended' Apps/LynkKey/Sources`.
 - **Đạt khi:** lệnh không cho kết quả nào. Theo D9, app chỉ dùng màu hệ thống, kể cả ở ô icon sidebar và bóng đổ.
 
 ### 4. Mất đèn giao thông
@@ -120,8 +120,8 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 - **Đạt khi:**
   - Trên cả màn Retina và màn 1x, mọi số trong `real.txt` đều đạt: thanh công cụ, tiêu đề trang, sidebar, mục đầu trang (lề trên mặc định của SwiftUI, giữ có chủ ý), tiêu đề nhóm, khoảng cách thẻ và control như ở mục 6.
   - Hàng "Nâng cao" là nút trơn kèm chevron (D9) và không so chiều cao của hàng này.
-  - Banner "Dấu chưa được bật" là thẻ đầu của mọi trang khi Dấu chưa bật, ở từng trạng thái sau khi bấm "Bật lại" (chờ Allow, chưa bật được, đã bật).
-  - Banner không hiện khi Dấu đã bật hay khi không đọc được trạng thái (N5 (Chỉ hứa điều đã kiểm chứng)). `swift test` kiểm điều này, trong đó split view thật dựng trong một cửa sổ không hiện.
+  - Banner "Lynk Key chưa được bật" là thẻ đầu của mọi trang khi Lynk Key chưa bật, ở từng trạng thái sau khi bấm "Bật lại" (chờ Allow, chưa bật được, đã bật).
+  - Banner không hiện khi Lynk Key đã bật hay khi không đọc được trạng thái (N5 (Chỉ hứa điều đã kiểm chứng)). `swift test` kiểm điều này, trong đó split view thật dựng trong một cửa sổ không hiện.
 - `layoutProbe` (vật dò bố cục) chỉ dùng cho ảnh chụp onboarding và test banner. Cấu trúc view phải luôn giống nhau dù có probe hay không; probe chỉ được đặt trên nội dung hàng hoặc trên cả control, không bọc ngoài `listRowInsets`, vì probe đặt ngoài `listRowInsets` làm ảnh chụp lệch cửa sổ thật mà các kiểm vẫn đạt.
 
 ### 14. Sheet thêm quy tắc
@@ -191,17 +191,17 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 
 ### 19. Thanh menu có hai tên cho một cửa sổ
 
-- **Lỗi:** menu Cửa sổ có "Cài đặt Dấu" và "Thiết lập Dấu", trùng với "Cài đặt…" ở menu Dấu và "Hướng dẫn thiết lập…" ở menu Trợ giúp.
+- **Lỗi:** menu Cửa sổ có "Cài đặt Lynk Key" và "Thiết lập Lynk Key", trùng với "Cài đặt…" ở menu Lynk Key và "Hướng dẫn thiết lập…" ở menu Trợ giúp.
 - **Cách kiểm:** trên trang `menu-bar`, xem các hàng "app menu", "Window menu" và "Help menu".
 - **Đạt khi:**
-  - Menu Dấu mở đầu bằng đúng các mục của artboard, theo đúng thứ tự.
+  - Menu Lynk Key mở đầu bằng đúng các mục của artboard, theo đúng thứ tự.
   - Menu Cửa sổ chỉ có mục của hệ thống.
   - Menu Trợ giúp có đúng hai mục của artboard.
 
 ## Chạy
 
 1. Kiểm trên cửa sổ thật bằng `scripts/selftest/settings-window/run.sh --out <thư-mục-ra> --yes`.
-   - Script tự build bản Debug của cây làm việc trước khi mở cửa sổ nào, nên luôn kiểm đúng mã hiện tại. Build lỗi thì script dừng. Mã commit của bản được kiểm in ở đầu lần chạy và ở khối tóm tắt. Truyền thêm đường dẫn một `Dau.app` thì script kiểm nguyên bản đó, không build.
+   - Script tự build bản Debug của cây làm việc trước khi mở cửa sổ nào, nên luôn kiểm đúng mã hiện tại. Build lỗi thì script dừng. Mã commit của bản được kiểm in ở đầu lần chạy và ở khối tóm tắt. Truyền thêm đường dẫn một `LynkKey.app` thì script kiểm nguyên bản đó, không build.
    - **Chiếm màn hình:** chỉ chạy lệnh này khi người bảo trì đã đồng ý trong chat (CLAUDE.md, mục "Điều phối").
    - Terminal cần quyền Trợ năng và Ghi màn hình. Lệnh không đổi cài đặt hệ thống nào.
    - Các lần mở app, mỗi lần kiểm gì, cách chờ và cách thử lại ghi trong chú thích đầu [`run.sh`](../../scripts/selftest/settings-window/run.sh), [`AXCheck.swift`](../../scripts/selftest/settings-window/AXCheck.swift) và [`Check.swift`](../../scripts/selftest/settings-window/Check.swift).
@@ -212,10 +212,10 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 3. Chạy test:
 
    ```
-   swift test --package-path Apps/Dau/Tests
+   swift test --package-path Apps/LynkKey/Tests
    ```
 
-   Bộ test gồm ví dụ do engine tính, phím tắt, ô tìm sidebar, ô tìm và việc chọn trong sheet thêm quy tắc, vỏ cửa sổ và banner "Dấu chưa được bật".
+   Bộ test gồm ví dụ do engine tính, phím tắt, ô tìm sidebar, ô tìm và việc chọn trong sheet thêm quy tắc, vỏ cửa sổ và banner "Lynk Key chưa được bật".
 
 Bước 1 và bước 3 cần chọn Xcode, vì Command Line Tools không có plugin macro của SwiftUI. Cách chọn ghi ở [CONTRIBUTING.md](../../CONTRIBUTING.md), mục "Chuẩn bị máy".
 
@@ -232,10 +232,10 @@ Bước 1 và bước 3 cần chọn Xcode, vì Command Line Tools không có pl
   - (d) Trong `always*.txt`, mục bị tràn có thanh cuộn, cuộn được bằng thanh cuộn và thanh nằm trong làn lề phải, dưới thanh công cụ. Trong `check.txt`, vùng thanh công cụ bên phải tiêu đề gần như không đổi so với lúc chưa cuộn.
   - (e) Trong `check.txt`, ảnh `apps-selected-<tỉ lệ>x` (trang Ứng dụng với một quy tắc đang chọn) có hai hàng; khi máy chưa lưu quy tắc nào thì chỉ có một hàng `skip`. Hàng "(e) selected row fill is the selection color" đạt khi màu tô của hàng, lấy mẫu ở phần tô bên trái nội dung hàng, gần màu chọn của hệ thống hơn màu xám khi cửa sổ không active và hơn màu thẻ. Hàng "(e) no focus ring around the selected row" đạt khi không có điểm nào mang màu chọn ở ngoài phần tô: ở dải giữa phần tô và hai cạnh thẻ, và trong `Reference.focusRingProbeReach` trên và dưới phần tô.
   - (f) Trong `check.txt`, ở onboarding, cửa sổ không hiện chữ tiêu đề. Tên app, tiêu đề, thẻ và cụm nút nằm ở chỗ của mockup ở mọi bước, trong cả hai giao diện. Thẻ rộng đủ cột hoặc chỉ hụt đúng một thanh cuộn Always khi nội dung cuộn. Một view vắng mặt trong một ảnh là `FAIL`.
-  - (g) Trong `check.txt`, mọi ảnh gỡ cài đặt (mỗi alert và mỗi sheet "Bỏ Dấu khỏi nguồn đầu vào", ở cả hai giao diện) không bị cắt.
+  - (g) Trong `check.txt`, mọi ảnh gỡ cài đặt (mỗi alert và mỗi sheet "Bỏ Lynk Key khỏi nguồn đầu vào", ở cả hai giao diện) không bị cắt.
   - (h) Trong `check.txt`, cửa sổ "Báo ứng dụng gõ lỗi" (`report/`, nội dung mẫu, ở cả hai giao diện) có ảnh cho từng trạng thái theo các artboard `ReportWindow…`: mặc định, đang đọc, đọc quá lâu, không có lỗi, không đọc được nhật ký, báo lỗi dài, báo lỗi dài cả khi bỏ nhật ký, hộp thoại "Bỏ báo lỗi này?" và đã mở GitHub. Cửa sổ rộng đúng như artboard. Thanh nút ở đáy nằm trọn trong cửa sổ và rộng bằng cửa sổ. Thanh nút hiện đúng dòng của trạng thái đang đọc, báo lỗi dài, báo lỗi dài cả khi bỏ nhật ký và đã mở GitHub; các trạng thái còn lại không có dòng nào. Hộp thoại không bị cắt.
   - (i) Trong `check.txt`, trang Cập nhật & hỗ trợ chụp như bản phát hành hiện nó (`updates-release/`, `--capture-updates`), ở hai giai đoạn của artboard "SettingsAbout" (chưa có bản chính thức; đã có và người dùng ở Beta), trong cả hai giao diện. Các điều kiện như sau:
-    - Dòng phiên bản là số mẫu "Dấu 0.1.0 (6520)". Không có dòng bộ gõ đã cài (dòng đó thuộc bản phát triển).
+    - Dòng phiên bản là số mẫu "Lynk Key 0.1.0 (6520)". Không có dòng bộ gõ đã cài (dòng đó thuộc bản phát triển).
     - Thẻ đầu rộng như ở (a).
     - Hàng "Kênh phát hành" nằm trong thẻ. Control nằm trong ô của hàng, tức là giữa hàng trên và đáy hàng. Form canh control theo dòng đầu của nhãn, nên control nhô lên trên khung nhãn vài điểm. Control cao như control của System Settings. Mép phải thẳng hàng với mép phải công tắc "Tự động kiểm tra bản mới".
     - Beta được chọn. Chính thức bị tắt khi chưa có bản chính thức và bật khi đã có.

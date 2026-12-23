@@ -10,6 +10,6 @@ select-word	all	Banj thaatj gioir⇱tuyeetj 	Bạn thật tuyệt 	select the wo
 select-all	all	Hoom nay trowif ddepj{cmd+a}Chucs muwngf 	Chúc mừng 	select all, then overtype
 select-all-mid-word	all	Banj thaatj gioi{cmd+a}Chucs muwngf 	Chúc mừng 	select all before the last word got its mark, then overtype
 app-switch	all	Hoom nay{appswitch} trowif ddepj{appswitch} quas 	Hôm nay trời đẹp quá 	switch away and back between words
-source-switch	all	Tooi thichs {source:us}coffee {source:dau}vaf banhs mif 	Tôi thích coffee và bánh mì 	switch to U.S. and back with the system shortcut
+source-switch	all	Tooi thichs {source:us}coffee {source:lynkkey}vaf banhs mif 	Tôi thích coffee và bánh mì 	switch to U.S. and back with the system shortcut
 restore-return	safari,chrome,vscodefile,zed,notes,textedit,obsidian	Quans Sunrise↩Raats ngon 	Quán Sunrise\nRất ngon 	restore an English word (D4) at Return. In Zed, Return never reaches the input method: the word ends where the read at "a" shows the newline (D4 "Ranh giới từ không tới bộ gõ", Compatibility.md 5.13)
 restore-space	safari,chrome,vscodefile,zed,notes,textedit,obsidian	Quans Sunrise Raats ngon 	Quán Sunrise Rất ngon 	control of restore-return: the same words with Space; restore-return counts only where this passes

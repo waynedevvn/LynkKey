@@ -3,11 +3,11 @@
 # Side effects: builds, writes repo files
 #
 # Usage: scripts/assets/make-app-icon.sh [--outline FONT]
-#   (no arguments)  Write the Icon Composer documents Apps/Dau/Resources/AppIcon.icon (standard,
+#   (no arguments)  Write the Icon Composer documents Apps/LynkKey/Resources/AppIcon.icon (standard,
 #                   official build only) and AppIconDev.icon (every other build), and the flat
 #                   copies Resources/Brand/AppIcon.svg and AppIconDev.svg, from the outlined glyph
 #                   in Resources/Brand/app-icon-glyphs.txt. No font needed. project.yml picks the
-#                   document by DAU_OFFICIAL, Xcode compiles it (actool). To look at the result
+#                   document by LYNKKEY_OFFICIAL, Xcode compiles it (actool). To look at the result
 #                   without opening Icon Composer: scripts/assets/preview-app-icon.sh.
 #   --outline FONT  Re-extract the glyph outline from the font file FONT (BeVietnamPro-Bold.ttf)
 #                   into app-icon-glyphs.txt and stop; nothing else is regenerated. Download the
@@ -23,7 +23,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BRAND="$ROOT/Resources/Brand"
 GLYPHS="$BRAND/app-icon-glyphs.txt"
-ICONS="$ROOT/Apps/Dau/Resources"
+ICONS="$ROOT/Apps/LynkKey/Resources"
 source "${0:A:h:h}/lib/log.sh"
 source "${0:A:h:h}/lib/args.sh"
 source "${0:A:h:h}/lib/swift-tool.sh"
@@ -38,7 +38,7 @@ while (( $# )); do
 done
 [[ -z $font || -f $font ]] || arg_missing "--outline cần một file phông, không thấy: $font"
 
-TOOL=$(dau_swift_tool make-app-icon "$ROOT/scripts/assets/MakeAppIcon.swift") || exit 1
+TOOL=$(lynkkey_swift_tool make-app-icon "$ROOT/scripts/assets/MakeAppIcon.swift") || exit 1
 
 if [[ -n $font ]]; then
   mkdir -p "$BRAND"

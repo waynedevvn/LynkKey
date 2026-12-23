@@ -13,7 +13,7 @@
 #               the wait at once with gh's message), runs check-site-appcast.sh, then checks that the
 #               live home page shows the "Đo được" section (id="measured"), which it does only
 #               when heavyLoad.tag in measurements.json is the published tag.
-#   4 Cask      codefastlabs/homebrew-tap: version and sha256 of Casks/dau.rb, brew style and
+#   4 Cask      codefastlabs/homebrew-tap: version and sha256 of Casks/lynkkey.rb, brew style and
 #               brew audit --cask, commit, push. While no stable release exists the cask follows the
 #               newest published beta; once one exists only a stable tag moves it, so a beta is skipped.
 # Every step first checks whether it is already done and then says "bỏ qua", so a run after a failure
@@ -26,7 +26,7 @@
 #     --dry-run  checks everything and says what each step would do; changes nothing (temp files only).
 # Before any change: on main, tracked files clean, HEAD equal to origin/main after a fetch (one or
 # more unpushed "chore(release): publish" commits left by a failed push are allowed and pushed),
-# gh logged in, the release exists with appcast.xml, checksums.json and dau-<version>.dmg. With
+# gh logged in, the release exists with appcast.xml, checksums.json and lynkkey-<version>.dmg. With
 # --dry-run a failed git condition is a warning, so a preview works from any state.
 # The Overview bullet must read "- Bản beta mới nhất là `vX.Y.Z-beta.N`, ra ngày dd/mm/yyyy trên GitHub
 # Releases; …" or already name the newest appcast tag in backticks; otherwise the script stops
@@ -44,9 +44,9 @@ source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
 source "${${(%):-%x}:A:h:h}/lib/wait.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
 
-repo=codefastlabs/dau
+repo=waynedevvn/LynkKey
 tap_repo=codefastlabs/homebrew-tap
 tap_name=codefastlabs/tap
 deploy_timeout=900   # seconds to wait for the Vercel deployment
@@ -66,9 +66,9 @@ done
 version=${tag#v}
 is_beta=0; [[ $tag == *-beta.* ]] && is_beta=1
 if (( is_beta )); then words="${version%%-*} beta ${version##*.}"; else words=$version; fi
-dmg_name=dau-$version.dmg
+dmg_name=lynkkey-$version.dmg
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/dau-publish.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/lynkkey-publish.XXXXXX")
 brew_touched=0 we_tapped=0 had_trust=0
 trust_file=${XDG_CONFIG_HOME:+$XDG_CONFIG_HOME/homebrew/trust.json}
 trust_file=${trust_file:-$HOME/.homebrew/trust.json}
@@ -78,7 +78,7 @@ trust_backup=$work/trust.json.bak
 restore_homebrew() {
   (( brew_touched )) || return 0
   brew_touched=0
-  brew untrust --cask "$tap_name/dau" >/dev/null 2>&1
+  brew untrust --cask "$tap_name/lynkkey" >/dev/null 2>&1
   (( we_tapped )) && brew untap "$tap_name" >/dev/null 2>&1
   we_tapped=0
   if (( had_trust )); then cp -p "$trust_backup" "$trust_file"; else command rm -f "$trust_file"; fi
@@ -98,7 +98,7 @@ q() { # command...
 
 log_plan "Điều kiện" "Công bố" Appcast Trang Cask
 log_title "công bố $tag" "$( (( dry )) && print "chạy thử, không đổi gì" || print "công bố thật" )"
-(( DAU_LOG_LIVE )) || log_step "Công bố Dấu $words ($tag)$( (( dry )) && print " · chạy thử")"
+(( LYNKKEY_LOG_LIVE )) || log_step "Công bố Lynk Key $words ($tag)$( (( dry )) && print " · chạy thử")"
 did=() skipped=()
 
 # --- conditions ----------------------------------------------------------------
@@ -107,17 +107,17 @@ git_warned=0
 git_problem() { # text: a failure, or in --dry-run a warning that the real run would stop on
   if (( dry )); then log_warn "(chạy thử) $1"; git_warned=1; else log_die "$1"; fi
 }
-q git -C "$DAU_ROOT" fetch --quiet origin main || log_die "git fetch origin main lỗi."
-[[ $(git -C "$DAU_ROOT" symbolic-ref --short -q HEAD) == main ]] || git_problem "Không đứng trên nhánh main."
-[[ -z $(git -C "$DAU_ROOT" status --porcelain --untracked-files=no) ]] \
+q git -C "$LYNKKEY_ROOT" fetch --quiet origin main || log_die "git fetch origin main lỗi."
+[[ $(git -C "$LYNKKEY_ROOT" symbolic-ref --short -q HEAD) == main ]] || git_problem "Không đứng trên nhánh main."
+[[ -z $(git -C "$LYNKKEY_ROOT" status --porcelain --untracked-files=no) ]] \
   || git_problem "Cây làm việc còn thay đổi chưa commit (file chưa theo dõi thì không tính, vì commit chỉ lấy ba file theo tên)."
-behind=$(git -C "$DAU_ROOT" rev-list --count HEAD..origin/main)
-ahead=$(git -C "$DAU_ROOT" rev-list --count origin/main..HEAD)
+behind=$(git -C "$LYNKKEY_ROOT" rev-list --count HEAD..origin/main)
+ahead=$(git -C "$LYNKKEY_ROOT" rev-list --count origin/main..HEAD)
 pending_push=0
 if (( behind )); then
   git_problem "HEAD đứng sau origin/main $behind commit: git pull trước."
 elif (( ahead )); then
-  others=(${(f)"$(git -C "$DAU_ROOT" log --format=%s origin/main..HEAD | grep -v '^chore(release): publish ')"})
+  others=(${(f)"$(git -C "$LYNKKEY_ROOT" log --format=%s origin/main..HEAD | grep -v '^chore(release): publish ')"})
   if (( ${#others} )); then
     git_problem "HEAD khác origin/main: $ahead commit chưa đẩy, trong đó có commit không phải 'chore(release): publish …' (${others[1]})."
   else
@@ -170,9 +170,9 @@ dmg_sha=$(checksums_sha256 "$dmg")
 [[ -n $sha ]] || log_die "checksums.json của $tag không có dòng cho số build $build."
 [[ $sha == "$dmg_sha" ]] || log_die "checksums.json ghi SHA-256 $sha cho số build $build, nhưng $dmg_name tải về là $dmg_sha."
 
-git -C "$DAU_ROOT" show HEAD:site/appcast.xml > "$work/head-appcast.xml" 2>/dev/null || : > "$work/head-appcast.xml"
-git -C "$DAU_ROOT" show HEAD:site/src/data/checksums.json > "$work/head-checksums.json" 2>/dev/null || : > "$work/head-checksums.json"
-overview_lines=("${(@f)$(git -C "$DAU_ROOT" show HEAD:docs/Overview.md)}")
+git -C "$LYNKKEY_ROOT" show HEAD:site/appcast.xml > "$work/head-appcast.xml" 2>/dev/null || : > "$work/head-appcast.xml"
+git -C "$LYNKKEY_ROOT" show HEAD:site/src/data/checksums.json > "$work/head-checksums.json" 2>/dev/null || : > "$work/head-checksums.json"
+overview_lines=("${(@f)$(git -C "$LYNKKEY_ROOT" show HEAD:docs/Overview.md)}")
 bullet_at=${overview_lines[(i)## Đang ở đâu]}
 (( bullet_at <= ${#overview_lines} )) || log_die "docs/Overview.md không có mục \"## Đang ở đâu\"."
 while (( bullet_at <= ${#overview_lines} )) && [[ $overview_lines[bullet_at] != '- '* ]]; do (( bullet_at++ )); done
@@ -212,12 +212,12 @@ else
     log_detail "sẽ commit 'chore(release): publish $words' rồi git push origin main (hook pre-push build trang)"
     log_phase_info "chạy thử: sẽ chép file, commit và đẩy" "sẽ làm"
   else
-    cp "$work/appcast.xml" "$DAU_ROOT/site/appcast.xml"
-    cp "$work/checksums.json" "$DAU_ROOT/site/src/data/checksums.json"
+    cp "$work/appcast.xml" "$LYNKKEY_ROOT/site/appcast.xml"
+    cp "$work/checksums.json" "$LYNKKEY_ROOT/site/src/data/checksums.json"
     if [[ $new_bullet != $bullet ]]; then
       overview_lines[bullet_at]=$new_bullet
-      print -rl -- "${overview_lines[@]}" > "$DAU_ROOT/docs/Overview.md"
-      [[ $(git -C "$DAU_ROOT" diff --numstat -- docs/Overview.md | awk '{print $1 "," $2}') == 1,1 ]] \
+      print -rl -- "${overview_lines[@]}" > "$LYNKKEY_ROOT/docs/Overview.md"
+      [[ $(git -C "$LYNKKEY_ROOT" diff --numstat -- docs/Overview.md | awk '{print $1 "," $2}') == 1,1 ]] \
         || log_die "docs/Overview.md đổi nhiều hơn một dòng; git restore docs/Overview.md site rồi sửa tay."
     fi
     {
@@ -226,34 +226,34 @@ else
       print -r -- "Sparkle and the download page now offer $words."
       print -r -- "Evidence: the assets of $tag; the SHA-256 in checksums.json equals shasum -a 256 of $dmg_name."
     } > "$work/commit-message"
-    q git -C "$DAU_ROOT" commit --only -F "$work/commit-message" -- site/appcast.xml site/src/data/checksums.json docs/Overview.md \
+    q git -C "$LYNKKEY_ROOT" commit --only -F "$work/commit-message" -- site/appcast.xml site/src/data/checksums.json docs/Overview.md \
       || log_die "git commit lỗi; các file đã chép còn trong cây làm việc."
     committed=1
     did+=("commit 'chore(release): publish $words'")
   fi
 fi
 if (( ! dry )) || (( files_done && overview_done )); then
-  if [[ $(git -C "$DAU_ROOT" rev-parse HEAD) == $(git -C "$DAU_ROOT" rev-parse origin/main) ]]; then
+  if [[ $(git -C "$LYNKKEY_ROOT" rev-parse HEAD) == $(git -C "$LYNKKEY_ROOT" rev-parse origin/main) ]]; then
     (( files_done && overview_done && ! pending_push )) && log_phase_skip "đã chép, commit và đẩy"
     (( files_done && overview_done && ! pending_push )) && skipped+=("chép file, commit, đẩy (đã có trên origin/main)")
   else
     if (( dry )); then
       log_phase_info "chạy thử: sẽ đẩy $ahead commit công bố lên origin/main" "sẽ làm"
     else
-      q git -C "$DAU_ROOT" push origin main || log_die "git push origin main lỗi (hook pre-push build trang): sửa rồi chạy lại, script tiếp tục từ bước đẩy."
-      log_phase_ok "đã đẩy $(git -C "$DAU_ROOT" rev-parse --short HEAD)"
-      did+=("đẩy $(git -C "$DAU_ROOT" rev-parse --short HEAD) lên origin/main")
+      q git -C "$LYNKKEY_ROOT" push origin main || log_die "git push origin main lỗi (hook pre-push build trang): sửa rồi chạy lại, script tiếp tục từ bước đẩy."
+      log_phase_ok "đã đẩy $(git -C "$LYNKKEY_ROOT" rev-parse --short HEAD)"
+      did+=("đẩy $(git -C "$LYNKKEY_ROOT" rev-parse --short HEAD) lên origin/main")
     fi
   fi
 fi
-pushed_sha=$(git -C "$DAU_ROOT" rev-parse HEAD)
+pushed_sha=$(git -C "$LYNKKEY_ROOT" rev-parse HEAD)
 
 # --- 3 the site serves the appcast and the measured section --------------------
 log_phase Trang "Vercel Production, check-site-appcast.sh, mục Đo được"
-site_url=https://dau.codefastlabs.com/
+site_url=https://lynkkey.codefastlabs.com/
 measured_timeout=120   # seconds to wait for the page to show the measured section
 check_out=""
-site_ok() { check_out=$("$DAU_ROOT/scripts/release/check-site-appcast.sh" --ref "$pushed_sha" 2>&1) }
+site_ok() { check_out=$("$LYNKKEY_ROOT/scripts/release/check-site-appcast.sh" --ref "$pushed_sha" 2>&1) }
 # The home page renders <section id="measured"> only when heavyLoad.tag in measurements.json is the
 # tag of the build the page offers; on a mismatch the section is hidden without any error.
 page_error=""
@@ -316,7 +316,7 @@ else
 fi
 
 # --- 4 Homebrew cask -------------------------------------------------------------
-log_phase Cask "$tap_repo, Casks/dau.rb"
+log_phase Cask "$tap_repo, Casks/lynkkey.rb"
 stable_count=$(gh release list --repo $repo --limit 100 --json isDraft,isPrerelease --jq '[.[]|select(.isDraft==false and .isPrerelease==false)]|length') \
   || log_die "Không đọc được danh sách bản phát hành."
 if (( is_beta && stable_count > 0 )); then
@@ -325,21 +325,21 @@ if (( is_beta && stable_count > 0 )); then
 else
   tap_dir=$work/tap
   q gh repo clone $tap_repo "$tap_dir" -- --quiet || log_die "Không clone được $tap_repo."
-  cask=$tap_dir/Casks/dau.rb
+  cask=$tap_dir/Casks/lynkkey.rb
   cask_version=$(sed -nE 's/^  version "([^"]*)"$/\1/p' "$cask")
   cask_sha=$(sed -nE 's/^  sha256 "([^"]*)"$/\1/p' "$cask")
   if [[ $cask_version == "$version" && $cask_sha == "$sha" ]]; then
     log_phase_skip "cask đã ở $version"
     skipped+=("cập nhật cask (đã ở $version)")
   elif (( dry )); then
-    log_detail "cask đang ở ${cask_version:-?}; sẽ đặt version $version, sha256 ${sha[1,16]}…, kiểm brew style và brew audit --cask, commit 'feat(dau): update to $version', đẩy"
+    log_detail "cask đang ở ${cask_version:-?}; sẽ đặt version $version, sha256 ${sha[1,16]}…, kiểm brew style và brew audit --cask, commit 'feat(lynkkey): update to $version', đẩy"
     log_phase_info "chạy thử: sẽ cập nhật cask lên $version" "sẽ làm"
   else
     sed -i '' -E "s/^  version \"[^\"]*\"\$/  version \"$version\"/; s/^  sha256 \"[^\"]*\"\$/  sha256 \"$sha\"/" "$cask"
     [[ $(sed -nE 's/^  version "([^"]*)"$/\1/p' "$cask") == "$version" && $(sed -nE 's/^  sha256 "([^"]*)"$/\1/p' "$cask") == "$sha" ]] \
-      || log_die "Không đặt được version và sha256 trong Casks/dau.rb."
-    [[ $(git -C "$tap_dir" diff --numstat | awk '{print $1 "," $2}') == 2,2 ]] || log_die "Casks/dau.rb đổi nhiều hơn hai dòng."
-    q git -C "$tap_dir" commit --quiet -a -m "feat(dau): update to $version" || log_die "Commit trong tap lỗi."
+      || log_die "Không đặt được version và sha256 trong Casks/lynkkey.rb."
+    [[ $(git -C "$tap_dir" diff --numstat | awk '{print $1 "," $2}') == 2,2 ]] || log_die "Casks/lynkkey.rb đổi nhiều hơn hai dòng."
+    q git -C "$tap_dir" commit --quiet -a -m "feat(lynkkey): update to $version" || log_die "Commit trong tap lỗi."
     log_phase_status "brew style và brew audit --cask"
     export HOMEBREW_NO_AUTO_UPDATE=1
     if brew tap | grep -qx "$tap_name"; then
@@ -350,9 +350,9 @@ else
       brew_touched=1
       q brew tap "$tap_name" "$tap_dir" || log_die "brew tap thử không được."
       we_tapped=1
-      q brew trust --cask "$tap_name/dau" || log_die "brew trust --cask không được."
-      q brew style --cask "$tap_name/dau" || log_die "brew style không đạt."
-      q brew audit --cask "$tap_name/dau" || log_die "brew audit --cask không đạt."
+      q brew trust --cask "$tap_name/lynkkey" || log_die "brew trust --cask không được."
+      q brew style --cask "$tap_name/lynkkey" || log_die "brew style không đạt."
+      q brew audit --cask "$tap_name/lynkkey" || log_die "brew audit --cask không đạt."
       restore_homebrew
     fi
     q git -C "$tap_dir" push origin "$(git -C "$tap_dir" symbolic-ref --short HEAD)" || log_die "Đẩy $tap_repo lỗi."

@@ -1,9 +1,0 @@
-{
-  "christmas": { "from": "12-15", "to": "12-26" },
-  "newYear": { "from": "12-27", "to": "01-02" },
-  "tet": {
-    "daysBeforeFirstDay": 14,
-    "daysAfterFirstDay": 5,
-    "firstDays": ["2027-02-06", "2028-01-26"]
-  }
-}

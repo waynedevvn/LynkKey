@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Types the cells of docs/internal/research/GhosttyInput.md and TerminalAndUnderline.md (sections 2–3) in Sublime Text, Ghostty, xterm.js, Terminal.app, the terminal and editor of VS Code and text fields, with Dấu and Apple's Vietnamese Telex as the control.
+# Types the cells of docs/internal/research/GhosttyInput.md and TerminalAndUnderline.md (sections 2–3) in Sublime Text, Ghostty, xterm.js, Terminal.app, the terminal and editor of VS Code and text fields, with Lynk Key and Apple's Vietnamese Telex as the control.
 # Side effects: builds, network, takes the screen, changes input source, changes user settings, kills processes
 #
 # Usage: scripts/research/terminal-underline/run.sh (--all | --cases ID,ID) [--delay MS] [--dry-run]
@@ -14,7 +14,7 @@
 # Each cell is one call of scripts/selftest/typing/run.sh (its safety rules apply: keys
 # only while the app's test window is in front; input source, clipboard and the Debug
 # defaults keys put back at the end). Needs the Debug input method for underline and the
-# perf log (scripts/dev/install-app.sh --debug); Dấu and Apple's Telex must be enabled
+# perf log (scripts/dev/install-app.sh --debug); Lynk Key and Apple's Telex must be enabled
 # already (N4). xterm cells load xterm.js from jsDelivr (network). The text of each cell,
 # raw bytes or xterm.js data, pictures, the perf/diag log and the full output go to
 # build/terminal-underline/<time>/<cell>/, a table of all cells to summary.md there.
@@ -38,7 +38,7 @@ APPLE_TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 DELAY=120
 
-# id | app | source (dau, apple) | mode | keys | expect [| keys2 | expect2]
+# id | app | source (lynkkey, apple) | mode | keys | expect [| keys2 | expect2]
 # Mode: words joined by "+": inplace; underline (--underline); shot (--shot: picture of
 # the window right after the keys, before the last word is committed); busy (--busy
 # 300:1000: the test page blocks its main thread 300 ms of every second); fast (30 ms
@@ -69,33 +69,33 @@ DELAY=120
 # measure what each app gives, the line being the verdict (what a zsh prompt shows) and the raw
 # bytes what to read next to it.
 CELLS=(
-  "sub-dau|sublime|dau|inplace|tooisf ba ⌫j tooi←s|tồi bạ tối"
-  "sub-dau-ul|sublime|dau|underline|tooisf ba ⌫j tooi←s|tồi bạ tối"
+  "sub-lynkkey|sublime|lynkkey|inplace|tooisf ba ⌫j tooi←s|tồi bạ tối"
+  "sub-lynkkey-ul|sublime|lynkkey|underline|tooisf ba ⌫j tooi←s|tồi bạ tối"
   "sub-apple|sublime|apple|inplace|tooisf ba ⌫j tooi←s|tồi bạ tối"
-  "gh-dau-dd|ghostty|dau|inplace|dd|đ"
-  "gh-dau-toois|ghostty|dau|inplace|toois|tối"
-  "gh-dau-vieetj|ghostty|dau|inplace|vieetj|việt"
-  "gh-dau-ul-ret|ghostty|dau|underline|toois vieetj↩|tối việt"
+  "gh-lynkkey-dd|ghostty|lynkkey|inplace|dd|đ"
+  "gh-lynkkey-toois|ghostty|lynkkey|inplace|toois|tối"
+  "gh-lynkkey-vieetj|ghostty|lynkkey|inplace|vieetj|việt"
+  "gh-lynkkey-ul-ret|ghostty|lynkkey|underline|toois vieetj↩|tối việt"
   "gh-apple-dd|ghostty|apple|inplace|dd|đ"
   "gh-apple-toois|ghostty|apple|inplace|toois|tối"
   "gh-apple-vieetj|ghostty|apple|inplace|vieetj|việt"
   "gh-apple-ret|ghostty|apple|inplace|toois vieetj↩|tối việt"
-  "t4-gh|ghostty|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t4-ghv|ghosttyvim|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t4-gh-fast|ghostty|dau|inplace+fast|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t4-xt|xterm|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t4-chrome|chrome|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t4-chrome-busy|chrome|dau|inplace+busy|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t4-safari|safari|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t4-sublime|sublime|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
-  "t5-term120|terminal|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
-  "t5-term30|terminal|dau|inplace+fast|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
-  "t5-ghostty|ghostty|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
-  "t5-vsterm|vscodeterm|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
-  "t5-vsswitch|vscodeswitch|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
+  "t4-gh|ghostty|lynkkey|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-ghv|ghosttyvim|lynkkey|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-gh-fast|ghostty|lynkkey|inplace+fast|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-xt|xterm|lynkkey|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-chrome|chrome|lynkkey|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-chrome-busy|chrome|lynkkey|inplace+busy|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-safari|safari|lynkkey|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-sublime|sublime|lynkkey|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t5-term120|terminal|lynkkey|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
+  "t5-term30|terminal|lynkkey|inplace+fast|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
+  "t5-ghostty|ghostty|lynkkey|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
+  "t5-vsterm|vscodeterm|lynkkey|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
+  "t5-vsswitch|vscodeswitch|lynkkey|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
   "t5-vsterm-apple|vscodeterm|apple|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
-  "t6-vsterm-ul|vscodeterm|dau|underline|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
-  "t6-vsswitch-ul|vscodeswitch|dau|underline|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
+  "t6-vsterm-ul|vscodeterm|lynkkey|underline|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
+  "t6-vsswitch-ul|vscodeswitch|lynkkey|underline|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
 )
 
 WANT=() ALL=0 DRY_RUN=0

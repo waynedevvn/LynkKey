@@ -1,12 +1,12 @@
 # Ghostty nhận chữ của bộ gõ thế nào
 
-Trang này gom mọi điều Dấu biết về Ghostty: Ghostty làm gì với từng lời gọi của bộ gõ, Dấu và các bộ gõ khác gõ ra sao trong đó, lỗi phía Ghostty và các hướng để Ghostty gõ đúng. Phần cơ chế đọc từ mã nguồn Ghostty. Phần kết quả đo bằng lượt gõ thử, có Telex của Apple làm đối chứng. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ). Trang này không chép lại quyết định đó. Người góp mã đọc trang này khi sửa việc gõ trong Ghostty hay khi xét lại D43.
+Trang này gom mọi điều Lynk Key biết về Ghostty: Ghostty làm gì với từng lời gọi của bộ gõ, Lynk Key và các bộ gõ khác gõ ra sao trong đó, lỗi phía Ghostty và các hướng để Ghostty gõ đúng. Phần cơ chế đọc từ mã nguồn Ghostty. Phần kết quả đo bằng lượt gõ thử, có Telex của Apple làm đối chứng. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ). Trang này không chép lại quyết định đó. Người góp mã đọc trang này khi sửa việc gõ trong Ghostty hay khi xét lại D43.
 
 ## Hiện trạng (20/12/2026)
 
-- **Thay tại chỗ không làm được trong Ghostty.** Ghostty bỏ qua vùng thay, luôn báo con trỏ ở vị trí 0 và không trả lại chữ đã gõ (mục 1). Dấu không xử lý riêng Ghostty (D43), nên khi thay tại chỗ, chữ ra sai từ phím đầu (mục 2).
-- **Gạch chân gõ đúng ngay từ từ đầu**, kể cả trong shell thật dùng hằng ngày. Ghostty mang nhãn "Đề xuất" (D13). Người dùng tự bật gạch chân cho app này. Dấu không bật gạch chân mặc định cho Ghostty (mục 5, hướng 2 đã loại).
-- **Gạch chân còn một lỗi của Ghostty.** Ghostty nuốt phím Return nhấn ngay sau từ đang gạch chân, với cả Dấu lẫn Telex của Apple. Nếu Ghostty merge PR #15232 thì PR đó sẽ sửa lỗi này (mục 4).
+- **Thay tại chỗ không làm được trong Ghostty.** Ghostty bỏ qua vùng thay, luôn báo con trỏ ở vị trí 0 và không trả lại chữ đã gõ (mục 1). Lynk Key không xử lý riêng Ghostty (D43), nên khi thay tại chỗ, chữ ra sai từ phím đầu (mục 2).
+- **Gạch chân gõ đúng ngay từ từ đầu**, kể cả trong shell thật dùng hằng ngày. Ghostty mang nhãn "Đề xuất" (D13). Người dùng tự bật gạch chân cho app này. Lynk Key không bật gạch chân mặc định cho Ghostty (mục 5, hướng 2 đã loại).
+- **Gạch chân còn một lỗi của Ghostty.** Ghostty nuốt phím Return nhấn ngay sau từ đang gạch chân, với cả Lynk Key lẫn Telex của Apple. Nếu Ghostty merge PR #15232 thì PR đó sẽ sửa lỗi này (mục 4).
 - **Muốn gõ đúng khi thay tại chỗ thì phải mở lại D43.** Qua InputMethodKit chỉ còn cách gửi ký tự xoá để shell tự xoá chữ cũ (mục 5).
 - **Mã đã đọc là Ghostty 1.4.0**, bản phát hành mới nhất. Phần nhập liệu không đổi ở `main` 69722b9 ngày 01/12/2026.
 
@@ -21,14 +21,14 @@ Các ý dưới đây đọc từ mã Ghostty (`SurfaceView_AppKit.swift`, `Stri
 - **Ghostty tự vẽ chữ gạch chân.** Ghostty vẽ chữ đang soạn đè tại con trỏ, có gạch chân, bất kể thuộc tính bộ gõ gửi. `setMarkedText` cũng bỏ qua vùng thay.
 - **Ghostty nuốt phần lớn phím đi sau khi bộ gõ chốt chữ gạch chân.** Khi bộ gõ chốt chữ rồi để phím đi tiếp, AppKit gọi `doCommand(by:)`, còn Ghostty bỏ qua lệnh đó. Ghostty chỉ gửi lại ↑ ↓ → (và ← có phím bổ trợ). Return, Tab, Esc, ← thường và ⌃C bị nuốt (`shouldReplayCommittedPreeditKey`).
 - **Chữ chốt kèm `\r` đi nguyên xuống pty.** Ca này xảy ra khi đang có chữ gạch chân, còn bộ gõ đưa chữ chốt kèm `\r` trong một `insertText` lúc Ghostty xử lý Return rồi báo đã xử lý phím. Nhánh chốt chữ gạch chân chỉ bỏ chuỗi gồm đúng một ký tự điều khiển (`shouldSuppressComposingControlInput`), nên `\r` đưa riêng thì bị bỏ. Ý này chỉ đọc từ mã, chưa đo.
-- **⌫ tới bộ gõ, còn phím tắt menu và bấm chuột thì không.** `keyDown` luôn gọi `interpretKeyEvents`, nên ⌫ tới bộ gõ. Phím tắt menu của Ghostty không tới bộ gõ. Bấm chuột cũng không tới, vì `mouseDown` không gọi `handleEvent`. Với Dấu, ý về bấm chuột là suy luận, chưa kiểm chứng.
+- **⌫ tới bộ gõ, còn phím tắt menu và bấm chuột thì không.** `keyDown` luôn gọi `interpretKeyEvents`, nên ⌫ tới bộ gõ. Phím tắt menu của Ghostty không tới bộ gõ. Bấm chuột cũng không tới, vì `mouseDown` không gọi `handleEvent`. Với Lynk Key, ý về bấm chuột là suy luận, chưa kiểm chứng.
 - **Vùng bôi đen chỉ ảnh hưởng phím đầu.** Ghostty mặc định bỏ bôi đen khi gõ (`selection-clear-on-typing`), nên theo mã, vùng bôi đen bằng chuột chỉ ảnh hưởng phím đầu.
 
-## 2. Dấu trong Ghostty
+## 2. Lynk Key trong Ghostty
 
 ### Thay tại chỗ
 
-Dấu không nhận ra riêng ô này (D43), nên thấy vị trí 0 khác vị trí nó tự theo dõi (`CursorTracker`). Ở vài chữ đầu, Dấu coi app là chậm (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm", nhánh `lateGuess`) và thay có vùng thay, nên phần thay bị nối thêm. Ở từ dài hơn, `plan` báo `.mismatch`. Khi đó phím đi thẳng như chữ gốc.
+Lynk Key không nhận ra riêng ô này (D43), nên thấy vị trí 0 khác vị trí nó tự theo dõi (`CursorTracker`). Ở vài chữ đầu, Lynk Key coi app là chậm (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm", nhánh `lateGuess`) và thay có vùng thay, nên phần thay bị nối thêm. Ở từ dài hơn, `plan` báo `.mismatch`. Khi đó phím đi thẳng như chữ gốc.
 
 Chữ ra sai từ phím đầu, ví dụ `toois` ra "toôis" và `dd` ra "dđ". Kiểu chữ sai đi theo nhịp gõ thật. Ở nhịp nhanh, phần thay bị nối thêm ("toôi yeêu"). Ở nhịp chậm hơn, chữ ra nguyên phím ("carr tooi yeeu"). Số đo theo nhịp và cách gửi phím nằm ở [`Compatibility.md`](../Compatibility.md) mục 5.6.
 
@@ -42,12 +42,12 @@ Ghostty nuốt phím Return nhấn ngay sau từ đang gạch chân (mục 1). V
 
 Cách này gửi DEL (U+007F) cho từng chữ cần xoá rồi tới chữ mới, trong một `insertText` tại con trỏ. Chương trình trong terminal xoá rồi in lại. Theo mục 1, DEL phải đưa sau khi Ghostty xử lý xong phím. Gửi trong lúc xử lý phím thì mọi lần thay có DEL đều mất.
 
-Khi Dấu đã biết ô là Ghostty, cách gửi sau phím ra đúng, cả ở 30 ms lẫn trong vim. Dấu nhận ra ô theo hành vi và cần vài phím mới nhận ra, nên một, hai từ đầu sau mỗi lần chuyển vào Ghostty vẫn sai. Lệnh thật thường ngắn, nên trong shell dùng hằng ngày, chữ gần như luôn sai. Cách này còn những chỗ sai sau:
+Khi Lynk Key đã biết ô là Ghostty, cách gửi sau phím ra đúng, cả ở 30 ms lẫn trong vim. Lynk Key nhận ra ô theo hành vi và cần vài phím mới nhận ra, nên một, hai từ đầu sau mỗi lần chuyển vào Ghostty vẫn sai. Lệnh thật thường ngắn, nên trong shell dùng hằng ngày, chữ gần như luôn sai. Cách này còn những chỗ sai sau:
 
 - Return hay Tab kết thúc một từ cần khôi phục (D4) đi trước phần sửa, nên từ giữ như đang hiện.
 - vim ở chế độ lệnh và less nhận DEL như phím thường.
 
-Dấu không dùng cách này (D43). Mã của cách này còn trong git ở commit d916a0d.
+Lynk Key không dùng cách này (D43). Mã của cách này còn trong git ở commit d916a0d.
 
 ## 3. Bộ gõ khác trong Ghostty
 
@@ -77,7 +77,7 @@ Ghostty không làm theo vùng thay và không báo vị trí con trỏ (mục 1
 | 5. Thử PR #15232 rồi báo kết quả cho Ghostty | Không | Nhỏ. | Hướng này chỉ sửa Return, không sửa thay tại chỗ. | Chưa thử. |
 | 6. Ở chế độ gạch chân, gửi chữ chốt kèm `\r` trong một `insertText` | D5, nếu chỉ áp cho Ghostty | Nhỏ. | Áp cho mọi app thì ô chat xuống dòng thay vì gửi tin, nên hướng này chỉ dùng riêng cho Ghostty được. PR #15232 làm hướng này thừa. | Hướng này suy từ mã (mục 1), chưa đo. |
 
-Dấu theo hướng 1. Hướng 2 đã loại, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài ([`Decisions.md`](../../Decisions.md) mục "Đã cân nhắc và loại bỏ").
+Lynk Key theo hướng 1. Hướng 2 đã loại, vì mặc định theo bundle ID là mã Lynk Key phải giữ cho một app mà nhiều người dùng không cài ([`Decisions.md`](../../Decisions.md) mục "Đã cân nhắc và loại bỏ").
 
 Hướng 3 khác cách gửi ký tự xoá ở mục 2 chỉ ở chỗ bỏ khâu nhận ra ô, nên nó chỉ sửa được lỗi sai một, hai từ đầu. Các chỗ sai còn lại của cách đó vẫn giữ. Đường xử lý phím cũng thêm một nhánh riêng cho terminal.
 
@@ -92,7 +92,7 @@ Hướng 3 khác cách gửi ký tự xoá ở mục 2 chỉ ở chỗ bỏ khâ
 ## Phương pháp và bản mã đã đọc
 
 - **Lượt gõ thử** dùng [`scripts/research/terminal-underline/run.sh`](../../../scripts/research/terminal-underline/run.sh) cho các ô Ghostty, [`scripts/research/terminal-underline/real-shell.sh`](../../../scripts/research/terminal-underline/real-shell.sh) cho shell thật và `scripts/selftest/typing/run.sh --apps ghostty,ghosttyvim`. Đáp án là chữ đúng theo luật Telex. Đối chứng là Telex của Apple trong cùng ô. Byte gửi cho shell đọc ở Ghostty.
-- **Mã Ghostty** đọc trên một bản sao tạm ngoài repo của https://github.com/ghostty-org/ghostty. Dấu không chép mã nào từ đó (D10 (Engine tự viết)). Các bản đã đọc gồm:
+- **Mã Ghostty** đọc trên một bản sao tạm ngoài repo của https://github.com/ghostty-org/ghostty. Lynk Key không chép mã nào từ đó (D10 (Engine tự viết)). Các bản đã đọc gồm:
   - Nhánh `main`, commit de70b9f476c39ce3f5b293ecba813b674f037a80 (10/11/2026), đã so với tag v1.4.0. Ở hai bản này, `SurfaceView_AppKit.swift` (vùng IME) và `src/input/key_encode.zig` giống hệt.
   - Nhánh `main`, commit 69722b9e8db99056eb19cbd707b8b0ca73ce834d (01/12/2026), so với de70b9f. Các file có `insertText`, `setMarkedText`, `selectedRange`, `attributedSubstring`, `keyEventText` và `committedTextAction` vẫn là cùng một tập. `key_encode.zig`, `String+Extension.swift`, `Ghostty.Input.swift` và `embedded.zig` không đổi. `SurfaceView_AppKit.swift` chỉ có commit 4edde79, về chuột khi chuyển ô chia.
   - PR #15232 ở head 65347e1.

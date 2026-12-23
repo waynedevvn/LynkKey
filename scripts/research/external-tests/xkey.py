@@ -51,7 +51,7 @@ def map_settings(st):
     if st.get("vUpperCaseFirstChar") == "1":
         skip = "D3: capitalise first letter"
     if st.get("vAdaptiveEnabled") == "true" or st.get("vInputType") == "2":
-        skip = "their adaptive Telex+VNI method, no Dấu equivalent"
+        skip = "their adaptive Telex+VNI method, no Lynk Key equivalent"
     if st.get("vLanguage") == "0":
         skip = "D2: their English mode"
     if st.get("vCodeTable", "0") != "0":
@@ -171,7 +171,7 @@ for fname in FILES:
             elif kind == "keys":
                 hist += data
             elif kind == "adaptive":
-                s.skip("their adaptive Telex+VNI method, no Dấu equivalent"); got += 1
+                s.skip("their adaptive Telex+VNI method, no Lynk Key equivalent"); got += 1
             elif kind in ("fresh", "freshvni"):
                 # inline: XCTAssertEqual(typeTelex("x"), "y")
                 after = body[pos:pos + 400]

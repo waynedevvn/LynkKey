@@ -1,4 +1,4 @@
-// Per-app timing of a Debug Dấu from its `perf` log lines: the body of scripts/perf/perf-report.sh,
+// Per-app timing of a Debug Lynk Key from its `perf` log lines: the body of scripts/perf/perf-report.sh,
 // which documents every row; checked by scripts/tests/perf-report-tests.sh.
 //
 // Usage: perf-report [--app FILTER] [--pool] < LOG

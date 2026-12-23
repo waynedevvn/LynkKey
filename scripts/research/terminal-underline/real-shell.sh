@@ -3,12 +3,12 @@
 # Side effects: builds, takes the screen, changes input source
 #
 # Usage: scripts/research/terminal-underline/real-shell.sh --source ID --label TEXT --keys LINE [--keys LINE]... [--dry-run]
-#   --source ID    input source to type with (Dấu: com.codefastlabs.dau.inputmethod.Dau.vi;
+#   --source ID    input source to type with (Lynk Key: com.waynedevvn.lynkkey.inputmethod.LynkKey.vi;
 #                  Apple's Telex: com.apple.inputmethod.VietnameseIM.VietnameseTelex), switched
 #                  to with macOS's "Select next source in Input menu" shortcut once Ghostty is
 #                  in front, as the user does (scripts/lib/source-shortcut.sh); the source that
 #                  was selected before is selected again at the end
-#   --label TEXT   prefix of each recorded line (dau, apple)
+#   --label TEXT   prefix of each recorded line (lynkkey, apple)
 #   --keys LINE    keys of one line, typed 120 ms apart as CGEvents (KeySender.swift syntax: ⌫
 #                  sends Delete); repeat the flag for more lines. With Apple's Telex, end each
 #                  line with a space: Telex keeps the last word as marked text, and the paste that
@@ -64,13 +64,13 @@ done
 (( ${#KEYS_LINES} )) || arg_missing "Thiếu --keys LINE (ít nhất một dòng)"
 if (( DRY_RUN )); then plan; log_done "kế hoạch, không chạy gì"; exit 0; fi
 
-CLIP="$(dau_swift_tool clipboard $ROOT/scripts/lib/Clipboard.swift)" || exit 2
-INPUT_SOURCE="$(dau_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 2
-KS="$(dau_swift_tool key-sender $ROOT/scripts/lib/KeySender.swift)" || exit 2
+CLIP="$(lynkkey_swift_tool clipboard $ROOT/scripts/lib/Clipboard.swift)" || exit 2
+INPUT_SOURCE="$(lynkkey_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 2
+KS="$(lynkkey_swift_tool key-sender $ROOT/scripts/lib/KeySender.swift)" || exit 2
 
 OUT=$ROOT/build/terminal-underline/real-shell-$(date +%Y%m%d-%H%M%S).txt; mkdir -p ${OUT:h}
 ORIGINAL_SOURCE="$($INPUT_SOURCE current)" || exit 2
-SAVED=$(mktemp -t dau-clip)
+SAVED=$(mktemp -t lynkkey-clip)
 $CLIP save $SAVED || exit 2
 LEFT=()   # what the cleanup could not put back, named in the exit 6 message
 cleanup() {

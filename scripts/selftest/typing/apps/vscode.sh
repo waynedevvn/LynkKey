@@ -8,7 +8,7 @@ run_vscode() {
   send_keys Code "" '{cmd+n}' \
     >/dev/null || return 0
   wait_until -i 0.3 10 front_ok Code Untitled
-  select_dau; type_keys Code Untitled
+  select_lynkkey; type_keys Code Untitled
   shot_window Code vscode
   copy_all Code Untitled
   # Empty the untitled editor so ⌘W closes it without asking to save.
@@ -20,17 +20,17 @@ run_vscode() {
 # the text is read back the file is emptied and saved (it is this run's own file), so
 # closing the window asks nothing.
 file_editor() {
-  local proc="$1" cli="$2" file="$WORK/dau-selftest.txt"
+  local proc="$1" cli="$2" file="$WORK/lynkkey-selftest.txt"
   open_editor_window "$proc" "$cli" "$file"
-  select_dau; type_keys "$proc" dau-selftest
-  copy_all "$proc" dau-selftest
-  send_keys "$proc" dau-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}' && sleep 0.5
-  osascript -e "tell application \"System Events\" to tell process \"$proc\" to click (first button of (first window whose name contains \"dau-selftest\") whose subrole is \"AXCloseButton\")" >/dev/null 2>&1
+  select_lynkkey; type_keys "$proc" lynkkey-selftest
+  copy_all "$proc" lynkkey-selftest
+  send_keys "$proc" lynkkey-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}' && sleep 0.5
+  osascript -e "tell application \"System Events\" to tell process \"$proc\" to click (first button of (first window whose name contains \"lynkkey-selftest\") whose subrole is \"AXCloseButton\")" >/dev/null 2>&1
   # After a stop the text was not emptied and saved, so closing asks whether to save; a
   # window left open is restored the next time the editor launches. The file is this run's
   # own: discard it.
   sleep 0.5
-  osascript -e "tell application \"System Events\" to tell process \"$proc\" to click button \"Don't Save\" of sheet 1 of (first window whose name contains \"dau-selftest\")" >/dev/null 2>&1
+  osascript -e "tell application \"System Events\" to tell process \"$proc\" to click button \"Don't Save\" of sheet 1 of (first window whose name contains \"lynkkey-selftest\")" >/dev/null 2>&1
 }
 
 # A new window of the editor $1 (process name; $2 its command-line tool) on the empty file $3
@@ -43,8 +43,8 @@ open_editor_window() { # process cli file
   # The new window can open behind another window of the app: raise it until it is the focused one.
   local i
   for i in {1..40}; do
-    osascript -e "tell application \"System Events\" to tell process \"$proc\" to perform action \"AXRaise\" of (first window whose name contains \"dau-selftest\")" >/dev/null 2>&1
-    front_ok "$proc" dau-selftest && break
+    osascript -e "tell application \"System Events\" to tell process \"$proc\" to perform action \"AXRaise\" of (first window whose name contains \"lynkkey-selftest\")" >/dev/null 2>&1
+    front_ok "$proc" lynkkey-selftest && break
     # The first call after a while can bring the app up without opening the file: ask again.
     (( i % 10 == 0 )) && "$cli" "$file" >/dev/null 2>&1
     sleep 0.5
@@ -70,7 +70,7 @@ run_cursor() {
   # another one would discard the user's text.
   local frame
   frame="$(osascript -e 'tell application "System Events" to tell process "Cursor" to get {position, size} of front window' 2>/dev/null)"
-  select_dau; type_keys Cursor Untitled
+  select_lynkkey; type_keys Cursor Untitled
   copy_all Cursor Untitled
   if stopped; then
     # A stop leaves the typed text: close this run's window without saving, or Cursor
@@ -125,12 +125,12 @@ print -r -- $$ > $3
   zmodload zsh/zle
   bindkey -e
   bindkey "^D" accept-line
-  dau-return() { LBUFFER+="↩" }
-  zle -N dau-return
-  bindkey "^M" dau-return
+  lynkkey-return() { LBUFFER+="↩" }
+  zle -N lynkkey-return
+  bindkey "^M" lynkkey-return
   line=
   : > $4
-  vared -p "dau> " line
+  vared -p "lynkkey> " line
   print -rn -- "$line" > $3
 ' zsh "${size[1]:-0}" "${size[2]:-0}" "$2" "$4" < <(exec /usr/bin/tee "$1" </dev/tty)
 /usr/bin/pkill -P $$ -x tee
@@ -317,7 +317,7 @@ vscode_start_cell() {
     stop_run front "cell không chạy trong terminal của VS Code (không có tệp báo đã chạy sau 20 giây): lệnh dán không tới terminal, hoặc shell của terminal không chạy được nó"
     return 1
   fi
-  select_dau || return 1
+  select_lynkkey || return 1
   if ! wait_until -i 0.2 5 test -e "$VSCODE_READY"; then
     log_error "Dừng: trình sửa dòng của cell chưa sẵn sàng sau 5 giây; không gõ gì thêm."
     stop_run front "trình sửa dòng của cell trong terminal VS Code chưa sẵn sàng"

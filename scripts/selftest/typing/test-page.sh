@@ -1,9 +1,9 @@
 # Part of typing/run.sh, sourced by it, never run alone: the page with one text field that the browser cells type into.
 # Side effects: as typing/run.sh, which sources it
 
-PAGE="$WORK/dau-selftest.html"
+PAGE="$WORK/lynkkey-selftest.html"
 # The window title the guards look for; also the page's <title>.
-PAGE_TITLE="Dấu self test"
+PAGE_TITLE="Lynk Key self test"
 # The title the page shows only while its text area has the keyboard focus. Keys and ⌘A ⌘C are
 # sent only under it: a window title alone does not say where the focus is (keys sent while the
 # address bar had it went into the address bar, and ⌘A ⌘C read the same text back from there).

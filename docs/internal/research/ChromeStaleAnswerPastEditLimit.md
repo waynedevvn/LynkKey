@@ -1,21 +1,21 @@
-# Chrome ở nhịp 1 ms: câu trả lời cũ vượt giới hạn thao tác Dấu nhớ
+# Chrome ở nhịp 1 ms: câu trả lời cũ vượt giới hạn thao tác Lynk Key nhớ
 
-Trang này chẩn đoán lượt gõ sai duy nhất của Chrome trong thang nhịp ngày 13/12/2026 (máy M3 Max, macOS 27.2.1, Chrome 158.0.8127.109, bản Debug của `9c3553a`). Người phát triển Dấu đọc trang này trước khi sửa phép chứng minh "app trả lời chậm" của D11 hay giới hạn `FollowedText.editLimit`. Mỗi ý ghi rõ đó là dữ liệu đọc từ log, suy luận từ mã hay giả thuyết.
+Trang này chẩn đoán lượt gõ sai duy nhất của Chrome trong thang nhịp ngày 13/12/2026 (máy M3 Max, macOS 27.2.1, Chrome 158.0.8127.109, bản Debug của `9c3553a`). Người phát triển Lynk Key đọc trang này trước khi sửa phép chứng minh "app trả lời chậm" của D11 hay giới hạn `FollowedText.editLimit`. Mỗi ý ghi rõ đó là dữ liệu đọc từ log, suy luận từ mã hay giả thuyết.
 
 ## Hiện trạng (20/12/2026)
 
-- **Kết luận.** Cơ chế lỗi trong logic của Dấu đã xác định. Hành vi của Chrome mới là mô hình khớp log, chưa đo trực tiếp. Chrome trả một vị trí cũ (11) suốt khoảng 190 phím. Ở phím thứ 271, Dấu không còn chứng minh được vị trí đó là cũ và tin nó, nên thay nhầm chữ ở đầu câu.
-- Test đơn vị `ChromeStaleReplayTests` (mục 6) cho chính composer của Dấu gõ lại cả 280 phím. Đồ giả client trả vị trí theo log và chữ theo dạng bộ đệm của Chromium: chữ cũ "Sáng nay m" cộng ký tự vừa gõ. Với đồ giả đó, bản dựng lại khớp log ở kind của mọi phím, ở các phím hỏi app và ở chữ cuối cùng ("mét", "danx", "nhe."). Các chữ cố định hay chữ đổi qua lại giữa "mọ" và "mộ" đều không khớp.
-- Lưới `isStaleInBurst` (kind `late_burst`) không bắt được ca này vì một ranh giới. Thao tác cũ nhất Dấu còn nhớ là chữ "t" chèn tại đúng vị trí 11, trùng câu trả lời. Trong khi đó `isBeforeHistory` đòi câu trả lời phải nằm *trước* vị trí đó. Test đã kiểm điều này trên trạng thái dựng lại.
+- **Kết luận.** Cơ chế lỗi trong logic của Lynk Key đã xác định. Hành vi của Chrome mới là mô hình khớp log, chưa đo trực tiếp. Chrome trả một vị trí cũ (11) suốt khoảng 190 phím. Ở phím thứ 271, Lynk Key không còn chứng minh được vị trí đó là cũ và tin nó, nên thay nhầm chữ ở đầu câu.
+- Test đơn vị `ChromeStaleReplayTests` (mục 6) cho chính composer của Lynk Key gõ lại cả 280 phím. Đồ giả client trả vị trí theo log và chữ theo dạng bộ đệm của Chromium: chữ cũ "Sáng nay m" cộng ký tự vừa gõ. Với đồ giả đó, bản dựng lại khớp log ở kind của mọi phím, ở các phím hỏi app và ở chữ cuối cùng ("mét", "danx", "nhe."). Các chữ cố định hay chữ đổi qua lại giữa "mọ" và "mộ" đều không khớp.
+- Lưới `isStaleInBurst` (kind `late_burst`) không bắt được ca này vì một ranh giới. Thao tác cũ nhất Lynk Key còn nhớ là chữ "t" chèn tại đúng vị trí 11, trùng câu trả lời. Trong khi đó `isBeforeHistory` đòi câu trả lời phải nằm *trước* vị trí đó. Test đã kiểm điều này trên trạng thái dựng lại.
 - Lưới `prove` không qua vì mọi chứng minh trước đó cần các thao tác của phím 12–14, mà các thao tác này đã rời bộ nhớ 256 thao tác. Lưới `isStillProvedLate` không qua vì chữ đọc được đổi theo ký tự vừa gõ. Cả hai điều này đã kiểm trên mô hình, chưa kiểm trên Chrome thật.
-- Mã Chromium 158 có cơ chế sinh đúng dạng chữ đó (mục 11). Khi bộ gõ chèn ký tự không kèm vùng thay, Chrome sửa bản sao vị trí và chữ của chính nó tại *M*, với *M* là con trỏ trong bản chụp renderer gần nhất đã áp. Lần đọc ở phím 146 trên Chrome thật cũng khớp dạng này. Theo log, trình duyệt chỉ áp ba bản chụp suốt lượt (*M* = 0, 2, 10). Bản cuối đã cũ khoảng 55 phím. Vì sao bản chụp áp hiếm và muộn như vậy thì chưa rõ (mục 14). Mục 16.1 tả log chẩn đoán của Dấu, mục 16.2 tả cách dùng trace Perfetto, còn mục 17 là phép thử theo giai đoạn.
+- Mã Chromium 158 có cơ chế sinh đúng dạng chữ đó (mục 11). Khi bộ gõ chèn ký tự không kèm vùng thay, Chrome sửa bản sao vị trí và chữ của chính nó tại *M*, với *M* là con trỏ trong bản chụp renderer gần nhất đã áp. Lần đọc ở phím 146 trên Chrome thật cũng khớp dạng này. Theo log, trình duyệt chỉ áp ba bản chụp suốt lượt (*M* = 0, 2, 10). Bản cuối đã cũ khoảng 55 phím. Vì sao bản chụp áp hiếm và muộn như vậy thì chưa rõ (mục 14). Mục 16.1 tả log chẩn đoán của Lynk Key, mục 16.2 tả cách dùng trace Perfetto, còn mục 17 là phép thử theo giai đoạn.
 - **Giai đoạn 1 (mục 17), máy M3 Max ngày 13/12/2026.** Ở Chrome nhịp 1 ms, bản Release sai 2/10, bản Debug tắt log sai 0/10 và bản Debug bật log sai 0/10. Phép kiểm Fisher không đạt mức ý nghĩa, nên chưa đủ dữ liệu để nói log hay kiểu build làm đổi tỉ lệ lỗi. Các lượt sai cùng dạng chữ với lượt đã chẩn đoán, nhưng không lượt nào có log. Không ô bật log nào có câu trả lời cũ kéo dài, nên theo 17.4 giai đoạn 2 chưa chạy. Kế hoạch của giai đoạn 2 nằm ở mục 17.6. Chi phí log đạt ba trong bốn điều của 17.4. Điều không đạt là p99 thời gian chép bản ghi, bằng 26,7 µs và vượt ngưỡng 10 µs.
-- Đây là lỗi do thời điểm, không phải giới hạn tốc độ xử lý của Dấu. Dấu xử lý mỗi phím trong 0,01–1,34 ms. Mỗi phím tới bộ gõ chậm hơn lúc gửi khoảng 0,1 ms.
+- Đây là lỗi do thời điểm, không phải giới hạn tốc độ xử lý của Lynk Key. Lynk Key xử lý mỗi phím trong 0,01–1,34 ms. Mỗi phím tới bộ gõ chậm hơn lúc gửi khoảng 0,1 ms.
 
 ## 1. Điều kiện và bằng chứng
 
 - Lượt chạy dùng Chrome 158.0.8127.109, macOS 27.2.1, máy M3 Max và bản Debug của `9c3553a` (`BuildCommit.txt` khớp, cây sạch). Kiểu gõ là Telex, câu `edit` gồm 284 phím. Phím gửi bằng CGEvent cách nhau 1,000 ms lúc máy rảnh, giờ chạy là 10:39:12–10:39:16. Đây là lượt 1 trong 3 ở nhịp này. Hai lượt kia đúng.
-- Bằng chứng giữ trên máy đo, ngoài repo, gồm chữ đọc lại, log perf (`DauPerfLog`) có 282 dòng phím, giờ gửi của từng phím và báo cáo `perf-report.sh`. Với lượt 2, bằng chứng chỉ còn hai dòng. Lượt này có `sel=1,0` ở đầu câu, rồi `sel=27,0` từ khoảng vị trí 36.
+- Bằng chứng giữ trên máy đo, ngoài repo, gồm chữ đọc lại, log perf (`LynkKeyPerfLog`) có 282 dòng phím, giờ gửi của từng phím và báo cáo `perf-report.sh`. Với lượt 2, bằng chứng chỉ còn hai dòng. Lượt này có `sel=1,0` ở đầu câu, rồi `sel=27,0` từ khoảng vị trí 36.
 - Chữ ra khác đáp án ở ba từ: "một" ra "mét", "dẫn" ra "danx", "nhé." ra "nhe.". Các từ còn lại đều đúng.
 
 ## 2. Dòng thời gian
@@ -24,15 +24,15 @@ Số thứ tự phím đếm theo dòng `key` trong log. Thao tác (edit) thứ 
 
 | Phím | Giờ | Dữ liệu trong log | Ý nghĩa |
 |---|---|---|---|
-| 13 (`j` của "mojot") | .688 | `late`, `sel=3,0`, `known=11`, thay (10,1) | Dấu đặt dấu nặng: "mo" thành "mọ", con trỏ ở 11. |
+| 13 (`j` của "mojot") | .688 | `late`, `sel=3,0`, `known=11`, thay (10,1) | Lynk Key đặt dấu nặng: "mo" thành "mọ", con trỏ ở 11. |
 | 14 (`o`) | .690 | `late_same`, thay (10,1) | "mọ" thành "mộ". Con trỏ vẫn ở 11. |
-| 15 (`t`) | .691 | `pass` | Dấu chèn "t" tại 11 (thao tác 15, vị trí 11). |
+| 15 (`t`) | .691 | `pass` | Lynk Key chèn "t" tại 11 (thao tác 15, vị trí 11). |
 | 13–64 | .688–.742 | Chrome trả `sel=3,0` | Mọi phím thay chữ chứng minh được là trả lời chậm (`late`). |
-| 79–266 | .766–.968 | Chrome trả `sel=11,0` | Dấu chứng minh mới 31 lần (`late`) và dùng lại chứng minh 14 lần (`late_same`). Lần cuối chứng minh được là phím 264 (`known=209`, `rebuilt=209`). |
-| 146 | .841 | `seed`, `typed_read_sel=11,0`, `typed_read_form=b`, `typed_read_proved=1`, `typed_read_lag=134`; dòng `replace` ghi `sel=118,0`, `after=11,0` | Chrome vẫn trả 11. Lần đọc của D20 chứng minh được câu trả lời là cũ theo dạng (b), lùi 134 thao tác. Số 118 trong dòng `replace` là con trỏ Dấu tự theo dõi. Dấu dùng số này thay cho câu trả lời sau khi chứng minh. |
-| 271 (`a` thứ hai của "daan") | .975 | `replace`, `sel=11,0`, `known=214`, `rebuilt=-1`, `edits=256`, `burst=256`, `read=11` | Dấu không chứng minh được và tin vị trí 11. Dấu thay (10,1) bằng "â", nên "một" thành "mât" và "da" giữ nguyên "a". |
-| 273 (`x`) | .980 | `mismatch`, `expected=12`, `sel=11,0`, `after=notfound` | Sau phím 271, Dấu theo con trỏ ở 11 rồi 12, nhưng Chrome vẫn trả 11. Phím đi thẳng vào app thành chữ "x", nên ra "danx". |
-| 278 (`s` của "nhes") | .997 | `replace`, `known=-1`, `sel=11,0`, thay (10,1) | Sau `mismatch`, Dấu đã quên con trỏ, nên không còn gì để so với câu trả lời. Dấu thay (10,1) bằng "é", nên "mât" thành "mét", còn "nhe" giữ nguyên. |
+| 79–266 | .766–.968 | Chrome trả `sel=11,0` | Lynk Key chứng minh mới 31 lần (`late`) và dùng lại chứng minh 14 lần (`late_same`). Lần cuối chứng minh được là phím 264 (`known=209`, `rebuilt=209`). |
+| 146 | .841 | `seed`, `typed_read_sel=11,0`, `typed_read_form=b`, `typed_read_proved=1`, `typed_read_lag=134`; dòng `replace` ghi `sel=118,0`, `after=11,0` | Chrome vẫn trả 11. Lần đọc của D20 chứng minh được câu trả lời là cũ theo dạng (b), lùi 134 thao tác. Số 118 trong dòng `replace` là con trỏ Lynk Key tự theo dõi. Lynk Key dùng số này thay cho câu trả lời sau khi chứng minh. |
+| 271 (`a` thứ hai của "daan") | .975 | `replace`, `sel=11,0`, `known=214`, `rebuilt=-1`, `edits=256`, `burst=256`, `read=11` | Lynk Key không chứng minh được và tin vị trí 11. Lynk Key thay (10,1) bằng "â", nên "một" thành "mât" và "da" giữ nguyên "a". |
+| 273 (`x`) | .980 | `mismatch`, `expected=12`, `sel=11,0`, `after=notfound` | Sau phím 271, Lynk Key theo con trỏ ở 11 rồi 12, nhưng Chrome vẫn trả 11. Phím đi thẳng vào app thành chữ "x", nên ra "danx". |
+| 278 (`s` của "nhes") | .997 | `replace`, `known=-1`, `sel=11,0`, thay (10,1) | Sau `mismatch`, Lynk Key đã quên con trỏ, nên không còn gì để so với câu trả lời. Lynk Key thay (10,1) bằng "é", nên "mât" thành "mét", còn "nhe" giữ nguyên. |
 | — | 15.927 | `event name=commit-composition` | Sự kiện này đến sau khi gõ xong 1,9 giây, lúc script đọc lại chữ. Ba từ sai không liên quan tới sự kiện này. |
 
 Ba lần thay ở (10,1) đều có trong log (`rep=10,1`). Chữ "mét" ở bản đọc lại khớp đúng hai lần thay ở phím 271 và 278, nên Chrome đã áp vùng thay theo văn bản thật của nó. Đây là dữ liệu thực tế.
@@ -50,29 +50,29 @@ Dữ liệu thực tế:
 Suy luận từ mã cho thấy chữ Chrome đưa trước vị trí 11 không giữ nguyên giữa các lần đọc. `isStillProvedLate` dùng lại chứng minh cũ khi cả bốn điều kiện sau cùng đúng:
 
 1. Phím thuộc loạt phím dồn.
-2. Dấu đang tính vị trí theo đầu văn bản.
-3. Dấu còn theo con trỏ.
+2. Lynk Key đang tính vị trí theo đầu văn bản.
+3. Lynk Key còn theo con trỏ.
 4. Cặp (vị trí, chữ đọc được) trùng cặp đã chứng minh lần trước.
 
-Ở 9 phím giữa từ, cách phím trước dưới 1 ms và cùng trả `sel=11,0`, Dấu vẫn chứng minh lại thay vì dùng lại (`late` có `expected` khác -1, như ở phím 92 và 214). Không đường nào khác xoá chứng minh cũ giữa các phím đó, nên chữ đọc được đã khác lần trước. Phím 271 cũng vậy: ba điều kiện đầu đúng (`held=0`, `known=214`, cách phím trước 3,3 ms, dưới `settleInterval` 50 ms), nhưng Dấu không dùng lại chứng minh của phím 264.
+Ở 9 phím giữa từ, cách phím trước dưới 1 ms và cùng trả `sel=11,0`, Lynk Key vẫn chứng minh lại thay vì dùng lại (`late` có `expected` khác -1, như ở phím 92 và 214). Không đường nào khác xoá chứng minh cũ giữa các phím đó, nên chữ đọc được đã khác lần trước. Phím 271 cũng vậy: ba điều kiện đầu đúng (`held=0`, `known=214`, cách phím trước 3,3 ms, dưới `settleInterval` 50 ms), nhưng Lynk Key không dùng lại chứng minh của phím 264.
 
 Từ log và mã không biết được Chrome lấy vị trí và chữ từ đâu. Theo [`LateAnswerFixes.md`](LateAnswerFixes.md) mục 1.1 và 3.1, Chrome trả lời từ một bộ đệm cập nhật chậm hơn văn bản thật.
 
-## 4. Vì sao Dấu tin câu trả lời ở phím 271
+## 4. Vì sao Lynk Key tin câu trả lời ở phím 271
 
-Dấu có ba cách nhận ra câu trả lời cũ (`InPlaceComposer.replaceIfLate`). Ở phím 271 cả ba đều không qua.
+Lynk Key có ba cách nhận ra câu trả lời cũ (`InPlaceComposer.replaceIfLate`). Ở phím 271 cả ba đều không qua.
 
 1. **`isStillProvedLate` không qua.** Cách này dùng lại chứng minh cũ, nhưng chữ đọc được đã khác lần chứng minh cuối (mục 3). Trên mô hình bộ đệm, chữ ở phím 271 là "Sáng nay ma", còn chữ đã chứng minh ở phím 264 khác (test `cacheFormAtKeys264And271`).
-2. **`prove` không qua (`rebuilt=-1`).** Phép chứng minh tua ngược các thao tác Dấu nhớ, tìm một trạng thái có con trỏ ở 11 mà chữ trước đó khớp chữ đọc được. Dấu chỉ nhớ 256 thao tác gần nhất (`FollowedText.editLimit`).
-   - Ở phím 271, Dấu nhớ các thao tác 15–270 và đã bỏ thao tác 13, 14. Đây là suy luận từ quan hệ giữa phím và thao tác ở mục 2.
+2. **`prove` không qua (`rebuilt=-1`).** Phép chứng minh tua ngược các thao tác Lynk Key nhớ, tìm một trạng thái có con trỏ ở 11 mà chữ trước đó khớp chữ đọc được. Lynk Key chỉ nhớ 256 thao tác gần nhất (`FollowedText.editLimit`).
+   - Ở phím 271, Lynk Key nhớ các thao tác 15–270 và đã bỏ thao tác 13, 14. Đây là suy luận từ quan hệ giữa phím và thao tác ở mục 2.
    - Trạng thái cũ nhất còn dựng lại được là trạng thái trước thao tác 15: "Sáng nay mộ", con trỏ ở 11. Test cho thấy chỉ chữ "Sáng nay mộ" còn chứng minh được ở phím 271 (lùi 256 thao tác). "Sáng nay mo", "Sáng nay mọ" và "Sáng nay ma" đều không.
-   - Trên mô hình bộ đệm, lần chứng minh ở phím 264 lùi về thao tác của phím 13 (dạng (a), 251 thao tác), vì ký tự vừa gõ lúc đó là "o". Ở phím 271, chữ "Sáng nay ma" chỉ còn ứng viên dạng (a) tại chữ "t". Phép kiểm `typed` từ chối ứng viên này. Ứng viên dạng (b) cần thao tác của phím 12 (chữ "o" gõ tại 10), mà Dấu đã bỏ thao tác này.
+   - Trên mô hình bộ đệm, lần chứng minh ở phím 264 lùi về thao tác của phím 13 (dạng (a), 251 thao tác), vì ký tự vừa gõ lúc đó là "o". Ở phím 271, chữ "Sáng nay ma" chỉ còn ứng viên dạng (a) tại chữ "t". Phép kiểm `typed` từ chối ứng viên này. Ứng viên dạng (b) cần thao tác của phím 12 (chữ "o" gõ tại 10), mà Lynk Key đã bỏ thao tác này.
    - Các phím 267–270 không hỏi gì (`sel_ns=-1`), nên phím 271 là phím đầu tiên hỏi Chrome sau khi các thao tác 12–14 rời bộ nhớ.
-3. **`isStaleInBurst` không qua.** Đây là cách dành cho app chậm hơn số thao tác Dấu nhớ (Architecture.md, mục "App trả lời chậm"). Cách này đòi câu trả lời nằm trước mọi vị trí mà các thao tác còn nhớ chạm tới (`isBeforeHistory`: vị trí < vị trí nhỏ nhất). Thao tác cũ nhất còn nhớ là thao tác 15, chèn "t" tại vị trí 11, nên điều kiện thành 11 < 11 và trả về sai.
+3. **`isStaleInBurst` không qua.** Đây là cách dành cho app chậm hơn số thao tác Lynk Key nhớ (Architecture.md, mục "App trả lời chậm"). Cách này đòi câu trả lời nằm trước mọi vị trí mà các thao tác còn nhớ chạm tới (`isBeforeHistory`: vị trí < vị trí nhỏ nhất). Thao tác cũ nhất còn nhớ là thao tác 15, chèn "t" tại vị trí 11, nên điều kiện thành 11 < 11 và trả về sai.
    - Trường hợp ranh giới này có trong test: `isBeforeHistory(11)` là sai khi thao tác cũ nhất ở 11 (`CursorTrackerTests`). Đây là ý đồ của thiết kế, không phải lỗi gõ nhầm trong mã.
    - Tuy vậy, thao tác chèn *tại* vị trí 11 không cho biết gì về chữ *trước* 11. Vì vậy ca này thuộc nhóm "không chứng minh được chỉ vì thiếu lịch sử" mà `late_burst` định bắt, nhưng nằm ngoài điều kiện của nó. Đây là suy luận.
 
-Khi cả ba cách không qua, Dấu làm như với câu trả lời đúng giờ (Architecture.md, "Khi không chứng minh được"). `plan` không thấy lệch, vì đây là lần thay đầu của từ "daa" và chưa có `predictedCaret`. Dấu thay ở (11 − 1, 1) = (10, 1). Phím 273 và 278 là hệ quả nối tiếp, theo đúng luật hiện có: lệch thì quên con trỏ, quên con trỏ thì tin câu trả lời.
+Khi cả ba cách không qua, Lynk Key làm như với câu trả lời đúng giờ (Architecture.md, "Khi không chứng minh được"). `plan` không thấy lệch, vì đây là lần thay đầu của từ "daa" và chưa có `predictedCaret`. Lynk Key thay ở (11 − 1, 1) = (10, 1). Phím 273 và 278 là hệ quả nối tiếp, theo đúng luật hiện có: lệch thì quên con trỏ, quên con trỏ thì tin câu trả lời.
 
 ## 5. Các giả thuyết về `prove` và `isStillProvedLate`
 
@@ -81,19 +81,19 @@ Khi cả ba cách không qua, Dấu làm như với câu trả lời đúng gi�
 | G1. Chữ trước 11 luôn là "Sáng nay mọ" (trạng thái sau thao tác 13). | `prove` hỏng ở phím 271, vì thiếu thao tác 13, 14. `isStillProvedLate` phải qua, vì chữ không đổi. | Không khớp. `isStillProvedLate` không qua ở phím 271 và ở 9 phím giữa từ. |
 | G2. Chữ trước 11 luôn là "Sáng nay mộ" (trạng thái sau thao tác 14). | `prove` qua ở phím 271, vì còn thao tác 15 với 256 ≤ giới hạn 258. | Không khớp, vì log ghi `rebuilt=-1`. Giả thuyết chỉ đúng nếu `prove` từ chối vì một phép kiểm khác (`typed`, `fit`), mà log không ghi lý do. |
 | G3. Chữ trước 11 đổi qua lại giữa "mọ" và "mộ", tức hai trạng thái có cùng con trỏ 11. | `isStillProvedLate` hỏng mỗi khi chữ đổi. Ở phím 271, nếu chữ là "mọ" thì `prove` hỏng vì thiếu thao tác 14. | Khớp mọi quan sát, nhưng chưa kiểm được vì thiếu nội dung chữ. |
-| G4. Chrome đưa chữ khác hẳn (ví dụ từ một vùng đệm bị dời). | `prove` chỉ qua khi chữ khớp một trạng thái Dấu nhớ. Phép này đã qua 31 lần với cùng vị trí 11, nên chữ phải khớp ít nhất ở các lần đó. | Không loại được nếu chữ chỉ lạ ở vài lần đọc. |
+| G4. Chrome đưa chữ khác hẳn (ví dụ từ một vùng đệm bị dời). | `prove` chỉ qua khi chữ khớp một trạng thái Lynk Key nhớ. Phép này đã qua 31 lần với cùng vị trí 11, nên chữ phải khớp ít nhất ở các lần đó. | Không loại được nếu chữ chỉ lạ ở vài lần đọc. |
 | G5. Dạng bộ đệm Chromium: chữ cũ có con trỏ một đơn vị trước câu trả lời, cộng ký tự vừa gõ ("", "Sá", "Sáng nay m" cho các câu trả lời 1, 3 và 11). | Chữ đọc được đổi ở mỗi phím gõ thêm, nên `isStillProvedLate` chỉ qua giữa các phím thay chữ liền nhau. `prove` cần thao tác của phím 12–14, nên hỏng từ phím 271. | Khớp. Bản dựng lại cho đúng kind của cả 280 phím và đúng chữ cuối cùng. |
 
 Kết quả test (mục 6) bác G1–G4. Với chữ cố định (G1, G2 và "Sáng nay mo"), bản dựng lại dùng lại chứng minh (`late_same`) ở 37 phím mà log có chứng minh mới (`late`). Lệch này xảy ra ngay từ giai đoạn câu trả lời 3 (phím 22, 28, 33…). Với G3, bản dựng lại lệch log ở 18 phím. G5, một dạng cụ thể của G4, là giả thuyết duy nhất khớp. Dạng (b) này có sẵn trong `prove` ([`LateAnswerFixes.md`](LateAnswerFixes.md) mục 1.1), nhưng chưa có bằng chứng trực tiếp từ Chrome ở lượt này.
 
 ## 6. Test tái dựng
 
-`Packages/DauInputMethodCore/Tests/DauInputMethodCoreTests/ChromeStaleReplayTests.swift` gõ 280 phím của câu `edit` qua `InPlaceComposer` và `VietEngine` của bản production, cách nhau 1 ms như log (ba quãng 10,5 ms ở phím 66, 139 và 275).
+`Packages/LynkKeyInputMethodCore/Tests/LynkKeyInputMethodCoreTests/ChromeStaleReplayTests.swift` gõ 280 phím của câu `edit` qua `InPlaceComposer` và `VietEngine` của bản production, cách nhau 1 ms như log (ba quãng 10,5 ms ở phím 66, 139 và 275).
 
 Đồ giả client lấy từ log những điều sau:
 
 - Đồ giả trả vị trí `selectedRange` như Chrome: 1 ở phím 3, 3 ở phím 13–78, 11 từ phím 79 và đúng vị trí ở phím 1. Đồ giả trả đúng vị trí cả ở phím 146. Theo log, Chrome trả 11 ở phím này (mục 2). Kind của phím 146 vẫn là `seed` ở cả hai cách, nên test không phân biệt được chỗ lệch này.
-- Chrome áp vùng thay ở đúng chỗ Dấu đưa. Bằng chứng là chữ "mét" khi đọc lại.
+- Chrome áp vùng thay ở đúng chỗ Lynk Key đưa. Bằng chứng là chữ "mét" khi đọc lại.
 - Lần thay trước con trỏ để con trỏ ở cuối văn bản. Bằng chứng là chữ "n" và "x" ra sau "da".
 
 Đồ giả không lấy được từ log phần chữ mà Chrome đưa trước vị trí cũ. Mỗi giả thuyết của mục 5 là một trường hợp của test. Đồ giả không mô phỏng vì sao Chrome trả như vậy. Đồ giả cũng không mô phỏng câu trả lời sau lần thay (`after=`), vì log cho thấy câu trả lời đó không đổi đường đi của phím.
@@ -108,7 +108,7 @@ Kết quả test (mục 6) bác G1–G4. Với chữ cố định (G1, G2 và "S
 | `cacheFormAtKeys264And271`: ở G5, phím 264 còn giữ thao tác tại 10. Ở phím 271, chứng minh cũ không dùng lại được, thao tác tại 10 đã bỏ và `prove` không qua | Đạt, với lý do từ chối là `typed`, không phải `limit`. |
 | `cacheFormProofAtKey264`: chứng minh ở phím 264 lùi về một thao tác của phím 12–14 | Đạt. Chứng minh có dạng (a), lùi 251 thao tác tới phím 13, không phải dạng (b). |
 
-Với mỗi giả thuyết bị bác, test khẳng định bản dựng lại lệch log, nên bộ test xanh vẫn giữ bằng chứng bác giả thuyết đó. Test chỉ chứng minh logic của Dấu với một đồ giả khớp log. Các test này không chứng minh Chrome thật trả dạng bộ đệm.
+Với mỗi giả thuyết bị bác, test khẳng định bản dựng lại lệch log, nên bộ test xanh vẫn giữ bằng chứng bác giả thuyết đó. Test chỉ chứng minh logic của Lynk Key với một đồ giả khớp log. Các test này không chứng minh Chrome thật trả dạng bộ đệm.
 
 ## 7. Telex của Apple
 
@@ -118,20 +118,20 @@ Với mỗi giả thuyết bị bác, test khẳng định bản dựng lại l�
 
 Các dữ liệu thực tế sau cho thấy lỗi do thời điểm:
 
-- Lỗi chỉ xảy ra khi hai điều cùng đúng. Chrome giữ một câu trả lời cũ lâu hơn 256 thao tác của Dấu. Câu trả lời đó cũng trùng vị trí của thao tác cũ nhất còn nhớ.
+- Lỗi chỉ xảy ra khi hai điều cùng đúng. Chrome giữ một câu trả lời cũ lâu hơn 256 thao tác của Lynk Key. Câu trả lời đó cũng trùng vị trí của thao tác cũ nhất còn nhớ.
 - Lượt 2 cùng nhịp có câu trả lời cũ dời từ 1 lên 27, nên khoảng cách giữa câu trả lời và thao tác cũ nhất còn nhớ không chạm ranh giới này.
 - Ngày 02/12/2026 trên máy M1 Pro, nhịp 1 ms đúng 3/3.
-- Dấu xử lý mọi phím trong 0,01–1,34 ms (`handle_ns`). Khoảng cách giữa lúc gửi và lúc tới bộ gõ có p50 0,10 ms, max 0,48 ms. Không có hàng đợi tích lại phía Dấu.
+- Lynk Key xử lý mọi phím trong 0,01–1,34 ms (`handle_ns`). Khoảng cách giữa lúc gửi và lúc tới bộ gõ có p50 0,10 ms, max 0,48 ms. Không có hàng đợi tích lại phía Lynk Key.
 
 ## 9. Đường dữ liệu từ macOS tới `CursorTracker`
 
-Mỗi phím đi qua các bước sau, đọc từ mã của Dấu:
+Mỗi phím đi qua các bước sau, đọc từ mã của Lynk Key:
 
-1. IMK gọi `DauInputController.handle(_:client:)` với đối tượng `IMKTextInput` của phiên gõ. Controller bọc đối tượng đó trong `TimedClient` để đo từng lời gọi (D8: chỉ ghi thời gian, không ghi chữ).
+1. IMK gọi `LynkKeyInputController.handle(_:client:)` với đối tượng `IMKTextInput` của phiên gõ. Controller bọc đối tượng đó trong `TimedClient` để đo từng lời gọi (D8: chỉ ghi thời gian, không ghi chữ).
 2. `InPlaceComposer.handle` gửi ký tự thường bằng `insertText(_:replacementRange:)` với vùng thay `NSNotFound`. Log của lượt sai có `insertText_us n=278`, tức gần như mọi phím đều có một lời gọi này.
 3. Phím thay chữ hỏi `selectedRange()`, rồi đọc tối đa 16 đơn vị trước vị trí đó bằng `attributedSubstring(from:)` (`readBefore`).
 4. `CursorTracker` so cặp (vị trí, chữ đọc được) với các trạng thái nó dựng lại được từ lịch sử thao tác (`replaceIfLate`, `prove`, `rebuild`), rồi chọn vùng thay.
-5. Dấu gửi `insertText(_:replacementRange:)` với vùng thay tính từ đầu văn bản.
+5. Lynk Key gửi `insertText(_:replacementRange:)` với vùng thay tính từ đầu văn bản.
 6. Bản Debug của lượt sai (`9c3553a`) có `ReplaceDiag.log`. Hàm này hỏi `selectedRange()` thêm một lần sau khi thay (trường `after`). Lần hỏi này nằm ngoài phần đo thời gian, nhưng vẫn là một lời gọi tới Chrome. Mã hiện tại không có lời gọi này (mục 16.1).
 
 ## 10. Apple bảo đảm gì
@@ -141,9 +141,9 @@ Nguồn là các header `IMKInputSession.h` (trong HIToolbox của SDK), `IMKSer
 - Apple ghi rằng vị trí trong `selectedRange` và vùng thay tính từ đầu tài liệu. Vùng thay `NSNotFound` nghĩa là chèn tại vùng chọn hiện tại.
 - Apple ghi rằng app có thể trả nil hay `NSNotFound`. Chuỗi trả về có thể dài hay ngắn hơn vùng xin. `attributedSubstring(forProposedRange:actualRange:)` của AppKit được phép trả phần giao với tài liệu hay trả nil khi vùng xin nằm ngoài.
 - Apple không ghi lời gọi có đồng bộ không, chờ bao lâu và `selectedRange` có phải phản ánh các lần `insertText` bộ gõ đã gửi trước đó không. Không có bảo đảm thứ tự nào giữa `insertText` và một lần `selectedRange` sau đó.
-- Apple không ghi IMK chuyển `attributedSubstring(from:)` sang hàm nào của `NSTextInputClient` và chuyển `actualRange` ra sao. Dấu không biết chuỗi nhận được bắt đầu ở đâu.
+- Apple không ghi IMK chuyển `attributedSubstring(from:)` sang hàm nào của `NSTextInputClient` và chuyển `actualRange` ra sao. Lynk Key không biết chuỗi nhận được bắt đầu ở đâu.
 
-Vì vậy câu trả lời cũ của Chrome không trái với hợp đồng của Apple. Mọi điều Dấu biết về độ mới của câu trả lời đều là quan sát hay đọc từ mã của app.
+Vì vậy câu trả lời cũ của Chrome không trái với hợp đồng của Apple. Mọi điều Lynk Key biết về độ mới của câu trả lời đều là quan sát hay đọc từ mã của app.
 
 ## 11. Chrome 158 trả lời thế nào
 
@@ -162,8 +162,8 @@ Ba bản chụp đó ứng với trạng thái thật sau phím 0 (ô trống), 
 
 | Mệnh đề | Mức bằng chứng |
 |---|---|
-| Ở phím 271, thao tác cũ nhất còn giữ là "t" tại 11, `isBeforeHistory(11)` sai, nên `late_burst` không chạy. | Đã chứng minh trên logic của Dấu (test) và khớp log. |
-| Mọi chứng minh trước phím 271 cần thao tác của phím 12–14. Các thao tác này rời bộ nhớ 256 thao tác trước phím 271. | Đã chứng minh trên logic của Dấu với đồ giả G5. |
+| Ở phím 271, thao tác cũ nhất còn giữ là "t" tại 11, `isBeforeHistory(11)` sai, nên `late_burst` không chạy. | Đã chứng minh trên logic của Lynk Key (test) và khớp log. |
+| Mọi chứng minh trước phím 271 cần thao tác của phím 12–14. Các thao tác này rời bộ nhớ 256 thao tác trước phím 271. | Đã chứng minh trên logic của Lynk Key với đồ giả G5. |
 | Chrome trả lời từ bản sao ở tiến trình trình duyệt, không hỏi renderer. | Đọc từ mã Chromium 158, chưa đo. |
 | Vị trí cũ là *M* + 1, với *M* là con trỏ trong bản chụp renderer gần nhất đã áp. Chữ là chữ của bản chụp tới *M* cộng ký tự vừa chèn. | Đọc từ mã. Khớp mọi phím hỏi app trong log và khớp test G5. Một lần đọc trên Chrome thật (phím 146) có dạng (b). |
 | Trình duyệt chỉ áp ba bản chụp suốt lượt. Bản chụp *M* = 10 đã cũ khoảng 50–55 phím lúc áp. | Suy luận từ log và mã, chưa đo trực tiếp. |
@@ -205,11 +205,11 @@ Lần soát có một giới hạn. Tìm kiếm mã trên GitHub chỉ đánh ch
 
 **Kết luận về vòng đời *L*.** Ở lượt sai, chỉ `SetTextSelection` có thể ghi 2 và 10. Kết luận này là loại trừ từ mã, chưa quan sát trực tiếp.
 
-- `setMarkedText` cần chữ đánh dấu. Dấu không tạo chữ đánh dấu (log không có kind `mark`). Log cũng bác khả năng IMK tự đổi lần thay thành `setMarkedText`, vì ở cả 59 lần thay không phải `seed`, `after` bằng câu trả lời trước.
+- `setMarkedText` cần chữ đánh dấu. Lynk Key không tạo chữ đánh dấu (log không có kind `mark`). Log cũng bác khả năng IMK tự đổi lần thay thành `setMarkedText`, vì ở cả 59 lần thay không phải `seed`, `after` bằng câu trả lời trước.
 - [mã] `SetCompositionRangeInfo` chỉ chạy khi renderer gửi `WidgetInputHandlerHost.ImeCompositionRangeChanged`. `WidgetBase::UpdateCompositionInfo` chỉ gửi khi vùng soạn hợp lệ (`ShouldUpdateCompositionInfo` trả sai với vùng không hợp lệ). Không có phiên soạn thì `CompositionRange` trả vùng không hợp lệ, không lấy vùng chọn thay vào. Trình duyệt trên Mac luôn xin cập nhật không tức thời (`RequestCompositionUpdates(false, …)`). Comment trong `OnImeCompositionRangeChanged` nói renderer gửi vị trí con trỏ khi không có vùng soạn, nhưng mã của renderer không làm vậy.
 - [mã] Giá trị mà `SetCompositionRangeInfo` đưa vào là vùng soạn của view đang hoạt động trong `TextInputManager` (giá trị mặc định là {0, 0}). Đường này chỉ có thể ghi 0 khi một view khác có phiên soạn. Ở lượt này, đường đó không thể ghi 2 hay 10.
 - [suy luận] Nếu *L* là `NSNotFound` thì lần chèn một ký tự sẽ làm `selectedRange` trả 0, do phép cộng tràn rồi cắt xuống `int`. Log không có câu trả lời 0.
-- Bản chụp *M* = 10 có thể là trạng thái sau phím 11 (con trỏ 10). Bản chụp đó cũng có thể là bước giữa của lần thay (10, 1) ở phím 13 hay 14, khi renderer chọn vùng (10, 11) trước khi chèn (`ReplaceTextAndKeepSelection`). Log không phân biệt được hai trường hợp, vì Dấu không hỏi app ngay sau lần áp đó.
+- Bản chụp *M* = 10 có thể là trạng thái sau phím 11 (con trỏ 10). Bản chụp đó cũng có thể là bước giữa của lần thay (10, 1) ở phím 13 hay 14, khi renderer chọn vùng (10, 11) trước khi chèn (`ReplaceTextAndKeepSelection`). Log không phân biệt được hai trường hợp, vì Lynk Key không hỏi app ngay sau lần áp đó.
 
 ## 14. Khi nào trình duyệt áp bản chụp từ renderer
 
@@ -256,28 +256,28 @@ Chưa khả năng nào giải thích được mọi quan sát, nên nguyên nhâ
 
 ## 15. Ảnh hưởng của lời gọi chẩn đoán
 
-Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
+Lynk Key gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 
-1. **`ReplaceDiag.log`** chỉ có ở bản Debug của lượt sai. Log ở mục 16.1 không có lời gọi này. Hàm chạy trong `DauInputController.handleOutsideReentry`, sau `record` và trước khi `handle` trả về, khi `DauPerfLog` bật và phím đã gửi một vùng thay. Lượt sai có 60 lần gọi như vậy.
-2. **`InPlaceComposer.probeField`** có ở mọi bản. Hàm chạy sau lần thay khi ô nhập chưa phân loại xong. Lượt sai có 3 lần, ở phím 3, 13 và 14, mỗi lần 122–150 µs (`probe_ns`). Đây là hành vi thật của Dấu, không phải lời gọi chỉ để ghi log.
+1. **`ReplaceDiag.log`** chỉ có ở bản Debug của lượt sai. Log ở mục 16.1 không có lời gọi này. Hàm chạy trong `LynkKeyInputController.handleOutsideReentry`, sau `record` và trước khi `handle` trả về, khi `LynkKeyPerfLog` bật và phím đã gửi một vùng thay. Lượt sai có 60 lần gọi như vậy.
+2. **`InPlaceComposer.probeField`** có ở mọi bản. Hàm chạy sau lần thay khi ô nhập chưa phân loại xong. Lượt sai có 3 lần, ở phím 3, 13 và 14, mỗi lần 122–150 µs (`probe_ns`). Đây là hành vi thật của Lynk Key, không phải lời gọi chỉ để ghi log.
 
 Ảnh hưởng lên Chrome:
 
 - [mã] `selectedRange` của Chrome chỉ đọc biến, nên không đổi bản sao.
 - [suy luận] Lời gọi kéo dài thời gian Chrome nằm trong `keyEvent:` thêm khoảng 0,1–0,15 ms, tức 10–15 % khoảng 1 ms. Nếu tác vụ mojo không chạy được trong lúc chờ bộ gõ (mục 14), bản chụp vì vậy tới còn muộn hơn.
 
-Ảnh hưởng trong Dấu: `record` dựng chuỗi log và gọi `os_log` ngay trên đường xử lý phím, trước khi `handle` trả về. Phần dựng chuỗi `extra` chạy trước lúc đo `handle_ns`, nên `handle_ns` hiện đã gồm cả chi phí ghi log. `os_log` không ghi file đồng bộ mà ghi vào bộ đệm của tiến trình. `logd` lưu sau.
+Ảnh hưởng trong Lynk Key: `record` dựng chuỗi log và gọi `os_log` ngay trên đường xử lý phím, trước khi `handle` trả về. Phần dựng chuỗi `extra` chạy trước lúc đo `handle_ns`, nên `handle_ns` hiện đã gồm cả chi phí ghi log. `os_log` không ghi file đồng bộ mà ghi vào bộ đệm của tiến trình. `logd` lưu sau.
 
-## 16. Cách quan sát đã chọn: log của Dấu (C) và trace Perfetto (D)
+## 16. Cách quan sát đã chọn: log của Lynk Key (C) và trace Perfetto (D)
 
-### 16.1 Log của Dấu ở giai đoạn 1
+### 16.1 Log của Lynk Key ở giai đoạn 1
 
 **Nguyên tắc.**
 
-- Log không gọi thêm API nào của app. Log không có `ReplaceDiag` (mục 15), nên không có lời gọi `selectedRange` thêm và không có hai trường `after`, `after_expected`. `probeField` giữ nguyên vì là hành vi thật của Dấu. Dòng thời gian lời gọi chỉ ghi lại hàm này với nhãn `probe`.
-- Log không đổi logic xử lý phím. Mọi bản Debug ghi các trường chẩn đoán trong composer, bất kể `DauPerfLog`. Bảng ba chế độ ở mục 17.1 liệt kê chính xác thao tác nào có ở chế độ nào.
+- Log không gọi thêm API nào của app. Log không có `ReplaceDiag` (mục 15), nên không có lời gọi `selectedRange` thêm và không có hai trường `after`, `after_expected`. `probeField` giữ nguyên vì là hành vi thật của Lynk Key. Dòng thời gian lời gọi chỉ ghi lại hàm này với nhãn `probe`.
+- Log không đổi logic xử lý phím. Mọi bản Debug ghi các trường chẩn đoán trong composer, bất kể `LynkKeyPerfLog`. Bảng ba chế độ ở mục 17.1 liệt kê chính xác thao tác nào có ở chế độ nào.
 - Log không có trường `read_match`. Trường `path` cũng không có, vì `kind` cùng với `reject` và `read_len` đã cho biết phím đi đường nào.
-- Log chỉ có ở bản Debug và chỉ bật bằng `DauPerfLog`. Bản Release không chứa chuỗi hay symbol nào của log này (đã kiểm bằng `strings` và `nm` trên bản build Release). Log không ghi chữ và không ghi mã băm của chữ (D8).
+- Log chỉ có ở bản Debug và chỉ bật bằng `LynkKeyPerfLog`. Bản Release không chứa chuỗi hay symbol nào của log này (đã kiểm bằng `strings` và `nm` trên bản build Release). Log không ghi chữ và không ghi mã băm của chữ (D8).
 
 **Miền đồng hồ của `NSEvent.timestamp`.**
 
@@ -296,7 +296,7 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 | `handle_end_ns` | `key` | Câu lệnh đầu của `record()`, khi mọi quyết định và mọi lời gọi tới app của phím đã xong. `handle_ns = handle_end_ns − t_ns`, không gồm chi phí log. |
 | `capture_start_ns` | `key` | Trong `PerfLog.capture`, sau bước kiểm log có bật, trước khi dựng `KeyTrace` |
 | `capture_end_ns` | `key` | Trong khoá của bộ đệm, ngay sau khi chép xong bản ghi, trước khi cập nhật chỉ số và nhả khoá |
-| `handle_last_stmt_ns` | `handle_tail` | Câu lệnh cuối của `DauInputController.handle`, sau `reentry.key`, trước khi chép bản ghi `handle_tail` |
+| `handle_last_stmt_ns` | `handle_tail` | Câu lệnh cuối của `LynkKeyInputController.handle`, sau `reentry.key`, trước khi chép bản ghi `handle_tail` |
 | `stored_ns` | `handle_tail` | Ngay sau khi chép xong bản ghi `handle_tail`, trong khoá |
 | `at_ns` | `drain` | Câu lệnh đầu của `drain()`, trước lần lấy lô đầu tiên, trên luồng chạy lần xả |
 | `last_append_ns` | `drain` | Đọc trong khoá lúc bắt đầu xả: mốc bắt đầu của bản ghi cuối đã chép vào bộ đệm (`capture_start_ns` của phím, giờ của sự kiện hay `handle_last_stmt_ns`), không phải lúc chép xong |
@@ -308,7 +308,7 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 - `handle(_:client:)` giữ `seq` đó trong một biến cục bộ của chính lần gọi. Chỉ khi lần gọi đó đã chép một bản ghi phím, câu lệnh cuối của `handle` mới lấy mốc và chép một bản ghi riêng `handle_tail key_seq=<seq của phím>`.
 - Lần gọi không tạo bản ghi phím thì không ghi mốc nào. Đó là các lần gọi có event nil, loại event không xử lý, client không phải `IMKTextInput` hoặc phím bị từ chối vì một phím khác đang chạy. Bản ghi phím bị bỏ do tràn cũng không có `handle_tail`. Bản ghi `handle_tail` bị bỏ thì tính vào `dropped`. Phím đó khi ấy không có dòng `handle_tail`.
 - Không có giá trị nào mang sang bản ghi sau, nên bản ghi đầu của một ô không bao giờ mang mốc của ô trước hay của app khác.
-- **Giới hạn.** `handle_last_stmt_ns` không phải lúc `handle` trả về IMK. Sau mốc này còn bước chép bản ghi `handle_tail` (đo được tới `stored_ns`), bước nhả khoá, phần trả về qua thunk Objective-C và phần IMK gửi trả lời cho app. Các phần đó không đo được từ trong Dấu. Log không tạo số thay thế.
+- **Giới hạn.** `handle_last_stmt_ns` không phải lúc `handle` trả về IMK. Sau mốc này còn bước chép bản ghi `handle_tail` (đo được tới `stored_ns`), bước nhả khoá, phần trả về qua thunk Objective-C và phần IMK gửi trả lời cho app. Các phần đó không đo được từ trong Lynk Key. Log không tạo số thay thế.
 
 **Dòng `drain` và cách phân loại lần xả.**
 
@@ -322,7 +322,7 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
   - **Xả giữa hai phím trong cùng một loạt:** khoảng xả nằm giữa `handle_last_stmt_ns` của một phím và `t_ns` của phím kế tiếp trong cùng ô, với hai phím cách nhau dưới 200 ms. Lần xả `idle` chỉ bắt đầu khi bản ghi cuối đã cũ ít nhất 200 ms, nên chỉ lần xả `half_full` mới rơi vào ca này.
   - **Xả sau khi loạt phím kết thúc:** lần xả bắt đầu sau phím cuối của loạt, tức `at_ns − last_append_ns ≥ 200 ms` hay không còn phím nào sau nó trong ô. Lần xả `request` của script và lần xả `deactivate` thuộc ca này.
   - **Xả do bộ đệm chạm ngưỡng:** `trigger=half_full`. Khi điều kiện "đã 200 ms không có bản ghi mới" cũng đúng, trigger ghi `idle`.
-- **Giới hạn của phân loại.** Mốc của phím chỉ có từ lúc `handle` bắt đầu (`t_ns`). Lúc sự kiện tới tiến trình của Dấu và lúc IMK nhận kết quả thì không đo được. Vì vậy log không cho biết một lần xả trên luồng worker có làm chậm việc giao phím kế tiếp hay không, chỉ cho biết khoảng xả có chồng lên khoảng xử lý phím hay không. "Loạt phím" ở đây là định nghĩa theo khoảng cách 200 ms giữa các `t_ns`, không phải ranh giới mà script gõ đặt ra.
+- **Giới hạn của phân loại.** Mốc của phím chỉ có từ lúc `handle` bắt đầu (`t_ns`). Lúc sự kiện tới tiến trình của Lynk Key và lúc IMK nhận kết quả thì không đo được. Vì vậy log không cho biết một lần xả trên luồng worker có làm chậm việc giao phím kế tiếp hay không, chỉ cho biết khoảng xả có chồng lên khoảng xử lý phím hay không. "Loạt phím" ở đây là định nghĩa theo khoảng cách 200 ms giữa các `t_ns`, không phải ranh giới mà script gõ đặt ra.
 - **Worker vẫn dùng CPU.** `contended_delta = 0` chỉ cho biết bên ghi không phải chờ khoá. Con số này không chứng minh worker không ảnh hưởng tới hệ thống. Worker dùng CPU khi định dạng và gọi `os_log`. Worker cũng có thể ảnh hưởng tới lập lịch luồng.
 
 **Thống kê lần xả.** `scripts/perf/perf-report.sh` thêm nhóm `diagnostics` khi log có dòng `drain`: `drain_count`, số lần xả theo từng trigger, `drain_batch` (số bản ghi mỗi lần xả), `drain_us`, `drain_contended_delta_sum` và `handle_tail_count`. Nhóm này tính cho cả tiến trình, không lọc theo `--app`. Số lần xả trong một lượt gõ là số dòng `drain` trong log của ô đó, vì `typing/run.sh` cắt log theo từng ô.
@@ -332,7 +332,7 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 - *Vì sao cần.* Worker chỉ tự xả khi đã 200 ms không có bản ghi mới, cộng tối đa một nhịp timer 50 ms và độ trễ lập lịch của QoS utility. Các phím mà script dùng để đọc lại chữ cũng đi qua `handle` và tạo bản ghi. `log show --start` chỉ nhận giờ tới từng giây, nên hai ô bắt đầu trong cùng một giây lấy lẫn dòng của nhau. Tiến trình thử chạy đúng mã `DiagnosticLog` cho thấy điều đó ở 2/15 ô liền nhau. Giờ ghi trên dòng `log show` cũng lệch giờ của shell vài ms, nên không thể so giờ tới mili giây để phân ô.
 - *Lúc chạy.* Script gửi `notifyutil -p <bundle ID>.diagnosticDrain` hai lần mỗi ô: trước phím đầu, rồi sau khi đã gõ xong và đọc lại chữ. Mỗi lần, script hỏi lại `log show` tới khi thấy dòng `drain trigger=request` có `at_ns` sau lúc gửi, đo bằng cùng đồng hồ `CLOCK_UPTIME_RAW` (`scripts/selftest/typing/UptimeNs.swift`). `notifyutil` thoát không có nghĩa lần xả đã xong. Bản ghi của ô là các bản ghi có `seq` lớn hơn `created` của lần xả đầu và không lớn hơn `created` của lần xả cuối, cùng tiến trình (`scripts/selftest/typing/CellLog.swift`). Số dòng thấy được cộng số bản ghi bị bỏ phải bằng hiệu hai giá trị `created`; lệch thì ô không có kết quả về log. Script ghi riêng ô có bản ghi bị bỏ (`dropped`). Cả hai trường hợp đều không cho số đo từng phím và không đổi kết quả gõ của ô. `scripts/tests/cell-log-tests.sh` kiểm các ca này offline. Một tiến trình thử chạy 17 ô liền nhau, với cửa sổ log của mỗi ô chứa mọi ô trước nó. Kết quả là mỗi ô giữ đúng và đủ bản ghi của mình.
 - *Chặn luồng nào.* Lần xả `request` chạy đồng bộ trên luồng chính của bộ gõ. Lúc đó không có phím nào đang chờ xử lý trong ô vừa xong. Lần xả chặn luồng chính trong khoảng `drain_ns` của chính dòng `drain` đó. Trên máy thật thời gian này là 3,0–10,8 µs, trung vị 4,8 µs, qua 82 lần xả cuối ô (13/12/2026, máy M3 Max).
-- *Ảnh hưởng tới lượt sau.* Script chỉ gõ phím đầu của ô sau khi đã thấy dòng của lần xả đầu ô, nên lần xả đã xong trước phím đầu. Lần xả để bộ đệm trống khi ô sau bắt đầu. Đây là điều kiện giống nhau cho mọi ô D-on. Bản Release và bản Debug tắt `DauPerfLog` không nghe thông báo này, nên ở R và D-off lệnh không có tác dụng.
+- *Ảnh hưởng tới lượt sau.* Script chỉ gõ phím đầu của ô sau khi đã thấy dòng của lần xả đầu ô, nên lần xả đã xong trước phím đầu. Lần xả để bộ đệm trống khi ô sau bắt đầu. Đây là điều kiện giống nhau cho mọi ô D-on. Bản Release và bản Debug tắt `LynkKeyPerfLog` không nghe thông báo này, nên ở R và D-off lệnh không có tác dụng.
 
 **Bộ đệm vòng (`TraceRing`) và worker (`DiagnosticLog`).**
 
@@ -393,23 +393,23 @@ Trace không quan sát trực tiếp được `SetTextSelection`, `SetCompositio
 
 **Flow.** Với `disabled-by-default-mojom` cộng `toplevel.flow` (hay `mojom.flow`), sự kiện gửi `mojo::Message::Message` và sự kiện nhận nối với nhau bằng `perfetto::Flow::Global` theo mã nhận diện của tin. Hai tin trên đi trên hai ống khác nhau, nên thứ tự giữa chúng phải đọc từ trace.
 
-**Đối chiếu giờ với log của Dấu.**
+**Đối chiếu giờ với log của Lynk Key.**
 
-- Dấu dùng `CLOCK_UPTIME_RAW`. `base::TimeTicks` của Chrome trên Mac dựa trên `mach_absolute_time`, cùng gốc với đồng hồ đó trên lý thuyết. Perfetto có thể đổi miền đồng hồ khi xuất trace. Điểm này chưa kiểm.
-- Mốc chung đề xuất là giờ của sự kiện phím. Dấu ghi `ev_ns` thô từ `NSEvent.timestamp`, còn Chrome đưa giờ gốc của sự kiện vào `LatencyInfo`. Nếu nhóm `latencyInfo` cho thấy được giờ gốc đó thì hai nguồn khớp nhau từng phím. Cách này chỉ dùng được khi miền đồng hồ của `NSEvent.timestamp` đã kiểm (mục 16.1).
+- Lynk Key dùng `CLOCK_UPTIME_RAW`. `base::TimeTicks` của Chrome trên Mac dựa trên `mach_absolute_time`, cùng gốc với đồng hồ đó trên lý thuyết. Perfetto có thể đổi miền đồng hồ khi xuất trace. Điểm này chưa kiểm.
+- Mốc chung đề xuất là giờ của sự kiện phím. Lynk Key ghi `ev_ns` thô từ `NSEvent.timestamp`, còn Chrome đưa giờ gốc của sự kiện vào `LatencyInfo`. Nếu nhóm `latencyInfo` cho thấy được giờ gốc đó thì hai nguồn khớp nhau từng phím. Cách này chỉ dùng được khi miền đồng hồ của `NSEvent.timestamp` đã kiểm (mục 16.1).
 - Nếu không thì dùng mốc thô hơn: lát `RenderWidgetHostViewCocoa::keyEvent` phải bao trọn khoảng [`t_ns`, `handle_end_ns`] của cùng phím. Lệch đồng hồ ước lượng từ các cặp đó.
 
 **Chi phí của trace chưa có số.** `builtin_categories.h` gắn nhãn `disabled-by-default-mojom` là chậm. Giai đoạn 2 đo chi phí này trước khi dùng trace để kết luận.
 
 ## 17. Thử theo giai đoạn
 
-Mọi lượt là lần chạy chiếm màn hình, gõ câu `edit` trên Chrome ở nhịp 1 ms. Trước khi cài bản khác, ghi `dau-version.sh` và các khoá `defaults`, rồi trả về đúng trạng thái cũ sau lượt đo. Giai đoạn 1 trả lời câu hỏi instrumentation có làm đổi hành vi hay không, không nhằm tìm lại tỉ lệ lỗi. Kết quả của giai đoạn 1 (13/12/2026, máy M3 Max) nằm cạnh từng tiêu chí ở 17.4. Giai đoạn 2 (17.6) chưa chạy và dùng lại các nhóm, thứ tự chạy, cách báo cáo và tiêu chí ở 17.1–17.4.
+Mọi lượt là lần chạy chiếm màn hình, gõ câu `edit` trên Chrome ở nhịp 1 ms. Trước khi cài bản khác, ghi `lynkkey-version.sh` và các khoá `defaults`, rồi trả về đúng trạng thái cũ sau lượt đo. Giai đoạn 1 trả lời câu hỏi instrumentation có làm đổi hành vi hay không, không nhằm tìm lại tỉ lệ lỗi. Kết quả của giai đoạn 1 (13/12/2026, máy M3 Max) nằm cạnh từng tiêu chí ở 17.4. Giai đoạn 2 (17.6) chưa chạy và dùng lại các nhóm, thứ tự chạy, cách báo cáo và tiêu chí ở 17.1–17.4.
 
 ### 17.1 Các nhóm
 
 Bảng dưới liệt kê thao tác có trong từng chế độ, đọc từ mã. D-off không phải chế độ "không instrumentation". Chế độ này chỉ tắt phần chép bản ghi và ghi log.
 
-| Thao tác | R (Release) | D-off (Debug, tắt `DauPerfLog`) | D-on (Debug, bật `DauPerfLog`) |
+| Thao tác | R (Release) | D-off (Debug, tắt `LynkKeyPerfLog`) | D-on (Debug, bật `LynkKeyPerfLog`) |
 |---|---|---|---|
 | Mức tối ưu khi biên dịch | `-O` | `-Onone` | `-Onone` |
 | `t_ns` và hai lần đọc đồng hồ quanh mỗi lời gọi tới app và mỗi `pause` (`ClientCallTimeline`) | Có | Có | Có |
@@ -431,7 +431,7 @@ Bảng dưới liệt kê thao tác có trong từng chế độ, đọc từ m�
 ### 17.2 Thứ tự chạy
 
 - **Đổi giữa R và Debug cần cài lại bộ gõ.** Xen kẽ từng lượt vì vậy tốn công và có thêm rủi ro đăng ký lại nguồn đầu vào. Thứ tự chạy theo khối ABBA: R ×5, Debug ×5, Debug ×5, R ×5. Cách này cân bằng các thay đổi tuyến tính theo thời gian, như máy nóng dần.
-- **Đổi giữa D-off và D-on chỉ cần đổi `DauPerfLog`.** `PerfLog.enabled` chỉ đọc khoá này khi khởi tạo, nên phải khởi động lại tiến trình bộ gõ. Dừng tiến trình bộ gõ có lần làm Chrome không nối lại. Vì vậy trong mỗi khối Debug, D-off và D-on chạy thành khối năm lượt thay vì xen kẽ từng lượt. Thứ tự của hai nhóm đổi chiều giữa hai khối. Giai đoạn 1 chạy R ×5, D-off ×5, D-on ×5, D-on ×5, D-off ×5, R ×5.
+- **Đổi giữa D-off và D-on chỉ cần đổi `LynkKeyPerfLog`.** `PerfLog.enabled` chỉ đọc khoá này khi khởi tạo, nên phải khởi động lại tiến trình bộ gõ. Dừng tiến trình bộ gõ có lần làm Chrome không nối lại. Vì vậy trong mỗi khối Debug, D-off và D-on chạy thành khối năm lượt thay vì xen kẽ từng lượt. Thứ tự của hai nhóm đổi chiều giữa hai khối. Giai đoạn 1 chạy R ×5, D-off ×5, D-on ×5, D-on ×5, D-off ×5, R ×5.
 - Mỗi lượt dùng tab mới. Cạnh mỗi lượt ghi giờ bắt đầu, `pmset -g therm`, tải trung bình 1 phút và phiên bản Chrome.
 
 ### 17.3 Báo cáo theo từng lượt
@@ -494,8 +494,8 @@ Số đúng/sai gộp chỉ đứng sau bảng từng lượt.
 ## 18. Rủi ro về hiệu năng và riêng tư
 
 - **Đổi chính hiện tượng đang đo.** Mỗi lời gọi thêm tới Chrome chiếm luồng chính của Chrome lúc đang xử lý phím (mục 15), nên log chẩn đoán không có `after`. Trace D cũng tốn thời gian trên luồng UI, nên lượt có trace ghi riêng điều kiện.
-- **Chi phí trong Dấu.** Mục 16.1 ghi chi phí đo offline và trên máy thật. Trên máy thật p99 vượt ngưỡng 10 µs của mục 17.4, nên chưa coi chi phí là không đáng kể. Khoá `os_unfair_lock` không lock-free, nên bên ghi vẫn có thể phải chờ nếu worker đang giữ khoá.
-- **Riêng tư.** Log không ghi chữ hay mã băm của chữ. Trace Perfetto có thể chứa URL và tên trang, nên trace thô nằm ở `build/` và không đưa lên repo. Bundle ID và giờ của từng phím vẫn có ở log Debug như hiện nay. D8 chỉ cho phép điều đó ở bản Debug khi bật `DauPerfLog`.
+- **Chi phí trong Lynk Key.** Mục 16.1 ghi chi phí đo offline và trên máy thật. Trên máy thật p99 vượt ngưỡng 10 µs của mục 17.4, nên chưa coi chi phí là không đáng kể. Khoá `os_unfair_lock` không lock-free, nên bên ghi vẫn có thể phải chờ nếu worker đang giữ khoá.
+- **Riêng tư.** Log không ghi chữ hay mã băm của chữ. Trace Perfetto có thể chứa URL và tên trang, nên trace thô nằm ở `build/` và không đưa lên repo. Bundle ID và giờ của từng phím vẫn có ở log Debug như hiện nay. D8 chỉ cho phép điều đó ở bản Debug khi bật `LynkKeyPerfLog`.
 - **Không làm lệch số đo đã công bố.** Số của lượt chẩn đoán không gộp vào bảng của [`Compatibility.md`](../Compatibility.md).
 
 ## 19. Hướng sửa (chưa bàn)

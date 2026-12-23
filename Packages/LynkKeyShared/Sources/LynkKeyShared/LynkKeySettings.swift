@@ -1,0 +1,252 @@
+/// Every user-facing setting of Lynk Key, written by the host app and read by the input method
+/// (`SettingsStore`).
+///
+/// Decoding is lenient: a missing key or an unknown value falls back to the D15 default and
+/// a malformed app rule is dropped, so settings of another version never make the input
+/// method fail (D18).
+public struct LynkKeySettings: Sendable, Codable, Equatable {
+    /// "Typing method".
+    public enum TypingMethod: String, Sendable, Codable, CaseIterable {
+        case telex
+        case vni
+        /// "Simple Telex" (D29).
+        case simpleTelex
+    }
+
+    /// "Tone mark placement".
+    public enum TonePlacement: String, Sendable, Codable, CaseIterable {
+        /// "Modern": hoà, thuý.
+        case modern
+        /// "Classic": hòa, thúy.
+        case classic
+    }
+
+    /// The "Advanced" group: one value, so the exclusive options of D22 cannot both be on.
+    public enum Advanced: String, Sendable, Codable, CaseIterable {
+        case off
+        /// "Consonant shortcuts" (D21).
+        case consonantShortcuts
+        /// "Allow consonants z, f, w, j" (D22).
+        case allowZFWJ
+    }
+
+    public var typingMethod: TypingMethod
+    public var tonePlacement: TonePlacement
+    /// "Free mark placement" (D28).
+    public var freeMarking: Bool
+    /// "Restore non-Vietnamese words" (D4, D30, D33).
+    public var autoRestore: Bool
+    /// "Add marks to typed words" (D20), handled by the input method rather than
+    /// `EngineOptions`.
+    public var addMarksToTypedWords: Bool
+    public var advanced: Advanced
+    /// The refine panel opens with its shortcut (D46).
+    public var aiRefine: Bool
+    /// The AI tool the user chose (`AITool.rawValue`); nil takes the first one installed.
+    public var aiTool: String?
+    /// Mistakes are pointed out while writing (D46): spelling on this Mac, grammar by the AI tool.
+    public var checkSpelling: Bool
+    public var checkGrammar: Bool
+    /// The next words are suggested while writing, by the AI tool (D46).
+    public var suggestNext: Bool
+    /// Bundle IDs of the apps whose text may go to the AI tool without being asked.
+    public var aiApps: [String]
+    /// Per-app rules (D5, D13), at most one per bundle ID, in display order.
+    public private(set) var appRules: [AppRule]
+
+    public init(
+        typingMethod: TypingMethod = .telex,
+        tonePlacement: TonePlacement = .modern,
+        freeMarking: Bool = true,
+        autoRestore: Bool = true,
+        addMarksToTypedWords: Bool = true,
+        advanced: Advanced = .off,
+        aiRefine: Bool = false,
+        aiTool: String? = nil,
+        checkSpelling: Bool = false,
+        checkGrammar: Bool = false,
+        suggestNext: Bool = false,
+        aiApps: [String] = [],
+        appRules: [AppRule] = []
+    ) {
+        self.typingMethod = typingMethod
+        self.tonePlacement = tonePlacement
+        self.freeMarking = freeMarking
+        self.autoRestore = autoRestore
+        self.addMarksToTypedWords = addMarksToTypedWords
+        self.advanced = advanced
+        self.aiRefine = aiRefine
+        self.aiTool = aiTool
+        self.checkSpelling = checkSpelling
+        self.checkGrammar = checkGrammar
+        self.suggestNext = suggestNext
+        self.aiApps = aiApps
+        self.appRules = Self.merged(appRules)
+    }
+
+    /// D15.
+    public static let defaults = LynkKeySettings()
+
+    /// What to do by itself while the user writes in `app` (D46); nil for nothing. Text goes to
+    /// the AI tool only in the apps the user turned on.
+    public func writingHelp(in app: String) -> WritingHelp? {
+        let sends = aiRefine && aiApps.contains(app)
+        let help = WritingHelp(
+            spelling: checkSpelling, grammar: checkGrammar && sends, next: suggestNext && sends)
+        return help.isEmpty ? nil : help
+    }
+
+    /// The "Refine and translate" switch. Turning it on keeps `tool`, the one the page names, so
+    /// a tool installed later does not take its place.
+    public subscript(aiRefineWith tool: String?) -> Bool {
+        get { aiRefine }
+        set {
+            aiRefine = newValue
+            if newValue { aiTool = aiTool ?? tool }
+        }
+    }
+
+    /// The chosen AI tool, else `fallback`.
+    public subscript(aiToolOr fallback: String) -> String {
+        get { aiTool ?? fallback }
+        set { aiTool = newValue }
+    }
+
+    // MARK: - D22: two switches over one value
+
+    /// Turning it on turns `allowZFWJ` off (D22).
+    public var consonantShortcuts: Bool {
+        get { advanced == .consonantShortcuts }
+        set {
+            if newValue {
+                advanced = .consonantShortcuts
+            } else if advanced == .consonantShortcuts {
+                advanced = .off
+            }
+        }
+    }
+
+    /// Turning it on turns `consonantShortcuts` off (D22).
+    public var allowZFWJ: Bool {
+        get { advanced == .allowZFWJ }
+        set {
+            if newValue {
+                advanced = .allowZFWJ
+            } else if advanced == .allowZFWJ {
+                advanced = .off
+            }
+        }
+    }
+
+    // MARK: - App rules (D5, D13)
+
+    public func rule(for bundleID: String) -> AppRule? {
+        appRules.first { $0.bundleID == bundleID }
+    }
+
+    /// At most one rule per bundle ID: a later rule replaces the earlier one in its place.
+    static func merged(_ rules: [AppRule]) -> [AppRule] {
+        var result: [AppRule] = []
+        result.reserveCapacity(rules.count)
+        var index: [String: Int] = [:]
+        index.reserveCapacity(rules.count)
+        for rule in rules {
+            if let i = index[rule.bundleID] {
+                result[i] = rule
+            } else {
+                index[rule.bundleID] = result.count
+                result.append(rule)
+            }
+        }
+        return result
+    }
+
+    /// Adds `rule`, or replaces the existing rule for the same bundle ID in place.
+    public mutating func upsert(_ rule: AppRule) {
+        if let index = appRules.firstIndex(where: { $0.bundleID == rule.bundleID }) {
+            appRules[index] = rule
+        } else {
+            appRules.append(rule)
+        }
+    }
+
+    public mutating func removeRule(for bundleID: String) {
+        appRules.removeAll { $0.bundleID == bundleID }
+    }
+
+    // MARK: - Codable (lenient)
+
+    private enum CodingKeys: String, CodingKey {
+        case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
+        case advanced, aiRefine, aiTool, checkSpelling, checkGrammar, suggestNext, aiApps
+        case appRules
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = LynkKeySettings.defaults
+        func value<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T {
+            // `try?` also absorbs unknown enum raw values and wrong types.
+            ((try? c.decodeIfPresent(T.self, forKey: key)) ?? nil) ?? fallback
+        }
+        let rules = Self.decodeRules(c)
+        self.init(
+            typingMethod: value(.typingMethod, d.typingMethod),
+            tonePlacement: value(.tonePlacement, d.tonePlacement),
+            freeMarking: value(.freeMarking, d.freeMarking),
+            autoRestore: value(.autoRestore, d.autoRestore),
+            addMarksToTypedWords: value(.addMarksToTypedWords, d.addMarksToTypedWords),
+            advanced: value(.advanced, d.advanced),
+            aiRefine: value(.aiRefine, d.aiRefine),
+            aiTool: value(.aiTool, d.aiTool),
+            checkSpelling: value(.checkSpelling, d.checkSpelling),
+            checkGrammar: value(.checkGrammar, d.checkGrammar),
+            suggestNext: value(.suggestNext, d.suggestNext),
+            aiApps: Array(value(.aiApps, d.aiApps).prefix(Self.maxAppRules)),
+            appRules: rules
+        )
+    }
+
+    /// Most app rules read from stored settings: far more than a Mac has apps, and few enough
+    /// to decode fast at every change notification, which any process can post (D18). The
+    /// next save drops the rest.
+    public static let maxAppRules = 4096
+
+    /// The `appRules` array up to `maxAppRules`, dropping malformed elements.
+    private static func decodeRules(_ c: KeyedDecodingContainer<CodingKeys>) -> [AppRule] {
+        guard var array = try? c.nestedUnkeyedContainer(forKey: .appRules) else { return [] }
+        var rules: [AppRule] = []
+        var read = 0
+        while !array.isAtEnd, read < maxAppRules {
+            read += 1
+            guard let element = try? array.decode(Lenient<AppRule>.self) else { break }
+            if let rule = element.value { rules.append(rule) }
+        }
+        return rules
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(typingMethod, forKey: .typingMethod)
+        try c.encode(tonePlacement, forKey: .tonePlacement)
+        try c.encode(freeMarking, forKey: .freeMarking)
+        try c.encode(autoRestore, forKey: .autoRestore)
+        try c.encode(addMarksToTypedWords, forKey: .addMarksToTypedWords)
+        try c.encode(advanced, forKey: .advanced)
+        try c.encode(aiRefine, forKey: .aiRefine)
+        try c.encodeIfPresent(aiTool, forKey: .aiTool)
+        try c.encode(checkSpelling, forKey: .checkSpelling)
+        try c.encode(checkGrammar, forKey: .checkGrammar)
+        try c.encode(suggestNext, forKey: .suggestNext)
+        try c.encode(aiApps, forKey: .aiApps)
+        try c.encode(appRules, forKey: .appRules)
+    }
+}
+
+/// Decodes `T` or yields `nil` instead of failing the whole array.
+struct Lenient<T: Decodable>: Decodable {
+    let value: T?
+    init(from decoder: any Decoder) throws {
+        value = try? T(from: decoder)
+    }
+}

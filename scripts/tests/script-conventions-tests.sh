@@ -55,7 +55,7 @@ for f in $files; do
 
   [[ $f == scripts/tests/* ]] && continue
   # Paths written out from the repository root; "$HERE/…" is the script's own folder.
-  for target in ${(f)"$(grep -vE '^ *#' $f | grep -E '^ *source |dau_swift_tool ' | grep -oE 'scripts/[A-Za-z0-9_./-]+')"}; do
+  for target in ${(f)"$(grep -vE '^ *#' $f | grep -E '^ *source |lynkkey_swift_tool ' | grep -oE 'scripts/[A-Za-z0-9_./-]+')"}; do
     [[ $target == scripts/lib/* || ${f:h}/ == ${target:h}/* ]] || flag borrow "$f → $target"
   done
 done

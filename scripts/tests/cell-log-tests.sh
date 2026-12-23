@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Offline test of scripts/selftest/typing/CellLog.swift, the cut of a Debug Dấu's diagnostics log
+# Offline test of scripts/selftest/typing/CellLog.swift, the cut of a Debug Lynk Key's diagnostics log
 # into scripts/selftest/typing/run.sh's cells, on hand-made `log show --style compact` lines.
 # Side effects: builds
 #
@@ -19,7 +19,7 @@ source $ROOT/scripts/lib/swift-tool.sh
 source $ROOT/scripts/lib/test.sh
 [[ ${1:-} == (-h|--help) ]] && { log_usage $0; exit 0; }
 
-CELL_LOG=$(dau_swift_tool cell-log $ROOT/scripts/selftest/typing/CellLog.swift) || exit 2
+CELL_LOG=$(lynkkey_swift_tool cell-log $ROOT/scripts/selftest/typing/CellLog.swift) || exit 2
 WORK=$(mktemp -d)
 trap 'rm -rf $WORK' EXIT
 
@@ -27,9 +27,9 @@ trap 'rm -rf $WORK' EXIT
 rec() {
   local kind=${4:-key}
   case $kind in
-    key) print -r -- "2026-01-01 10:00:$2 Df DauInputMethod[$1:1a] [dau.test:perf] key kind=insert t_ns=1 app=com.google.Chrome seq=$3 handle_end_ns=1" ;;
-    replace) print -r -- "2026-01-01 10:00:$2 Df DauInputMethod[$1:1a] [dau.test:diag] replace kind=insert app=com.google.Chrome seq=$3" ;;
-    tail) print -r -- "2026-01-01 10:00:$2 Df DauInputMethod[$1:1a] [dau.test:perf] handle_tail key_seq=$(( $3 - 1 )) seq=$3 handle_last_stmt_ns=1 stored_ns=1" ;;
+    key) print -r -- "2026-01-01 10:00:$2 Df LynkKeyInputMethod[$1:1a] [lynkkey.test:perf] key kind=insert t_ns=1 app=com.google.Chrome seq=$3 handle_end_ns=1" ;;
+    replace) print -r -- "2026-01-01 10:00:$2 Df LynkKeyInputMethod[$1:1a] [lynkkey.test:diag] replace kind=insert app=com.google.Chrome seq=$3" ;;
+    tail) print -r -- "2026-01-01 10:00:$2 Df LynkKeyInputMethod[$1:1a] [lynkkey.test:perf] handle_tail key_seq=$(( $3 - 1 )) seq=$3 handle_last_stmt_ns=1 stored_ns=1" ;;
   esac
 }
 # One drain line: pid time trigger drain_index created dropped pending [stamp]. Time "SS.mmm"
@@ -37,7 +37,7 @@ rec() {
 # stamps can be off the shell's clock by a few ms, and the cut must not read them.
 drain() {
   local -i at=$(( ${2%.*} * 1000 + 10#${2#*.} ))
-  print -r -- "2026-01-01 10:00:${8:-$2} Df DauInputMethod[$1:2b] [dau.test:perf] drain trigger=$3 drain_index=$4 at_ns=$(( at * 1000000 )) thread=main pending_at_start=0 last_append_ns=1 first_seq=-1 last_seq=-1 created=$5 written=$(( $5 - $6 - $7 )) dropped=$6 pending=$7 lock_contended=0 contended_delta=0 drain_ns=1000000 batch=0"
+  print -r -- "2026-01-01 10:00:${8:-$2} Df LynkKeyInputMethod[$1:2b] [lynkkey.test:perf] drain trigger=$3 drain_index=$4 at_ns=$(( at * 1000000 )) thread=main pending_at_start=0 last_append_ns=1 first_seq=-1 last_seq=-1 created=$5 written=$(( $5 - $6 - $7 )) dropped=$6 pending=$7 lock_contended=0 contended_delta=0 drain_ns=1000000 batch=0"
 }
 
 # The cell's times (uptime ns): start drain asked at 00.300, first key at 01.000, end drain asked

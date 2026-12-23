@@ -20,9 +20,9 @@ source $ROOT/scripts/selftest/typing/typing-common.sh
 WORK=$(mktemp -d)
 trap 'rm -rf $WORK' EXIT
 LOG=$WORK/im.log
-line() { print -r -- "2026-01-01 10:00:$1 Df DauInputMethod[1:1a] [dau.test:$2] $3"; }
+line() { print -r -- "2026-01-01 10:00:$1 Df LynkKeyInputMethod[1:1a] [lynkkey.test:$2] $3"; }
 {
-  print -r -- 'Filtering the log data using "subsystem == "dau.test""'
+  print -r -- 'Filtering the log data using "subsystem == "lynkkey.test""'
   print -r -- "Timestamp               Ty Process[PID:TID]"
   line 01.000 perf "key seq=1"
 } > $LOG
@@ -31,7 +31,7 @@ FROM=$(stat -f %z $LOG)
   line 01.500 perf "key seq=2"
   line 02.000 diag "replace seq=3"
   line 02.100 settings "event=underline-on"
-  print -r -- "2026-01-01 10:00:02.200 Df logger[9:9] dau-typing-log-ready-1-1"
+  print -r -- "2026-01-01 10:00:02.200 Df logger[9:9] lynkkey-typing-log-ready-1-1"
   line 02.300 perf "key seq=4"
 } >> $LOG
 

@@ -1,6 +1,6 @@
 # Cửa sổ của app chủ: API Apple cho sidebar, thanh công cụ, tiêu đề và giới hạn cỡ
 
-Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API nào của Apple làm việc gì cho sidebar, thanh công cụ, tiêu đề và cụm Lùi/Tiến. Cửa sổ không có cụm Lùi/Tiến (D9). Mỗi ý có nguồn. File cũng giải thích vì sao Dấu dựng cửa sổ như hiện nay. Mã nằm ở `SettingsWindow` (`Apps/Dau/Sources/SettingsWindow.swift`). Mục 6 ghi cách giữ giới hạn cỡ của một cửa sổ AppKit có nội dung SwiftUI, như cửa sổ Báo lỗi (`ReportWindowController.makeWindow`, `Apps/Dau/Sources/ReportWindow.swift`). Số đo giao diện nằm ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md). Người góp mã đọc file này khi đổi bố cục cửa sổ Cài đặt hay cỡ của một cửa sổ có `NSHostingController`.
+Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API nào của Apple làm việc gì cho sidebar, thanh công cụ, tiêu đề và cụm Lùi/Tiến. Cửa sổ không có cụm Lùi/Tiến (D9). Mỗi ý có nguồn. File cũng giải thích vì sao Lynk Key dựng cửa sổ như hiện nay. Mã nằm ở `SettingsWindow` (`Apps/LynkKey/Sources/SettingsWindow.swift`). Mục 6 ghi cách giữ giới hạn cỡ của một cửa sổ AppKit có nội dung SwiftUI, như cửa sổ Báo lỗi (`ReportWindowController.makeWindow`, `Apps/LynkKey/Sources/ReportWindow.swift`). Số đo giao diện nằm ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md). Người góp mã đọc file này khi đổi bố cục cửa sổ Cài đặt hay cỡ của một cửa sổ có `NSHostingController`.
 
 ## Hiện trạng (20/12/2026)
 
@@ -18,17 +18,17 @@ Mỗi ý trong file mang một nhãn nguồn:
 - **[HIG]** là Human Interface Guidelines.
 - **[WWDC]** là bản ghi lời phiên WWDC.
 - **[SDK]** là phần đọc từ `SwiftUI.swiftinterface` và header AppKit (macOS SDK 27.2). Nhãn này chỉ chứng minh API có hay không và dẫn comment trong header.
-- **[Đo trên app thử]** là số đo trên app thử ném đi với ID riêng, không phải Dấu. App thử của mục 1 nằm ở `build/probe-fixed-sidebar/`, app thử của mục 6 nằm ngoài repo.
-- **[Đo của Dấu]** là số đo trên Dấu, kèm bản, máy và số lượt.
+- **[Đo trên app thử]** là số đo trên app thử ném đi với ID riêng, không phải Lynk Key. App thử của mục 1 nằm ở `build/probe-fixed-sidebar/`, app thử của mục 6 nằm ngoài repo.
+- **[Đo của Lynk Key]** là số đo trên Lynk Key, kèm bản, máy và số lượt.
 - **[Suy luận, cần kiểm chứng]** là điều Apple không viết thẳng và chưa đo.
 - **[Chưa kiểm]** là điều chưa đo, chưa tra, nên không rút kết luận.
 
 ## 1. Sidebar cố định: `NSSplitViewController` của app
 
-Dấu dùng các API AppKit sau:
+Lynk Key dùng các API AppKit sau:
 - [Tài liệu] `NSSplitViewItem(sidebarWithViewController:)` (macOS 10.11+) tạo sidebar có sẵn "the ability to collapse and expand on split view size changes". `canCollapse` mặc định là `true`. https://developer.apple.com/documentation/appkit/nssplitviewitem/init(sidebarwithviewcontroller:)
 - [Tài liệu] `canCollapse` (macOS 10.10+) "determines whether a **user interaction** can collapse the child view controller". `canCollapseFromWindowResize` (macOS 10.14+) chỉ áp cho thu gọn do co cửa sổ. Vì "Setting `canCollapse` for sidebars resets this value to that new value", giá trị này phải đặt sau `canCollapse`. Độ dày đặt bằng `minimumThickness`/`maximumThickness` (macOS 10.11+). https://developer.apple.com/documentation/appkit/nssplitviewitem/cancollapse
-- [Tài liệu] `NSSplitViewController.toggleSidebar(_:)` (macOS 10.11+) thu gọn hoặc mở sidebar đầu tiên. Dấu giữ hành động này luôn tắt. https://developer.apple.com/documentation/appkit/nssplitviewcontroller/togglesidebar(_:)
+- [Tài liệu] `NSSplitViewController.toggleSidebar(_:)` (macOS 10.11+) thu gọn hoặc mở sidebar đầu tiên. Lynk Key giữ hành động này luôn tắt. https://developer.apple.com/documentation/appkit/nssplitviewcontroller/togglesidebar(_:)
 - [Tài liệu] `NSHostingController.sceneBridgingOptions` (macOS 14+) chọn phần nào của cửa sổ do hosting controller quản lý. Trang đặt `[.toolbars, .title]`, còn sidebar đặt rỗng.
 - [WWDC] Phiên WWDC22 "Use SwiftUI with AppKit" cho thấy Shortcuts dùng `NSSplitViewController` của AppKit, với sidebar viết bằng SwiftUI trong `NSHostingController`. https://developer.apple.com/videos/play/wwdc2022/10075/
 
@@ -42,9 +42,9 @@ Dấu dùng các API AppKit sau:
 | `NSWindow` do app tạo + `NSToolbar` AppKit (`sidebarTrackingSeparator`, nhóm `isNavigational`) | có | Lùi/Tiến lệch | không chạy | lên thanh công cụ |
 | `NSWindow` do app tạo, đường chia để AppKit tự quản | có | khớp | không chạy | con trỏ đổi cỡ hiện ở đường chia |
 
-- Dấu dùng cấu hình thứ hai. Con trỏ ở đường chia là mũi tên thường nhờ `splitView(_:effectiveRect:forDrawnRect:ofDividerAt:)` trả `.zero`.
+- Lynk Key dùng cấu hình thứ hai. Con trỏ ở đường chia là mũi tên thường nhờ `splitView(_:effectiveRect:forDrawnRect:ofDividerAt:)` trả `.zero`.
 - Trong 20 lần đổi cỡ cửa sổ 740 ↔ 976 trên app thử, mỗi lần mất trung vị 9,7 ms, tối đa 22,2 ms. Sidebar không lệch lần nào. File không có số so sánh với `NavigationSplitView`.
-- [Đo của Dấu] Sidebar cố định đã kiểm trên cửa sổ thật bằng `scripts/selftest/settings-window/run.sh` (trang `sidebar-fixed`, [`docs/internal/UIChecks.md`](../UIChecks.md)).
+- [Đo của Lynk Key] Sidebar cố định đã kiểm trên cửa sổ thật bằng `scripts/selftest/settings-window/run.sh` (trang `sidebar-fixed`, [`docs/internal/UIChecks.md`](../UIChecks.md)).
 
 ## 2. Vì sao không dùng `NavigationSplitView`
 
@@ -52,9 +52,9 @@ Dấu dùng các API AppKit sau:
 - [Tài liệu] `init(columnVisibility:sidebar:detail:)` "enables **programmatic control** of the sidebar's visibility". Trang `NavigationSplitViewVisibility` viết "Some platforms don't respect every option". Không câu nào nói binding này chặn người dùng thu gọn sidebar. https://developer.apple.com/documentation/swiftui/navigationsplitviewvisibility
 - [Tài liệu] `navigationSplitViewStyle` (`.balanced`, `.prominentDetail`) chỉ đổi cách cột chi tiết co giãn khi sidebar ẩn hay hiện. https://developer.apple.com/documentation/swiftui/navigationsplitviewstyle
 - [SDK] SDK không có API nào khác để khoá sidebar.
-- [Đo của Dấu] Cửa sổ Cài đặt dựng bằng `NavigationSplitView` vẫn cho kéo đường chia dù độ rộng cố định. Kéo đường chia có thể thu gọn sidebar mà không có cách mở lại.
-- [HIG] Hai trang Sidebars và Split views khuyên cân nhắc cho phép ẩn sidebar. Nếu cho ẩn thì "Provide multiple ways to reveal hidden panes". System Settings không cho thu gọn sidebar (số đo ở `SystemSettingsReference.md`), nên Dấu theo System Settings và không cần lệnh mở lại. https://developer.apple.com/design/human-interface-guidelines/sidebars, https://developer.apple.com/design/human-interface-guidelines/split-views
-- Cách khoá sidebar của `NavigationSplitView` bằng cách tìm `NSSplitView` mà nó dựng dựa trên cấu trúc bên trong SwiftUI không công bố, nên D9 đã loại cách này. Chặn thu gọn bằng `columnVisibility` không có tài liệu nào ủng hộ, nên Dấu loại hướng này mà không đo.
+- [Đo của Lynk Key] Cửa sổ Cài đặt dựng bằng `NavigationSplitView` vẫn cho kéo đường chia dù độ rộng cố định. Kéo đường chia có thể thu gọn sidebar mà không có cách mở lại.
+- [HIG] Hai trang Sidebars và Split views khuyên cân nhắc cho phép ẩn sidebar. Nếu cho ẩn thì "Provide multiple ways to reveal hidden panes". System Settings không cho thu gọn sidebar (số đo ở `SystemSettingsReference.md`), nên Lynk Key theo System Settings và không cần lệnh mở lại. https://developer.apple.com/design/human-interface-guidelines/sidebars, https://developer.apple.com/design/human-interface-guidelines/split-views
+- Cách khoá sidebar của `NavigationSplitView` bằng cách tìm `NSSplitView` mà nó dựng dựa trên cấu trúc bên trong SwiftUI không công bố, nên D9 đã loại cách này. Chặn thu gọn bằng `columnVisibility` không có tài liệu nào ủng hộ, nên Lynk Key loại hướng này mà không đo.
 - [WWDC] Ở phiên WWDC22 "What's new in SwiftUI", Apple nói System Settings dựng bằng SwiftUI, "built using the navigation split view and stacks". Apple không nói sidebar của nó cố định bằng cách nào. https://developer.apple.com/videos/play/wwdc2022/10052/
 
 ## 3. Thanh công cụ, tiêu đề, Lùi/Tiến
@@ -66,7 +66,7 @@ Mục này trả lời một câu hỏi. Khi không có cụm Lùi/Tiến (D9), 
 Trên macOS 26 trở lên, `ToolbarSpacer(.flexible)` đặt ở trang không có mục giữ được thanh (ứng viên 2 trong bảng dưới). API mà Apple thiết kế để hiện thanh (`toolbar(.visible, for: .windowToolbar)`) không có tác dụng khi đo. Trên macOS 14–25 chưa có cách nào đã đo.
 
 Số đo khi trang không có mục nào trên thanh:
-- [Đo của Dấu] Lượt đo ngày 13/11/2026 chạy trên macOS 27.2, máy M1. Ba trang đó không có thanh công cụ (ax-check báo "toolbar: missing"). Nút đóng ở 8,8 thay vì 18,18. Tiêu đề thành chữ tiêu đề cửa sổ nhỏ, tâm y 15,3 thay vì 26. Trang Ứng dụng có "+" và ô tìm nên giữ thanh đầy đủ, vì vậy cửa sổ đổi dáng khi chuyển trang. Khung cửa sổ không đổi (740×560 trước và sau khi chuyển), nên tiêu chí "đổi trang không đổi khung" ở dưới không phân biệt được các ứng viên. Số đo trên app thử `NavigationSplitView` cho cùng kết quả (`SystemSettingsReference.md`, mục "Hành vi SwiftUI khác hệ thống", ý "Nút sidebar").
+- [Đo của Lynk Key] Lượt đo ngày 13/11/2026 chạy trên macOS 27.2, máy M1. Ba trang đó không có thanh công cụ (ax-check báo "toolbar: missing"). Nút đóng ở 8,8 thay vì 18,18. Tiêu đề thành chữ tiêu đề cửa sổ nhỏ, tâm y 15,3 thay vì 26. Trang Ứng dụng có "+" và ô tìm nên giữ thanh đầy đủ, vì vậy cửa sổ đổi dáng khi chuyển trang. Khung cửa sổ không đổi (740×560 trước và sau khi chuyển), nên tiêu chí "đổi trang không đổi khung" ở dưới không phân biệt được các ứng viên. Số đo trên app thử `NavigationSplitView` cho cùng kết quả (`SystemSettingsReference.md`, mục "Hành vi SwiftUI khác hệ thống", ý "Nút sidebar").
 
 Kết luận từ tài liệu (13/11/2026):
 - **Thanh cao với tiêu đề cùng hàng là của cửa sổ có thanh công cụ.** Apple tả hai loại cửa sổ, loại có thanh công cụ và loại chỉ có thanh tiêu đề.
@@ -83,7 +83,7 @@ Bảng dưới ghi các ứng viên đã xét. Một ứng viên "đạt" khi ba
 | 1 | `.toolbar(.visible, for: .windowToolbar)` trên trang (`SettingsDetail`, trong host có `.toolbars`) và trên gốc scene (`SettingsWindow`) | "Specifies the visibility of a bar managed by SwiftUI"; `.windowToolbar`: "The placement for the containing window's toolbar"; "Depending on the specified bars, the requested visibility may not be able to be fulfilled"; `Visibility.visible`: "The element may be visible … a hint or preference, rather than a mandatory assertion". Ví dụ của Apple chỉ có `.hidden`. https://developer.apple.com/documentation/swiftui/view/toolbar(_:for:), https://developer.apple.com/documentation/swiftui/toolbarplacement/windowtoolbar, https://developer.apple.com/documentation/swiftui/visibility/visible | macOS 13. macOS 15 đổi tên thành `toolbarVisibility(_:for:)`. Tên cũ chỉ mang nhãn đổi tên, không có hạn bỏ ([SDK]), nên không cần `if #available`. | API có thiết kế | **Đo 13/11: không có tác dụng.** Ba trang vẫn mất thanh, nút đóng ở 8,8, tâm y tiêu đề 15,3. Kết quả khớp tài liệu, vì `.visible` chỉ là gợi ý và tài liệu chỉ tả cách ẩn. AppKit cũng không ghi thanh không có mục thì cao bao nhiêu. |
 | 1b | Như 1, thêm `.windowToolbarStyle(.unified(showsTitle: true))` cho scene `Window` | "A window toolbar style which displays its toolbar and title bar inline". https://developer.apple.com/documentation/swiftui/unifiedwindowtoolbarstyle | macOS 11 | API có thiết kế | **Đo 13/11: không có tác dụng**, như ứng viên 1. Kiểu thanh chỉ áp khi cửa sổ có `NSToolbar` (theo header dẫn ở trên). Trang Ứng dụng cho thấy `.automatic` đã cho kiểu unified có tiêu đề cùng hàng. |
 | 2 | `ToolbarSpacer(.flexible)` ở trang không có mục (nhánh không có ô tìm của `PageSearch`), trong `if #available(macOS 26, *)` | "A standard space item in toolbars. A space item creates visual breaks in the toolbar between items." https://developer.apple.com/documentation/swiftui/toolbarspacer | macOS 26 | Cách vá. Đây là mục giữ chỗ, dù là mục chuẩn của hệ thống, không có control và không có nền kính. Trang Ứng dụng dùng mục này để đẩy ô tìm sang phải. | **Đo 13/11: đạt, đang dùng.** Ở cả bốn trang, nút đóng ở 18,18, tiêu đề ở x 236, tâm y 26 và đổi trang không đổi khung. Thanh chỉ chứa mục khoảng trống, mục mà Accessibility không thấy. Cửa sổ có thanh với một mục khoảng trống, như trang Ứng dụng. macOS 14–25 không có `ToolbarSpacer`, nên thanh có lẽ vẫn co ở đó. Ứng viên này mới thử trên macOS 27.2. |
-| 3 | Mục tự làm rỗng, ví dụ `ToolbarItem { Color.clear.frame(width: 1, height: 1) }` | Không có tài liệu cho mục rỗng. macOS 26 đặt nền kính chung sau mục; nền này bỏ được bằng `sharedBackgroundVisibility(.hidden)`. https://developer.apple.com/documentation/swiftui/toolbarcontent/sharedbackgroundvisibility(_:) | macOS 11 (bỏ nền: macOS 26) | Cách vá, kém hơn 2. Mục là view tự làm và có thể hiện với trợ năng như một mục trống. | **Đo 13/11: đạt**, như ứng viên 2. Ứng viên này có thể đạt cả trên macOS 14–25, nhưng chưa đo. Dấu không dùng vì đây là view giả (D9). |
+| 3 | Mục tự làm rỗng, ví dụ `ToolbarItem { Color.clear.frame(width: 1, height: 1) }` | Không có tài liệu cho mục rỗng. macOS 26 đặt nền kính chung sau mục; nền này bỏ được bằng `sharedBackgroundVisibility(.hidden)`. https://developer.apple.com/documentation/swiftui/toolbarcontent/sharedbackgroundvisibility(_:) | macOS 11 (bỏ nền: macOS 26) | Cách vá, kém hơn 2. Mục là view tự làm và có thể hiện với trợ năng như một mục trống. | **Đo 13/11: đạt**, như ứng viên 2. Ứng viên này có thể đạt cả trên macOS 14–25, nhưng chưa đo. Lynk Key không dùng vì đây là view giả (D9). |
 | 4 | `NSToolbar` của AppKit gắn vào cửa sổ (`view.window` của `SettingsSplitViewController`). Trang chỉ bắc cầu `.title`. "+" và ô tìm của trang Ứng dụng viết lại bằng `NSToolbarItem` và `NSSearchToolbarItem`. | `NSHostingSceneBridgingOptions.toolbars` ghi "Toolbars populated in this manner **overwrite any toolbar set on the window using AppKit**." https://developer.apple.com/documentation/swiftui/nshostingscenebridgingoptions/toolbars. Apple không ghi host gốc mà scene `Window` tạo có bắc cầu thanh hay không. | macOS 11 | API có thiết kế, nhưng hai bên cùng đặt thanh và tài liệu không ghi kết quả. Cách này phải viết lại trang Ứng dụng. Trên app thử, cửa sổ AppKit có `NSToolbar` đã cho Lùi/Tiến lệch (mục 1). | Không đo, vì ứng viên 2 đã đạt. Kết quả không đoán trước được, vì SwiftUI có thể ghi đè thanh của app. |
 | 5 | `.unifiedCompact` | "similar to unified, but with a more compact vertical sizing". https://developer.apple.com/documentation/swiftui/unifiedcompactwindowtoolbarstyle | macOS 11 | API có thiết kế, sai việc | Loại, không đo. Trang Ứng dụng cũng thấp đi và lệch chiều cao 52 của System Settings. Trang không có mục vẫn không có thanh (suy luận). |
 | 6 | `.expanded` | "displays its title bar area above the toolbar". https://developer.apple.com/documentation/swiftui/expandedwindowtoolbarstyle | macOS 11 | sai việc | Loại, không đo. Tiêu đề lên hàng riêng, khác System Settings. |
@@ -96,13 +96,13 @@ Bảng dưới ghi các ứng viên đã xét. Một ứng viên "đạt" khi ba
 
 Mục thật cho mọi trang là lựa chọn sản phẩm, không phải mục giữ chỗ. Các khả năng đã xét như sau.
 - Ở System Settings, mọi pane đã đo chỉ có cụm Lùi/Tiến và tiêu đề trên thanh (`SystemSettingsReference.md`). System Settings giữ thanh nhờ Lùi/Tiến.
-- Nút trợ giúp bị loại. [HIG] Trang Buttons viết "Use a help button within a view, not in the window frame. For example, avoid placing a help button in a toolbar". Dấu cũng không có sách trợ giúp; menu Help có "Setup Guide…" và "Report a Problem…". https://developer.apple.com/design/human-interface-guidelines/buttons
+- Nút trợ giúp bị loại. [HIG] Trang Buttons viết "Use a help button within a view, not in the window frame. For example, avoid placing a help button in a toolbar". Lynk Key cũng không có sách trợ giúp; menu Help có "Setup Guide…" và "Report a Problem…". https://developer.apple.com/design/human-interface-guidelines/buttons
 - Ô tìm trên thanh ở mọi trang bị loại, vì nó trùng ô tìm sidebar. Trang Ứng dụng có ô tìm riêng của nó.
-- File không đề xuất mục trạng thái. [Tài liệu] `ToolbarItemPlacement.status` (macOS 11) ghi "Status items are informational in nature … In macOS …, the system places status items in the center of the toolbar". https://developer.apple.com/documentation/swiftui/toolbaritemplacement/status. Nội dung có thể đặt ở đó là Dấu đang bật hay không, nhưng banner "Dấu chưa được bật" trong trang đã làm việc này (D9). System Settings cũng không có mục như vậy. Mục này đổi nội dung, nên cần artboard và cần người dùng chọn.
+- File không đề xuất mục trạng thái. [Tài liệu] `ToolbarItemPlacement.status` (macOS 11) ghi "Status items are informational in nature … In macOS …, the system places status items in the center of the toolbar". https://developer.apple.com/documentation/swiftui/toolbaritemplacement/status. Nội dung có thể đặt ở đó là Lynk Key đang bật hay không, nhưng banner "Lynk Key chưa được bật" trong trang đã làm việc này (D9). System Settings cũng không có mục như vậy. Mục này đổi nội dung, nên cần artboard và cần người dùng chọn.
 - Ba trang chỉ có toggle, picker và nút gắn với một hàng ("Change…", "Uninstall…"), nên không có hành động cấp trang nào để đưa lên thanh.
 - [HIG] Trang Settings viết "use a noncustomizable toolbar that remains visible", cho cửa sổ cài đặt có thanh nút chuyển pane. Câu này ủng hộ thanh ổn định giữa các trang nhưng không nói cách làm. https://developer.apple.com/design/human-interface-guidelines/settings
 
-[Đo của Dấu] Lượt đo ngày 13/11/2026 chạy trên macOS 27.2, máy M1. Mỗi ứng viên 1, 1b, 2, 3 có một lượt mở cửa sổ thật, cộng thêm một lượt không có ứng viên nào. Mã của từng ứng viên đúng như cột "Ứng viên". Mỗi lượt đọc trên bốn trang xem có thanh hay không (AX), khung nút đóng, x và tâm y của tiêu đề, khung cửa sổ trước và sau khi đổi trang, rồi chụp ảnh cả cửa sổ. Dấu dùng ứng viên 2 vì ứng viên 1, dù là API có thiết kế, không có tác dụng, còn ứng viên 3 là view giả. D9 ghi luật thanh cao như nhau và hệ quả trên macOS 14–25. Lượt `run.sh` thường kiểm luật này ở mọi trang. Vì thanh chỉ có khoảng trống không hiện với AX, ax-check đọc chiều cao thanh qua vị trí nút đóng ("toolbar height (close button y)", `checkToolbarHeight`).
+[Đo của Lynk Key] Lượt đo ngày 13/11/2026 chạy trên macOS 27.2, máy M1. Mỗi ứng viên 1, 1b, 2, 3 có một lượt mở cửa sổ thật, cộng thêm một lượt không có ứng viên nào. Mã của từng ứng viên đúng như cột "Ứng viên". Mỗi lượt đọc trên bốn trang xem có thanh hay không (AX), khung nút đóng, x và tâm y của tiêu đề, khung cửa sổ trước và sau khi đổi trang, rồi chụp ảnh cả cửa sổ. Lynk Key dùng ứng viên 2 vì ứng viên 1, dù là API có thiết kế, không có tác dụng, còn ứng viên 3 là view giả. D9 ghi luật thanh cao như nhau và hệ quả trên macOS 14–25. Lượt `run.sh` thường kiểm luật này ở mọi trang. Vì thanh chỉ có khoảng trống không hiện với AX, ax-check đọc chiều cao thanh qua vị trí nút đóng ("toolbar height (close button y)", `checkToolbarHeight`).
 
 ### Tiêu đề và chỗ đặt nút
 
@@ -122,20 +122,20 @@ Chỗ đặt nút:
 Lùi/Tiến:
 - [SDK] SwiftUI không có API lịch sử Lùi/Tiến cho split view. `NavigationStack` chỉ có Lùi. Trang đã xoá khỏi ngăn xếp thì mất luôn. https://developer.apple.com/documentation/swiftui/navigationstack
 - Apple không ghi System Settings làm Lùi/Tiến thế nào.
-- [Đo của Dấu] Khi có cụm ở `.navigation`, thanh và tiêu đề đúng chuẩn System Settings. Nếu gắn `.toolbar` của cụm lên trang trong cột chi tiết thì đổi trang làm mục dựng lại, nên cụm phải gắn quanh trang. AXPress trên Lùi/Tiến trả lỗi -25205 dù vẫn chạy (System Settings trả 0). Mục gắn theo trang (như ứng viên 2 ở "Chiều cao thanh công cụ") cũng dựng lại khi đổi trang.
+- [Đo của Lynk Key] Khi có cụm ở `.navigation`, thanh và tiêu đề đúng chuẩn System Settings. Nếu gắn `.toolbar` của cụm lên trang trong cột chi tiết thì đổi trang làm mục dựng lại, nên cụm phải gắn quanh trang. AXPress trên Lùi/Tiến trả lỗi -25205 dù vẫn chạy (System Settings trả 0). Mục gắn theo trang (như ứng viên 2 ở "Chiều cao thanh công cụ") cũng dựng lại khi đổi trang.
 
 Kiểu cửa sổ (tham khảo):
-- [Tài liệu] `ToolbarDefaultItemKind.title` (macOS 15+) dùng với `toolbar(removing:)` thì ẩn tiêu đề mà cửa sổ vẫn giữ tên. Phiên WWDC24 "Tailor macOS windows with SwiftUI" nói về tên đó: "it will be used by accessibility". Dấu dùng tiêu đề hệ thống nên không cần API này. https://developer.apple.com/documentation/swiftui/toolbardefaultitemkind/title, https://developer.apple.com/videos/play/wwdc2024/10148/
-- [Tài liệu] Trang `WindowResizability.automatic` viết: "`Settings` windows use the `contentSize` strategy, while all others use `contentMinSize`." Dấu dùng scene `Window` với `.windowResizability(.contentSize)`. https://developer.apple.com/documentation/swiftui/windowresizability
-- [HIG] Trang Settings khuyên "Restore the most recently viewed pane". Dấu không làm theo, vì cửa sổ Cài đặt chỉ có năm mục và lần nào cũng mở ở mục Gõ phím.
+- [Tài liệu] `ToolbarDefaultItemKind.title` (macOS 15+) dùng với `toolbar(removing:)` thì ẩn tiêu đề mà cửa sổ vẫn giữ tên. Phiên WWDC24 "Tailor macOS windows with SwiftUI" nói về tên đó: "it will be used by accessibility". Lynk Key dùng tiêu đề hệ thống nên không cần API này. https://developer.apple.com/documentation/swiftui/toolbardefaultitemkind/title, https://developer.apple.com/videos/play/wwdc2024/10148/
+- [Tài liệu] Trang `WindowResizability.automatic` viết: "`Settings` windows use the `contentSize` strategy, while all others use `contentMinSize`." Lynk Key dùng scene `Window` với `.windowResizability(.contentSize)`. https://developer.apple.com/documentation/swiftui/windowresizability
+- [HIG] Trang Settings khuyên "Restore the most recently viewed pane". Lynk Key không làm theo, vì cửa sổ Cài đặt chỉ có năm mục và lần nào cũng mở ở mục Gõ phím.
 
 ## 4. Ô tìm ở sidebar: `NSSearchField` thay `searchable`
 
 - [Tài liệu] Trang `SearchFieldPlacement.sidebar` (macOS 12+) viết: "In macOS the search field appears as a sticky header in the sidebar, attached to the toolbar. If a sidebar isn't available … SwiftUI uses automatic placement instead." https://developer.apple.com/documentation/swiftui/searchfieldplacement/sidebar
 - [Đo trên app thử] Khi không có `NavigationSplitView`, ô tìm này lên thanh công cụ (mục 1).
-- Dấu dùng `NSSearchField` (`SidebarSearchField`) trong `safeAreaInset` ở đầu sidebar, với lề chuẩn 10. Cỡ `.large` đặt ở cả phía AppKit (`controlSize`) lẫn phía SwiftUI (`.controlSize(.large)`).
+- Lynk Key dùng `NSSearchField` (`SidebarSearchField`) trong `safeAreaInset` ở đầu sidebar, với lề chuẩn 10. Cỡ `.large` đặt ở cả phía AppKit (`controlSize`) lẫn phía SwiftUI (`.controlSize(.large)`).
 - [Đo trên app thử] Chiều cao của `NSSearchField` theo `controlSize` (`intrinsicContentSize`) là mini 16, small 20, regular 24, large 28, extraLarge 36.
-- Lúc mở cửa sổ, Dấu đặt tiêu điểm vào danh sách bằng `focused(_:)` khi danh sách hiện ra, vì `defaultFocus` không có tác dụng trong hosting controller này. Lệnh Edit › Find (⌘F) đưa tiêu điểm vào ô tìm bằng `makeFirstResponder(_:)`. https://developer.apple.com/documentation/swiftui/view/focused(_:), https://developer.apple.com/documentation/appkit/nswindow/makefirstresponder(_:)
+- Lúc mở cửa sổ, Lynk Key đặt tiêu điểm vào danh sách bằng `focused(_:)` khi danh sách hiện ra, vì `defaultFocus` không có tác dụng trong hosting controller này. Lệnh Edit › Find (⌘F) đưa tiêu điểm vào ô tìm bằng `makeFirstResponder(_:)`. https://developer.apple.com/documentation/swiftui/view/focused(_:), https://developer.apple.com/documentation/appkit/nswindow/makefirstresponder(_:)
 
 ## 5. Lệnh trên thanh menu
 
@@ -143,10 +143,10 @@ Kiểu cửa sổ (tham khảo):
 - [Tài liệu] Trang `SidebarCommands` viết: "These commands are optional and can be explicitly requested". https://developer.apple.com/documentation/swiftui/sidebarcommands
 - [Tài liệu] `CommandGroup(replacing:)` thay toàn bộ nhóm, nên thay nhóm `.sidebar` sẽ bỏ cả mục toàn màn hình. https://developer.apple.com/documentation/swiftui/commandgroup/init(replacing:addition:)
 - [HIG] Về menu View, HIG ghi: "Show/Hide Sidebar — In a window that includes a sidebar, toggles the sidebar's visibility." https://developer.apple.com/design/human-interface-guidelines/the-menu-bar
-- Dấu không dùng `SidebarCommands` và không thay nhóm `.sidebar`. Menu View còn mục toàn màn hình và không có Show/Hide Sidebar. `SettingsSplitViewController` giữ `toggleSidebar(_:)` luôn tắt. `swift test` kiểm điều này ("Settings window shell", [`docs/internal/UIChecks.md`](../UIChecks.md)), nhưng chưa có lượt đọc riêng menu View trên cửa sổ thật. Nếu có lệnh Lùi ⌘[ và Tiến ⌘], hai lệnh này đặt **trước** nhóm `.sidebar` bằng `CommandGroup(before:)` để giữ nhóm đó.
+- Lynk Key không dùng `SidebarCommands` và không thay nhóm `.sidebar`. Menu View còn mục toàn màn hình và không có Show/Hide Sidebar. `SettingsSplitViewController` giữ `toggleSidebar(_:)` luôn tắt. `swift test` kiểm điều này ("Settings window shell", [`docs/internal/UIChecks.md`](../UIChecks.md)), nhưng chưa có lượt đọc riêng menu View trên cửa sổ thật. Nếu có lệnh Lùi ⌘[ và Tiến ⌘], hai lệnh này đặt **trước** nhóm `.sidebar` bằng `CommandGroup(before:)` để giữ nhóm đó.
 - [Tài liệu] `CommandGroupPlacement.singleWindowList` (macOS 13) là nhóm "commands that describe and reveal any windows that the app defines", tức các mục mở cửa sổ trong menu Cửa sổ. https://developer.apple.com/documentation/swiftui/commandgroupplacement/singlewindowlist
 - [Tài liệu] `commandsRemoved()` bỏ mọi lệnh mà một scene định nghĩa, kể cả lệnh mặc định. https://developer.apple.com/documentation/swiftui/scene/commandsremoved()
-- [Đo của Dấu] Bản Debug, máy M1 Pro, macOS 27.3.1, ngày 22/12/2026, đọc thanh menu qua Accessibility, mỗi cách một lượt. `commandsRemoved()` trên cả hai scene làm mất cả menu Cửa sổ, Thoát, Ẩn, Hoàn tác và Cắt/Sao chép/Dán. Thay nhóm `.singleWindowList` trên scene Cài đặt chỉ bỏ mục của scene đó. Dấu vì vậy thay nhóm này trên scene Cài đặt và chỉ đặt `commandsRemoved()` trên scene thiết lập. Các mục khác giữ nguyên.
+- [Đo của Lynk Key] Bản Debug, máy M1 Pro, macOS 27.3.1, ngày 22/12/2026, đọc thanh menu qua Accessibility, mỗi cách một lượt. `commandsRemoved()` trên cả hai scene làm mất cả menu Cửa sổ, Thoát, Ẩn, Hoàn tác và Cắt/Sao chép/Dán. Thay nhóm `.singleWindowList` trên scene Cài đặt chỉ bỏ mục của scene đó. Lynk Key vì vậy thay nhóm này trên scene Cài đặt và chỉ đặt `commandsRemoved()` trên scene thiết lập. Các mục khác giữ nguyên.
 
 ## 6. Giới hạn cỡ khi nội dung là `NSHostingController`
 
@@ -163,16 +163,16 @@ Cửa sổ Báo lỗi là `NSWindow` do app tạo, với nội dung là `NSHosti
 ### Nguyên nhân nội dung bị cắt
 
 Tài liệu không nói `contentMinSize` và `contentMaxSize` của cửa sổ ra sao khi `sizingOptions = []`. Số đo cho thấy hosting controller ghi đè giá trị đặt trên cửa sổ:
-- [Đo của Dấu] Khi đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh phải bằng chuột làm cửa sổ hẹp còn 486 pt và cắt nội dung. Nút phóng to cho cửa sổ rộng bằng màn hình. Số đo lấy trên bản Release `6a8f80d`, máy M3 Max, macOS 27.2.1, ngày 11/12/2026, bằng chuột thật, 3/3 lượt mỗi ô.
+- [Đo của Lynk Key] Khi đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh phải bằng chuột làm cửa sổ hẹp còn 486 pt và cắt nội dung. Nút phóng to cho cửa sổ rộng bằng màn hình. Số đo lấy trên bản Release `6a8f80d`, máy M3 Max, macOS 27.2.1, ngày 11/12/2026, bằng chuột thật, 3/3 lượt mỗi ô.
 - [Đo trên app thử] App thử ném đi ngoài repo đọc được 0 × 0 và ∞ × ∞ sau một vòng run loop, kể cả khi đặt lại sau khi cửa sổ hiện. Cửa sổ có `NSView` thường giữ giá trị đã đặt.
 
-### Cách Dấu làm
+### Cách Lynk Key làm
 
-View gốc mang giới hạn trong `.frame(minWidth:maxWidth:minHeight:maxHeight:)`. `ReportWindowController.makeWindow` đặt `sizingOptions = [.minSize, .maxSize]`. Dấu không dùng `.preferredContentSize`, nên cỡ lúc mở cửa sổ do `ReportWindowController.defaultContentSize` đặt chứ không theo cỡ lý tưởng của form. `ReportWindowSizeTests` kiểm min và max của cửa sổ sau khi bố cục.
+View gốc mang giới hạn trong `.frame(minWidth:maxWidth:minHeight:maxHeight:)`. `ReportWindowController.makeWindow` đặt `sizingOptions = [.minSize, .maxSize]`. Lynk Key không dùng `.preferredContentSize`, nên cỡ lúc mở cửa sổ do `ReportWindowController.defaultContentSize` đặt chứ không theo cỡ lý tưởng của form. `ReportWindowSizeTests` kiểm min và max của cửa sổ sau khi bố cục.
 
-### Kết quả trên Dấu
+### Kết quả trên Lynk Key
 
-[Đo của Dấu] Lượt đo chạy trên bản Release `66a34e2`, máy M3 Max, macOS 27.2.1, ngày 11/12/2026. Các phép kéo dùng sự kiện chuột thật. Lệnh menu Cửa sổ bấm qua Accessibility. Khung cửa sổ cũng đọc qua Accessibility. Trừ khi ghi khác, cửa sổ ở màn hình 2560 × 1440 và bắt đầu mỗi lượt ở 640 × 600 pt.
+[Đo của Lynk Key] Lượt đo chạy trên bản Release `66a34e2`, máy M3 Max, macOS 27.2.1, ngày 11/12/2026. Các phép kéo dùng sự kiện chuột thật. Lệnh menu Cửa sổ bấm qua Accessibility. Khung cửa sổ cũng đọc qua Accessibility. Trừ khi ghi khác, cửa sổ ở màn hình 2560 × 1440 và bắt đầu mỗi lượt ở 640 × 600 pt.
 
 | Ô | Khung sau thao tác (pt) | Lượt | Kết luận |
 |---|---|---|---|
@@ -199,7 +199,7 @@ Các số trên đúng cho một máy, hai màn hình và ba lệnh tiling đã 
 - **Kéo cạnh trái** chưa có kết luận (bảng trên). Đối chứng cần có là cùng thao tác trên bản `6a8f80d`, khi cửa sổ không giữ được giới hạn.
 - [Chưa kiểm] Các trường hợp chưa kiểm gồm màn hình 13 inch và các màn hình khác ngoài hai màn hình trên, các bản macOS khác 27.2.1 và phép kéo cửa sổ vào mép màn hình. Các lệnh tiling chưa kiểm là Bên phải, Trên cùng, Dưới cùng, các góc còn lại, các mục Sắp xếp và Xếp cạnh nhau toàn màn hình.
 - [Chưa kiểm] Chưa biết bỏ `.intrinsicContentSize` khỏi `sizingOptions` có ảnh hưởng gì khác ngoài cỡ lúc mở cửa sổ hay không.
-- [Đo của Dấu] Trên bản `6a8f80d`, đổi cỡ bằng Accessibility vẫn bị giữ ở 640 pt, dù kéo bằng chuột thì không. Chưa rõ vì sao.
+- [Đo của Lynk Key] Trên bản `6a8f80d`, đổi cỡ bằng Accessibility vẫn bị giữ ở 640 pt, dù kéo bằng chuột thì không. Chưa rõ vì sao.
 
 ## Nguồn Apple đã tra
 

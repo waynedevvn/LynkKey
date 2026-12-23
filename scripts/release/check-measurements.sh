@@ -24,7 +24,7 @@ set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/product-paths.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
 measurements_path=site/src/data/measurements.json
 
 tag="" commit="" file=""
@@ -44,14 +44,14 @@ done
 
 preflight=0; [[ -z $commit ]] && preflight=1
 if (( preflight )); then
-  target=$(git -C "$DAU_ROOT" rev-parse --verify HEAD) || log_die 1 "Không đọc được HEAD."
-  file=${file:-$DAU_ROOT/$measurements_path}
+  target=$(git -C "$LYNKKEY_ROOT" rev-parse --verify HEAD) || log_die 1 "Không đọc được HEAD."
+  file=${file:-$LYNKKEY_ROOT/$measurements_path}
   [[ -f $file ]] || log_die 1 "Không thấy $file."
   json=$(<"$file")
   source_label="$file (cây làm việc)"
 else
-  target=$(git -C "$DAU_ROOT" rev-parse --verify --quiet "${commit}^{commit}") || log_die 1 "Không thấy commit $commit trong repo."
-  json=$(git -C "$DAU_ROOT" show "${target}:${measurements_path}" 2>/dev/null) \
+  target=$(git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet "${commit}^{commit}") || log_die 1 "Không thấy commit $commit trong repo."
+  json=$(git -C "$LYNKKEY_ROOT" show "${target}:${measurements_path}" 2>/dev/null) \
     || log_die 1 "Commit ${target[1,7]} không có $measurements_path."
   source_label="$measurements_path tại ${target[1,7]}"
 fi
@@ -64,7 +64,7 @@ failed=0
 fail() { log_error "$1"; shift; (( $# )) && log_hint "$@"; failed=1; }
 
 if (( preflight )); then
-  changed=("${(@f)$(git -C "$DAU_ROOT" status --porcelain --untracked-files=all -- $product_paths)}")
+  changed=("${(@f)$(git -C "$LYNKKEY_ROOT" status --porcelain --untracked-files=all -- $product_paths)}")
   changed=(${changed:#})
   if (( ${#changed} )); then
     fail "Cây làm việc hoặc index có ${#changed} thay đổi sản phẩm chưa commit; chúng sẽ nằm trong commit được tag, ngoài số đo:" "${(@)changed}"
@@ -92,15 +92,15 @@ check_measured_commit() {
     fail "$label không phải mã commit (nhận '${measured:-trống}')."
     return
   fi
-  if ! full=$(git -C "$DAU_ROOT" rev-parse --verify --quiet "${measured}^{commit}"); then
+  if ! full=$(git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet "${measured}^{commit}"); then
     fail "$label ($measured) không phải commit có trong repo."
     return
   fi
-  if ! git -C "$DAU_ROOT" merge-base --is-ancestor "$full" "$target"; then
+  if ! git -C "$LYNKKEY_ROOT" merge-base --is-ancestor "$full" "$target"; then
     fail "$label (${full[1,7]}) không phải tổ tiên của ${target_short}: số đo không thuộc lịch sử của commit được tag."
     return
   fi
-  offending=("${(@f)$(git -C "$DAU_ROOT" log --format='%h %s' "$full..$target" -- $product_paths)}")
+  offending=("${(@f)$(git -C "$LYNKKEY_ROOT" log --format='%h %s' "$full..$target" -- $product_paths)}")
   offending=(${offending:#})
   if (( ${#offending} )); then
     fail "Từ $label (${full[1,7]}) tới ${target_short} có ${#offending} commit đổi sản phẩm, nên số đo không phải của mã sẽ phát hành: $redo" "${(@)offending}"
@@ -109,7 +109,7 @@ check_measured_commit() {
   fi
 }
 check_measured_commit "heavyLoad.commit" '.heavyLoad.commit' "chạy lại bài tải nặng trên mã mới (scripts/selftest/load/heavy.sh --record --tag $tag)."
-check_measured_commit "engineTests.commit" '.engineTests.commit' "đếm lại ca test engine trên mã mới (swift test --package-path Packages/DauEngine) và ghi engineTests."
+check_measured_commit "engineTests.commit" '.engineTests.commit' "đếm lại ca test engine trên mã mới (swift test --package-path Packages/LynkKeyEngine) và ghi engineTests."
 
 log_facts "tag: $tag" "target: $target_short" "mode: $( (( preflight )) && print preflight || print commit )" \
   "heavy_load_tag: ${recorded_tag:-none}" "failed: $failed"

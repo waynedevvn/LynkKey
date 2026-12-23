@@ -1,43 +1,43 @@
 #!/bin/zsh
-# Builds Dấu.app and installs it into /Applications; the app then replaces the installed input method.
+# Builds LynkKey.app and installs it into /Applications; the app then replaces the installed input method.
 # Side effects: builds (Release in the git worktree .claude/worktrees/release, created and moved between commits), network (--main: git fetch origin); unless --build-only: installs app, installs input method, kills processes, deletes data
 # The only install script. Release unless --debug: Release is the build for day-to-day
 # typing (no get-task-allow, no per-key log, D8); Debug only while measuring.
 #
-# 1. Builds scheme Dau (the app with the input method inside it, universal), shown as the X.Y.Z
+# 1. Builds scheme LynkKey (the app with the input method inside it, universal), shown as the X.Y.Z
 #    of the nearest vX.Y.Z[-beta.N] tag on the built commit (no tag: the number in project.yml),
 #    and checks the build before anything outside the repo is touched: each bundle holds only the
 #    icon set its Info.plist names (D25), the app's signature (--deep --strict) and the input
-#    method inside it (dau_check_input_method, scripts/lib/build.sh). --build-only stops here.
+#    method inside it (lynkkey_check_input_method, scripts/lib/build.sh). --build-only stops here.
 #    Release is built in a persistent git worktree, .claude/worktrees/release, on one commit
 #    (detached HEAD: `main` is checked out in the working tree), with that commit's own
 #    project.yml and build scripts, into the worktree's own build/DerivedData.noindex. So an
 #    installed Release is always exactly one commit, whatever the working tree holds. Debug and
-#    --build-only build the working tree. dau_worktree_prepare (scripts/lib/release-worktree.sh)
+#    --build-only build the working tree. lynkkey_worktree_prepare (scripts/lib/release-worktree.sh)
 #    creates the worktree, adds it to the repo's info/exclude, copies Config/Local.xcconfig in
 #    and moves it to the commit; it stops when tracked files in the worktree have uncommitted
 #    changes, and nothing deletes the worktree.
-# 2. Quits a running Dấu.app normally. The new copy is written next to the installed one first (a
+# 2. Quits a running LynkKey.app normally. The new copy is written next to the installed one first (a
 #    hidden sibling in /Applications), so a failed copy leaves the installed app as it was; then the
 #    installed copy goes to the Trash with /usr/bin/trash (it can be put back; no Finder, so no
 #    Automation prompt) and the new one is renamed into place. It is then registered with
 #    LaunchServices: ditto alone does not, and Spotlight and "Open With" miss an unregistered copy
-#    (HostApp, behind the input menu's "Cài đặt Dấu…", also looks in /Applications itself:
+#    (HostApp, behind the input menu's "Cài đặt Lynk Key…", also looks in /Applications itself:
 #    docs/internal/Architecture.md).
-# 3. Runs `Dau --reconcile-input-method` from the copy now in /Applications, the owner
+# 3. Runs `LynkKey --reconcile-input-method` from the copy now in /Applications, the owner
 #    copy (D37): the app itself replaces the installed input method with the one inside
 #    it, as it does at every launch, and stops the old input method process. The script
 #    copies no input method and registers none from a build directory. The command's line is
 #    printed; its exit status decides:
 #      0, 3  the installed input method is the one inside the app: done
 #      4     no input method installed: not an error. The first install is the user's
-#            click on "Bật Dấu" in the app; the script installs and enables nothing (N4)
+#            click on "Bật Lynk Key" in the app; the script installs and enables nothing (N4)
 #      6     the installed input method's signature is wrong: not replaced; the user
 #            clicks "Cài lại" in the app. The script exits 1
-#      1, 5, 7, other  error: Dấu.app is in /Applications, the input method is unchanged.
+#      1, 5, 7, other  error: LynkKey.app is in /Applications, the input method is unchanged.
 #            The script exits 1
-# 4. Opens Dấu.app again if it was running, then sums up what is installed and running
-#    (scripts/dev/dau-version.sh --summary); the full table of dau-version.sh follows only
+# 4. Opens LynkKey.app again if it was running, then sums up what is installed and running
+#    (scripts/dev/lynkkey-version.sh --summary); the full table of lynkkey-version.sh follows only
 #    when something is off.
 #
 # Output: four phases (Build, Kiểm, Cài, Bộ gõ) with one result line each, then the summary
@@ -79,7 +79,7 @@ source "$ROOT/scripts/lib/build.sh"
 source "$ROOT/scripts/lib/bundle-info.sh"
 source "$ROOT/scripts/lib/release-worktree.sh"
 RELEASE_WORKTREE="$ROOT/.claude/worktrees/release"
-DEST="/Applications/Dau.app"
+DEST="/Applications/LynkKey.app"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 CONFIG=Release
@@ -121,13 +121,13 @@ derived_of() { # configuration -> the DerivedData holding that configuration's l
 }
 
 # The build helpers of the commit being built, so an old --ref builds as that commit did.
-# A subshell: sourcing them sets DAU_ROOT and DAU_DERIVED to the worktree's.
+# A subshell: sourcing them sets LYNKKEY_ROOT and LYNKKEY_DERIVED to the worktree's.
 build_app() {
-  ( source "$BUILD_ROOT/scripts/lib/build.sh"; dau_build Dau "$CONFIG" )
+  ( source "$BUILD_ROOT/scripts/lib/build.sh"; lynkkey_build LynkKey "$CONFIG" )
 }
 marketing_version() {
   [[ -f $BUILD_ROOT/scripts/lib/build.sh ]] || return 0
-  ( source "$BUILD_ROOT/scripts/lib/build.sh"; dau_marketing_version ) || true
+  ( source "$BUILD_ROOT/scripts/lib/build.sh"; lynkkey_marketing_version ) || true
 }
 
 if (( IN_WORKTREE && ! SKIP_BUILD )); then
@@ -138,7 +138,7 @@ if (( IN_WORKTREE && ! SKIP_BUILD )); then
   fi
   target_sha="$(git -C "$ROOT" rev-parse --verify --quiet "$REF^{commit}")" \
     || arg_missing "Không thấy commit '$REF' trong repo"
-  dau_worktree_prepare "$ROOT" "$RELEASE_WORKTREE" "$target_sha" || exit 1
+  lynkkey_worktree_prepare "$ROOT" "$RELEASE_WORKTREE" "$target_sha" || exit 1
   # Offline: compares with origin/main as of the last fetch.
   if (( ! REF_GIVEN && ! FETCH_MAIN )) && git -C "$ROOT" rev-parse --verify --quiet origin/main >/dev/null \
      && ! git -C "$ROOT" merge-base --is-ancestor origin/main HEAD; then
@@ -151,7 +151,7 @@ fi
 # for Debug and --build-only.
 target_commit="$(git -C "$BUILD_ROOT" rev-parse --short=7 HEAD 2>/dev/null || true)"
 # The install before this run, for the agent output's "how to put it back".
-IM_INSTALLED="$HOME/Library/Input Methods/DauInputMethod.app"
+IM_INSTALLED="$HOME/Library/Input Methods/LynkKeyInputMethod.app"
 installed_as() { # bundle -> "<commit> · <configuration>", or empty when not there
   local commit
   commit="$(bundle_commit "$1")" || return 0
@@ -172,14 +172,14 @@ fi
 
 if [[ "$SKIP_BUILD" == 0 ]]; then
   log_phase Build "$CONFIG universal"
-  # dau_build stops before building when the keychain has no usable certificate.
-  build_app || log_die "Không build được Dau.app."
+  # lynkkey_build stops before building when the keychain has no usable certificate.
+  build_app || log_die "Không build được LynkKey.app."
 else
   log_phase Build "--no-build: bản $CONFIG có sẵn trong ${DERIVED#$ROOT/}"
 fi
 
-APP="$DERIVED/Build/Products/$CONFIG/Dau.app"
-EMBEDDED_IM="$APP/Contents/Library/Input Methods/DauInputMethod.app"
+APP="$DERIVED/Build/Products/$CONFIG/LynkKey.app"
+EMBEDDED_IM="$APP/Contents/Library/Input Methods/LynkKeyInputMethod.app"
 [[ -d "$APP" ]] || log_die "Không thấy $APP (bản $CONFIG chưa build)."
 built_commit="$(bundle_commit "$APP" || true)"
 
@@ -191,7 +191,7 @@ if [[ "$SKIP_BUILD" == 1 && "$CONFIG" == Release && ( -z "$built_commit" || "$bu
 fi
 
 # D25: a bundle must hold only the icon set its Info.plist names. Xcode's incremental build keeps
-# the other set's .icns after DAU_OFFICIAL changes (the asset catalog output and the product bundle
+# the other set's .icns after LYNKKEY_OFFICIAL changes (the asset catalog output and the product bundle
 # are never pruned), and AppKit then shows the standard icon on a development build. Prints the
 # stray files.
 stray_icons() { # bundle
@@ -199,23 +199,23 @@ stray_icons() { # bundle
   named=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$1/Contents/Info.plist" 2>/dev/null) || named=""
   local f
   for f in "$1"/Contents/Resources/*.icns(N); do
-    [[ ${f:t:r} == ${named%.icns} ]] || print -r -- "${f#$DAU_ROOT/}"
+    [[ ${f:t:r} == ${named%.icns} ]] || print -r -- "${f#$LYNKKEY_ROOT/}"
   done
 }
 stray=("${(@f)$(stray_icons "$APP"; stray_icons "$EMBEDDED_IM")}")
 stray=(${stray:#})
 if (( ${#stray} )) && [[ "$SKIP_BUILD" == 0 ]]; then
   log_warn "Bản build còn biểu tượng của lần build trước: ${stray[*]}. Xoá đầu ra asset catalog cũ rồi build lại."
-  rm -rf "$DERIVED"/Build/Intermediates.noindex/Dau.build/"$CONFIG"/*.build/assetcatalog_output \
-         "$DERIVED/Build/Products/$CONFIG/Dau.app" "$DERIVED/Build/Products/$CONFIG/DauInputMethod.app"
-  build_app || log_die "Không build được Dau.app."
+  rm -rf "$DERIVED"/Build/Intermediates.noindex/LynkKey.build/"$CONFIG"/*.build/assetcatalog_output \
+         "$DERIVED/Build/Products/$CONFIG/LynkKey.app" "$DERIVED/Build/Products/$CONFIG/LynkKeyInputMethod.app"
+  build_app || log_die "Không build được LynkKey.app."
   stray=("${(@f)$(stray_icons "$APP"; stray_icons "$EMBEDDED_IM")}")
   stray=(${stray:#})
 fi
 (( ${#stray} )) && log_die "Bản build có biểu tượng không đúng tên trong Info.plist: ${stray[*]} (D25): không cài."
 
 if [[ "$SKIP_BUILD" == 0 ]]; then
-  log_phase_ok "Dau.app $CONFIG, commit ${built_commit:-không rõ}"
+  log_phase_ok "LynkKey.app $CONFIG, commit ${built_commit:-không rõ}"
 elif [[ "${built_commit%+}" != "$target_commit" ]]; then
   log_phase_warn "dùng bản $CONFIG đã build của ${built_commit:-?}, không phải commit đang đặt ($target_commit)"
 else
@@ -224,22 +224,22 @@ fi
 
 log_phase Kiểm "codesign --deep --strict"
 if ! codesign --verify --deep --strict "$APP" 2>/dev/null; then
-  log_phase_fail "Chữ ký của Dau.app không hợp lệ: không cài."
+  log_phase_fail "Chữ ký của LynkKey.app không hợp lệ: không cài."
   log_hint "Xem chứng chỉ \"Apple Development\" trong Keychain Access (docs/internal/Troubleshooting.md)."
   exit 1
 fi
-log_phase_status "bộ gõ nằm trong Dau.app"
-dau_check_input_method "$EMBEDDED_IM" "$CONFIG" --quiet || log_die "Bộ gõ nằm trong Dấu.app không đạt: không cài."
+log_phase_status "bộ gõ nằm trong LynkKey.app"
+lynkkey_check_input_method "$EMBEDDED_IM" "$CONFIG" --quiet || log_die "Bộ gõ nằm trong LynkKey.app không đạt: không cài."
 checks="chữ ký hợp lệ · universal (D1) · không mạng (N2)"
 [[ "$CONFIG" == Release ]] && checks+=" · không get-task-allow"
 log_phase_ok "$checks"
 
 if [[ "$BUILD_ONLY" == 1 ]]; then
-  log_receipt "Đã build, chưa cài" "ok|Dau.app $CONFIG, commit ${built_commit:-không rõ}" "info|${APP#$ROOT/}"
+  log_receipt "Đã build, chưa cài" "ok|LynkKey.app $CONFIG, commit ${built_commit:-không rõ}" "info|${APP#$ROOT/}"
   if [[ $CONFIG == Debug ]]; then install_with="scripts/dev/install-app.sh --debug --no-build"
   else install_with="scripts/dev/install-app.sh (Release luôn dựng lại trong worktree từ một commit)"; fi
   log_facts "built: ${APP#$ROOT/} · ${built_commit:-không rõ} · $CONFIG" "install_with: $install_with"
-  log_done "Đã build Dấu.app"
+  log_done "Đã build LynkKey.app"
   exit 0
 fi
 
@@ -252,12 +252,12 @@ log_phase Cài "$DEST"
 was_running=0
 if pgrep -f "$DEST/Contents/MacOS/" >/dev/null 2>&1; then
   was_running=1
-  log_phase_status "chờ Dấu.app đang chạy thoát"
+  log_phase_status "chờ LynkKey.app đang chạy thoát"
   osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
   app_gone() { ! pgrep -f "$DEST/Contents/MacOS/" >/dev/null 2>&1; }
   wait_until 10 app_gone || true
   if pgrep -f "$DEST/Contents/MacOS/" >/dev/null 2>&1; then
-    log_phase_fail "Dấu.app chưa thoát sau 10 giây: không cài."
+    log_phase_fail "LynkKey.app chưa thoát sau 10 giây: không cài."
     log_hint "Thoát app rồi chạy lại."
     exit 1
   fi
@@ -269,7 +269,7 @@ STAGED="${DEST:h}/.${DEST:t}.new-$$"
 old_trashed=0
 install_cleanup() {
   rm -rf "$STAGED"
-  # Stopped between the Trash and the rename: /Applications has no Dấu.app now.
+  # Stopped between the Trash and the rename: /Applications has no LynkKey.app now.
   if [[ "$old_trashed" == 1 && ! -e "$DEST" ]]; then
     log_error "Dừng giữa chừng: bản cũ đã vào Thùng rác, bản mới chưa vào $DEST."
     log_hint "Chạy lại script để cài, hoặc Put Back bản cũ từ Thùng rác."
@@ -279,7 +279,7 @@ trap install_cleanup EXIT
 trap 'exit 130' INT TERM HUP
 log_phase_status "chép bản mới cạnh $DEST"
 if ! copy_out=$(ditto "$APP" "$STAGED" 2>&1); then
-  log_phase_fail "Không chép được Dau.app vào ${DEST:h}: bản đã cài giữ nguyên."
+  log_phase_fail "Không chép được LynkKey.app vào ${DEST:h}: bản đã cài giữ nguyên."
   log_hint "${(@f)copy_out}"
   exit 1
 fi
@@ -303,36 +303,36 @@ if ! mv "$STAGED" "$DEST"; then
 fi
 # Not fatal: the app is in place; only Spotlight and "Open With" may miss it for a while.
 if ! "$LSREGISTER" -f "$DEST" >/dev/null 2>&1; then
-  log_phase_warn "Dấu.app đã vào $DEST, nhưng lsregister lỗi: LaunchServices có thể chưa biết bản này."
+  log_phase_warn "LynkKey.app đã vào $DEST, nhưng lsregister lỗi: LaunchServices có thể chưa biết bản này."
 else
   log_phase_ok "$installed"
 fi
 
 # The app replaces the input method, not the script (D37). The binary is run directly,
 # not through `open`, so its line and exit status come back (ReconcileCommand).
-RECONCILE=("$DEST/Contents/MacOS/Dau" --reconcile-input-method)
-log_phase "Bộ gõ" "Dấu.app thay bộ gõ đã cài bằng bản nằm trong nó"
+RECONCILE=("$DEST/Contents/MacOS/LynkKey" --reconcile-input-method)
+log_phase "Bộ gõ" "LynkKey.app thay bộ gõ đã cài bằng bản nằm trong nó"
 reconcile_status=0
 reconcile_line="$("${RECONCILE[@]}" 2>&1)" || reconcile_status=$?
 result=0
 next=()
 case "$reconcile_status" in
-  0) log_phase_ok "bộ gõ đã cài đã là bản nằm trong Dấu.app vừa cài" ;;
-  3) log_phase_ok "đã thay bộ gõ đã cài bằng bản nằm trong Dấu.app vừa cài" ;;
+  0) log_phase_ok "bộ gõ đã cài đã là bản nằm trong LynkKey.app vừa cài" ;;
+  3) log_phase_ok "đã thay bộ gõ đã cài bằng bản nằm trong LynkKey.app vừa cài" ;;
   4)
     log_phase_warn "Bộ gõ chưa cài trên tài khoản này: script không cài lần đầu và không bật gì (N4)."
-    next+=("next|Mở Dấu trong /Applications rồi bấm \"Bật Dấu\"")
+    next+=("next|Mở Lynk Key trong /Applications rồi bấm \"Bật Lynk Key\"")
     ;;
   6)
-    log_phase_fail "Bộ gõ đã cài có chữ ký sai hoặc khác Team ID: không thay (D37). Dấu.app đã vào /Applications."
+    log_phase_fail "Bộ gõ đã cài có chữ ký sai hoặc khác Team ID: không thay (D37). LynkKey.app đã vào /Applications."
     [[ -n "$reconcile_line" ]] && log_detail "$reconcile_line"
-    log_hint "Mở Dấu trong /Applications rồi bấm \"Cài lại\"."
+    log_hint "Mở Lynk Key trong /Applications rồi bấm \"Cài lại\"."
     result=1
     ;;
   *)
     retry="scripts/dev/install-app.sh --no-build"
     [[ "$CONFIG" == Debug ]] && retry+=" --debug"
-    log_phase_fail "Dấu.app đã vào /Applications, còn bộ gõ đã cài thì CHƯA đổi (lệnh thoát với mã $reconcile_status)."
+    log_phase_fail "LynkKey.app đã vào /Applications, còn bộ gõ đã cài thì CHƯA đổi (lệnh thoát với mã $reconcile_status)."
     [[ -n "$reconcile_line" ]] && log_detail "$reconcile_line"
     log_hint "Chạy lại riêng bước này: ${RECONCILE[*]}" \
       "Hoặc cài lại từ bản đã build: $retry"
@@ -342,51 +342,51 @@ esac
 
 if [[ "$was_running" == 1 ]]; then
   open -g "$DEST"
-  next+=("info|Dấu.app đã mở lại ở nền, như trước lần cài")
+  next+=("info|LynkKey.app đã mở lại ở nền, như trước lần cài")
 fi
 
 installed_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$DEST/Contents/Info.plist" 2>/dev/null || true)
-summary=("${(@f)$("$ROOT/scripts/dev/dau-version.sh" --summary 2>/dev/null)}")
+summary=("${(@f)$("$ROOT/scripts/dev/lynkkey-version.sh" --summary 2>/dev/null)}")
 summary=(${summary:#})
 # "todo|WHY|COMMAND" lines are steps, not findings: they go to the to-do list.
 summary_todo=(${${(M)summary:#todo\|*}#todo|})
 summary=(${summary:#todo\|*})
 title="Đã cài"
-(( result )) && title="Đã cài Dấu.app, bộ gõ chưa đổi"
-log_receipt "$title" "ok|Dấu ${installed_version:-?} · ${built_commit:-?} · $CONFIG trong /Applications" \
+(( result )) && title="Đã cài LynkKey.app, bộ gõ chưa đổi"
+log_receipt "$title" "ok|Lynk Key ${installed_version:-?} · ${built_commit:-?} · $CONFIG trong /Applications" \
   "${summary[@]}" "${next[@]}"
 # Something is off: the full table says which bundle, commit and signature (the live view
 # points to it; plain output, read by scripts and assistants, gets it at once).
 if (( result )) || [[ -n ${(M)summary:#warn\|*} ]]; then
-  if (( DAU_LOG_LIVE )); then
-    log_todo "Cần làm" $summary_todo "Bản nào đã cài, của commit nào, chữ ký nào|scripts/dev/dau-version.sh"
-  elif (( ! DAU_LOG_AGENT )); then   # agent output: the facts below carry the fix
-    log_step "Chi tiết: scripts/dev/dau-version.sh"
-    "$ROOT/scripts/dev/dau-version.sh" || true
+  if (( LYNKKEY_LOG_LIVE )); then
+    log_todo "Cần làm" $summary_todo "Bản nào đã cài, của commit nào, chữ ký nào|scripts/dev/lynkkey-version.sh"
+  elif (( ! LYNKKEY_LOG_AGENT )); then   # agent output: the facts below carry the fix
+    log_step "Chi tiết: scripts/dev/lynkkey-version.sh"
+    "$ROOT/scripts/dev/lynkkey-version.sh" || true
   fi
 fi
 # Agent output: before, after, what changed and how to put the earlier install back.
 after_im=$(installed_as "$IM_INSTALLED")
 restore="không cần: bản trước và bản sau là một"
 if [[ -z $before_im ]]; then
-  restore="trước lần chạy chưa cài bộ gõ: gỡ bằng nút \"Gỡ cài đặt\" trong Dấu nếu cần"
+  restore="trước lần chạy chưa cài bộ gõ: gỡ bằng nút \"Gỡ cài đặt\" trong Lynk Key nếu cần"
 elif [[ $before_im != $after_im ]]; then
   before_cfg=${before_im##* · }
-  in_build=$(installed_as "$(derived_of "$before_cfg")/Build/Products/$before_cfg/Dau.app")
+  in_build=$(installed_as "$(derived_of "$before_cfg")/Build/Products/$before_cfg/LynkKey.app")
   if [[ $in_build == $before_im ]]; then
     restore="scripts/dev/install-app.sh${${before_cfg:#Release}:+ --debug} --no-build   (bản $before_cfg trong build/ là bản trước)"
   else
-    restore="bản trước ($before_im) không còn trong build/ (ở đó: ${in_build:-không có}): Put Back Dau.app cũ từ Thùng rác rồi mở nó một lần, hoặc dựng lại commit ${before_im%% *}"
+    restore="bản trước ($before_im) không còn trong build/ (ở đó: ${in_build:-không có}): Put Back LynkKey.app cũ từ Thùng rác rồi mở nó một lần, hoặc dựng lại commit ${before_im%% *}"
   fi
 fi
 changed=("$DEST")
 (( reconcile_status == 3 )) && changed+=("${IM_INSTALLED/#$HOME/~}")
 log_facts "before: ${before_im:-chưa cài bộ gõ}" "after: ${after_im:-chưa cài bộ gõ}" \
   "changed: ${(j:, :)changed}" \
-  ${${old_trashed:#0}:+"trash: Dau.app cũ (Put Back để lấy lại)"} \
+  ${${old_trashed:#0}:+"trash: LynkKey.app cũ (Put Back để lấy lại)"} \
   "restore: $restore" ${summary_todo/#/fix: } \
-  ${${SKIP_BUILD:#1}:+"build_log: build/logs/xcodebuild-Dau-$CONFIG.log"}
+  ${${SKIP_BUILD:#1}:+"build_log: build/logs/xcodebuild-LynkKey-$CONFIG.log"}
 if [[ "$result" != 0 ]]; then
-  log_die "$result" "Đã cài Dấu.app; bộ gõ chưa đổi (xem lỗi ở trên)."
+  log_die "$result" "Đã cài LynkKey.app; bộ gõ chưa đổi (xem lỗi ở trên)."
 fi
-log_done "Đã cài Dấu.app"
+log_done "Đã cài LynkKey.app"

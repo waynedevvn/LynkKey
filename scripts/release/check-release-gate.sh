@@ -17,7 +17,7 @@
 set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
 
 tag="" commit=""
 while (( $# )); do
@@ -31,17 +31,17 @@ done
 [[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z[-beta.N]"
 [[ $tag == v<->.<->.<->(|-beta.<->) ]] || log_die 2 "--tag cần dạng vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '$tag'."
 if [[ -z $commit ]]; then
-  commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die 1 "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
+  commit=$(git -C "$LYNKKEY_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die 1 "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
 else
   # gh run list --commit matches the full SHA only.
-  full=$(git -C "$DAU_ROOT" rev-parse --verify --quiet "$commit^{commit}") || log_die 1 "Không thấy commit $commit trong repo."
+  full=$(git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet "$commit^{commit}") || log_die 1 "Không thấy commit $commit trong repo."
   commit=$full
 fi
 short=${commit[1,9]}
 
-git -C "$DAU_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
+git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
   || log_die 1 "Không thấy origin/main: chạy 'git fetch origin main' rồi thử lại."
-git -C "$DAU_ROOT" merge-base --is-ancestor "$commit" origin/main \
+git -C "$LYNKKEY_ROOT" merge-base --is-ancestor "$commit" origin/main \
   || log_die 1 "Commit $short của $tag không nằm trong origin/main: chỉ phát hành commit đã lên main (đã đẩy main chưa? 'git fetch origin main')."
 log_ok "Commit $short nằm trong origin/main"
 

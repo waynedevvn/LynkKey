@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Compare Dấu's output on the external test inputs with the other projects' expected output.
+# Compare Lynk Key's output on the external test inputs with the other projects' expected output.
 # Side effects: builds
 #
 # Usage: scripts/research/external-tests/compare.sh [--sources A,B] [--set FILE]...
@@ -9,12 +9,12 @@
 #                  a bad call exits 2
 # Takes no positional argument. A bare run is allowed: it only reads and writes under build/.
 #
-# Reads docs/internal/research/external-test-inputs/<source>.tsv (keys), build/external-dau-output/<source>.tsv
-# (Dấu's output, written by the engine's ExternalCasesTests) and build/external-answers/<source>.tsv
+# Reads docs/internal/research/external-test-inputs/<source>.tsv (keys), build/external-lynkkey-output/<source>.tsv
+# (Lynk Key's output, written by the engine's ExternalCasesTests) and build/external-answers/<source>.tsv
 # (their expected output, written by extract.sh), joins them by id, normalises by their_note
 # (what their test checks), compares in NFC, and writes build/external-review/<source>.tsv
 # (git-ignored; it holds their answers). A disagreement keeps the class (A–E, X) of the previous
-# review file when keys, Dấu output and their expected text are unchanged; otherwise it is
+# review file when keys, Lynk Key output and their expected text are unchanged; otherwise it is
 # "unreviewed" (with the old class in rule_notes). Prints the per-source counts and the
 # per-class table of docs/internal/research/external-test-inputs/README.md section 1.
 # Writes only under build/ (git-ignored), nothing is compiled. Runs nothing

@@ -18,17 +18,17 @@
 //   (d) Scrolled (Reference.scrollingSection, Always): the header looks as when not scrolled.
 //   (e) Ứng dụng with a rule selected (apps-selected-<scale>x): the row's fill is the system's
 //       selection color and no focus ring is drawn outside it.
-//   (f) onboarding/, onboarding-no-shortcut/ (Dau --capture-onboarding): every shot has the app
+//   (f) onboarding/, onboarding-no-shortcut/ (LynkKey --capture-onboarding): every shot has the app
 //       name, title, card and buttons where the mockup puts them, and the window shows no title
 //       text; a view missing from a shot is FAIL (the app drops a view's frame when it
 //       disappears).
-//   (g) uninstall/ (Dau --capture-uninstall): both alerts and both sheets of "Bỏ Dấu khỏi nguồn
+//   (g) uninstall/ (LynkKey --capture-uninstall): both alerts and both sheets of "Bỏ Lynk Key khỏi nguồn
 //       đầu vào" in both appearances, not cut.
-//   (h) report/ (Dau --capture-report): the "Báo ứng dụng gõ lỗi" window in each state of
+//   (h) report/ (LynkKey --capture-report): the "Báo ứng dụng gõ lỗi" window in each state of
 //       Reference.reportStates, both appearances: Reference.reportWindowWidth wide, its bottom
 //       button bar inside the window's content, as wide as it, with the line of its state
 //       (Reference.reportStatus) and no other; the "discard" alert not cut.
-//   (i) updates-release/ (Dau --capture-updates): Cập nhật & hỗ trợ as an official build shows it, on
+//   (i) updates-release/ (LynkKey --capture-updates): Cập nhật & hỗ trợ as an official build shows it, on
 //       a fake updater, for both stages of the SettingsAbout artboard in both appearances (the
 //       window is not active, so selected segments are grey): the version line on its sample
 //       values, no installed input method line, the first card as wide as the real window's (a),

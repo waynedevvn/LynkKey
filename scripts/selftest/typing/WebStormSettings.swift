@@ -10,8 +10,8 @@
 //   --backup    where every file is copied before it is changed or moved
 //
 // A path belongs to the self test when the ledger lists it or when it has the self test's own
-// name in --tmp: <tmp>/dau-selftest-webstorm*.txt (the temporary project) or
-// <tmp>/tmp.*/dau-selftest-webstorm*.txt (the file it opened). It is removed only when it no
+// name in --tmp: <tmp>/lynkkey-selftest-webstorm*.txt (the temporary project) or
+// <tmp>/tmp.*/lynkkey-selftest-webstorm*.txt (the file it opened). It is removed only when it no
 // longer exists, so a run in progress keeps its entries. A workspace file goes only when every
 // project root it names is such a file. An element is removed as whole lines, checked to hold
 // that element alone, and the file must parse again before it is written; otherwise the file is
@@ -92,7 +92,7 @@ let ledger: [LedgerEntry] = ((try? String(contentsOfFile: ledgerPath, encoding: 
     }
 
 let tmpSpellings = spellings(tmpPath)
-let selfTestName = #/dau-selftest-webstorm[a-z]*\.txt/#
+let selfTestName = #/lynkkey-selftest-webstorm[a-z]*\.txt/#
 let runFolderName = #/tmp\.[A-Za-z0-9]+/#
 
 func ledgerLists(_ path: String, as kind: Kind) -> Bool {

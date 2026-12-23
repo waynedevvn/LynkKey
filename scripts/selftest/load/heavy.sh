@@ -14,7 +14,7 @@
 # A call with neither --yes nor --record --tag prints the plan like --dry-run and exits 2.
 #
 # The question: when the Mac itself is busy (every core taken, memory under pressure),
-# does Dấu still type the right text, and do its per-key times grow. load/run.sh asks
+# does Lynk Key still type the right text, and do its per-key times grow. load/run.sh asks
 # the other question (one app's page is busy, the Mac is not).
 #
 # Load: one `yes > /dev/null` per core and `memory_pressure -l warn`, started by this script and
@@ -25,25 +25,25 @@
 # Plan, one call of scripts/selftest/typing/run.sh per group (its safety rules apply),
 # every call with --keep-source so the input source is switched once per source, not
 # twice per group:
-#   1  Dấu          idle   safari chrome vscodefile
+#   1  Lynk Key          idle   safari chrome vscodefile
 #   2  Apple Telex  idle   safari chrome            (one switch to Apple Telex)
 #      load on
 #   3  Apple Telex  load   safari chrome
-#   4  Dấu          load   safari chrome vscodefile (one switch back to Dấu)
-#   5  Dấu          load   safari chrome vscodefile
+#   4  Lynk Key          load   safari chrome vscodefile (one switch back to Lynk Key)
+#   5  Lynk Key          load   safari chrome vscodefile
 #      load off
-#   6  Dấu          idle   safari chrome vscodefile
-# Dấu runs idle, load, load, idle so that drift during the run (heat, a process that has
+#   6  Lynk Key          idle   safari chrome vscodefile
+# Lynk Key runs idle, load, load, idle so that drift during the run (heat, a process that has
 # just started) does not land on one condition. Apple Telex is the control for the text
 # only (another Vietnamese input method, same keys, same load); it has no per-key log.
 #
-# Needs: as load/run.sh (the Debug input method with t_ns in its log, Dấu enabled, the
+# Needs: as load/run.sh (the Debug input method with t_ns in its log, Lynk Key enabled, the
 # apps installed, Accessibility), and Apple's Telex enabled
 # (com.apple.inputmethod.VietnameseIM.VietnameseTelex; nothing is enabled here, N4).
 #
 # Output in build/load/heavy-<time>/: input-method-commit.txt (the build commit of the installed
 # input method that was measured), per group <n>-<source>-<load>/ with typing/run.sh's
-# files (<app>.txt, <app>.perf.log), its output (typing.log) and, for Dấu,
+# files (<app>.txt, <app>.perf.log), its output (typing.log) and, for Lynk Key,
 # perf-report output (<app>.perf.txt); stats.tsv (load average, free memory, memory of
 # the input method process before and after each group; the highest is printed next to
 # the D42 memory threshold); summary.tsv, one row per app
@@ -51,7 +51,7 @@
 #   group source load app text_ok late mismatch resync gap_lt10 lag_p50_us lag_p99_us
 #   replace_p50_us replace_p99_us
 # (late, mismatch and resync are 0 when the log has no such key; "-" = a time not in the log).
-# text_ok for Dấu: 1 when the text is the expected one, 0 when the text was read back and differs.
+# text_ok for Lynk Key: 1 when the text is the expected one, 0 when the text was read back and differs.
 # For Apple Telex: "ref" in the idle group (its text is the reference), then 1 when the loaded
 # text is the same as its idle text, 0 when it differs; when there is no reference (the idle cell
 # gave no text) there is nothing to compare with and the cell is none. none = no result (the text
@@ -59,7 +59,7 @@
 # never counted as right or wrong. The summary block counts pass, wrong, no_result apart.
 #
 # Cleanup: the load is stopped; each typing/run.sh call closes what it opened and puts
-# back the clipboard and DauPerfLog. The last group leaves Dấu selected; if the source
+# back the clipboard and LynkKeyPerfLog. The last group leaves Lynk Key selected; if the source
 # at the start was another one, it is selected again and the script says so.
 #
 # Exit status, one meaning per code as in typing/run.sh: 0 every cell has the expected text (and
@@ -87,7 +87,7 @@ TYPING="$ROOT/scripts/selftest/typing/run.sh"
 TEXTS="$ROOT/scripts/selftest/load/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
 RECORDER="$ROOT/scripts/release/record-measurements.sh"
-INSTALLED_IM="$HOME/Library/Input Methods/DauInputMethod.app"
+INSTALLED_IM="$HOME/Library/Input Methods/LynkKeyInputMethod.app"
 
 source "$ROOT/scripts/lib/args.sh"
 
@@ -122,12 +122,12 @@ KEYS="$("$TEXTS" --text std --print keys)"
 EXPECT="$("$TEXTS" --text std --print expect)"
 # group: source load apps…
 PLAN=(
-  "dau idle safari chrome vscodefile"
+  "lynkkey idle safari chrome vscodefile"
   "telex idle safari chrome"
   "telex load safari chrome"
-  "dau load safari chrome vscodefile"
-  "dau load safari chrome vscodefile"
-  "dau idle safari chrome vscodefile"
+  "lynkkey load safari chrome vscodefile"
+  "lynkkey load safari chrome vscodefile"
+  "lynkkey idle safari chrome vscodefile"
 )
 CELL_COUNT=0
 for g in $PLAN; do (( CELL_COUNT += ${#${=g}} - 2 )); done
@@ -152,7 +152,7 @@ else
   log_detail "tải trung bình 1 phút lúc bắt đầu: $LOAD_NOW trên $CORES nhân"
 fi
 
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+INPUT_SOURCE="$(lynkkey_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
 (( ${${(f)"$("$INPUT_SOURCE" enabled "$TELEX")"}[(Ie)$TELEX]} )) \
   || log_die 2 "Nguồn $TELEX chưa được bật (script không tự bật, N4)."
 ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
@@ -188,7 +188,7 @@ stop_load() {
 }
 stats() { # stage
   local pid rss="-"
-  pid="$(pgrep -x DauInputMethod | head -1)"
+  pid="$(pgrep -x LynkKeyInputMethod | head -1)"
   [[ -n "$pid" ]] && rss="$(ps -o rss= -p $pid | tr -d ' ')"
   print -r -- "$1"$'\t'"$(date +%T)"$'\t'"$(load_1m)"$'\t'"$(memory_pressure -Q 2>/dev/null | tail -1 | sed 's/.*: //')"$'\t'"$rss" >> "$STATS"
 }
@@ -278,10 +278,10 @@ for g in $PLAN; do
     fi
     ok=0; [[ $cell_state == ok ]] && ok=1
     row=($index $src $load $app $ok - - - - - - - -)
-    if [[ $src != dau ]]; then
+    if [[ $src != lynkkey ]]; then
       # The control is compared with itself: its idle text is the reference for its
-      # loaded text. Dấu's expected text is not the control's (Apple's Telex keeps
-      # "mêting" where Dấu restores "meeting", D4). The reference is only a text that was read
+      # loaded text. Lynk Key's expected text is not the control's (Apple's Telex keeps
+      # "mêting" where Lynk Key restores "meeting", D4). The reference is only a text that was read
       # back and is not blank.
       ref="$OUT/$src-$app.idle.txt"
       if [[ $load == idle ]]; then

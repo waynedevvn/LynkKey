@@ -2,9 +2,9 @@
 # Promotes the last beta of a version to its stable release: a draft GitHub release for vX.Y.Z with the beta's DMG and dSYMs and the promoted appcast (D7).
 # Side effects: builds (downloads the beta's assets into build/), network (reads GitHub through gh); unless --dry-run also: changes GitHub (creates a draft release)
 # The stable release is the binary of the last beta, unchanged and not rebuilt (like an Apple
-# release candidate): same DMG, same signature, same stapled notarization ticket, same CFBundleVersion. Only the file name changes (dau-X.Y.Z-beta.N.dmg -> dau-X.Y.Z.dmg),
+# release candidate): same DMG, same signature, same stapled notarization ticket, same CFBundleVersion. Only the file name changes (lynkkey-X.Y.Z-beta.N.dmg -> lynkkey-X.Y.Z.dmg),
 # which the DMG signature and the ticket do not cover (they are over the contents, checked below
-# with codesign, stapler and spctl on the renamed file; the signature type is read from the Dau.app inside).
+# with codesign, stapler and spctl on the renamed file; the signature type is read from the LynkKey.app inside).
 # Only a Developer ID, notarized beta can be promoted: a beta with any other signature is refused,
 # also with --dry-run (D6). The appcast gets NO new item: the
 # beta's item is already there with the same sparkle:version. What changes is its channel tag:
@@ -30,7 +30,7 @@
 #   Without --tag it does nothing and exits 2.
 # Before anything it runs check-release-gate.sh: the commit must be on origin/main and have passed the
 # Test workflow. Needs the GitHub CLI (gh), logged in (GH_TOKEN on CI), and the tags and origin/main fetched.
-# Output in --out: dau-X.Y.Z.dmg, dau-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
+# Output in --out: lynkkey-X.Y.Z.dmg, lynkkey-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
 # checksums-before.json (copy of origin/main's), checksums.json (the same plus the beta's entry if it was missing; the
 # entry must equal the SHA-256 of the renamed DMG, else the script stops). checksums.json is attached to the draft like appcast.xml.
 # The notes of the draft are scripts/release/notes/<X.Y.Z>.md through compose-notes.sh (release-notes.md in --out); the file must exist, checked before anything else.
@@ -44,7 +44,7 @@ source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
 source "${${(%):-%x}:A:h:h}/lib/dmg.sh"
 
-tag="" dry=0 out=$DAU_ROOT/build/promote
+tag="" dry=0 out=$LYNKKEY_ROOT/build/promote
 while (( $# )); do
   case $1 in
     --tag)     arg_value "$@"; tag=$2; shift 2 ;;
@@ -57,18 +57,18 @@ done
 [[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z (bản chính thức)"
 [[ $tag == v<->.<->.<-> ]] || log_die 2 "--tag cần dạng vX.Y.Z (bản chính thức); nhận '${tag}'. Bản beta dựng bằng build-release.sh."
 out=${out:A}
-[[ $out == $DAU_ROOT/build/?* ]] || log_die 2 "--out phải nằm trong build/ của repo (thư mục này bị xoá trước khi tải)."
+[[ $out == $LYNKKEY_ROOT/build/?* ]] || log_die 2 "--out phải nằm trong build/ của repo (thư mục này bị xoá trước khi tải)."
 command -v gh >/dev/null || log_die "Cần GitHub CLI: brew install gh"
 
 version=${tag#v}
-commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
-"$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --check >/dev/null || exit 1   # before anything is downloaded or created
+commit=$(git -C "$LYNKKEY_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
+"$LYNKKEY_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --check >/dev/null || exit 1   # before anything is downloaded or created
 
 # --- find the beta ---------------------------------------------------------------
-betas=(${(f)"$(git -C "$DAU_ROOT" tag --points-at "$commit" -l "v$version-beta.*")"})
+betas=(${(f)"$(git -C "$LYNKKEY_ROOT" tag --points-at "$commit" -l "v$version-beta.*")"})
 (( ${#betas} )) || log_die "Tag $tag trỏ vào commit ${commit[1,9]}, nơi không có tag v$version-beta.N nào. Bản chính thức phải đúng commit của beta cuối; cần sửa gì thì phát thêm một beta (D7)."
 beta=${${(On)betas}[1]}   # largest N
-"$DAU_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" || exit 1
+"$LYNKKEY_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" || exit 1
 log_step "Quảng bá $beta thành $tag (commit ${commit[1,9]})"
 (( ${#betas} == 1 )) || log_warn "Commit có nhiều tag beta (${(j:, :)betas}); dùng $beta."
 
@@ -80,41 +80,41 @@ state=$(gh release view "$beta" --json isDraft,isPrerelease --jq '"\(.isDraft) \
 
 # --- download, rename --------------------------------------------------------------
 rm -rf "$out"; mkdir -p "$out"
-gh release download "$beta" --dir "$out" --pattern "dau-*.dmg" --pattern "dau-*.dSYMs.zip"
-src_dmg=(${out}/dau-*.dmg(N)) src_dsyms=(${out}/dau-*.dSYMs.zip(N))
+gh release download "$beta" --dir "$out" --pattern "lynkkey-*.dmg" --pattern "lynkkey-*.dSYMs.zip"
+src_dmg=(${out}/lynkkey-*.dmg(N)) src_dsyms=(${out}/lynkkey-*.dSYMs.zip(N))
 (( ${#src_dmg} == 1 && ${#src_dsyms} == 1 )) || log_die "$beta cần đúng một DMG và một dSYM; có ${#src_dmg} và ${#src_dsyms}."
 [[ $src_dmg[1] != *-unsigned.dmg ]] || log_die "${src_dmg[1]:t} là bản không ký, không quảng bá."
-dmg=$out/dau-$version.dmg dsyms=$out/dau-$version.dSYMs.zip
+dmg=$out/lynkkey-$version.dmg dsyms=$out/lynkkey-$version.dSYMs.zip
 mv "$src_dmg[1]" "$dmg"; mv "$src_dsyms[1]" "$dsyms"
 log_ok "Đã tải ${beta} và đổi tên: ${dmg:t}, ${dsyms:t}"
 notes=$out/release-notes.md
-"$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --markdown > "$notes"
+"$LYNKKEY_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --markdown > "$notes"
 
 # --- check: the renamed file is still the signed beta ---------------------
-mnt=$(mktemp -d "${TMPDIR:-/tmp}/dau-mnt.XXXXXX")
+mnt=$(mktemp -d "${TMPDIR:-/tmp}/lynkkey-mnt.XXXXXX")
 trap 'dmg_detach "$mnt"' EXIT
 hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" >/dev/null 2>&1 || log_die "Không mở được DMG."
-shown=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$mnt/Dau.app/Contents/Info.plist")
-[[ $shown == $version ]] || log_die "Dau.app trong DMG hiển thị '$shown', cần '$version'."
+shown=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$mnt/LynkKey.app/Contents/Info.plist")
+[[ $shown == $version ]] || log_die "LynkKey.app trong DMG hiển thị '$shown', cần '$version'."
 # The signature is read from the app inside.
-app_info=$(codesign -dvv "$mnt/Dau.app" 2>&1)
+app_info=$(codesign -dvv "$mnt/LynkKey.app" 2>&1)
 if [[ $app_info == *"Authority=Developer ID Application"* ]]; then
   codesign --verify --strict "$dmg" || log_die "Chữ ký DMG không hợp lệ."
   xcrun stapler validate "$dmg" >/dev/null || log_die "DMG chưa có vé notarize."
   spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" || log_die "spctl từ chối DMG."
 else
-  log_die "Dau.app trong $beta không ký bằng Developer ID Application: bản chính thức chỉ quảng bá từ một beta ký Developer ID và đã notarize (D6). Cần sửa gì thì phát thêm một beta."
+  log_die "LynkKey.app trong $beta không ký bằng Developer ID Application: bản chính thức chỉ quảng bá từ một beta ký Developer ID và đã notarize (D6). Cần sửa gì thì phát thêm một beta."
 fi
-log_ok "Chữ ký Developer ID, vé notarize và spctl đạt; Dau.app hiển thị $shown"
+log_ok "Chữ ký Developer ID, vé notarize và spctl đạt; LynkKey.app hiển thị $shown"
 dmg_detach "$mnt"; trap - EXIT
 
 # --- the promoted appcast ----------------------------------------------------------------
 # From origin/main, not from the beta's own appcast asset: that one lacks anything published since.
 log_step "Appcast: bỏ thẻ kênh beta khỏi mục của $beta"
-git -C "$DAU_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
+git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet origin/main >/dev/null \
   || log_die "Không thấy origin/main: chạy 'git fetch origin main' rồi thử lại."
 before=$out/appcast-before.xml appcast=$out/appcast.xml
-git -C "$DAU_ROOT" show origin/main:site/appcast.xml > "$before" || log_die "origin/main không có site/appcast.xml."
+git -C "$LYNKKEY_ROOT" show origin/main:site/appcast.xml > "$before" || log_die "origin/main không có site/appcast.xml."
 ! appcast_is_feed_signed "$before" || log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): sửa nó làm chữ ký hỏng."
 channel=$(appcast_item_channel "$before" "$beta")
 case $channel in
@@ -124,7 +124,7 @@ case $channel in
   *)       log_die "Mục của $beta ghi kênh '$channel', không phải beta." ;;
 esac
 appcast_untag "$before" "$beta" > "$appcast"
-"$DAU_ROOT/scripts/release/check-appcast.sh" --promoted --tag "$beta" --appcast "$appcast" --before "$before" || exit 1
+"$LYNKKEY_ROOT/scripts/release/check-appcast.sh" --promoted --tag "$beta" --appcast "$appcast" --before "$before" || exit 1
 
 # --- the checksums ---------------------------------------------------------------------------
 # The stable DMG is the beta's, byte for byte, so it has the beta's sparkle:version and, once the
@@ -146,8 +146,8 @@ log_ok "checksums.json: build $beta_version = ${dmg_sha256[1,16]}… (${dmg:t})"
 
 # --- draft release ---------------------------------------------------------------------
 if (( dry )); then
-  log_done "Chạy thử xong: chưa tạo gì trên GitHub (${out#$DAU_ROOT/})"
+  log_done "Chạy thử xong: chưa tạo gì trên GitHub (${out#$LYNKKEY_ROOT/})"
   exit 0
 fi
-gh release create "$tag" --verify-tag --draft --title "Dấu $version" --notes-file "$notes" "$dmg" "$dsyms" "$appcast" "$checksums"
+gh release create "$tag" --verify-tag --draft --title "Lynk Key $version" --notes-file "$notes" "$dmg" "$dsyms" "$appcast" "$checksums"
 log_done "Đã tạo bản nháp $tag từ $beta, kèm appcast.xml đã bỏ thẻ beta và checksums.json; công bố theo docs/internal/Releasing.md"

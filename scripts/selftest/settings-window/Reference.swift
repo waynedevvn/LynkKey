@@ -7,7 +7,7 @@
 // Where a number comes from:
 // - System Settings: measured on macOS 27.2 with the Accessibility API and pixels
 //   (docs/internal/research/SystemSettingsReference.md); D9 makes it the layout reference.
-// - Deliberate: Dấu's own choice, noted where it differs from System Settings.
+// - Deliberate: Lynk Key's own choice, noted where it differs from System Settings.
 // - System: a value the system or SwiftUI fixes (measured, not chosen).
 // - Mockup: the artboards in docs/internal/UI.md (content only under D9; noted where a size
 //   still comes from one).
@@ -29,12 +29,12 @@ enum Reference {
     /// The app menu's first items (artboard "AppMenu"); the update item is on the official build
     /// only (D7).
     static let checkForUpdatesItem = "Kiểm tra bản mới…"
-    static let appMenuItems = ["Giới thiệu về Dấu", "Cài đặt…"]
-    static let officialAppMenuItems = ["Giới thiệu về Dấu", checkForUpdatesItem, "Cài đặt…"]
+    static let appMenuItems = ["Giới thiệu về Lynk Key", "Cài đặt…"]
+    static let officialAppMenuItems = ["Giới thiệu về Lynk Key", checkForUpdatesItem, "Cài đặt…"]
     /// The whole Help menu (artboard "AppMenuHelp").
     static let helpMenuItems = ["Hướng dẫn thiết lập…", "Báo lỗi…"]
     /// The scene titles, which SwiftUI lists in the Window menu by default.
-    static let sceneTitles = ["Cài đặt Dấu", "Thiết lập Dấu"]
+    static let sceneTitles = ["Cài đặt Lynk Key", "Thiết lập Lynk Key"]
 
     // MARK: Tolerance
 
@@ -45,7 +45,7 @@ enum Reference {
 
     // MARK: Window size and limits (System Settings; the minimum height is deliberate)
 
-    /// System Settings opens every pane at 740 × 560; every pass sets Dấu's window to it
+    /// System Settings opens every pane at 740 × 560; every pass sets Lynk Key's window to it
     /// before measuring (a launch can open at a frame macOS restored).
     static let windowWidth: CGFloat = 740
     static let windowHeight: CGFloat = 560
@@ -57,7 +57,7 @@ enum Reference {
     static let minWindowHeight: CGFloat = contentMinHeight + toolbarHeight
     /// Widest window: System Settings' window has a fixed width (setting another width
     /// reads back 740, measured on macOS 27.2; SystemSettingsReference.md, "Cửa sổ có đổi
-    /// rộng được không"), and so has Dấu's.
+    /// rộng được không"), and so has Lynk Key's.
     static let maxWindowWidth: CGFloat = windowWidth
     /// Probe: sizes the real window is asked for to read its limits.
     static let probeLargeSize = CGSize(width: 1400, height: 700)
@@ -70,10 +70,10 @@ enum Reference {
     /// Apps toolbar: the search field's right edge is this far from the window's edge
     /// (lower to upper bound).
     static let appsSearchRightInset: ClosedRange<CGFloat> = 4...24
-    // MARK: Title (Measured on Dấu)
+    // MARK: Title (Measured on Lynk Key)
 
     /// The system's page title (an AXStaticText in the toolbar) starts here, with no
-    /// Back/Forward cluster before it (D9). Measured on Dấu's Ứng dụng page, the one page
+    /// Back/Forward cluster before it (D9). Measured on Lynk Key's Ứng dụng page, the one page
     /// that kept its toolbar (macOS 27.2: 235.5 at 2x, 236 at 1x).
     /// The system draws it; System Settings has no pane without the cluster to read it
     /// from (SystemSettingsReference.md).
@@ -92,7 +92,7 @@ enum Reference {
         "/System/Library/Frameworks/SwiftUI.framework/Versions/A/Resources/Localizable.loctable",
         "/System/Library/Frameworks/AppKit.framework/Resources/MenuCommands.loctable",
     ]
-    /// Edit › Find › Find… (the Find submenu of `TextEditingCommands`, added by `DauApp`):
+    /// Edit › Find › Find… (the Find submenu of `TextEditingCommands`, added by `LynkKeyApp`):
     /// present, ⌘F, enabled while the sidebar list has the focus; ⌘F puts the focus in the
     /// sidebar search field (D9).
     static let editMenuKey = "Edit"
@@ -111,7 +111,7 @@ enum Reference {
     static let sidebarWidth: CGFloat = 232
     /// Inset of the search field and the selection cell from the column's edges.
     static let sidebarInset: CGFloat = 10
-    /// Search field: x 10, 212 × 28 as System Settings. Deliberate y: Dấu's field is an
+    /// Search field: x 10, 212 × 28 as System Settings. Deliberate y: Lynk Key's field is an
     /// `NSSearchField` at the large size with the sidebar's standard 10 pt inset under the
     /// toolbar (D9, fixed sidebar), so it sits at 62 where System Settings' is at 61; D9
     /// accepts the 1–2 pt rather than an offset tuned to the pixel.
@@ -211,7 +211,7 @@ enum Reference {
     ]
     /// Capture check (i) (Mockup: "SettingsAbout"): the version line of the release-build
     /// capture, on its sample values (`DebugCapture.releaseVersionSample`, D25).
-    static let releaseVersionSample = "Dấu 0.1.0 (6520)"
+    static let releaseVersionSample = "Lynk Key 0.1.0 (6520)"
 
     // MARK: Onboarding window, check (f) (Mockup: "OnboardingConflict", "OnboardingEnable", "Onboarding")
 
@@ -240,10 +240,10 @@ enum Reference {
     static let colorTolerance = 6.0
     /// Mean per-sample color difference allowed in the header once scrolled (of 255). The
     /// system's scroll edge blurs content under the toolbar, it does not hide it. Measured
-    /// on Cập nhật & hỗ trợ with the banner, Always bars, 2x: Dấu 6.8 dark / 5.2
+    /// on Cập nhật & hỗ trợ with the banner, Always bars, 2x: Lynk Key 6.8 dark / 5.2
     /// light; a build without `HardTopScrollEdge` (content sharp over the title, item 9)
     /// 31.8 / 31.2. System Settings (Appearance, General; 1x, dark, same sampling) 18–20.
-    /// The limit lies halfway between Dấu and the broken build.
+    /// The limit lies halfway between Lynk Key and the broken build.
     static let scrolledHeaderMeanDiff = 19.0
     /// The scroll bar's lane: it sits in the right margin, at most `formMargin` wide
     /// from the window's edge (System: Always bar), and starts no higher than the

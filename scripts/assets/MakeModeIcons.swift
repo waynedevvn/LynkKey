@@ -1,4 +1,4 @@
-// Draws the temporary input mode icons "V" (Dấu – Tiếng Việt) and "E" (Dấu – Tiếng Anh, D2)
+// Draws the temporary input mode icons "V" (Lynk – Tiếng Việt) and "E" (Lynk – Tiếng Anh, D2)
 // for the input source menu: monochrome template images, a filled rounded
 // badge with the letter cut out
 // (docs/internal/Brand.md, "Biểu tượng thanh menu"). Letters are stroked paths, not a font, so
@@ -11,7 +11,7 @@
 // TODO: replace with the official identity files (Brand.md "File cần xuất").
 //
 // Usage: scripts/assets/make-mode-icons.sh (wraps this script and tiffutil).
-//        The tool (dau_swift_tool, scripts/lib/swift-tool.sh): make-mode-icons <output-dir>  → V.png, V@2x.png, E.png, E@2x.png
+//        The tool (lynkkey_swift_tool, scripts/lib/swift-tool.sh): make-mode-icons <output-dir>  → V.png, V@2x.png, E.png, E@2x.png
 
 import CoreGraphics
 import Foundation

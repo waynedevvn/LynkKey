@@ -2,9 +2,9 @@
 # The record of every cell regression.sh types, and the lookup behind its --changed (sourced, not run).
 # Side effects: as regression.sh, which sources it
 #
-# A cell's result depends on Dấu's code and on the conditions the key holds: the macOS build, the
-# chip, Dấu's settings, the text settings of macOS and the enabled input sources, the pace, the app
-# and its version, the case's keys and expect. Dấu's code is compared through git: two builds give
+# A cell's result depends on Lynk Key's code and on the conditions the key holds: the macOS build, the
+# chip, Lynk Key's settings, the text settings of macOS and the enabled input sources, the pace, the app
+# and its version, the case's keys and expect. Lynk Key's code is compared through git: two builds give
 # the same result when no product path (scripts/lib/product-paths.sh, what goes into the DMG)
 # differs between their commits. The build configuration is recorded but not compared: Release and
 # Debug, with its per-key log on or off, type the same text (docs/internal/Compatibility.md,

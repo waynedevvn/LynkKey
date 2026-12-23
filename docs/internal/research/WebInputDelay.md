@@ -1,10 +1,10 @@
 # Luồng chính của trang web bận bao lâu khi người dùng gõ
 
-Tài liệu này gom dữ liệu cho một câu hỏi của D13: Dấu gặp gì khi luồng chính của trang bận lâu hơn khoảng cách giữa hai phím. Người bảo trì và người góp mã đọc khi cân nhắc lỗi app trả lời chậm.
+Tài liệu này gom dữ liệu cho một câu hỏi của D13: Lynk Key gặp gì khi luồng chính của trang bận lâu hơn khoảng cách giữa hai phím. Người bảo trì và người góp mã đọc khi cân nhắc lỗi app trả lời chậm.
 
 ## Hiện trạng (20/12/2026)
 
-- **Đây là bối cảnh, không phải lỗi đang mở.** Khi luồng chính của trang bận lâu hơn khoảng cách giữa hai phím, Chrome trả `selectedRange` cũ. Dấu tự theo dõi vị trí con trỏ (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm"), nên thay tại chỗ đúng 3/3 lượt khi trang bận ở Chrome, Edge và Firefox ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.2). Nếu Dấu tin câu trả lời cũ đó thì thay tại chỗ ra sai, còn gạch chân (D13 (Gạch chân là đường lui cuối cùng)) không mắc lỗi này. Các số dưới đây chỉ cho biết trang web bận tới mức nào.
+- **Đây là bối cảnh, không phải lỗi đang mở.** Khi luồng chính của trang bận lâu hơn khoảng cách giữa hai phím, Chrome trả `selectedRange` cũ. Lynk Key tự theo dõi vị trí con trỏ (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm"), nên thay tại chỗ đúng 3/3 lượt khi trang bận ở Chrome, Edge và Firefox ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.2). Nếu Lynk Key tin câu trả lời cũ đó thì thay tại chỗ ra sai, còn gạch chân (D13 (Gạch chân là đường lui cuối cùng)) không mắc lỗi này. Các số dưới đây chỉ cho biết trang web bận tới mức nào.
 - **Dữ liệu là số đo thật từ người dùng Chrome (CrUX).** Số liệu thuộc tháng 09/2026, lấy cho bản desktop và tính theo origin. Tài liệu đọc số qua trang công khai của Treo, nên không cần tài khoản và không đo trên máy nào.
 - **17 origin có dữ liệu** (mục 1). p75 INP đi từ 25 ms (vnexpress.net) đến 350 ms (chatgpt.com). Tỉ lệ lượt truy cập có INP trên 200 ms đi từ 2,7% (vnexpress.net) đến 45,6% (app.slack.com). Riêng chat.zalo.me không có dữ liệu.
 - **Trang đọc và tìm kiếm ít lượt chậm.** Ở vnexpress.net, github.com và www.google.com, 2,7–7,1% lượt trên 200 ms. **Ứng dụng chat, mạng xã hội và mua sắm nhiều lượt chậm.** Ở Slack, ChatGPT, Shopee, X, Telegram, Discord, LinkedIn, YouTube và Facebook, tỉ lệ này là 27–46%. Ngay ở origin có p75 tốt (www.notion.so, claude.ai, mail.google.com) vẫn có 15,8–16,7% lượt như vậy.

@@ -23,11 +23,11 @@ checksums_sha256() { # file
 
 checksums_from_ref() { # ref
   local json
-  if ! git -C "$DAU_ROOT" rev-parse --verify --quiet "${1}^{commit}" >/dev/null; then
+  if ! git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet "${1}^{commit}" >/dev/null; then
     print -r -- '{}'
     return 0
   fi
-  json=$(git -C "$DAU_ROOT" show "${1}:site/src/data/checksums.json" 2>/dev/null) || return 1
+  json=$(git -C "$LYNKKEY_ROOT" show "${1}:site/src/data/checksums.json" 2>/dev/null) || return 1
   print -r -- "$json" | jq -e 'type == "object"' >/dev/null 2>&1 || return 1
   print -r -- "$json"
 }

@@ -10,15 +10,15 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/test.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-dir=$DAU_ROOT/build/log-test
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+dir=$LYNKKEY_ROOT/build/log-test
 trap 'command rm -rf "$dir"' EXIT
 rm -rf "$dir"; mkdir -p "$dir"
 
 cat > $dir/sample.sh <<EOF
 #!/bin/zsh
 set -euo pipefail
-source "$DAU_ROOT/scripts/lib/log.sh"
+source "$LYNKKEY_ROOT/scripts/lib/log.sh"
 log_plan Build Install
 log_phase Build "start"
 ( log_phase_status "in subshell"; sleep 0.4 )
@@ -30,7 +30,7 @@ log_phase_ok "installed"
 EOF
 
 live() { # case: the sample's terminal output
-  DAU_OUTPUT=live script -q $dir/$1.out zsh $dir/sample.sh $1 </dev/null >/dev/null 2>&1
+  LYNKKEY_OUTPUT=live script -q $dir/$1.out zsh $dir/sample.sh $1 </dev/null >/dev/null 2>&1
   cat $dir/$1.out
 }
 count() { # text pattern

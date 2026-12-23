@@ -7,7 +7,7 @@ Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch
 - **Đo ngày 20/12/2026 trên commit `90e7868`, dấu phẩy trước "và/hoặc/hay" còn 19 chỗ khớp trong tài liệu chính và 213 chỗ trong `docs/internal/research/`.** Canvas còn 6, chuỗi giao diện tiếng Việt 2 và các `CLAUDE.md` 3. Đây là số chỗ khớp, chưa xem tay từng chỗ; số theo từng mục nằm ở mục 4.
 - **`.claude/` nằm ngoài phạm vi D44**, vì các file agent và lệnh viết bằng tiếng Anh. Lần đo không đếm nhóm này.
 - **Lỗi rõ nhất là dấu phẩy trước "và", "hoặc", "hay".** Hướng dẫn bản địa hoá tiếng Việt của Microsoft cấm dấu phẩy trước "và" và "hoặc". Hướng dẫn của Proton cũng cấm, còn *Ngữ pháp tiếng Việt* (2002) nói khi đã có kết từ thì thường bỏ dấu phẩy giữa các thành phần ngang hàng. Trên văn chưa sửa theo D44 (commit `0e70fb3`, 22/11/2026), tài liệu chính của repo có 426 chỗ dấu phẩy đứng trước ba từ này. Riêng `docs/Decisions.md` có 126 chỗ.
-- **Không phải chỗ nào cũng sai như nhau.** Dấu phẩy trong chuỗi liệt kê từ ba mục trở lên ("A, B, và C") là lỗi chắc chắn. Dấu phẩy trước "và" nối hai vị ngữ chung một chủ ngữ cũng là lỗi, như câu "Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm". Dấu phẩy trước "và" nối hai vế có chủ ngữ riêng thì *Ngữ pháp tiếng Việt* cho phép. D44 vẫn chọn tách hai vế đó thành hai câu (luật 3 ở `docs/CLAUDE.md`).
+- **Không phải chỗ nào cũng sai như nhau.** Dấu phẩy trong chuỗi liệt kê từ ba mục trở lên ("A, B, và C") là lỗi chắc chắn. Dấu phẩy trước "và" nối hai vị ngữ chung một chủ ngữ cũng là lỗi, như câu "Lynk Key tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm". Dấu phẩy trước "và" nối hai vế có chủ ngữ riêng thì *Ngữ pháp tiếng Việt* cho phép. D44 vẫn chọn tách hai vế đó thành hai câu (luật 3 ở `docs/CLAUDE.md`).
 - **Thói quen phổ biến thứ hai là bị động thừa.** Ở cùng commit, kiểu câu "X được đặt là…", "Nhật ký đã được chuyển…" có khoảng 335 chỗ trong tài liệu chính. Khoảng 7 trên 10 mẫu bỏ được "được" mà câu vẫn đủ nghĩa. Cơ sở là tiếng Việt thiên về cấu trúc đề–thuyết (Cao Xuân Hạo), nên tân ngữ có thể đứng đầu câu làm đề mà không cần dấu hiệu bị động. Mozilla và Gengo cũng khuyên đổi câu bị động tiếng Anh thành câu chủ động.
 - **Nhiều thói quen trong danh sách ứng viên gần như không có trong repo.** Ngoài câu ví dụ trong tài liệu này và trong `docs/CLAUDE.md`, lần đo ngày 20/12/2026 không thấy "được/bị … bởi", thì chồng ("đã đang"), "tiến hành" hay "bởi vì". Luật vẫn nên ghi các mục này để chúng không xuất hiện về sau.
 - **Ba chỗ chưa có nguồn chính thức.** Đó là "một cách", "của" chồng nhiều tầng và "là một" thừa. Các mục này chỉ dựa trên đối chiếu ngữ pháp, nên tài liệu xếp chúng vào mức (c).
@@ -70,15 +70,15 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 - Ngoại lệ: khi một mục trong chuỗi đã chứa "và", bỏ dấu phẩy có thể làm người đọc nhầm ranh giới. Khi đó nên đổi cấu trúc thay vì giữ dấu phẩy, chẳng hạn đặt mục có "và" cuối chuỗi, dùng gạch đầu dòng hoặc tách câu. Cách này dựa trên đối chiếu ngữ pháp, chưa có nguồn riêng.
 - Cách sửa: bỏ dấu phẩy ngay trước "và", "hoặc", "hay" cuối chuỗi.
-- Trước (`docs/Decisions.md`, mục lục, D11): "Khi vị trí lệch, Dấu dựng lại bộ đệm, chứng minh app chậm, hoặc reset."
-- Sau: "Khi vị trí lệch, Dấu dựng lại bộ đệm, chứng minh app chậm hoặc reset."
+- Trước (`docs/Decisions.md`, mục lục, D11): "Khi vị trí lệch, Lynk Key dựng lại bộ đệm, chứng minh app chậm, hoặc reset."
+- Sau: "Khi vị trí lệch, Lynk Key dựng lại bộ đệm, chứng minh app chậm hoặc reset."
 
 **A2. Dấu phẩy trước "và/hoặc" nối hai thành phần không phải hai vế câu.** Hai vị ngữ chung một chủ ngữ, hay hai bổ ngữ của một động từ, là một liên hợp. NPTV mục 5.2 nói khi đã có kết từ thì thường lược dấu phẩy, còn MS cấm hẳn. Chuỗi giao diện của repo cũng có lỗi này: `Localizable.xcstrings` có "Không thấy hộp thoại, hoặc đã chọn %@?", chép dấu phẩy của câu tiếng Anh "Don’t see the dialog, or chose %@?".
 
 - Cách nhận ra: sau "và" không có chủ ngữ mới. Chủ ngữ của vế sau chính là chủ ngữ của vế trước.
 - Ngoại lệ: vế sau rất dài hoặc có ngoặc, trạng ngữ chen giữa. Khi đó nên tách câu hơn là giữ dấu phẩy.
-- Trước: "Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm."
-- Sau: "Dấu tự đặt dấu vào đúng chỗ theo chính tả và dời dấu khi từ dài thêm."
+- Trước: "Lynk Key tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm."
+- Sau: "Lynk Key tự đặt dấu vào đúng chỗ theo chính tả và dời dấu khi từ dài thêm."
 - Trước (`CONTRIBUTING.md`): "Bạn hãy sửa `project.yml`, và không sửa hay commit `.xcodeproj`."
 - Sau: "Bạn hãy sửa `project.yml` và không sửa hay commit `.xcodeproj`."
 
@@ -109,8 +109,8 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 - Khi vẫn đúng: "việc" là danh từ chỉ công việc ("Việc này cần xong trước bản chính thức", "việc đang chờ"). Mẫu đếm đã loại phần lớn các chỗ này, nhưng còn khoảng một nửa số chỗ khớp là nghĩa "công việc".
 - Cách sửa: bỏ "việc", "sự" hoặc viết lại để động từ làm vị ngữ.
-- Trước (`docs/internal/Glossary.md`): "Việc bỏ app khỏi danh sách nguồn luôn được viết đủ là "bỏ Dấu khỏi nguồn đầu vào"."
-- Sau: "Khi nói tới bỏ app khỏi danh sách nguồn, luôn viết đủ là "bỏ Dấu khỏi nguồn đầu vào"."
+- Trước (`docs/internal/Glossary.md`): "Việc bỏ app khỏi danh sách nguồn luôn được viết đủ là "bỏ Lynk Key khỏi nguồn đầu vào"."
+- Sau: "Khi nói tới bỏ app khỏi danh sách nguồn, luôn viết đủ là "bỏ Lynk Key khỏi nguồn đầu vào"."
 
 **B3. "Nó", "Điều này", "Điều đó" mở câu.** MS mục 4.1.13 nói chủ ngữ giả "It" của tiếng Anh không dịch thành "Nó". Trong văn viết, câu tiếng Việt thường nhắc lại danh từ kèm "này" thay cho "nó" chỉ vật. "Điều này" mở câu là bản dịch của "This". Nhiều khi chủ ngữ thật của câu là một sự việc cụ thể hơn. Phần về văn viết là đối chiếu ngữ pháp. MS chỉ nói về chủ ngữ giả.
 
@@ -141,8 +141,8 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 **C1. Dấu phẩy trước "và/hoặc" nối hai vế có chủ ngữ riêng.** NPTV mục 5.3 cho phép giữ hay bỏ dấu phẩy giữa các vế câu ghép có kết từ. MS cấm dấu phẩy trước "và" mà không phân biệt, nhưng các ví dụ của MS đều là chuỗi liệt kê. Đây là phần lớn trong 426 chỗ của tài liệu chính. Mật độ cao cho thấy thói quen nối hai câu bằng ", và" của tiếng Anh. Theo D44, hai ý ngang hàng nên viết thành hai câu.
 
 - Cách sửa đề xuất: vế nào là một ý riêng thì tách thành câu riêng. Hai vế ngắn và gắn chặt thì bỏ dấu phẩy. Chỉ giữ dấu phẩy khi bỏ nó làm người đọc ghép nhầm chủ ngữ của vế sau vào vế trước.
-- Trước (`CONTRIBUTING.md`): "Dấu là phần mềm tự do theo giấy phép GPLv3 (`[LICENSE](LICENSE)`), và mọi đóng góp gửi vào repo cũng theo giấy phép này."
-- Sau: "Dấu là phần mềm tự do theo giấy phép GPLv3 (`[LICENSE](LICENSE)`). Mọi đóng góp gửi vào repo cũng theo giấy phép này."
+- Trước (`CONTRIBUTING.md`): "Lynk Key là phần mềm tự do theo giấy phép GPLv3 (`[LICENSE](LICENSE)`), và mọi đóng góp gửi vào repo cũng theo giấy phép này."
+- Sau: "Lynk Key là phần mềm tự do theo giấy phép GPLv3 (`[LICENSE](LICENSE)`). Mọi đóng góp gửi vào repo cũng theo giấy phép này."
 
 **C2. "là một".** MS mục 4.1.4 nói mạo từ "a" chỉ dịch khi nó mang nghĩa "một". Câu phân loại "X là một Y" vẫn tự nhiên trong tiếng Việt, nên phần lớn chỗ khớp không cần sửa. Chỉ bỏ "một" khi nó không thêm nghĩa và câu đã dài. Ví dụ "`advanced` là một enum" (`docs/internal/Architecture.md`) đọc được cả hai cách.
 
@@ -150,7 +150,7 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 **C4. "Với X," mở câu.** "Với" có thể là bản dịch của "With" hay "For", nhưng "Với trình duyệt, …" vẫn là cách nêu đề quen thuộc của tiếng Việt. Chỉ đổi thành "Khi…", "Ở…" khi "Với" làm câu mơ hồ. Ví dụ trong `docs/internal/Compatibility.md`, "Với hạn 20 ms, mỗi lần chờ…" rõ hơn khi viết "Khi hạn là 20 ms, mỗi lần chờ…". Mục này chưa có nguồn.
 
-**C5. "sẽ được".** Đây thường là bị động tương lai dịch từ "will be". Chuỗi giao diện "Dấu sẽ được thêm vào nguồn đầu vào của macOS" đúng ngữ pháp. Muốn sửa thì sửa theo B1. Chuỗi giao diện sửa qua String Catalog và canvas theo D41 (Ngôn ngữ giao diện).
+**C5. "sẽ được".** Đây thường là bị động tương lai dịch từ "will be". Chuỗi giao diện "Lynk Key sẽ được thêm vào nguồn đầu vào của macOS" đúng ngữ pháp. Muốn sửa thì sửa theo B1. Chuỗi giao diện sửa qua String Catalog và canvas theo D41 (Ngôn ngữ giao diện).
 
 **C6. "Nếu…," không có "thì".** Cả hai dạng đều đúng. CXH cho thấy "thì" là dấu ranh giới đề–thuyết của tiếng Việt, nên người sửa không coi "thì", "là", "mà" là từ thừa và không xoá chúng hàng loạt.
 
@@ -205,11 +205,11 @@ Chỗ khớp không phải lỗi thường thuộc các loại sau:
 Lệnh dưới tạo một file văn bản cho mỗi nhóm, bỏ tiền tố tên file và số dòng, rồi đếm từng biểu thức. `rg` không lọc bằng `--glob` những file ghi thẳng trên dòng lệnh, nên lệnh bỏ `docs/CLAUDE.md` khỏi danh sách file trước khi gọi `rg`. Canvas chỉ lấy dòng có chữ tiếng Việt sau khi bỏ thẻ HTML. Chuỗi giao diện chỉ lấy giá trị tiếng Việt trong String Catalog. Cần `rg` có PCRE2 và `jq`.
 
 ```zsh
-D=$(mktemp -d); cd /path/to/dau
+D=$(mktemp -d); cd /path/to/lynkkey
 rg -N --no-filename . README.md CONTRIBUTING.md $(ls docs/*.md | grep -vx docs/CLAUDE.md) > $D/main
 rg -N --no-filename . docs/internal/research -g '*.md' > $D/research
 for f in docs/canvas/src/*.dc.html; do sed -E 's/<[^>]*>/ /g' $f; done | rg '[à-ỹđ]' > $D/canvas
-jq -r '.strings[] | .localizations.vi.stringUnit.value // empty' Apps/Dau/Resources/Localizable.xcstrings > $D/xcs
+jq -r '.strings[] | .localizations.vi.stringUnit.value // empty' Apps/LynkKey/Resources/Localizable.xcstrings > $D/xcs
 cat $(git ls-files '*CLAUDE.md') docs/internal/CodeComments.md > $D/claudemd
 # Đếm một biểu thức P trên một nhóm G:
 rg --pcre2 -o -- "$P" $D/$G | wc -l

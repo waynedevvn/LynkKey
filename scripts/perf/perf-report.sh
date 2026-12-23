@@ -5,8 +5,8 @@
 # `handle`, plus event counts.
 #
 # Debug builds only (Release logs nothing per key, D8). The input method logs one line
-# per key only while the global defaults key DauPerfLog
-# is set (`defaults write -g DauPerfLog -bool true`, then `defaults delete -g DauPerfLog`
+# per key only while the global defaults key LynkKeyPerfLog
+# is set (`defaults write -g LynkKeyPerfLog -bool true`, then `defaults delete -g LynkKeyPerfLog`
 # when done; it applies to text fields opened after it is set), category "perf": event
 # kind, durations in ns and the client app's bundle ID. Never the text typed (D8).
 # A worker writes the lines once keys pause for 200 ms or its ring is half full, on
@@ -55,7 +55,7 @@
 # argument, a flag without its value, an --input file that cannot be read).
 #
 # Subsystem = the input method's bundle ID, read from the installed bundle; override with
-# DAU_IM_BUNDLE_ID.
+# LYNKKEY_IM_BUNDLE_ID.
 set -euo pipefail
 
 source "${0:A:h:h}/lib/log.sh"
@@ -79,12 +79,12 @@ done
 
 [[ -z $INPUT || -r $INPUT ]] || arg_missing "Không đọc được file --input: $INPUT"
 
-INSTALLED_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
-SUBSYSTEM="${DAU_IM_BUNDLE_ID:-}"
+INSTALLED_PLIST="$HOME/Library/Input Methods/LynkKeyInputMethod.app/Contents/Info.plist"
+SUBSYSTEM="${LYNKKEY_IM_BUNDLE_ID:-}"
 if [[ -z "$SUBSYSTEM" && -f "$INSTALLED_PLIST" ]]; then
   SUBSYSTEM="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$INSTALLED_PLIST" 2>/dev/null || true)"
 fi
-SUBSYSTEM="${SUBSYSTEM:-com.codefastlabs.dau.inputmethod.Dau}"
+SUBSYSTEM="${SUBSYSTEM:-com.waynedevvn.lynkkey.inputmethod.LynkKey}"
 
 read_log() {
   if [[ -n "$INPUT" ]]; then
@@ -95,7 +95,7 @@ read_log() {
   fi
 }
 
-REPORT_TOOL="$(dau_swift_tool perf-report "${0:A:h}/PerfReport.swift")" || exit 1
+REPORT_TOOL="$(lynkkey_swift_tool perf-report "${0:A:h}/PerfReport.swift")" || exit 1
 report_args=(${APP_FILTER:+--app} ${APP_FILTER:+"$APP_FILTER"})
 (( POOL )) && report_args+=(--pool)
 BODY="$(read_log | "$REPORT_TOOL" "${report_args[@]}")" || log_die 1 "perf-report không đọc được nhật ký."

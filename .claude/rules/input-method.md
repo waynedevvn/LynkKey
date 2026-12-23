@@ -1,1 +1,1 @@
-../../Apps/DauInputMethod/CLAUDE.md
+../../Apps/LynkKeyInputMethod/CLAUDE.md

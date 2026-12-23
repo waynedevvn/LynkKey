@@ -1,24 +1,24 @@
 # Bản chụp canvas thiết kế
 
-Ảnh chụp các artboard trên mọi trang của canvas mockup, để xem thiết kế đã duyệt mà không cần mở canvas trên claude.ai. Canvas vẫn là nơi sửa thiết kế (`Apps/Dau/CLAUDE.md`); thư mục này chỉ là bản chụp, sinh bằng `scripts/design/render-canvas.sh`, không sửa tay.
+Ảnh chụp các artboard trên mọi trang của canvas mockup, để xem thiết kế đã duyệt mà không cần mở canvas trên claude.ai. Canvas vẫn là nơi sửa thiết kế (`Apps/LynkKey/CLAUDE.md`); thư mục này chỉ là bản chụp, sinh bằng `scripts/design/render-canvas.sh`, không sửa tay.
 
 - `*.png`: ảnh chụp từng artboard.
 - `src/*.dc.html`: nguồn của artboard (nội dung, câu chữ chính xác); đọc file này thay cho canvas.
 - `canvas.json`: vị trí, kích thước và tiêu đề các artboard.
 
-## Thiết lập Dấu
+## Thiết lập Lynk Key
 
-- [Thiết lập Dấu – bước 1: tắt bộ gõ cũ](OnboardingConflict.png) · [nguồn](src/OnboardingConflict.dc.html)
-- [Thiết lập Dấu – trước bước 1: chuyển Dấu vào Applications (bản không phải bản chủ, bộ gõ chưa cài)](OnboardingMoveToApplications.png) · [nguồn](src/OnboardingMoveToApplications.dc.html)
-- [Thiết lập Dấu – bước 2: bật Dấu](OnboardingEnable.png) · [nguồn](src/OnboardingEnable.dc.html)
-- [Thiết lập Dấu – bước 2: không đọc được phím tắt, có nguồn tiếng Việt khác](OnboardingEnableNotes.png) · [nguồn](src/OnboardingEnableNotes.dc.html)
-- [Thiết lập Dấu – bước 2: chưa cài được](OnboardingEnableError.png) · [nguồn](src/OnboardingEnableError.dc.html)
-- [Thiết lập Dấu – bước 2: chờ bấm Allow](OnboardingEnableWaiting.png) · [nguồn](src/OnboardingEnableWaiting.dc.html)
-- [Thiết lập Dấu – bước 2: chưa bật được](OnboardingEnableFailed.png) · [nguồn](src/OnboardingEnableFailed.dc.html)
-- [Thiết lập Dấu – bước 2: đã bật](OnboardingEnableDone.png) · [nguồn](src/OnboardingEnableDone.dc.html)
-- [Thiết lập Dấu – bước 2: đã bật, chưa có phím tắt](OnboardingEnableDoneNoShortcut.png) · [nguồn](src/OnboardingEnableDoneNoShortcut.dc.html)
-- [Thiết lập Dấu – bước 3: chọn kiểu gõ](Onboarding.png) · [nguồn](src/Onboarding.dc.html)
-- [Thiết lập Dấu – bước 3: Dấu chưa là nguồn đang dùng](OnboardingNotSelected.png) · [nguồn](src/OnboardingNotSelected.dc.html)
+- [Thiết lập Lynk Key – bước 1: tắt bộ gõ cũ](OnboardingConflict.png) · [nguồn](src/OnboardingConflict.dc.html)
+- [Thiết lập Lynk Key – trước bước 1: chuyển Lynk Key vào Applications (bản không phải bản chủ, bộ gõ chưa cài)](OnboardingMoveToApplications.png) · [nguồn](src/OnboardingMoveToApplications.dc.html)
+- [Thiết lập Lynk Key – bước 2: bật Lynk Key](OnboardingEnable.png) · [nguồn](src/OnboardingEnable.dc.html)
+- [Thiết lập Lynk Key – bước 2: không đọc được phím tắt, có nguồn tiếng Việt khác](OnboardingEnableNotes.png) · [nguồn](src/OnboardingEnableNotes.dc.html)
+- [Thiết lập Lynk Key – bước 2: chưa cài được](OnboardingEnableError.png) · [nguồn](src/OnboardingEnableError.dc.html)
+- [Thiết lập Lynk Key – bước 2: chờ bấm Allow](OnboardingEnableWaiting.png) · [nguồn](src/OnboardingEnableWaiting.dc.html)
+- [Thiết lập Lynk Key – bước 2: chưa bật được](OnboardingEnableFailed.png) · [nguồn](src/OnboardingEnableFailed.dc.html)
+- [Thiết lập Lynk Key – bước 2: đã bật](OnboardingEnableDone.png) · [nguồn](src/OnboardingEnableDone.dc.html)
+- [Thiết lập Lynk Key – bước 2: đã bật, chưa có phím tắt](OnboardingEnableDoneNoShortcut.png) · [nguồn](src/OnboardingEnableDoneNoShortcut.dc.html)
+- [Thiết lập Lynk Key – bước 3: chọn kiểu gõ](Onboarding.png) · [nguồn](src/Onboarding.dc.html)
+- [Thiết lập Lynk Key – bước 3: Lynk Key chưa là nguồn đang dùng](OnboardingNotSelected.png) · [nguồn](src/OnboardingNotSelected.dc.html)
 
 ## Cài đặt
 
@@ -48,13 +48,13 @@
 
 ## Trạng thái
 
-- [Trạng thái – Dấu chưa được bật](SettingsNotEnabled.png) · [nguồn](src/SettingsNotEnabled.dc.html)
+- [Trạng thái – Lynk Key chưa được bật](SettingsNotEnabled.png) · [nguồn](src/SettingsNotEnabled.dc.html)
 - [Trạng thái – bộ gõ trên máy đã bị thay](SettingsTampered.png) · [nguồn](src/SettingsTampered.dc.html)
 - [Trạng thái – chế độ tối](SettingsDark.png) · [nguồn](src/SettingsDark.dc.html)
 
-## Banner “Dấu chưa được bật”
+## Banner “Lynk Key chưa được bật”
 
-- [Banner “Dấu chưa được bật” – sau khi bấm Bật lại](SettingsBannerStates.png) · [nguồn](src/SettingsBannerStates.dc.html)
+- [Banner “Lynk Key chưa được bật” – sau khi bấm Bật lại](SettingsBannerStates.png) · [nguồn](src/SettingsBannerStates.dc.html)
 
 ## Khác
 
@@ -82,10 +82,10 @@
 - [Tết Nguyên đán · Hero](WebsiteHeroTet.png) · [nguồn](src/WebsiteHeroTet.dc.html)
 - [Không có JS · Hero](WebsiteHeroNoScript.png) · [nguồn](src/WebsiteHeroNoScript.dc.html)
 - [Hero · điện thoại](WebsiteHeroMobile.png) · [nguồn](src/WebsiteHeroMobile.dc.html)
-- [Một ngày cùng Dấu](WebsiteDay.png) · [nguồn](src/WebsiteDay.dc.html)
-- [Một ngày cùng Dấu · điện thoại](WebsiteDayMobile.png) · [nguồn](src/WebsiteDayMobile.dc.html)
-- [Ứng dụng Dấu](WebsiteApp.png) · [nguồn](src/WebsiteApp.dc.html)
-- [Ứng dụng Dấu · điện thoại](WebsiteAppMobile.png) · [nguồn](src/WebsiteAppMobile.dc.html)
+- [Một ngày cùng Lynk Key](WebsiteDay.png) · [nguồn](src/WebsiteDay.dc.html)
+- [Một ngày cùng Lynk Key · điện thoại](WebsiteDayMobile.png) · [nguồn](src/WebsiteDayMobile.dc.html)
+- [Ứng dụng Lynk Key](WebsiteApp.png) · [nguồn](src/WebsiteApp.dc.html)
+- [Ứng dụng Lynk Key · điện thoại](WebsiteAppMobile.png) · [nguồn](src/WebsiteAppMobile.dc.html)
 - [Quyền riêng tư](WebsitePrivacy.png) · [nguồn](src/WebsitePrivacy.dc.html)
 - [Quyền riêng tư · điện thoại](WebsitePrivacyMobile.png) · [nguồn](src/WebsitePrivacyMobile.dc.html)
 - [Bắt đầu](WebsiteStart.png) · [nguồn](src/WebsiteStart.dc.html)
@@ -99,8 +99,8 @@
 - [Bảng gõ](WebsiteTypingTable.png) · [nguồn](src/WebsiteTypingTable.dc.html)
 - [VNI · Bảng gõ](WebsiteTypingTableVni.png) · [nguồn](src/WebsiteTypingTableVni.dc.html)
 - [Bảng gõ · điện thoại](WebsiteTypingTableMobile.png) · [nguồn](src/WebsiteTypingTableMobile.dc.html)
-- [Vì sao có Dấu](WebsiteWhy.png) · [nguồn](src/WebsiteWhy.dc.html)
-- [Vì sao có Dấu · điện thoại](WebsiteWhyMobile.png) · [nguồn](src/WebsiteWhyMobile.dc.html)
+- [Vì sao có Lynk Key](WebsiteWhy.png) · [nguồn](src/WebsiteWhy.dc.html)
+- [Vì sao có Lynk Key · điện thoại](WebsiteWhyMobile.png) · [nguồn](src/WebsiteWhyMobile.dc.html)
 - [Đo được](WebsiteMeasured.png) · [nguồn](src/WebsiteMeasured.dc.html)
 - [Đo được · điện thoại](WebsiteMeasuredMobile.png) · [nguồn](src/WebsiteMeasuredMobile.dc.html)
 - [Hỏi đáp](WebsiteFaq.png) · [nguồn](src/WebsiteFaq.dc.html)
@@ -119,7 +119,7 @@
 
 ## Gỡ cài đặt
 
-- [Gỡ cài đặt – bỏ Dấu khỏi nguồn đầu vào](UninstallRemoveSource.png) · [nguồn](src/UninstallRemoveSource.dc.html)
+- [Gỡ cài đặt – bỏ Lynk Key khỏi nguồn đầu vào](UninstallRemoveSource.png) · [nguồn](src/UninstallRemoveSource.dc.html)
 - [Gỡ cài đặt – xong (trái: gỡ trọn; phải: không chuyển được ứng dụng)](UninstallDone.png) · [nguồn](src/UninstallDone.dc.html)
 
 ## Nhận diện
@@ -148,7 +148,7 @@
 
 ## Thanh menu
 
-- [Thanh menu – menu Dấu (bản phát hành)](AppMenu.png) · [nguồn](src/AppMenu.dc.html)
+- [Thanh menu – menu Lynk Key (bản phát hành)](AppMenu.png) · [nguồn](src/AppMenu.dc.html)
 - [Thanh menu – menu Trợ giúp](AppMenuHelp.png) · [nguồn](src/AppMenuHelp.dc.html)
 
 ## Bảng About

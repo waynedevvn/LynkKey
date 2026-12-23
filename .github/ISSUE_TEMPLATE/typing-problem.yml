@@ -1,15 +1,15 @@
-# The issue Dấu's "Báo ứng dụng gõ lỗi" window opens, prefilled (D8: reports only go through
+# The issue Lynk Key's "Báo ứng dụng gõ lỗi" window opens, prefilled (D8: reports only go through
 # a GitHub issue the user reviews and sends). The app fills each field through a URL query
-# parameter named after the field's `id` (ProblemReport.issueURL in Apps/Dau/Sources), so an
+# parameter named after the field's `id` (ProblemReport.issueURL in Apps/LynkKey/Sources), so an
 # `id` changes only together with ProblemReport.fields; the unit test IssueFormTests checks
 # both lists match. Fields mirror the window: Ứng dụng, Trang web, Lỗi gặp phải, the three
-# examples (Phím đã gõ, Chữ hiện ra, Chữ đúng), then the "Gửi kèm" items, then "Lỗi của Dấu
-# trên máy này". The examples are optional: a report that an app cannot select Dấu has none.
+# examples (Phím đã gõ, Chữ hiện ra, Chữ đúng), then the "Gửi kèm" items, then "Lỗi của Lynk Key
+# trên máy này". The examples are optional: a report that an app cannot select Lynk Key has none.
 # `example` is for released builds before the three examples, which still send it. The log
 # field is left out of the URL when the URL would be too long; the window then puts the log on
 # the clipboard to paste there (ProblemReport.openPlan).
 name: Ứng dụng gõ lỗi / Typing problem in an app
-description: Dấu gõ sai chữ trong một ứng dụng / Dấu types the wrong text in an app
+description: Lynk Key gõ sai chữ trong một ứng dụng / Lynk Key types the wrong text in an app
 labels: ["bug"]
 body:
   - type: markdown
@@ -54,25 +54,25 @@ body:
   - type: textarea
     id: example
     attributes:
-      label: Ví dụ (bản Dấu cũ) / Example (older Dấu versions)
+      label: Ví dụ (bản Lynk Key cũ) / Example (older Lynk Key versions)
   - type: input
     id: macos
     attributes:
       label: Phiên bản macOS / macOS version
   - type: input
-    id: dau-version
+    id: lynkkey-version
     attributes:
-      label: Phiên bản Dấu / Dấu version
+      label: Phiên bản Lynk Key / Lynk Key version
   - type: input
     id: settings
     attributes:
       label: Kiểu gõ và gạch chân / Typing method and underline
   - type: textarea
-    id: dau-faults
+    id: lynkkey-faults
     attributes:
-      label: Nhật ký lỗi của Dấu / Dấu's error log
+      label: Nhật ký lỗi của Lynk Key / Lynk Key's error log
       render: text
   - type: textarea
-    id: dau-crashes
+    id: lynkkey-crashes
     attributes:
       label: Bộ gõ thoát đột ngột / Input method quit unexpectedly

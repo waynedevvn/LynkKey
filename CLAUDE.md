@@ -1,8 +1,8 @@
-# Dấu — bộ gõ tiếng Việt cho macOS
+# Lynk Key — bộ gõ tiếng Việt cho macOS
 
-File này là luật cho agent làm việc trên repo Dấu; luật của từng vùng nằm ở mục "Luật theo loại việc".
+File này là luật cho agent làm việc trên repo Lynk Key; luật của từng vùng nằm ở mục "Luật theo loại việc".
 
-Dấu là input method tiếng Việt **chỉ dành cho macOS**, dựng trên InputMethodKit (IMK). Dấu thay chữ tại chỗ bằng `insertText(_:replacementRange:)` thay vì giả lập phím Backspace. Tên và định danh theo D24 (Tên và định danh).
+Lynk Key là input method tiếng Việt **chỉ dành cho macOS**, dựng trên InputMethodKit (IMK). Lynk Key thay chữ tại chỗ bằng `insertText(_:replacementRange:)` thay vì giả lập phím Backspace. Tên và định danh theo D24 (Tên và định danh).
 
 ## Bắt đầu một việc
 
@@ -19,7 +19,7 @@ Chỉ các việc sau cần người bảo trì:
 2. Thao tác cần tài khoản Apple Developer hay chứng chỉ.
 3. Thao tác trong System Settings: bật nguồn đầu vào, đăng xuất, cấp quyền.
 4. Thay đổi `Decisions.md` đổi hướng sản phẩm (quyết định về hành vi gõ thì agent tự đổi).
-5. Duyệt artboard trước khi sửa giao diện và duyệt ảnh chụp giao diện trước khi commit (`Apps/Dau/CLAUDE.md`).
+5. Duyệt artboard trước khi sửa giao diện và duyệt ảnh chụp giao diện trước khi commit (`Apps/LynkKey/CLAUDE.md`).
 6. Lần chạy chiếm màn hình (mục "Điều phối").
 7. Việc công khai: push, phát hành, đăng bài, trả lời issue.
 8. Điều chỉ người bảo trì biết.
@@ -37,13 +37,13 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 ## Quyết định
 
 - Thay đổi mâu thuẫn với một N hay D thì nêu mâu thuẫn trước khi làm.
-- **Hành vi gõ chọn theo ý người gõ:** phương án tốt hơn là phương án ít từ ra sai hơn khi đo ở cả phía tiếng Việt lẫn tiếng Anh, theo một luật nói được thành lời. Cách đo ở `Packages/DauEngine/CLAUDE.md`.
+- **Hành vi gõ chọn theo ý người gõ:** phương án tốt hơn là phương án ít từ ra sai hơn khi đo ở cả phía tiếng Việt lẫn tiếng Anh, theo một luật nói được thành lời. Cách đo ở `Packages/LynkKeyEngine/CLAUDE.md`.
 - Tin nhắn cân nhắc giữa các phương án được trả lời bằng một đề xuất; ngoài hành vi gõ, chưa có lời chốt thì chưa sửa `Decisions.md` hay canvas.
 
 ## Điều phối
 
 - **Lần chạy chiếm màn hình** (script mở app, gõ hay bấm; gõ thử tự động) chỉ chạy khi người bảo trì đã đồng ý trong chat, vì phím của người đang dùng máy làm hỏng phép đo. Build và kiểm offline xong trước, rồi hỏi một lần: chạy gì, app nào, khoảng bao lâu. Yêu cầu gọi đúng tên lần chạy (như `/dogfood`, "chạy L3") là lời đồng ý. Quy trình ở `docs/internal/RealRuns.md`.
-- Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, `scripts/README.md`) do phiên chính chạy; subagent không chạy. `scripts/dev/clean-dau.sh --yes` do người bảo trì tự chạy.
+- Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, `scripts/README.md`) do phiên chính chạy; subagent không chạy. `scripts/dev/clean-lynkkey.sh --yes` do người bảo trì tự chạy.
 - `auditor` chạy cho thay đổi hành vi gõ và trước khi đóng mốc. Bản giao việc cho subagent nêu phạm vi, file được sửa và tiêu chí xong.
 
 ## Báo cáo
@@ -84,9 +84,9 @@ Claude Code nạp các file dưới đây khi công cụ Read, Edit hay Write ch
 - [`docs/CLAUDE.md`](docs/CLAUDE.md): viết tài liệu, kể cả `Progress.md` và `.claude/`.
 - [`docs/internal/RealRuns.md`](docs/internal/RealRuns.md): chạy thật, đo và chẩn đoán lỗi.
 - [`scripts/CLAUDE.md`](scripts/CLAUDE.md): đo độ đúng khi gõ.
-- [`Packages/DauEngine/CLAUDE.md`](Packages/DauEngine/CLAUDE.md): engine và cách chọn giữa các bản thử của hành vi gõ.
-- [`Apps/DauInputMethod/CLAUDE.md`](Apps/DauInputMethod/CLAUDE.md): bộ gõ và `DauInputMethodCore`.
-- [`Apps/Dau/CLAUDE.md`](Apps/Dau/CLAUDE.md): giao diện của app chủ và luật chung của giao diện.
+- [`Packages/LynkKeyEngine/CLAUDE.md`](Packages/LynkKeyEngine/CLAUDE.md): engine và cách chọn giữa các bản thử của hành vi gõ.
+- [`Apps/LynkKeyInputMethod/CLAUDE.md`](Apps/LynkKeyInputMethod/CLAUDE.md): bộ gõ và `LynkKeyInputMethodCore`.
+- [`Apps/LynkKey/CLAUDE.md`](Apps/LynkKey/CLAUDE.md): giao diện của app chủ và luật chung của giao diện.
 - [`docs/canvas/CLAUDE.md`](docs/canvas/CLAUDE.md): canvas và trang web.
 - [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md) (kể cả mục "Tên file", đọc trước khi đặt tên file mới) và [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md): quy ước mã và comment.
 
@@ -94,7 +94,7 @@ Claude Code nạp các file dưới đây khi công cụ Read, Edit hay Write ch
 
 Mọi script ở [`scripts/README.md`](scripts/README.md); mọi bộ test ở [CONTRIBUTING.md](CONTRIBUTING.md) mục "Chạy test".
 
-- `xcodegen generate` — sinh `Dau.xcodeproj`.
-- `scripts/dev/doctor.sh` — máy thiếu gì để build, test, chạy Dấu.
+- `xcodegen generate` — sinh `LynkKey.xcodeproj`.
+- `scripts/dev/doctor.sh` — máy thiếu gì để build, test, chạy Lynk Key.
 - `scripts/dev/install-app.sh` — script cài duy nhất (D37): không tham số là Release của HEAD, `--main`, `--ref <commit>`, `--debug`.
-- `swift test --package-path Packages/DauEngine` — test engine; tương tự `Packages/DauInputMethodCore` và `Apps/Dau/Tests`.
+- `swift test --package-path Packages/LynkKeyEngine` — test engine; tương tự `Packages/LynkKeyInputMethodCore` và `Apps/LynkKey/Tests`.

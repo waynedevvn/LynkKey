@@ -20,7 +20,7 @@ trap 'rm -rf $WORK' EXIT
 bundle() { # name
   mkdir -p $WORK/$1.app/Contents/{MacOS,Resources}
   cp /usr/bin/true $WORK/$1.app/Contents/MacOS/$1
-  print -r -- "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>$1</string><key>CFBundleIdentifier</key><string>dau.test.$1</string></dict></plist>" > $WORK/$1.app/Contents/Info.plist
+  print -r -- "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>$1</string><key>CFBundleIdentifier</key><string>lynkkey.test.$1</string></dict></plist>" > $WORK/$1.app/Contents/Info.plist
 }
 bundle debug; bundle release; bundle unsigned
 codesign --remove-signature $WORK/unsigned.app/Contents/MacOS/unsigned 2>/dev/null

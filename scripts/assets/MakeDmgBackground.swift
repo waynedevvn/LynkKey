@@ -1,6 +1,6 @@
-// Draws the background of the Dấu disk image window: Giấy with the faint Mực arrow of the
+// Draws the background of the Lynk Key disk image window: Giấy with the faint Mực arrow of the
 // canvas artboard "Cửa sổ ảnh đĩa DMG" (docs/canvas/src/DmgWindow.dc.html). No icon and no
-// text: Finder draws the Dấu icon and the Applications link.
+// text: Finder draws the Lynk Key icon and the Applications link.
 //
 //   make-dmg-background <out-dir>   writes dmg-background.png (640 × 400 px, 72 dpi) and
 //                                   dmg-background@2x.png (1280 × 800 px, 144 dpi)

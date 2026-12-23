@@ -14,7 +14,7 @@
 #
 # Each run quits Safari the normal way (its windows close, Safari's own setting decides whether
 # they come back), opens its event log page in a fresh Safari and types with the input source
-# selected now: the script switches nothing, so select Dấu or Apple Telex with the system shortcut
+# selected now: the script switches nothing, so select Lynk Key or Apple Telex with the system shortcut
 # before. Keys are sent only when the page's title says its text area has the focus, and
 # key-sender stops if Safari is no longer frontmost. When the focus is in Safari's address field,
 # one Tab moves it to the text area, as in scripts/selftest/typing/run.sh. Safari stays open at
@@ -25,8 +25,8 @@
 # sc:<caret> (selectionchange), F (focus). A title collapses runs of spaces and drops the last one,
 # so the text is compared with --expect read the same way. Output in build/safari-first-keys/<time>/: <n>.txt (the
 # title), <n>.sent (gaps between sent keys) and summary.tsv (run, ok|wrong|none, text). For the
-# gap between the first two keys as the input method got them, run a Debug Dấu with
-# `defaults write -g DauPerfLog -bool true` and read `log show` (ev_ns of the first two keys);
+# gap between the first two keys as the input method got them, run a Debug Lynk Key with
+# `defaults write -g LynkKeyPerfLog -bool true` and read `log show` (ev_ns of the first two keys);
 # delete the key afterwards.
 #
 # Exit status: 0 every run gave the expected text; 1 some run gave another text (summary.tsv names
@@ -63,8 +63,8 @@ if (( DRY_RUN || ! YES )); then
   arg_missing "Chưa xác nhận: thêm --yes (hoặc --dry-run để chỉ xem kế hoạch)"
 fi
 
-KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+KEY_SENDER="$(lynkkey_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
+INPUT_SOURCE="$(lynkkey_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
 OUT="$ROOT/build/safari-first-keys/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 PAGE="$OUT/event-log-page.html"

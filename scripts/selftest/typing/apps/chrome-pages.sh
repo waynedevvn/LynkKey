@@ -8,7 +8,7 @@
 shot_window() { # process name
   (( SHOT )) || return 0
   local b id front_window
-  if front_window="$(dau_swift_tool front-window "$HERE/FrontWindow.swift")" \
+  if front_window="$(lynkkey_swift_tool front-window "$HERE/FrontWindow.swift")" \
       && [[ "$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>/dev/null)" == "$1" ]] \
       && id="$("$front_window")" && [[ $id == <-> ]]; then
     /usr/sbin/screencapture -x -l"$id" "$SAVE_DIR/$2.png" && return 0
@@ -26,7 +26,7 @@ shot_window() { # process name
 # is appended, as a shell prompt does. ⌘C is answered with that line and, on a second line, every
 # chunk xterm.js sent to the "shell" (onData). The focus title is set only while xterm.js's own
 # text area has the focus.
-XTERM_PAGE="$WORK/dau-xterm.html"
+XTERM_PAGE="$WORK/lynkkey-xterm.html"
 {
   page_open "$PAGE_TITLE" "Terminal xterm.js" "$PAGE_NOTE" '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
 <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
@@ -73,7 +73,7 @@ run_xterm() {
   local got
   open -a "Google Chrome" "$XTERM_PAGE"
   wait_until -i 0.3 15 front_ok "Google Chrome" "$PAGE_TITLE"
-  focus_test_field "Google Chrome"; select_dau; type_keys "Google Chrome" "$FOCUS_TITLE"
+  focus_test_field "Google Chrome"; select_lynkkey; type_keys "Google Chrome" "$FOCUS_TITLE"
   shot_window "Google Chrome" xterm
   got="$(copy_all "Google Chrome" "$FOCUS_TITLE")"
   close_test_tab "Google Chrome"
@@ -93,7 +93,7 @@ run_xterm() {
 # the inputType of every beforeinput the editor received ("insertText", "insertReplacementText",
 # "deleteContentBackward"…, with the data for the replacing ones). The focus title is set only
 # while the editor itself has the focus. ↩ starts a new paragraph.
-TIPTAP_PAGE="$WORK/dau-tiptap.html"
+TIPTAP_PAGE="$WORK/lynkkey-tiptap.html"
 {
   page_open "$PAGE_TITLE" "Ô soạn TipTap" "$PAGE_NOTE" \
     '<style>.ProseMirror { outline: none; min-height: 100%; } .ProseMirror p { margin: 0 0 .5em; }</style>'
@@ -125,14 +125,14 @@ function mark() {
 ["focus", "blur"].forEach(function (e) { window.addEventListener(e, mark, true); });
 setInterval(mark, 200);
 mark();
-window.dauEditor = editor;
+window.lynkKeyEditor = editor;
 </script>
 HTML
 } > "$TIPTAP_PAGE"
 run_tiptap() {
   local got
   open_test_page_of "$TIPTAP_PAGE" "Google Chrome" "Google Chrome"
-  focus_test_field "Google Chrome"; select_dau; type_keys "Google Chrome" "$FOCUS_TITLE"
+  focus_test_field "Google Chrome"; select_lynkkey; type_keys "Google Chrome" "$FOCUS_TITLE"
   shot_window "Google Chrome" tiptap
   got="$(copy_all "Google Chrome" "$FOCUS_TITLE")"
   close_test_tab "Google Chrome"

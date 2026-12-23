@@ -1,0 +1,4 @@
+Viet74K.txt: Vietnamese words and phrases, compiled by Hồ Ngọc Đức.
+https://www.informatik.uni-leipzig.de/~duc/software/misc/wordlist.html
+Copied unchanged from https://github.com/duyet/vietnamese-wordlist
+License: GNU General Public License. Lynk Key distributes it under version 3 (LICENSE in Lynk Key's source).

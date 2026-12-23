@@ -1,10 +1,10 @@
 # Báo lỗi từ trong app: các app khác làm thế nào
 
-Tài liệu này ghi cách các app đã có tiếng làm luồng "báo lỗi" ngay trong app: khung chứa luồng đó, các trường hỏi người dùng, chẩn đoán gửi kèm, cách xử lý nội dung dài và cách tìm issue trùng. Người phát triển Dấu đọc tài liệu này trước khi sửa cửa sổ "Báo ứng dụng gõ lỗi" (mô tả ở [`docs/internal/UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi"). Mục 1 nêu năm chỗ vấp mà luồng báo lỗi của Dấu phải gỡ. Mục 10 ghép từng mẫu với các chỗ vấp đó. Mục 11 ghi mẫu Dấu đã chọn. Mọi mẫu đều phải theo D8 (Không telemetry).
+Tài liệu này ghi cách các app đã có tiếng làm luồng "báo lỗi" ngay trong app: khung chứa luồng đó, các trường hỏi người dùng, chẩn đoán gửi kèm, cách xử lý nội dung dài và cách tìm issue trùng. Người phát triển Lynk Key đọc tài liệu này trước khi sửa cửa sổ "Báo ứng dụng gõ lỗi" (mô tả ở [`docs/internal/UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi"). Mục 1 nêu năm chỗ vấp mà luồng báo lỗi của Lynk Key phải gỡ. Mục 10 ghép từng mẫu với các chỗ vấp đó. Mục 11 ghi mẫu Lynk Key đã chọn. Mọi mẫu đều phải theo D8 (Không telemetry).
 
 ## Hiện trạng (20/12/2026)
 
-- **Dấu chọn cửa sổ riêng theo mẫu VS Code**, cộng ba ô ví dụ của Mozc và nút chép của iTerm2 (mục 11). Hành vi ghi ở `UI.md` mục "Báo ứng dụng gõ lỗi".
+- **Lynk Key chọn cửa sổ riêng theo mẫu VS Code**, cộng ba ô ví dụ của Mozc và nút chép của iTerm2 (mục 11). Hành vi ghi ở `UI.md` mục "Báo ứng dụng gõ lỗi".
 - **VS Code cắt URL ở 7.500 ký tự.** Hằng số `MAX_URL_LENGTH = 7500` nằm ở `issueFormService.ts` và `baseIssueReporterService.ts`. Comment cạnh hằng số ghi GitHub cho phép tới khoảng 8.000 nên VS Code chọn 7.500 cho an toàn ([microsoft/vscode#159191](https://github.com/microsoft/vscode/issues/159191), năm 2022). Khi URL dài hơn ngưỡng, VS Code hỏi người dùng bằng một hộp thoại cảnh báo, chép toàn bộ nội dung issue vào bảng nhớ tạm rồi mở URL mà phần thân chỉ còn một câu nhắc dán. Nếu người dùng đã đăng nhập GitHub trong VS Code, app thử tải phần chẩn đoán lên thành file đính kèm trước và chỉ dùng bảng nhớ tạm khi URL vẫn còn dài (mục 2.4).
 - **GitHub trả `414 URI Too Long` khi URL vượt giới hạn của máy chủ, nhưng không công bố con số.** Tài liệu GitHub về tạo issue bằng tham số URL nói thẳng như vậy (mục 2.4).
 - **Luồng báo lỗi mới của VS Code là một cửa sổ riêng và giữ bản nháp sau khi mở GitHub.** Bấm "Preview on GitHub" không đóng cửa sổ mà chỉ thêm nút "Close". Đóng cửa sổ khi còn chữ thì app hỏi "Discard issue report?". Luồng cũ thì đóng cửa sổ sau khi mở trình duyệt (mục 2.1, 2.2).
@@ -14,17 +14,17 @@ Tài liệu này ghi cách các app đã có tiếng làm luồng "báo lỗi" n
 - **Không app nào đã đọc gộp dòng log lặp lại.** iTerm2 giới hạn phần hiện theo cả số ký tự và số hàng, còn Zed để người dùng tự dán log (mục 6, 3).
 
 Nhãn nguồn:
-- **[Mã]** là mã nguồn đã đọc: repo, commit, file và hàm. Các repo clone nông ra ngoài repo Dấu, chỉ đọc, không chạy.
+- **[Mã]** là mã nguồn đã đọc: repo, commit, file và hàm. Các repo clone nông ra ngoài repo Lynk Key, chỉ đọc, không chạy.
 - **[Tài liệu]** là trang tài liệu chính thức của nhà phát triển (Apple, GitHub).
 - **[HIG]** là Human Interface Guidelines của Apple.
 - **[Suy luận, cần kiểm chứng]** là điều mã hay tài liệu không viết thẳng.
 
 ## 1. Năm chỗ vấp luồng báo lỗi phải gỡ
 
-Mỗi chỗ vấp dưới đây là một điều kiện mà khung báo lỗi của Dấu phải đáp ứng. Số đo lấy ngày 11/12/2026 trên khung báo lỗi dạng sheet của cửa sổ Cài đặt: bản Release `af244ac`, máy M1 Pro, macOS 27.2.1, nguồn đầu vào Dấu, Telex đơn giản, mở bằng script Accessibility ngay sau khi dùng TextEdit.
+Mỗi chỗ vấp dưới đây là một điều kiện mà khung báo lỗi của Lynk Key phải đáp ứng. Số đo lấy ngày 11/12/2026 trên khung báo lỗi dạng sheet của cửa sổ Cài đặt: bản Release `af244ac`, máy M1 Pro, macOS 27.2.1, nguồn đầu vào Lynk Key, Telex đơn giản, mở bằng script Accessibility ngay sau khi dùng TextEdit.
 1. Nếu khung đóng ngay khi mở GitHub, bản nháp mất khi GitHub lỗi hay đòi đăng nhập.
 2. GitHub không mở được URL dài. Khi chưa đăng nhập, URL 6.575 ký tự còn mở được, còn URL 7.075 ký tự nhận lỗi 500. Khi đã đăng nhập, URL 7.884 ký tự còn mở được, còn URL 9.084 ký tự nhận lỗi 414.
-3. Một ô chữ thường không ghi được phím thô, vì Dấu đổi phím thành chữ ngay khi gõ vào ô.
+3. Một ô chữ thường không ghi được phím thô, vì Lynk Key đổi phím thành chữ ngay khi gõ vào ô.
 4. Nhật ký đọc xong sau vài giây: chưa có ở giây 2,5, đã có ở giây 7,5. Vì vậy, nếu khung không giữ chỗ cho mục log thì khung đổi chiều cao khi mục đó hiện.
 5. Nếu không gộp, các dòng log giống hệt nhau chiếm hết hạn mức 20 dòng. Nhật ký 7 ngày có 33 dòng, trong đó 28 dòng là cùng sự kiện `event=enable-failed kind=invalidSignature`.
 
@@ -90,12 +90,12 @@ Mục menu Help "Report Issue…" chỉ mở `https://github.com/desktop/desktop
 
 Nguồn: [Mã] `lwouis/alt-tab-macos` commit `9daadca` (03/12/2026), `src/secondary-windows/FeedbackWindow.swift` (`FeedbackWindow`).
 
-AltTab là app macOS viết bằng Swift và AppKit, nên đây là mẫu gần Dấu nhất về khung chứa.
+AltTab là app macOS viết bằng Swift và AppKit, nên đây là mẫu gần Lynk Key nhất về khung chứa.
 - **Khung chứa:** AltTab dùng một `NSWindow` riêng, có tiêu đề, đóng và thu nhỏ được, nhớ vị trí bằng autosave name. Ở bước đầu, người dùng chọn "Report a bug" hay "Suggest a change". Bước sau là form có tiêu đề và mô tả.
 - **Bản nháp:** mỗi loại có một bản nháp trong bộ nhớ (`drafts`). Đóng hay mở lại cửa sổ đều giữ bản nháp (`captureCurrentDraft` chạy trong `close()` và `reset()`). Bản nháp chỉ xoá khi máy chủ trả 201. Khi gửi lỗi, app cảnh báo "Couldn't submit feedback … your draft is preserved."
 - **Kiểm tra bản mới trước khi báo lỗi:** bấm "Report a bug" thì app hỏi Sparkle có bản mới không và chờ tối đa 5 giây. Nếu có bản mới, app hỏi người dùng chọn "Update now" hay "Report on current version" (`checkForUpdatesAndProceed`).
 - **Xác nhận trước khi gửi:** một alert gắn vào cửa sổ nói báo cáo sẽ thành issue công khai trên GitHub và có kèm "debug profile" (phiên bản, cài đặt, phần cứng). Người dùng không xem được nội dung debug profile trước khi gửi.
-- **Gửi:** app POST báo cáo tới máy chủ riêng của AltTab, rồi máy chủ tạo issue. Giới hạn độ dài (tiêu đề 256, thân 64 KB) khớp với máy chủ. Dấu không dùng được cách gửi này vì D8 không cho có máy chủ riêng, nhưng cách giữ bản nháp thì độc lập với cách gửi.
+- **Gửi:** app POST báo cáo tới máy chủ riêng của AltTab, rồi máy chủ tạo issue. Giới hạn độ dài (tiêu đề 256, thân 64 KB) khớp với máy chủ. Lynk Key không dùng được cách gửi này vì D8 không cho có máy chủ riêng, nhưng cách giữ bản nháp thì độc lập với cách gửi.
 - ⌘↩ gửi kể cả khi con trỏ ở ô mô tả nhiều dòng (`performKeyEquivalent`).
 
 ## 6. iTerm2: báo lỗi điền sẵn kèm clipboard
@@ -131,7 +131,7 @@ Nguồn: [HIG] [Sheets](https://developer.apple.com/design/human-interface-guide
 
 ### 7.3. API Apple liên quan
 
-[Tài liệu] Các API dưới đây có trong tài liệu Apple. Chúng là chỗ bắt đầu nếu Dấu chọn mẫu tương ứng. Dấu chưa thử các API này.
+[Tài liệu] Các API dưới đây có trong tài liệu Apple. Chúng là chỗ bắt đầu nếu Lynk Key chọn mẫu tương ứng. Lynk Key chưa thử các API này.
 - [`Window`](https://developer.apple.com/documentation/swiftui/window) (macOS 13+) là scene có một cửa sổ duy nhất. [`OpenWindowAction`](https://developer.apple.com/documentation/swiftui/openwindowaction) (macOS 13+) mở cửa sổ đó.
 - [`interactiveDismissDisabled(_:)`](https://developer.apple.com/documentation/swiftui/view/interactivedismissdisabled(_:)) chặn cách đóng tương tác của sheet nhưng không chặn lời gọi `dismiss` từ mã. Trang tài liệu chỉ lấy ví dụ kéo sheet xuống. [Suy luận, cần kiểm chứng] Tài liệu không nói rõ phím Esc trên macOS có thuộc cách đóng tương tác hay không.
 - [`SceneStorage`](https://developer.apple.com/documentation/swiftui/scenestorage) mất dữ liệu khi cửa sổ macOS bị đóng. Hệ thống cũng không hứa lúc nào lưu. Vì vậy `SceneStorage` không giữ được bản nháp qua lần đóng cửa sổ.
@@ -151,7 +151,7 @@ Bộ gõ có một vấn đề riêng. Chữ người dùng gõ vào ô báo l�
 | OpenKey | Không có mẫu issue. Cửa sổ About chỉ có liên kết tới repo và trang phát hành. | [Mã] `tuyenvm/OpenKey`, `Sources/OpenKey/macOS/ModernKey/AboutViewController.m` |
 | VS Code, lỗi phím tắt | Lệnh "Developer: Toggle Keyboard Shortcuts Troubleshooting" bật log từng phím trong phiên (modifier, `code`, `keyCode`, `key`, phím sau khi đổi, lệnh khớp) rồi tắt bằng chính lệnh đó. Wiki hướng dẫn đính kèm thêm kết quả của "Developer: Inspect Key Mappings". | [Mã] `src/vs/workbench/contrib/keybindings/browser/keybindings.contribution.ts`; [Tài liệu] [wiki Keybinding Issues](https://github.com/microsoft/vscode/wiki/Keybinding-Issues) |
 
-Gõ Nhanh là dự án duy nhất ở trên có log từng phím trong bản phát hành. D8 cấm đúng điều này: bản Release không ghi gì theo từng phím. Nhật ký từng phím chỉ có ở bản Debug khi bật khoá `DauPerfLog`. Dấu không theo mẫu này. Log của VS Code chỉ chạy khi người dùng bật, nhưng nếu Dấu làm điều tương tự ở bản Release thì vẫn trái D8.
+Gõ Nhanh là dự án duy nhất ở trên có log từng phím trong bản phát hành. D8 cấm đúng điều này: bản Release không ghi gì theo từng phím. Nhật ký từng phím chỉ có ở bản Debug khi bật khoá `LynkKeyPerfLog`. Lynk Key không theo mẫu này. Log của VS Code chỉ chạy khi người dùng bật, nhưng nếu Lynk Key làm điều tương tự ở bản Release thì vẫn trái D8.
 
 EVKey và GoTiengViet không có repo mã mở để đọc, nên tài liệu này không ghi gì về chúng.
 
@@ -167,44 +167,44 @@ EVKey và GoTiengViet không có repo mã mở để đọc, nên tài liệu n�
 | iTerm2 (lỗi AI) | Cảnh báo modal | Bảng nhớ tạm giữ toàn bộ | Chữ báo cáo hiện trong cảnh báo, cắt theo ký tự và hàng. | Luôn chép vào bảng nhớ tạm. URL mang 2.000 ký tự đầu. | Không có |
 | Feedback Assistant | App riêng | Thư mục Drafts (File > Save) | Danh sách file, xem và gỡ được từng file | Gửi file, không qua URL | Có trạng thái "Recent Similar Reports" sau khi gửi |
 
-## 10. Mẫu nào gỡ chỗ vấp nào của Dấu
+## 10. Mẫu nào gỡ chỗ vấp nào của Lynk Key
 
-Mục này ghép mọi mẫu đã xét với chỗ vấp ở mục 1. Mẫu Dấu đã chọn nằm ở mục 11. Mẫu nào chạm quyết định đã chốt thì có ghi chú.
+Mục này ghép mọi mẫu đã xét với chỗ vấp ở mục 1. Mẫu Lynk Key đã chọn nằm ở mục 11. Mẫu nào chạm quyết định đã chốt thì có ghi chú.
 
 1. **Bản nháp mất khi khung đóng lúc mở GitHub.**
    - Giữ form mở sau khi mở trình duyệt và thêm nút đóng riêng (VS Code luồng mới, mục 2.2).
-   - Giữ bản nháp trong bộ nhớ của app tới khi người dùng tự bỏ (AltTab, mục 5). Dấu không biết khi nào issue đã gửi xong, vì bước gửi diễn ra trên GitHub. [Suy luận, cần kiểm chứng] Vì vậy thời điểm xoá bản nháp phải là lúc người dùng đóng form hay bấm bỏ, không phải lúc gửi thành công.
+   - Giữ bản nháp trong bộ nhớ của app tới khi người dùng tự bỏ (AltTab, mục 5). Lynk Key không biết khi nào issue đã gửi xong, vì bước gửi diễn ra trên GitHub. [Suy luận, cần kiểm chứng] Vì vậy thời điểm xoá bản nháp phải là lúc người dùng đóng form hay bấm bỏ, không phải lúc gửi thành công.
    - Chuyển form sang một cửa sổ riêng (VS Code, AltTab, Feedback Assistant). HIG ở mục 7.2 khuyên dùng cửa sổ cho luồng kéo dài. Hỏi xác nhận trước khi bỏ bản nháp (HIG Modality, VS Code).
 2. **URL dài làm GitHub trả 500 hoặc 414.**
-   - Đặt ngưỡng độ dài trước khi mở URL (VS Code dùng 7.500). Khi chưa đăng nhập, GitHub đã trả 500 ở 7.075 ký tự (mục 1), thấp hơn ngưỡng đó. GitHub cũng không công bố con số. Vì vậy ngưỡng của Dấu phải dưới số đo của mục 1, không lấy theo VS Code.
+   - Đặt ngưỡng độ dài trước khi mở URL (VS Code dùng 7.500). Khi chưa đăng nhập, GitHub đã trả 500 ở 7.075 ký tự (mục 1), thấp hơn ngưỡng đó. GitHub cũng không công bố con số. Vì vậy ngưỡng của Lynk Key phải dưới số đo của mục 1, không lấy theo VS Code.
    - Quá ngưỡng thì chép toàn bộ thân vào bảng nhớ tạm, mở URL ngắn kèm câu nhắc dán và báo người dùng trước bằng hộp thoại (VS Code). Cách khác là luôn chép vào bảng nhớ tạm mỗi lần mở (iTerm2).
    - Để phần dài (log) ngoài URL, bằng cách hướng dẫn dán tay (Zed) hay chép riêng bằng một nút (lệnh chép của Zed). Cách tải file lên của VS Code cần token GitHub trong app, nên không hợp với D8 và N2 (Bộ gõ không có quyền mạng). N2 ghi kết nối mạng của app chủ là phần cập nhật.
 3. **Ô "Ví dụ đã gõ" không ghi được phím thô.**
-   - Tách ô theo kiểu mozc thành phím đã gõ, chữ mong đợi và chữ thật đã ra (mục 8). Ô "phím đã gõ" vẫn đi qua Dấu khi người dùng gõ vào. Ô đó chỉ giữ phím thô khi Dấu không biến đổi trong ô. `allowedInputSourceLocales` làm được điều đó nhưng đổi nguồn trên thanh menu mỗi lần con trỏ vào ô ([`IMKAPINotes.md`](IMKAPINotes.md) mục "Ô nhập không qua Dấu"), nên ô là ô thường.
+   - Tách ô theo kiểu mozc thành phím đã gõ, chữ mong đợi và chữ thật đã ra (mục 8). Ô "phím đã gõ" vẫn đi qua Lynk Key khi người dùng gõ vào. Ô đó chỉ giữ phím thô khi Lynk Key không biến đổi trong ô. `allowedInputSourceLocales` làm được điều đó nhưng đổi nguồn trên thanh menu mỗi lần con trỏ vào ô ([`IMKAPINotes.md`](IMKAPINotes.md) mục "Ô nhập không qua Lynk Key"), nên ô là ô thường.
    - Gợi ý cách viết như fcitx5 và ibus-bamboo: "gõ abc, thấy xyz".
    - Không dùng log từng phím ở bản Release như Gõ Nhanh (trái D8). Log phím tạm thời kiểu VS Code cũng trái D8 nếu chạy ở bản Release.
 4. **Mục log hiện muộn và khung đổi chiều cao.**
    - Hiện ngay một hàng giữ chỗ "Đang đọc…" và khoá nút gửi tới khi đọc xong (VS Code luồng mới, mục 2.3). Hàng giữ chỗ đặt sẵn chỗ cho mục log nên khung không nhảy. [Suy luận, cần kiểm chứng] Khi không có lỗi nào, khung vẫn đổi cỡ một lần lúc hàng giữ chỗ biến mất, trừ khi hàng đó đổi thành câu "Không có lỗi".
-   - Chẩn đoán thu gọn mặc định và người dùng mở ra khi muốn xem (khối "show" của VS Code, thẻ `<details>`). Dấu không theo mẫu này. Danh sách log của Dấu mở sẵn (`UI.md` mục "Báo ứng dụng gõ lỗi").
+   - Chẩn đoán thu gọn mặc định và người dùng mở ra khi muốn xem (khối "show" của VS Code, thẻ `<details>`). Lynk Key không theo mẫu này. Danh sách log của Lynk Key mở sẵn (`UI.md` mục "Báo ứng dụng gõ lỗi").
 5. **Dòng log lặp chiếm hết 20 dòng.**
    - Không app nào đã đọc gộp dòng lặp. Mẫu gần nhất là cách iTerm2 giới hạn theo cả ký tự và hàng (mục 6).
-   - [Suy luận, cần kiểm chứng] Gộp dòng giống nhau thành một dòng kèm số lần và giờ đầu, giờ cuối là cách Dấu tự nghĩ ra, không có app nào ở trên làm mẫu. D8 đã quy định lỗi lặp ở mỗi phím chỉ ghi một lần mỗi tiến trình, nên nguồn của dòng lặp chưa rõ. Có thể nhiều tiến trình ghi cùng một lỗi. Cũng có thể đó là một lỗi D8 chưa phủ tới.
+   - [Suy luận, cần kiểm chứng] Gộp dòng giống nhau thành một dòng kèm số lần và giờ đầu, giờ cuối là cách Lynk Key tự nghĩ ra, không có app nào ở trên làm mẫu. D8 đã quy định lỗi lặp ở mỗi phím chỉ ghi một lần mỗi tiến trình, nên nguồn của dòng lặp chưa rõ. Có thể nhiều tiến trình ghi cùng một lỗi. Cũng có thể đó là một lỗi D8 chưa phủ tới.
 
 **Chạm quyết định đã chốt:**
 - Mẫu tìm issue trùng ngay trong app (VS Code) chạm D8, vì đó là một kết nối mạng mới của app chủ. N2 hiện chỉ cho app chủ kết nối mạng để cập nhật. Một liên kết mở trang tìm issue trên trình duyệt (Zed) thì không cần kết nối từ app.
 - Theo D8, mọi mẫu gửi qua máy chủ riêng (AltTab) hay tải file lên bằng token (VS Code) đều bị loại.
 
-## 11. Mẫu Dấu đã chọn
+## 11. Mẫu Lynk Key đã chọn
 
-Dấu báo lỗi trong một cửa sổ riêng theo mẫu VS Code, cộng ba ô ví dụ của Mozc, nút chép của iTerm2 và liên kết tìm issue của Zed. Hành vi và các artboard ghi ở [`UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi". Bảng dưới ghép từng chỗ vấp ở mục 1 với cách Dấu gỡ nó.
+Lynk Key báo lỗi trong một cửa sổ riêng theo mẫu VS Code, cộng ba ô ví dụ của Mozc, nút chép của iTerm2 và liên kết tìm issue của Zed. Hành vi và các artboard ghi ở [`UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi". Bảng dưới ghép từng chỗ vấp ở mục 1 với cách Lynk Key gỡ nó.
 
-| Chỗ vấp (mục 1) | Cách Dấu gỡ | Mẫu |
+| Chỗ vấp (mục 1) | Cách Lynk Key gỡ | Mẫu |
 |---|---|---|
 | 1. Bản nháp mất khi mở GitHub | Cửa sổ riêng ở lại sau khi mở GitHub. Bản nháp thuộc về app. App hỏi trước khi bỏ bản nháp. | VS Code, HIG Modality |
 | 2. URL dài làm GitHub trả 500 hay 414 | Ngưỡng nằm dưới 6.575 ký tự. Quá ngưỡng thì app sao chép nhật ký vào bảng nhớ tạm và mở URL không có nhật ký. Vẫn quá ngưỡng thì app sao chép cả báo lỗi và mở issue trống. | VS Code |
 | 3. Ô ví dụ không ghi được phím thô | Ba ô Phím đã gõ, Chữ hiện ra, Chữ đúng | Mozc |
 | 4. Mục log hiện muộn, khung đổi chiều cao | Mục lỗi luôn hiện, với hàng giữ chỗ "Đang đọc…", hạn chờ và nút "Đọc lại". | VS Code |
-| 5. Dòng lặp chiếm hết 20 dòng | Dòng cùng nguồn và nội dung gộp thành một dòng "×N". Giới hạn tính sau khi gộp. | Dấu tự nghĩ ra |
+| 5. Dòng lặp chiếm hết 20 dòng | Dòng cùng nguồn và nội dung gộp thành một dòng "×N". Giới hạn tính sau khi gộp. | Lynk Key tự nghĩ ra |
 
 ## 12. Chưa đọc
 

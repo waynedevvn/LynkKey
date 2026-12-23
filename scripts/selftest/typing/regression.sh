@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Types the Vietnamese scenarios of regression-cases.tsv into real apps with the installed Dấu build
+# Types the Vietnamese scenarios of regression-cases.tsv into real apps with the installed Lynk Key build
 # and checks the text each app holds at the end (one run.sh call per app, case and run).
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
 # (what run.sh does: a call to it per cell; webstorm and webstormterm: a WebStorm that was not
@@ -24,7 +24,7 @@
 #   --busy MS:PERIOD  safari chrome edge firefox brave vivaldi zen only (run.sh --busy: the
 #                     page blocks its main thread MS ms every PERIOD ms); other apps are skipped
 #                     with a note
-#   --source ID       control: type with this input source instead of Dấu (run.sh --source)
+#   --source ID       control: type with this input source instead of Lynk Key (run.sh --source)
 #   --out DIR         evidence folder (default build/regression/<YYYYmmdd-HHMMSS>): environment.txt,
 #                     cells.tsv (start time and exit status of every cell) and, per cell,
 #                     <app>/<case>-<run>/ with run.sh's evidence (--out) and run.log
@@ -35,7 +35,7 @@
 #                     cell is typed. Not with --source.
 #   --dry-run         print the cases, the apps and the typing method and send nothing
 #
-# Every cell typed with Dấu from a committed build is added to the ledger
+# Every cell typed with Lynk Key from a committed build is added to the ledger
 # build/regression/ledger.tsv (date, result, commit, configuration, key, app, case, evidence), and
 # the input method's log of the whole suite is one `log stream` that every run.sh call reads
 # (--log-stream), kept as input-method.log in the evidence folder.
@@ -44,13 +44,13 @@
 # list of run.sh app names), keys (run.sh --keys), expect (run.sh --expect, \n for a new line),
 # what. Lines that start with # are comments.
 #
-# Every case is Telex: when Dấu is set to another typing method (and no --source) the suite stops
+# Every case is Telex: when Lynk Key is set to another typing method (and no --source) the suite stops
 # before anything opens, exit 3.
 #
-# Needs what run.sh needs (Accessibility, Dấu installed and enabled, Automation for Notes and
+# Needs what run.sh needs (Accessibility, Lynk Key installed and enabled, Automation for Notes and
 # TextEdit, the apps). All cases of one app (every run) are typed before the next app, so an app
 # that fails is seen at that cell (scripts/CLAUDE.md). environment.txt is written before the first
-# cell: date, macOS, repo commit and state, the installed Dấu build, Dấu's typing settings (read
+# cell: date, macOS, repo commit and state, the installed Lynk Key build, Lynk Key's typing settings (read
 # again after the last cell; a change is warned) and the version of each app.
 #
 # Per cell run.sh's exit status is read as: 0 pass; 1 wrong; 4 or 5 no result; 3 stopped on a guard
@@ -58,7 +58,7 @@
 # and 2 not run or interrupted: the whole suite stops.
 #
 # Exit status: 0 every cell passed; 1 a cell was wrong; 5 none wrong but some without a result;
-# 6 a cell left something it made (each named, left: in the summary); 3 Dấu is not set to Telex,
+# 6 a cell left something it made (each named, left: in the summary); 3 Lynk Key is not set to Telex,
 # nothing typed; 2 not run (a bad call, no target, or run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, pass_system_correction (passes where macOS changed words by itself, run.sh), wrong, no_result,
 # level, the installed build and, per wrong cell, the run.sh line that runs it alone.
 set -uo pipefail
@@ -143,19 +143,19 @@ if (( ! DRY_RUN && ! TARGETED )); then
 fi
 
 # Every case is typed in Telex: under another typing method every cell would read as wrong text, so
-# the suite stops before anything opens. Another input source (--source) is not Dấu's method.
+# the suite stops before anything opens. Another input source (--source) is not Lynk Key's method.
 TYPING_METHOD=""
 if [[ -z "$SOURCE_ID" ]]; then
   TYPING_METHOD="$(typing_method)"
   if [[ "$TYPING_METHOD" != telex ]]; then
-    log_error "Dừng: mọi ca gõ theo Telex, mà Dấu đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
-    log_hint "Đổi về Telex trong cài đặt của Dấu rồi chạy lại."
+    log_error "Dừng: mọi ca gõ theo Telex, mà Lynk Key đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
+    log_hint "Đổi về Telex trong cài đặt của Lynk Key rồi chạy lại."
     log_facts "typing_method: $TYPING_METHOD" "exit: 3"
     exit 3
   fi
 fi
 if (( DRY_RUN )); then
-  log_detail "cách gõ của Dấu: ${TYPING_METHOD:-không áp dụng (--source)}"
+  log_detail "cách gõ của Lynk Key: ${TYPING_METHOD:-không áp dụng (--source)}"
   log_done "chỉ liệt kê (--dry-run), không mở app, không gõ"
   exit 0
 fi
@@ -165,7 +165,7 @@ mkdir -p "$OUT" || log_die 2 "Không tạo được thư mục $OUT"
 OUT="${OUT:A}"
 
 # --- environment --------------------------------------------------------------------
-settings_text() { # the typing settings JSON of Dấu, decoded
+settings_text() { # the typing settings JSON of Lynk Key, decoded
   local raw
   raw="$(plutil -extract settings raw -o - "$SETTINGS_PLIST" 2>/dev/null)" || { print -r -- "không đọc được khoá settings"; return; }
   print -r -- "$raw" | base64 -D 2>/dev/null || print -r -- "$raw"
@@ -205,7 +205,7 @@ typeset -A APP_VERSION
 write_environment() {
   local dirty versions app
   dirty="$(git -C "$ROOT" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-  versions="$(DAU_OUTPUT=agent "$ROOT/scripts/dev/dau-version.sh" 2>/dev/null | grep -E '^(installed|process):')"
+  versions="$(LYNKKEY_OUTPUT=agent "$ROOT/scripts/dev/lynkkey-version.sh" 2>/dev/null | grep -E '^(installed|process):')"
   {
     print -r -- "date: $(date '+%Y-%m-%d %H:%M:%S %z')"
     print -r -- "macos: $(sw_vers -productName) $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
@@ -214,7 +214,7 @@ write_environment() {
     print -r -- "settings file mtime: $(settings_mtime)"
     print -r -- "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}"
     print -r -- "settings: $(settings_text)"
-    print -r -- "options: apps=${APPS[*]} runs=$RUNS delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=${BUSY:-không} source=${SOURCE_ID:-Dấu}"
+    print -r -- "options: apps=${APPS[*]} runs=$RUNS delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=${BUSY:-không} source=${SOURCE_ID:-Lynk Key}"
     for app in $APPS; do
       APP_VERSION[$app]="$(app_version "$app")"
       print -r -- "app $app: ${APP_VERSION[$app]}"
@@ -355,7 +355,7 @@ log_step "Hồi quy gõ: ${#SELECTED} ca × ${#APPS} app × $RUNS lượt (${APP
 log_detail "nhịp gõ: nghỉ $DELAY ms ±$JITTER, sau mỗi dấu cách thêm $WORD_PAUSE ms${BUSY:+; trang bận $BUSY}${SOURCE_ID:+; nguồn đối chứng $SOURCE_ID}"
 log_detail "bằng chứng: $OUT"
 
-IM_BUNDLE="$HOME/Library/Input Methods/DauInputMethod.app"
+IM_BUNDLE="$HOME/Library/Input Methods/LynkKeyInputMethod.app"
 IM_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IM_BUNDLE/Contents/Info.plist" 2>/dev/null)"
 if [[ -n "$IM_ID" ]]; then
   LOG_STREAM_FILE="$OUT/input-method.log"
@@ -502,7 +502,7 @@ stop_log_stream
 # --- report -------------------------------------------------------------------------
 SETTINGS_AFTER="$(settings_text)|$(settings_mtime)"
 if [[ "$SETTINGS_AFTER" != "$SETTINGS_BEFORE" ]]; then
-  log_warn "Cài đặt gõ của Dấu đã đổi trong lượt chạy (settings hoặc giờ ghi file): kết quả có thể lẫn hai chế độ gõ"
+  log_warn "Cài đặt gõ của Lynk Key đã đổi trong lượt chạy (settings hoặc giờ ghi file): kết quả có thể lẫn hai chế độ gõ"
   print -r -- "settings after: ĐÃ ĐỔI: $(settings_text) · mtime $(settings_mtime)" >> "$OUT/environment.txt"
 else
   print -r -- "settings after: không đổi" >> "$OUT/environment.txt"
@@ -534,7 +534,7 @@ LEVEL="tích hợp trên app thật"
 [[ -z "$BUSY" ]] || LEVEL+=" · trang bận $BUSY"
 log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "pass_system_correction: $SYSTEM_CORRECTED" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" "unchanged: $UNCHANGED" "ledger: $( (( LEDGER_ON )) && print -r -- "$LEDGER_FILE" || print -r -- "không ghi")" \
   ${LEFT_LINES[@]/#/left: } "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
-if (( ! ${DAU_LOG_AGENT:-0} )); then
+if (( ! ${LYNKKEY_LOG_AGENT:-0} )); then
   for l in $WRONG_LINES; do log_detail "chạy lại ô sai: $l"; done
 fi
 

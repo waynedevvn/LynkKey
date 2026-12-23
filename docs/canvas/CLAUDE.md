@@ -5,7 +5,7 @@ paths:
 ---
 # Canvas và trang web
 
-Trang này là luật cho agent và người góp mã khi sửa canvas (`docs/canvas/`) hay trang web (`site/`). Luật chung của giao diện, kể cả "canvas trước, mã sau", nằm ở [`Apps/Dau/CLAUDE.md`](../../Apps/Dau/CLAUDE.md).
+Trang này là luật cho agent và người góp mã khi sửa canvas (`docs/canvas/`) hay trang web (`site/`). Luật chung của giao diện, kể cả "canvas trước, mã sau", nằm ở [`Apps/LynkKey/CLAUDE.md`](../../Apps/LynkKey/CLAUDE.md).
 
 ## Canvas
 

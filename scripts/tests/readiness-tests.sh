@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Offline test of scripts/release/readiness.sh and scripts/lib/release-tags.sh
 # Side effects: builds (build/readiness-test, deleted when it ends)
-# The five check scripts are stand-ins in a temporary directory (DAU_RELEASE_CHECKS) that exit with
+# The five check scripts are stand-ins in a temporary directory (LYNKKEY_RELEASE_CHECKS) that exit with
 # the status each case sets, so no network and no measurement is used.
 # What it covers: --help exits 0; an unknown argument, --tag without a value, a tag of the wrong
 # shape and an unknown commit exit as documented; the next beta of a beta tag and none after a
@@ -13,15 +13,15 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/test.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-source "$DAU_ROOT/scripts/lib/release-tags.sh"
-export DAU_OUTPUT=plain
-dir=$DAU_ROOT/build/readiness-test
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+source "$LYNKKEY_ROOT/scripts/lib/release-tags.sh"
+export LYNKKEY_OUTPUT=plain
+dir=$LYNKKEY_ROOT/build/readiness-test
 trap 'command rm -rf "$dir"' EXIT
 rm -rf "$dir"; mkdir -p "$dir/checks"
 
-readiness=$DAU_ROOT/scripts/release/readiness.sh
-head=$(git -C "$DAU_ROOT" rev-parse HEAD)
+readiness=$LYNKKEY_ROOT/scripts/release/readiness.sh
+head=$(git -C "$LYNKKEY_ROOT" rev-parse HEAD)
 
 log_step "Trợ giúp và gọi sai"
 expect_status "--help thoát 0" 0 $readiness --help
@@ -53,7 +53,7 @@ stub compose-notes.sh 'print "✗ Thiếu file ghi chú" >&2'
 stub check-measurements.sh
 stub check-release-gate.sh
 stub check-appcast.sh
-run() { DAU_OUTPUT=agent DAU_RELEASE_CHECKS=$dir/checks $readiness --tag v9.9.9-beta.1 --commit $head 2>&1; }
+run() { LYNKKEY_OUTPUT=agent LYNKKEY_RELEASE_CHECKS=$dir/checks $readiness --tag v9.9.9-beta.1 --commit $head 2>&1; }
 
 log_step "Gộp kết quả"
 expect_status "mọi bước đạt thì thoát 0" 0 run
@@ -66,7 +66,7 @@ expect_eq "tóm tắt ghi ready: no" "$(print -r -- "$out" | sed -n 's/^ready: /
 expect_eq "in lỗi của script kiểm" "$(print -r -- "$out" | grep -c 'Thiếu file ghi chú')" 1
 expect_eq "in cách sửa" "$(print -r -- "$out" | grep -c 'sửa: viết scripts/release/notes/9.9.9-beta.1.md')" 1
 rm $dir/status/compose-notes.sh
-expect_status "tới hạn beta không làm lần kiểm hỏng" 0 env DUE=yes DAU_RELEASE_CHECKS=$dir/checks $readiness --tag v9.9.9-beta.1 --commit $head
+expect_status "tới hạn beta không làm lần kiểm hỏng" 0 env DUE=yes LYNKKEY_RELEASE_CHECKS=$dir/checks $readiness --tag v9.9.9-beta.1 --commit $head
 expect_eq "tới hạn beta ghi due: yes" "$(DUE=yes run | sed -n 's/^due: //p')" yes
 
 test_done

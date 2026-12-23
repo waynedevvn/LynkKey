@@ -1,5 +1,5 @@
 // Real-window checker of the Settings window (docs/internal/UIChecks.md). run.sh launches the
-// Debug app itself, as the user opens it (`open -n Dau.app --args … --settings-window`), once per
+// Debug app itself, as the user opens it (`open -n LynkKey.app --args … --settings-window`), once per
 // state, and compiles this file together with Reference.swift (every expected value, with its
 // source). Nothing here runs inside the app.
 //
@@ -243,14 +243,15 @@ func awaitSettled<T: Equatable>(
     return r.settled
 }
 
-/// Dấu is the frontmost app (its windows draw active and get the keys).
+/// Lynk Key is the frontmost app (its windows draw active and get the keys).
 func appIsFrontmost() -> Bool { (attr(app, kAXFrontmostAttribute) as? Bool) == true }
-/// Brings Dấu to the front through accessibility and waits until it is.
+/// Brings Lynk Key to the front through accessibility and waits until it is.
 @discardableResult
 func bringToFront(_ d: String, _ p: String) -> Bool {
-    guard drive(d, p, "bring Dấu to the front", set(app, kAXFrontmostAttribute, kCFBooleanTrue))
+    guard
+        drive(d, p, "bring Lynk Key to the front", set(app, kAXFrontmostAttribute, kCFBooleanTrue))
     else { return false }
-    return awaitState(d, p, "Dấu frontmost", timeout: 3, appIsFrontmost)
+    return awaitState(d, p, "Lynk Key frontmost", timeout: 3, appIsFrontmost)
 }
 
 func set(_ e: AXUIElement, _ name: String, _ value: CFTypeRef) -> AXError {
@@ -1500,7 +1501,7 @@ func checkShown(_ d: String, _ p: String, _ when: String, _ index: Int) {
     record(d, p, "page \(when)", expected: want, got: windowTitle(), ok: windowTitle() == want)
 }
 
-/// Posts a key with modifiers to Dấu, brought to the front first; no key when it does not
+/// Posts a key with modifiers to Lynk Key, brought to the front first; no key when it does not
 /// come to the front (HARNESS), so nothing lands in another app. The caller waits for what
 /// the key should change.
 func postKey(_ d: String, _ p: String, _ virtualKey: CGKeyCode, _ flags: CGEventFlags) {
@@ -1578,7 +1579,7 @@ func rgb(_ c: [CGFloat]) -> String {
 /// The window as it opens, before the checker selects, moves or types anything: the sidebar list
 /// has the keyboard focus (not its search field, not nothing), so the selected row (Gõ phím) is
 /// drawn with the accent selection, as on the canvas; without focus it is drawn grey (inactive).
-/// Dấu is brought to the front first: a window that is not key draws every selection grey.
+/// Lynk Key is brought to the front first: a window that is not key draws every selection grey.
 func measureLaunchFocus() {
     let d = "-"
     let p = "launch-focus"
@@ -1754,7 +1755,7 @@ func measureKeyboardToSearch() {
     _ = focusList()
 }
 
-/// Dấu's part of the menu bar (docs/internal/UI.md, "Thanh menu của app"), read without opening
+/// Lynk Key's part of the menu bar (docs/internal/UI.md, "Thanh menu của app"), read without opening
 /// a menu.
 func measureMenuBar() {
     let d = "-"
@@ -1763,7 +1764,7 @@ func measureMenuBar() {
         return harness(d, p, "menu bar", expected: "readable", got: "none")
     }
     let menus = children(bar).map { menuItems($0).map(label).filter { !$0.isEmpty } }
-    // Apple, Dấu, …, Window, Help.
+    // Apple, Lynk Key, …, Window, Help.
     guard menus.count >= 4 else {
         return harness(d, p, "menu bar", expected: "4 menus or more", got: "\(menus.count)")
     }
@@ -1779,7 +1780,7 @@ func measureMenuBar() {
     let opensWindow = windowMenu.filter(Reference.sceneTitles.contains)
     record(
         d, p, "Window menu", expected: "the system's items only",
-        got: "\(windowMenu.count) items; Dấu's: \(opensWindow.joined(separator: ", "))",
+        got: "\(windowMenu.count) items; Lynk Key's: \(opensWindow.joined(separator: ", "))",
         ok: !windowMenu.isEmpty && opensWindow.isEmpty)
     record(
         d, p, "Help menu", expected: Reference.helpMenuItems.joined(separator: ", "),
@@ -2055,7 +2056,7 @@ if let data = try? JSONSerialization.data(
     try? data.write(to: outDir.appendingPathComponent("frames.json"))
 }
 
-print("display | page | metric | expected | Dấu | result")
+print("display | page | metric | expected | Lynk Key | result")
 for row in rows { print(row) }
 for failure in failures { print("FAIL", failure) }
 for problem in harnessProblems { print("HARNESS", problem) }

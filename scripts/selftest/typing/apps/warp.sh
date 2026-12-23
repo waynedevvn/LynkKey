@@ -5,7 +5,7 @@
 # (warp://action/new_window?path=…), so its title names that folder and the guard tells it from
 # the user's windows. Warp has no AppleScript dictionary.
 WARP_PROC=stable
-# Keys from an input method (Dấu, Apple's Telex) are lost in the window the URI opens in a Warp that
+# Keys from an input method (Lynk Key, Apple's Telex) are lost in the window the URI opens in a Warp that
 # has just launched: none arrive, or they stop partway through, while a keyboard layout's keys arrive. A Warp that has run
 # for some seconds takes them, so a Warp this cell must launch is launched first and given time.
 warp_launch() {
@@ -26,7 +26,7 @@ run_warp() {
     no_result "cửa sổ trước của Warp là \"$title\", không phải cửa sổ mở trên thư mục của lượt chạy"
     return 0
   fi
-  select_dau; type_keys "$WARP_PROC" "$SELFTEST_TITLE-warp"
+  select_lynkkey; type_keys "$WARP_PROC" "$SELFTEST_TITLE-warp"
   shot_window "$WARP_PROC" warp
   # Keys that end with Return ran the line in the shell: a line that wrote out.txt gives the text.
   # No file means Return did not run it, and the line is still in the input to read.

@@ -40,7 +40,7 @@ open_test_page_of() { # page file, browser app name, process
 # clicks the middle of the browser's focused window, which the text field covers
 # (scripts/lib/page-frame.sh). A click, not a script in the page: it needs no browser setting. Acts only while the browser is
 # frontmost with the test page in that window; tries up to three times; whether it worked is
-# judged by type_keys's guard. Called before select_dau so the source is chosen with the field
+# judged by type_keys's guard. Called before select_lynkkey so the source is chosen with the field
 # focused (scripts/CLAUDE.md): with macOS's "Automatically switch to a document's input source" on,
 # a source chosen while the address field had the focus can be switched back when the focus moves
 # into the field.
@@ -81,7 +81,7 @@ focus_test_field() { # process
 
 run_safari() {
   open_test_page Safari Safari
-  focus_test_field Safari; select_dau; type_keys Safari "$FOCUS_TITLE"
+  focus_test_field Safari; select_lynkkey; type_keys Safari "$FOCUS_TITLE"
   shot_window Safari safari
   copy_all Safari "$FOCUS_TITLE"
   close_test_tab Safari
@@ -89,7 +89,7 @@ run_safari() {
 
 run_chrome() {
   open_test_page "Google Chrome" "Google Chrome"
-  focus_test_field "Google Chrome"; select_dau; type_keys "Google Chrome" "$FOCUS_TITLE"
+  focus_test_field "Google Chrome"; select_lynkkey; type_keys "Google Chrome" "$FOCUS_TITLE"
   shot_window "Google Chrome" chrome
   copy_all "Google Chrome" "$FOCUS_TITLE"
   close_test_tab "Google Chrome"
@@ -202,7 +202,7 @@ run_webdoc() { # gdocs | gdocssafari | wordweb
   webdoc_open "$1" || return 0
   title="$(webdoc_doc_title "$1")"
   webdoc_click_body "$title" || return 0
-  select_dau
+  select_lynkkey
   type_keys "$WD_PROC" "$title"
   shot_window "$WD_PROC" "$1"
   local text
@@ -229,7 +229,7 @@ run_wordweb() { run_webdoc wordweb; }
 
 run_edge() {
   open_test_page "Microsoft Edge" "Microsoft Edge"
-  focus_test_field "Microsoft Edge"; select_dau; type_keys "Microsoft Edge" "$FOCUS_TITLE"
+  focus_test_field "Microsoft Edge"; select_lynkkey; type_keys "Microsoft Edge" "$FOCUS_TITLE"
   shot_window "Microsoft Edge" edge
   copy_all "Microsoft Edge" "$FOCUS_TITLE"
   close_test_tab "Microsoft Edge"
@@ -237,7 +237,7 @@ run_edge() {
 
 run_firefox() {
   open_test_page Firefox firefox
-  focus_test_field firefox; select_dau; type_keys firefox "$FOCUS_TITLE"
+  focus_test_field firefox; select_lynkkey; type_keys firefox "$FOCUS_TITLE"
   shot_window firefox firefox
   copy_all firefox "$FOCUS_TITLE"
   close_test_tab firefox
@@ -245,7 +245,7 @@ run_firefox() {
 
 run_browser() { # app name, process, cell
   open_test_page "$1" "$2"
-  focus_test_field "$2"; select_dau; type_keys "$2" "$FOCUS_TITLE"
+  focus_test_field "$2"; select_lynkkey; type_keys "$2" "$FOCUS_TITLE"
   shot_window "$2" "$3"
   copy_all "$2" "$FOCUS_TITLE"
   close_test_tab "$2"
@@ -265,7 +265,7 @@ open_zen_tab() {
 }
 run_zen() {
   open_zen_tab
-  focus_test_field zen; select_dau; type_keys zen "$FOCUS_TITLE"
+  focus_test_field zen; select_lynkkey; type_keys zen "$FOCUS_TITLE"
   shot_window zen zen
   copy_all zen "$FOCUS_TITLE"
   close_test_tab zen

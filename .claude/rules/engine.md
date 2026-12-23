@@ -1,1 +1,1 @@
-../../Packages/DauEngine/CLAUDE.md
+../../Packages/LynkKeyEngine/CLAUDE.md

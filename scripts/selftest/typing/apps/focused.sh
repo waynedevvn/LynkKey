@@ -120,12 +120,12 @@ run_focused() {
   text="$(COPY_ALLOW_EMPTY=1 copy_all "$proc" "$q_title")"
   stopped && return 0
   [[ -z "$text" ]] || { no_result "ô đã có chữ (bản nháp, không đụng tới); không gõ gì"; return 0; }
-  select_dau || return 0
+  select_lynkkey || return 0
   now="$(focused_probe)"
   p=("${(@ps:\x1f:)now}")
   if [[ "$p[1]" != "$proc" || "$(focused_title "$p[3]")" != "$title" || "$p[7]" != "$fid" ]]; then
-    log_error "Dừng: sau khi chọn Dấu, app, cửa sổ hoặc phần tử focus đã đổi — không gõ gì"
-    stop_run front "sau khi chọn Dấu, app, cửa sổ hoặc phần tử focus đã đổi"
+    log_error "Dừng: sau khi chọn Lynk Key, app, cửa sổ hoặc phần tử focus đã đổi — không gõ gì"
+    stop_run front "sau khi chọn Lynk Key, app, cửa sổ hoặc phần tử focus đã đổi"
     return 0
   fi
   type_keys "$proc" "$q_title"

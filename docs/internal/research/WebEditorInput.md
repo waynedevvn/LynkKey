@@ -1,6 +1,6 @@
 # Gõ trong Google Docs: các bộ gõ macOS khác làm gì
 
-Trong Google Docs trên Chrome và Safari, Dấu gõ sai chữ. Mọi lần thay hai, ba ký tự đều hỏng, vì Google Docs luôn báo vị trí con trỏ là `(1, 0)` và chỉ đưa bộ gõ một ký tự trước con trỏ. Số đo và chẩn đoán nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10. File này ghi cách các bộ gõ tiếng Việt khác trên macOS gõ vào Google Docs, nhất là các bộ gõ dựng trên InputMethodKit (IMK) như Dấu, để chọn cách sửa cho Dấu. Người góp mã đọc trước khi đổi cách Dấu gõ vào Google Docs.
+Trong Google Docs trên Chrome và Safari, Lynk Key gõ sai chữ. Mọi lần thay hai, ba ký tự đều hỏng, vì Google Docs luôn báo vị trí con trỏ là `(1, 0)` và chỉ đưa bộ gõ một ký tự trước con trỏ. Số đo và chẩn đoán nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10. File này ghi cách các bộ gõ tiếng Việt khác trên macOS gõ vào Google Docs, nhất là các bộ gõ dựng trên InputMethodKit (IMK) như Lynk Key, để chọn cách sửa cho Lynk Key. Người góp mã đọc trước khi đổi cách Lynk Key gõ vào Google Docs.
 
 Mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc thấy trong mã nguồn của dự án đó, tả bằng lời của file này. File không chép mã (D10 (Engine tự viết)). "Tác giả ghi" là điều chú thích, tài liệu hay trả lời issue của dự án nói, chưa ai kiểm lại. "Suy luận, cần kiểm chứng" là ý của file này. Phần nghiên cứu này không chạy mã của dự án nào.
 
@@ -16,53 +16,53 @@ Mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc thấy trong 
 | VieLotus (Sen Việt) | IMK, không event tap, không xin quyền Trợ năng | Bộ gõ chọn theo nhóm app đoán từ bundle id. App AppKit (Safari, Notes, Xcode) dùng thay tại chỗ, app Chromium và Electron dùng chữ đánh dấu. App thay tại chỗ mà vị trí lệch thì cả app về chữ đánh dấu. | Không có xử lý riêng. Chrome dùng chữ đánh dấu như mọi app Chromium, còn Safari thay tại chỗ tới khi thấy lệch (mục 12). |
 | fcitx5-macos (fcitx5-unikey, fcitx5-bamboo) | IMK | Luôn dùng chữ đánh dấu cho cả từ và chốt bằng `insertText` không có vùng thay. | Không có xử lý riêng (mục 4). |
 | KeyIn, VietIME, InputKey, GoTiengViet (isthaison) | IMK | Chỉ dùng chữ đánh dấu. | Không có xử lý riêng (mục 5). |
-| Telex của Apple | IMK | Chọn theo app: thay tại chỗ ở các app của Apple (Safari, Notes, Mail, Pages, Terminal) và ở Sublime Text, Zed, Telegram; chữ đánh dấu ở Chromium và Electron, Firefox, WebStorm, Ghostty và Warp (Dấu đo, [`IMKCapabilities.md`](IMKCapabilities.md) mục 5). | Gõ đúng (Dấu đo, [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10). Tác giả VietTelex cũng ghi bộ gõ của Apple gạch chân trong Google Docs. Theo WebKit, Telex đơn giản thay tại chỗ và chỉ lùi về chữ đánh dấu khi app không áp đúng (mục 6). |
+| Telex của Apple | IMK | Chọn theo app: thay tại chỗ ở các app của Apple (Safari, Notes, Mail, Pages, Terminal) và ở Sublime Text, Zed, Telegram; chữ đánh dấu ở Chromium và Electron, Firefox, WebStorm, Ghostty và Warp (Lynk Key đo, [`IMKCapabilities.md`](IMKCapabilities.md) mục 5). | Gõ đúng (Lynk Key đo, [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10). Tác giả VietTelex cũng ghi bộ gõ của Apple gạch chân trong Google Docs. Theo WebKit, Telex đơn giản thay tại chỗ và chỉ lùi về chữ đánh dấu khi app không áp đúng (mục 6). |
 | OpenKey, EVKey, Gõ Nhanh, PHTV, goxkey, DauKey, VnKey; XKey.app | event tap, Backspace giả | Xoá bằng Backspace giả rồi gõ chữ mới. | Các bộ gõ này dùng tuỳ chọn hay quy tắc "gửi từng phím", gửi chậm và gửi ký tự rỗng trước (mục 7). |
 | Keyman (SIL, nhiều thứ tiếng) | IMK, kèm gửi phím ⌫ giả (cần quyền Trợ năng) | Ở app "tuân thủ", Keyman thay tại chỗ bằng `insertText` với vùng thay. Ở app khác, Keyman gửi ⌫ giả rồi chèn. | Keyman ghi cứng Chrome là app không tuân thủ vì Google Docs (mục 11.1). |
 | macSKK, Gureum, Squirrel, OpenVanilla, iAvro (tiếng Nhật, Hàn, Trung, Bangla) | IMK | Chữ đánh dấu. macSKK đưa chữ vừa chốt về chữ đánh dấu, nhưng chỉ sau khi đọc lại thấy đúng chữ đó. | Không có xử lý riêng (mục 11.2). |
 
 ### Kết luận
 
-- **Không bộ gõ IMK nào đã đọc gõ Google Docs bằng thay tại chỗ.** VietTelex ép chữ đánh dấu cho cả từ riêng ở Google Docs. XKeyIM khi không có quyền Trợ năng, fcitx5-macos và các bộ gõ ở mục 5 dùng chữ đánh dấu ở mọi app. Phím Việt dùng chữ đánh dấu tới khi app chứng minh đọc lại đúng. VieLotus dùng chữ đánh dấu ở mọi app Chromium, kể cả Chrome (mục 12). Tác giả VietTelex ghi rằng chữ đánh dấu là cách duy nhất chạy đúng với trình soạn thảo của Google Docs (mục 1). Số đo của Dấu khớp với nhận định này, vì Telex của Apple gõ đúng ở đó. Theo hai tác giả khác, bộ gõ đó cũng dùng chữ đánh dấu (mục 6), nhưng Dấu chưa đo điều này.
+- **Không bộ gõ IMK nào đã đọc gõ Google Docs bằng thay tại chỗ.** VietTelex ép chữ đánh dấu cho cả từ riêng ở Google Docs. XKeyIM khi không có quyền Trợ năng, fcitx5-macos và các bộ gõ ở mục 5 dùng chữ đánh dấu ở mọi app. Phím Việt dùng chữ đánh dấu tới khi app chứng minh đọc lại đúng. VieLotus dùng chữ đánh dấu ở mọi app Chromium, kể cả Chrome (mục 12). Tác giả VietTelex ghi rằng chữ đánh dấu là cách duy nhất chạy đúng với trình soạn thảo của Google Docs (mục 1). Số đo của Lynk Key khớp với nhận định này, vì Telex của Apple gõ đúng ở đó. Theo hai tác giả khác, bộ gõ đó cũng dùng chữ đánh dấu (mục 6), nhưng Lynk Key chưa đo điều này.
 - **Nhận ra ô Google Docs:**
-  - VietTelex đọc URL của vùng web đang có con trỏ bằng Accessibility, nên cần quyền Trợ năng. Dấu không xin quyền đó (N4 (Không tự đổi cài đặt hệ thống), ý cuối).
+  - VietTelex đọc URL của vùng web đang có con trỏ bằng Accessibility, nên cần quyền Trợ năng. Lynk Key không xin quyền đó (N4 (Không tự đổi cài đặt hệ thống), ý cuối).
   - Trong các bộ gõ chỉ dùng IMK, Phím Việt tin một app khi app đó đọc lại đúng ở **hai vị trí khác nhau**. Lý do tác giả ghi là app báo một vị trí sai cố định chỉ có thể trùng đúng ở một vị trí. Đây chính là ca `(1, 0)` của Google Docs. Nhưng Phím Việt tin hay không theo cả app (bundle id), nên một tab Google Docs làm cả Chrome về chữ đánh dấu tới hết phiên (mục 3).
   - VietTelex có thêm một phép thử riêng từng ô chỉ dùng IMK. Bộ gõ kiểm sau lần thay. Ô nào hỏng hai lần thì về chữ đánh dấu. VietTelex tính lại "ô" khi bộ gõ được kích hoạt và khi có click hay phím tắt, vì theo tác giả, Chromium báo cả cửa sổ là một client IMK. Phép thử này không bắt được Google Docs, vì theo tác giả, ô nhập ẩn của Google Docs tự báo một vị trí nhất quán (mục 1).
 - **Vì sao trước con trỏ bộ gõ chỉ thấy một ký tự (đọc mã Chromium, mục 8 và 10).**
   - Ở Chrome cho macOS, `selectedRange` và `attributedSubstring(forProposedRange:actualRange:)` trả từ một bản sao chữ quanh vùng chọn mà trang gửi lên, không hỏi trang ngay lúc gọi.
   - Khi ô dùng EditContext, bản sao đó cắt từ chính chuỗi `editContext.text` mà trang tự đặt, tối đa 100 ký tự mỗi bên vùng chọn.
   - Một kỹ sư Mozilla viết (W3C edit-context issue #151, 10/2026) rằng Google Docs dùng một phần tử EditContext vô hình (không phải canvas) và vẽ canvas đè lên. Không có nguồn nào nói Google Docs đặt bao nhiêu chữ vào đó.
-  - Theo số đo của Dấu (17 và 22/11/2026, mục 10.6), trước con trỏ chỉ có đúng một ký tự ở cả hai trình duyệt. Ở Chrome, đó là ký tự ngay trước con trỏ. Từ vị trí 1 trở đi còn một đoạn chữ dài gần bằng câu đã gõ, nhưng không phải chữ nằm sau con trỏ. Ở Safari, cả ô chỉ có một ký tự vô hình (zero-width) do Google Docs đặt sẵn.
+  - Theo số đo của Lynk Key (17 và 22/11/2026, mục 10.6), trước con trỏ chỉ có đúng một ký tự ở cả hai trình duyệt. Ở Chrome, đó là ký tự ngay trước con trỏ. Từ vị trí 1 trở đi còn một đoạn chữ dài gần bằng câu đã gõ, nhưng không phải chữ nằm sau con trỏ. Ở Safari, cả ô chỉ có một ký tự vô hình (zero-width) do Google Docs đặt sẵn.
 - **Thay tại chỗ trong Google Docs (mục 10):** không có đường nào chỉ dùng API chính thức để thay quá một ký tự. Sửa nhiều bước qua cửa sổ đã đo và không được (mục 10.6 A).
   - Gửi thẳng vùng thay rộng hơn vị trí, `(0, N)` với N từ 2 trở lên, không chạy (đã đo 22/11/2026, mục 10.6 C). Ở Chrome, Google Docs không áp lần thay đó và tab thôi áp đúng mọi lần thay sau cho tới khi tải lại trang. Ở Safari, Google Docs chỉ thay một ký tự.
-  - Đọc lại trong lúc đang xử lý một phím không thấy thay đổi. Dấu đã đo điều này ở Chrome ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.2).
+  - Đọc lại trong lúc đang xử lý một phím không thấy thay đổi. Lynk Key đã đo điều này ở Chrome ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.2).
   - Sửa nhiều bước theo cửa sổ một ký tự, chạy sau khi phím đã xử lý xong, cũng không được. Ở Chrome, xoá ký tự trong cửa sổ xong thì cửa sổ không trượt về chữ trước mà hiện một dấu cách. Tab đó thôi nhận mọi lần thay chữ cho tới khi tải lại trang. Ở Safari, cửa sổ không có chữ thật để bắt đầu (mục 10.6 A).
-  - Dấu không đo các tuỳ chọn hỗ trợ tiếp cận của Google Docs, vì kể cả khi chạy được, chúng chỉ là cách vòng người dùng phải tự bật (mục 10.6 B).
+  - Lynk Key không đo các tuỳ chọn hỗ trợ tiếp cận của Google Docs, vì kể cả khi chạy được, chúng chỉ là cách vòng người dùng phải tự bật (mục 10.6 B).
   - Một đề xuất đang ở giai đoạn prototype trong Chromium (`contextrequest`, 10/2026) sẽ cho bộ gõ xin thêm chữ quanh con trỏ, nếu Google Docs dùng nó.
 - **Bộ gõ IMK cho tiếng khác (mục 11):** không bộ nào thay tại chỗ được trong Google Docs chỉ bằng API chính thức.
-  - Keyman là bộ gõ IMK duy nhất tìm được có cùng cách làm với Dấu: thay chữ đã xuất bằng `insertText` có vùng thay, sau khi kiểm app bằng `selectedRange`. Keyman ghi cứng Chrome (cả app) là "không tuân thủ" từ 12/2023. Theo chú thích trong mã, lý do là Google Docs trả một vị trí tương đối nhưng sai, nên Keyman không tự phát hiện được.
-  - Ở app không tuân thủ, Keyman xoá bằng phím ⌫ giả gửi qua `CGEventPost`, nên cần quyền Trợ năng. Cách này trái N4 và Dấu đã loại nó.
+  - Keyman là bộ gõ IMK duy nhất tìm được có cùng cách làm với Lynk Key: thay chữ đã xuất bằng `insertText` có vùng thay, sau khi kiểm app bằng `selectedRange`. Keyman ghi cứng Chrome (cả app) là "không tuân thủ" từ 12/2023. Theo chú thích trong mã, lý do là Google Docs trả một vị trí tương đối nhưng sai, nên Keyman không tự phát hiện được.
+  - Ở app không tuân thủ, Keyman xoá bằng phím ⌫ giả gửi qua `CGEventPost`, nên cần quyền Trợ năng. Cách này trái N4 và Lynk Key đã loại nó.
   - Các bộ gõ IMK khác (tiếng Nhật, Hàn, Trung, Bangla, Ấn Độ) đều soạn bằng chữ đánh dấu. Không bộ nào có xử lý riêng cho Google Docs.
   - Không tìm được nguồn đáng tin nói chuyển lại tiếng Nhật chạy hay không trong Google Docs.
   - Công cụ nhập liệu dựng sẵn của Google Docs chỉ hiện với ngôn ngữ không dùng chữ Latin, theo trang trợ giúp.
 - **Chế độ chữ nổi (⌘⌥H) của Google Docs:** không tìm thấy nguồn nào nói chế độ này đổi chữ mà bộ gõ đọc được. Nguồn gần nhất là một người dùng Squirrel (bộ gõ tiếng Trung, IMK). Người này báo rằng bật "screen magnifier support" trong Cài đặt hỗ trợ tiếp cận của Google Docs sửa vị trí khung chọn chữ. Vậy các tuỳ chọn hỗ trợ tiếp cận của Google Docs có đổi ô nhập ẩn, ít nhất về vị trí. Về chữ thì chưa ai nói (mục 9). Chỉ phép đo mới trả lời được.
 - **Không giấu được gạch chân của chữ đang soạn trong Google Docs (bản thử Debug, đọc mã Chromium và WebKit, mục 10.7).** Bản thử gửi chữ đánh dấu với năm bộ thuộc tính khác nhau: chuỗi trơn, kiểu gạch chân 0, gạch chân màu `NSColor.clear`, chuỗi có thuộc tính rỗng và chỉ có nền `NSColor.clear`. Google Docs vẫn gạch chân chữ đang soạn với cả năm bộ, trên cả Chrome và Safari, kể cả hai bộ mà theo mã Chromium thì trang không nhận đoạn gạch chân nào. Vậy Google Docs tự vẽ gạch chân. Bộ gõ không đổi được điều đó qua thuộc tính. GoTiengViet (isthaison) dùng kiểu gạch chân 0 để giấu gạch chân, nhưng cách đó không có tác dụng ở cả hai trình duyệt.
 
-### Ý cho cách sửa của Dấu (suy luận, cần kiểm chứng)
+### Ý cho cách sửa của Lynk Key (suy luận, cần kiểm chứng)
 
 Phần này liệt kê các phương án đã xét cho Google Docs, đối chiếu với điều bộ gõ khác làm và với `docs/Decisions.md`. Các cách đã loại và lý do nằm ở `docs/Decisions.md` mục "Đã cân nhắc và loại bỏ". Google Docs là giới hạn đã biết.
 
 - **Tự bật chữ đánh dấu cho từng ô khi con trỏ đứng yên.**
   - Bộ gõ khác: Phím Việt và VietTelex làm gần như vậy, chỉ bằng IMK.
-  - Tín hiệu Dấu đã có: ở phím có thay chữ, `selectedRange` vẫn là `(1, 0)` sau khi Dấu đã gõ vài chữ vào đó. Đây là tín hiệu "vị trí sai cố định" của Phím Việt và cùng loại với "app báo con trỏ sai" mà VietTelex dùng.
+  - Tín hiệu Lynk Key đã có: ở phím có thay chữ, `selectedRange` vẫn là `(1, 0)` sau khi Lynk Key đã gõ vài chữ vào đó. Đây là tín hiệu "vị trí sai cố định" của Phím Việt và cùng loại với "app báo con trỏ sai" mà VietTelex dùng.
   - Giới hạn chung của hai bộ gõ đó: từ đang gõ khi phát hiện thì không cứu được, vì các chữ trước đã nằm trong tài liệu và Google Docs không cho thay chúng. Phím Việt tránh từ hỏng đó bằng cách gõ chữ đánh dấu cho hai từ đầu của mọi app.
-  - Về đơn vị nhớ, tác giả VietTelex ghi Chrome báo cả cửa sổ là một client. Dấu đo thấy khác (25/11/2026, máy M1 Pro, Chrome 157.0.8103.79, bản Debug có log định danh client). Mỗi tab là một client IMK riêng với một controller riêng của Dấu. Quay về tab nào thì Dấu nhận lại đúng client và controller của tab đó. Vậy trạng thái giữ trong controller là trạng thái của tab và còn nguyên khi chuyển tab. VietTelex quên khi có click, phím tắt hay kích hoạt lại.
-  - Dấu không làm hướng này, vì khi đó Dấu tự đổi cách gõ mà người dùng không chọn (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Hướng này đã đo trên bản Debug có tự gạch chân (26/11/2026, máy M1 Pro, macOS 27.2.1, Chrome 157.0.8103.79, Safari 27.2, 80 ± 30 ms). Ở mỗi tab mới, Google Docs trên Safari sai một từ đầu rồi đúng hết câu (3/3 lượt). Trên Chrome, Google Docs sai hai từ đầu rồi đúng hết câu (3/3 lượt). Cursor, Word trên web, Chrome trang bận và VS Code không bị nhận nhầm.
-- **Cài đặt phía người dùng trong Google Docs** gồm chế độ chữ nổi, hỗ trợ trình đọc màn hình và hỗ trợ kính lúp. Không có nguồn nói các cài đặt này sửa được vấn đề. Dấu không đo, vì kể cả khi chạy được thì đó cũng chỉ là cách vòng người dùng phải tự bật (mục 10.6 B).
+  - Về đơn vị nhớ, tác giả VietTelex ghi Chrome báo cả cửa sổ là một client. Lynk Key đo thấy khác (25/11/2026, máy M1 Pro, Chrome 157.0.8103.79, bản Debug có log định danh client). Mỗi tab là một client IMK riêng với một controller riêng của Lynk Key. Quay về tab nào thì Lynk Key nhận lại đúng client và controller của tab đó. Vậy trạng thái giữ trong controller là trạng thái của tab và còn nguyên khi chuyển tab. VietTelex quên khi có click, phím tắt hay kích hoạt lại.
+  - Lynk Key không làm hướng này, vì khi đó Lynk Key tự đổi cách gõ mà người dùng không chọn (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Hướng này đã đo trên bản Debug có tự gạch chân (26/11/2026, máy M1 Pro, macOS 27.2.1, Chrome 157.0.8103.79, Safari 27.2, 80 ± 30 ms). Ở mỗi tab mới, Google Docs trên Safari sai một từ đầu rồi đúng hết câu (3/3 lượt). Trên Chrome, Google Docs sai hai từ đầu rồi đúng hết câu (3/3 lượt). Cursor, Word trên web, Chrome trang bận và VS Code không bị nhận nhầm.
+- **Cài đặt phía người dùng trong Google Docs** gồm chế độ chữ nổi, hỗ trợ trình đọc màn hình và hỗ trợ kính lúp. Không có nguồn nói các cài đặt này sửa được vấn đề. Lynk Key không đo, vì kể cả khi chạy được thì đó cũng chỉ là cách vòng người dùng phải tự bật (mục 10.6 B).
 - **Nhận ra Google Docs theo URL hay tiêu đề cửa sổ** (VietTelex, XKey) cần quyền Trợ năng, trái N4. Tiêu đề cửa sổ còn đổi theo ngôn ngữ giao diện ("Google Tài liệu").
 - **Bật gạch chân theo app như hiện nay** (D13, D5). Người dùng bật cho Chrome để chữa một trang thì mọi ô của Chrome mất D20 (Thêm dấu cho từ đã gõ). Đây cũng là lý do D43 (Ô bỏ qua vùng thay chữ) không gắn nhãn cho app mà terminal chỉ là một ô.
 - **Gửi từng phím, gửi chậm** (OpenKey, XKey, PHTV, Gõ Nhanh) là mẹo của event tap, không áp được cho IMK. Thay hai, ba ký tự cần vùng thay vượt ra ngoài phần chữ Google Docs cho thấy. Bản IMK của ý này là sửa nhiều bước theo cửa sổ một ký tự (mục 10, thí nghiệm A). Cách đó tách một lần thay thành nhiều lần `insertText`, trái N3 (Ít lời gọi vào ứng dụng đích).
-- **Giữ thay tại chỗ:** mọi đường trong tầm bộ gõ đã đo đều không được (mục 10). Đường còn lại là `contextrequest` của Chromium, nằm ngoài tầm Dấu (mục 10.5).
+- **Giữ thay tại chỗ:** mọi đường trong tầm bộ gõ đã đo đều không được (mục 10). Đường còn lại là `contextrequest` của Chromium, nằm ngoài tầm Lynk Key (mục 10.5).
 
 ## 1. VietTelex
 
@@ -83,7 +83,7 @@ Phần này liệt kê các phương án đã xét cho Google Docs, đối chi�
   - Google Docs xử lý sự kiện soạn chữ (composition) bình thường.
   - Ô nhập ẩn của Google Docs tự báo một vị trí con trỏ nhất quán, nên phép thử từng ô không bao giờ phát hiện ra ô này. Chỉ nhận ra theo URL mới được.
 - **Phép thử từng ô chỉ dùng IMK (đọc mã, `App/Sources/TelexInputController.swift`):**
-  - Theo tác giả, Chromium báo cả cửa sổ là một client IMK, nên bộ gõ tính lại "ô" mỗi lần nó được kích hoạt và mỗi lần có click hay phím tắt ⌘. Dấu đo thấy mỗi tab là một client (ý "Đơn vị nhớ" ở trên).
+  - Theo tác giả, Chromium báo cả cửa sổ là một client IMK, nên bộ gõ tính lại "ô" mỗi lần nó được kích hoạt và mỗi lần có click hay phím tắt ⌘. Lynk Key đo thấy mỗi tab là một client (ý "Đơn vị nhớ" ở trên).
   - Sau một lần thay, VietTelex so vị trí con trỏ với vị trí lẽ ra có nếu app thay đúng và nếu app nối thêm. Hai lần "nối thêm" thì ô đó dùng chữ đánh dấu tới lần tính lại sau. Vị trí nằm trước đầu từ thì coi là "chưa biết". Bốn lần "chưa biết" liên tiếp cũng làm ô về chữ đánh dấu.
   - Tác giả ghi một bài học: Chrome có thể trả chữ cũ ngay sau `insertText`, nên một tín hiệu tự báo trái với tín hiệu khác chỉ là "chưa biết", không phải "hỏng".
 - **Báo lỗi liên quan:**
@@ -149,13 +149,13 @@ Không thấy xử lý riêng cho Google Docs hay trình duyệt trong các bộ
 
 ## 6. Telex của Apple
 
-- Telex của Apple là bộ gõ IMK của macOS (`com.apple.inputmethod.VietnameseIM.VietnameseTelex`). Theo số đo của Dấu, bộ gõ này gõ đúng chữ gõ liền trong Google Docs, nơi Dấu sai ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10).
-- Dấu chưa đo xem bộ gõ này có dùng chữ đánh dấu ở Google Docs không. Hai tác giả khác ghi điều này. VietTelex ghi ở issue #37 rằng bàn phím tiếng Việt có sẵn của macOS gạch chân trong Google Docs. Phím Việt ghi ở `docs/DECISIONS.md` D12 rằng bộ gõ tiếng Việt mặc định của Apple gạch chân. [`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) cũng xếp bộ gõ này vào loại gạch chân ở terminal.
+- Telex của Apple là bộ gõ IMK của macOS (`com.apple.inputmethod.VietnameseIM.VietnameseTelex`). Theo số đo của Lynk Key, bộ gõ này gõ đúng chữ gõ liền trong Google Docs, nơi Lynk Key sai ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10).
+- Lynk Key chưa đo xem bộ gõ này có dùng chữ đánh dấu ở Google Docs không. Hai tác giả khác ghi điều này. VietTelex ghi ở issue #37 rằng bàn phím tiếng Việt có sẵn của macOS gạch chân trong Google Docs. Phím Việt ghi ở `docs/DECISIONS.md` D12 rằng bộ gõ tiếng Việt mặc định của Apple gạch chân. [`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) cũng xếp bộ gõ này vào loại gạch chân ở terminal.
 - Theo commit 313286@main của WebKit, Telex đơn giản của Apple (commit gọi theo tên) là bộ gõ "không chế độ". Bộ gõ này gõ bằng `insertText` có vùng thay và hỏi `selectedRange` trong lúc xử lý phím để kiểm chữ đã vào chưa. Nếu chưa thì bộ gõ chuyển sang chữ đánh dấu tới hết phiên. Vì vậy gạch chân mà hai tác giả trên thấy có thể là chế độ lùi đó, không phải cách gõ mặc định. Chưa rõ bộ gõ Telex (không đơn giản) có cùng cơ chế không. Chi tiết ở [`docs/internal/research/IMKCapabilities.md`](IMKCapabilities.md) mục 5.
 
 ## 7. Bộ gõ event tap (đối chiếu)
 
-Các bộ gõ này chặn phím toàn hệ thống, xoá chữ cũ bằng Backspace giả rồi gõ chữ mới. Chúng cần quyền Trợ năng. Dấu không làm cách này (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Vấn đề của chúng ở Google Docs là thứ tự và tốc độ các phím giả, không phải vùng thay.
+Các bộ gõ này chặn phím toàn hệ thống, xoá chữ cũ bằng Backspace giả rồi gõ chữ mới. Chúng cần quyền Trợ năng. Lynk Key không làm cách này (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Vấn đề của chúng ở Google Docs là thứ tự và tốc độ các phím giả, không phải vùng thay.
 
 - **OpenKey** (https://github.com/tuyenvm/OpenKey):
   - Ở issue #89 (Google Docs trên Safari, còn mở) và #171 (Google Docs, Sheets), tác giả bảo bật "Gửi từng phím". Tác giả viết rằng các bộ gõ khác cũng hỏng với Google Docs.
@@ -173,7 +173,7 @@ Các bộ gõ này chặn phím toàn hệ thống, xoá chữ cũ bằng Backsp
 
 ## 8. Chrome đưa gì cho bộ gõ (đọc mã Chromium)
 
-Mã: `content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm` và `third_party/blink/renderer/core/editing/ime/input_method_controller.cc`, nhánh `main` lấy ngày 17/11/2026 (https://chromium.googlesource.com/chromium/src/+/main/). Chưa đối chiếu với đúng bản Chrome 157 Dấu đã đo.
+Mã: `content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm` và `third_party/blink/renderer/core/editing/ime/input_method_controller.cc`, nhánh `main` lấy ngày 17/11/2026 (https://chromium.googlesource.com/chromium/src/+/main/). Chưa đối chiếu với đúng bản Chrome 157 Lynk Key đã đo.
 
 - `selectedRange` trả vùng chọn mà view đang giữ.
 - `attributedSubstring(forProposedRange:actualRange:)` chỉ cắt từ bản sao "chữ đang có" (chữ quanh vùng chọn, kèm vị trí bắt đầu của nó). Ngoài bản sao đó, hàm trả nil.
@@ -202,15 +202,15 @@ Mã: `content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm` và `third
   - Trang trợ giúp của Google ("Use Google Docs Editors with a screen reader") tả rằng màn hình chữ nổi hiện nội dung, các nút định tuyến con trỏ dời được con trỏ và trình đọc màn hình đọc theo cài đặt đọc từng ký tự, từng từ của nó. Trang khuyên tắt chữ nổi nếu không dùng màn hình chữ nổi hoặc thấy Sheets, Slides chậm. Trang không nói gì về bộ gõ.
   - Bài Google Workspace Updates (31/08/2020) về chữ nổi cũng không nói gì về bộ gõ.
   - Một bài tiếng Việt (gcs.vn, 28/01/2026, giả định Windows và UniKey, EVKey, OpenKey) nói chế độ chữ nổi có thể làm con trỏ nhảy về đầu dòng và khuyên **tắt** nó. Bài không nối việc đó với lỗi gõ tiếng Việt.
-  - Kết luận là không có nguồn nói chế độ chữ nổi hay hỗ trợ trình đọc màn hình làm bộ gõ thấy cả đoạn văn. Chỉ một lượt đo trên Dấu (Debug, ghi `selectedRange` như lượt chẩn đoán ở mục 5.10) mới trả lời được.
+  - Kết luận là không có nguồn nói chế độ chữ nổi hay hỗ trợ trình đọc màn hình làm bộ gõ thấy cả đoạn văn. Chỉ một lượt đo trên Lynk Key (Debug, ghi `selectedRange` như lượt chẩn đoán ở mục 5.10) mới trả lời được.
 
 ## 10. Thay tại chỗ trong Google Docs: các đường đã xét
 
 Mục này xét các cách giữ thay tại chỗ trong Google Docs chỉ bằng API chính thức, tức không xin quyền Trợ năng và không dùng chữ đánh dấu.
 
-Kết luận: không đường nào trong tầm bộ gõ thay được quá một ký tự trong Google Docs. Các đường đã đo đều không được (mục 10.5, 10.6). Đường duy nhất chưa đóng là `contextrequest` của Chromium, nằm ngoài tầm Dấu (mục 10.5).
+Kết luận: không đường nào trong tầm bộ gõ thay được quá một ký tự trong Google Docs. Các đường đã đo đều không được (mục 10.5, 10.6). Đường duy nhất chưa đóng là `contextrequest` của Chromium, nằm ngoài tầm Lynk Key (mục 10.5).
 
-Mốc là quan sát của Dấu ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10, Chrome 157):
+Mốc là quan sát của Lynk Key ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10, Chrome 157):
 - Vị trí con trỏ là `(1, 0)` ở mọi phím, ở cả Chrome và Safari.
 - Google Docs áp mọi lần thay một ký tự ngay trước con trỏ.
 - Trước con trỏ chỉ có đúng một ký tự (đo 22/11/2026, 10.6 C). Ở Chrome, đó là ký tự ngay trước con trỏ. Từ vị trí 1 trở đi còn một đoạn chữ không phải chữ sau con trỏ. Ở Safari, cả ô chỉ có một ký tự vô hình. `length()` trả 0 ở cả hai.
@@ -231,7 +231,7 @@ Trong mục này, "cửa sổ một ký tự" là phần chữ trước con tr�
     - Chuyển lại (reconversion), đọc chính tả bằng giọng nói và công cụ viết cần "vài đoạn văn" quanh vùng chọn.
     - `updateSelection` bị kẹp trong độ dài của `editContext.text`.
     - Issue #107 (09/2024) cũng nêu chi phí giữ `editContext.text`.
-  - Từ đó có thể suy ra Google Docs chỉ đặt một ký tự trước con trỏ để khỏi chép chữ ở mỗi phím. Ý này khớp số đo của Dấu và đúng loại chi phí #156 tả (suy luận). Ở Chrome, chuỗi đó còn một đoạn chữ sau vị trí 1, không phải chữ sau con trỏ. Không có nguồn nói Google Docs đặt đoạn đó để làm gì (10.6 C).
+  - Từ đó có thể suy ra Google Docs chỉ đặt một ký tự trước con trỏ để khỏi chép chữ ở mỗi phím. Ý này khớp số đo của Lynk Key và đúng loại chi phí #156 tả (suy luận). Ở Chrome, chuỗi đó còn một đoạn chữ sau vị trí 1, không phải chữ sau con trỏ. Không có nguồn nói Google Docs đặt đoạn đó để làm gì (10.6 C).
 - **Báo lỗi bộ gõ nhận quá ít chữ:** không tìm thấy crbug hay issue W3C nào nói thẳng về Google Docs với bộ gõ tiếng Việt, tiếng Nhật, tiếng Hàn, tự sửa hay thay thế chữ của macOS. #156 là bản tổng quát của vấn đề này.
 
 ### 10.2 Chrome xử lý vùng thay và cập nhật bản sao thế nào (đọc mã)
@@ -243,14 +243,14 @@ Mã: `render_widget_host_view_cocoa.mm`, `render_widget_host_view_mac.mm`, `rend
   - EditContext đặt vùng chọn bằng vùng thay, kẹp trong `[0, độ dài editContext.text]`.
   - Sau đó EditContext phát `beforeinput` (trang có thể đổi đích bằng `updateText`, `updateSelection`), chèn chữ vào vùng chọn và phát `textupdate`. Sự kiện này mang chữ mới, đầu và cuối đoạn bị thay cùng vùng chọn mới.
   - Vậy vùng vượt ra ngoài cửa sổ không bị từ chối mà bị cắt bớt. `NSRange` không có vị trí âm, nên khi Chrome báo `(1, 0)` thì bộ gõ chỉ chạm được đúng một ký tự. Trang có thể tự hiểu sự kiện theo cách khác, nhưng Google Docs đóng mã nên không biết được.
-  - Theo số đo của Dấu (22/11/2026, 10.6 C), chuỗi của Google Docs ở Chrome dài hơn một ký tự, nhưng phần sau vị trí 1 không phải chữ sau con trỏ. Vùng `(0, 3)` vì vậy nằm trong chuỗi và không bị cắt. Vùng đó chạm cả ký tự trước con trỏ lẫn hai ký tự của phần sau. Google Docs không áp lần thay đó và tab hỏng tới khi tải lại trang.
+  - Theo số đo của Lynk Key (22/11/2026, 10.6 C), chuỗi của Google Docs ở Chrome dài hơn một ký tự, nhưng phần sau vị trí 1 không phải chữ sau con trỏ. Vùng `(0, 3)` vì vậy nằm trong chuỗi và không bị cắt. Vùng đó chạm cả ký tự trước con trỏ lẫn hai ký tự của phần sau. Google Docs không áp lần thay đó và tab hỏng tới khi tải lại trang.
 - **Xoá một ký tự:** `insertText("", replacementRange: (0, 1))` thành một `textupdate` với chữ rỗng thay đoạn 0–1 (đọc mã). Google Docs có xoá ký tự đó trong mô hình của nó không thì không có nguồn. Google Docs đã áp đúng mọi lần thay một ký tự, nên nhiều khả năng là có (suy luận, cần kiểm chứng).
 - **Bản sao cập nhật bất đồng bộ:**
   - Trang gọi `updateText` hay `updateSelection`. Khi vùng chọn đổi, EditContext báo cho frame.
   - Renderer lấy chữ quanh vùng chọn (tối đa 100 ký tự mỗi bên) từ EditContext và gửi lên tiến trình trình duyệt qua IPC.
   - `TextInputManager` báo cho view, rồi view thay bản sao.
   - Quá trình này cần mã JavaScript của trang chạy xong và một lượt IPC. Chưa có số đo thời gian. Theo suy luận, thời gian này cỡ vài mili giây tới một khung hình.
-- **Hỏi lại trong cùng một phím thì không thấy gì mới:** Dấu đã đo ở Chrome. Khi Dấu hỏi lại 10 lần cách nhau 2 ms trong lúc `handle` còn chạy, bản sao vẫn y nguyên ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.2). Có lẽ luồng chính của Chrome đang bận trả lời lời gọi của bộ gõ nên chưa nhận tin từ renderer (suy luận). Vậy sửa nhiều bước chỉ chạy được sau khi `handle` đã trả về.
+- **Hỏi lại trong cùng một phím thì không thấy gì mới:** Lynk Key đã đo ở Chrome. Khi Lynk Key hỏi lại 10 lần cách nhau 2 ms trong lúc `handle` còn chạy, bản sao vẫn y nguyên ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.2). Có lẽ luồng chính của Chrome đang bận trả lời lời gọi của bộ gõ nên chưa nhận tin từ renderer (suy luận). Vậy sửa nhiều bước chỉ chạy được sau khi `handle` đã trả về.
 - **Không có đường đọc thêm chữ:** `attributedSubstring` chỉ cắt từ bản sao, ngoài đó trả nil. Chrome chỉ hỏi renderer đồng bộ cho vị trí hình học (chỉ số ký tự tại một điểm, khung của một đoạn), không cho chữ.
 
 ### 10.3 Safari
@@ -258,7 +258,7 @@ Mã: `render_widget_host_view_cocoa.mm`, `render_widget_host_view_mac.mm`, `rend
 - WebKit chưa có EditContext. caniuse ghi Safari tới 27.2 không hỗ trợ, còn WebKit bug 269922 chưa kết luận. Vì vậy Google Docs trong Safari phải nhận chữ bằng cách khác, có lẽ qua phần tử contenteditable ẩn như W3C tả trước đây (suy luận). Không có nguồn nói phần tử đó giữ bao nhiêu chữ.
 - Các báo lỗi có Safari (OpenKey #89, EVKey #47, Gõ Nhanh #235) đều từ bộ gõ event tap (Backspace giả) và không nói gì về vùng thay của IMK.
 - VietTelex thay tại chỗ ở nội dung trang Safari, nhưng vẫn ép chữ đánh dấu ở Google Docs trên Safari (chú thích trong `App/Sources/AppState.swift`). Issue #37 là Safari ở chế độ chữ đánh dấu.
-- Theo số đo của Dấu (17/11/2026, ô `gdocssafari`), Google Docs trên Safari 27.2 cũng trả vị trí `(1, 0)` ở mọi phím. Thay một ký tự thì được, thay hai ba ký tự thì không (mục 10.8). Vậy cửa sổ một ký tự là cách Google Docs tự làm, không do EditContext.
+- Theo số đo của Lynk Key (17/11/2026, ô `gdocssafari`), Google Docs trên Safari 27.2 cũng trả vị trí `(1, 0)` ở mọi phím. Thay một ký tự thì được, thay hai ba ký tự thì không (mục 10.8). Vậy cửa sổ một ký tự là cách Google Docs tự làm, không do EditContext.
 
 ### 10.4 Chuyển lại chữ đã chốt của bộ gõ tiếng Nhật
 
@@ -271,14 +271,14 @@ Mã: `render_widget_host_view_cocoa.mm`, `render_widget_host_view_mac.mm`, `rend
 |---|---|
 | Vùng thay lớn hơn cửa sổ | Đã đo và không được (thí nghiệm C dưới). Chrome không áp lần thay. Tab hỏng tới khi tải lại trang. Safari chỉ thay một ký tự. |
 | Đọc thêm chữ quanh con trỏ | Đã đo (thí nghiệm C). Trước con trỏ chỉ có một ký tự ở cả hai trình duyệt. Vùng vượt quá chữ có sẵn trả nil. |
-| Hỏi lại trong cùng phím chờ cửa sổ trượt | Bản sao không đổi trong lúc `handle` chạy (Dấu đo, mục 6.2 của Compatibility). |
+| Hỏi lại trong cùng phím chờ cửa sổ trượt | Bản sao không đổi trong lúc `handle` chạy (Lynk Key đo, mục 6.2 của Compatibility). |
 | Sửa nhiều bước sau khi `handle` trả về | Đã đo và không được (thí nghiệm A dưới). |
 | Chữ đánh dấu mở rồi chốt ngay trong cùng phím | Vùng thay của `setMarkedText` tính trong cùng chuỗi `editContext.text` (đọc mã `EditContext::SetComposition`), nên không với tới chữ cũ. Cách này vẫn là chữ đánh dấu. |
 | Đọc hay sửa qua Accessibility | Cần quyền Trợ năng, trái N4. |
 | Sinh phím ⌫ thật | Cần quyền gửi sự kiện. Đây là cách event tap đã loại (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). |
 | Safari | Đã đo. Safari cũng trả `(1, 0)`, nên loại (mục 10.3). |
 | Tuỳ chọn hỗ trợ tiếp cận của Google Docs | Không làm (thí nghiệm B dưới). |
-| `contextrequest` (prototype Chromium, 10/2026) | Đường này ngoài tầm Dấu, vì cần Chrome phát hành và Google Docs dùng. #156 còn hỏi cách trả lời bộ gõ hỏi đồng bộ, đúng trường hợp của macOS. Dấu có thể góp ca tiếng Việt (thay hai, ba ký tự) vào issue đó. |
+| `contextrequest` (prototype Chromium, 10/2026) | Đường này ngoài tầm Lynk Key, vì cần Chrome phát hành và Google Docs dùng. #156 còn hỏi cách trả lời bộ gõ hỏi đồng bộ, đúng trường hợp của macOS. Lynk Key có thể góp ca tiếng Việt (thay hai, ba ký tự) vào issue đó. |
 
 ### 10.6 Thí nghiệm trên bản thử
 
@@ -292,7 +292,7 @@ Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý
   - Kết luận: cách này không dùng được ở cả hai trình duyệt. Ở Chrome, cách này còn làm hỏng ô nhập của Google Docs tới khi tải lại trang.
 - **B. Đo chữ bộ gõ thấy khi bật tuỳ chọn hỗ trợ tiếp cận của Google Docs: không làm.**
   - Phần Safari đã đo ngày 17/11/2026 (mục 10.3). Chữ bộ gõ thấy khi chưa bật tuỳ chọn nào nằm ở thí nghiệm C.
-  - Các tuỳ chọn hỗ trợ trình đọc màn hình (⌘⌥Z), chữ nổi (⌘⌥H) và kính lúp là cài đặt trong tài khoản Google của người dùng. Kể cả khi một tuỳ chọn cho bộ gõ thấy cả từ, đó chỉ là cách vòng mà người dùng phải tự bật, không phải cách sửa trong Dấu. Google cũng khuyên tắt chữ nổi nếu không dùng màn hình chữ nổi (mục 9). Vì vậy Dấu không đo.
+  - Các tuỳ chọn hỗ trợ trình đọc màn hình (⌘⌥Z), chữ nổi (⌘⌥H) và kính lúp là cài đặt trong tài khoản Google của người dùng. Kể cả khi một tuỳ chọn cho bộ gõ thấy cả từ, đó chỉ là cách vòng mà người dùng phải tự bật, không phải cách sửa trong Lynk Key. Google cũng khuyên tắt chữ nổi nếu không dùng màn hình chữ nổi (mục 9). Vì vậy Lynk Key không đo.
 - **C. Đọc rộng và gửi thẳng vùng thay rộng: đã đo 22/11/2026, không được.**
   - Cách làm: bản Debug ghi trước mỗi phím vị trí con trỏ, `length()` và kết quả đọc nhiều vùng (độ dài và số ký tự theo lớp, không ghi chữ). Ở lượt gửi thẳng, phím cần xoá N ký tự khi vị trí là 1 gửi `insertText(…, (0, N))` thay vì cho phím đi thẳng.
   - Phép đo chạy trên máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, với câu không có ⌫ và nhịp 80 ± 30 ms một phím. Mỗi trình duyệt có một lượt chỉ đọc và một lượt gửi thẳng. Số và chữ ra nằm ở mục 10.8.
@@ -300,7 +300,7 @@ Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý
 
 ### 10.7 Chữ đánh dấu không gạch chân
 
-Câu hỏi: bộ gõ gửi chữ đánh dấu bằng `setMarkedText` với thuộc tính nào thì trình duyệt vẽ chữ đang soạn như chữ đã chốt, không có gạch chân. Nếu làm được thì Dấu có thể gõ vào Google Docs bằng chữ đánh dấu mà người dùng vẫn thấy như thay tại chỗ.
+Câu hỏi: bộ gõ gửi chữ đánh dấu bằng `setMarkedText` với thuộc tính nào thì trình duyệt vẽ chữ đang soạn như chữ đã chốt, không có gạch chân. Nếu làm được thì Lynk Key có thể gõ vào Google Docs bằng chữ đánh dấu mà người dùng vẫn thấy như thay tại chỗ.
 
 Kết luận: không làm được ở Google Docs. Bản thử dưới đây cho thấy Google Docs gạch chân chữ đang soạn với mọi bộ thuộc tính đã thử, trên cả Chrome và Safari. Ở trang thường, cả hai trình duyệt cũng vẫn gạch chân với mọi bộ, trái với vài dự đoán từ đọc mã.
 
@@ -321,7 +321,7 @@ Phần đọc mã dưới đây giải thích từng trình duyệt làm gì v�
 - Chromium nhánh `main`, commit `6aecf94a` (26/11/2026): `content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm`, `skia/ext/skia_utils_mac.mm`, `ui/base/ime/ime_text_span.h`, `third_party/blink/renderer/core/editing/ime/input_method_controller.cc`, `edit_context.cc`, `ime_text_span.cc`, `core/editing/markers/styleable_marker.cc`, `core/paint/styleable_marker_painter.cc`, `core/layout/layout_theme.h`, `platform/graphics/color.h`.
 - WebKit nhánh `main`, commit `0658390e` (25/11/2026): `Source/WebKit/UIProcess/mac/WebViewImpl.mm`, `Source/WebCore/editing/CompositionUnderline.h`, `CompositionHighlight.h`, `Editor.cpp`, `Source/WebCore/rendering/paint/TextBoxPainter.cpp`, `Source/WTF/wtf/PlatformHave.h`.
 
-Chưa đối chiếu với đúng Chrome 157 và Safari 27.2 Dấu đã đo. Mọi dự đoán về Google Docs dưới đây là suy luận, cần đo.
+Chưa đối chiếu với đúng Chrome 157 và Safari 27.2 Lynk Key đã đo. Mọi dự đoán về Google Docs dưới đây là suy luận, cần đo.
 
 **Chrome, trang thường (Blink tự vẽ chữ đang soạn):**
 - `setMarkedText` của `RenderWidgetHostViewCocoa` phân hai nhánh. Chuỗi trơn (`NSString`) thành một đoạn gạch chân mảnh, liền, phủ cả chuỗi, không ghi màu gạch chân. Chuỗi có thuộc tính đi qua hàm `ExtractUnderlines`.
@@ -354,24 +354,24 @@ Câu thử, nhịp và lệnh của lượt ngày 17/11 nằm ở [`docs/interna
 - Chẩn đoán ở Google Docs (17/11/2026, cùng máy và Chrome, bộ gõ Debug `34644a3`, ô `gdocs` với `--out`, một lượt với câu trên và một lượt với câu không có ⌫ "Hoom nay minhf hojc tieengs Vieetj voiws banj, buooir hojc online raats vui. "):
   - Câu không có ⌫ cũng sai ("Hôm nay minhf học tiêngs Viêtj voiws banj, buôỉ học online râts vui."), nên lỗi không do D20.
   - Ở cả 24 lần hỏi, Google Docs trả vị trí con trỏ `(1, 0)` dù con trỏ ở đâu trong tài liệu. Lượt dò ngày 22/11 (dưới) đo chữ bộ gõ đọc được quanh con trỏ.
-  - Google Docs áp đúng chỗ mọi lần thay một ký tự (12/12, như "oo" → "ô", "hojc" → "học"). Dấu không gửi đi lần thay hai, ba ký tự nào (dấu thanh trên vần "inh", "ăn", "ơi"…), vì vị trí 1 nhỏ hơn số ký tự cần xoá. Dấu coi các lần đó là không khớp (`resync`) và cho phím đi thẳng (12/12). Lượt dò ngày 22/11 (dưới) đo Google Docs làm gì với một lần thay như vậy. Sau đó Dấu đọc lại được đúng một ký tự làm từ, nên "buooir" ra "buôỉ" (r đặt lên "i"). Lần đọc của D20 không có chữ (`seed_none`).
+  - Google Docs áp đúng chỗ mọi lần thay một ký tự (12/12, như "oo" → "ô", "hojc" → "học"). Lynk Key không gửi đi lần thay hai, ba ký tự nào (dấu thanh trên vần "inh", "ăn", "ơi"…), vì vị trí 1 nhỏ hơn số ký tự cần xoá. Lynk Key coi các lần đó là không khớp (`resync`) và cho phím đi thẳng (12/12). Lượt dò ngày 22/11 (dưới) đo Google Docs làm gì với một lần thay như vậy. Sau đó Lynk Key đọc lại được đúng một ký tự làm từ, nên "buooir" ra "buôỉ" (r đặt lên "i"). Lần đọc của D20 không có chữ (`seed_none`).
   - Telex của Apple gõ đúng, có lẽ vì bộ gõ này soạn chữ bằng chữ đánh dấu (marked text) thay vì thay chữ đã có (suy luận, chưa đo).
   - Số đo loại hai giả thuyết. Giả thuyết thứ nhất là Google Docs bỏ qua vùng thay. Nếu vậy thì cả lần thay một ký tự cũng sai ("Hoôm"). Giả thuyết thứ hai là Google Docs trả vị trí chậm. Nhưng khoảng cách giữa hai phím luôn ≥ 20 ms, không có `mismatch`, vị trí không đổi theo nhịp và ba lượt Release ra cùng một chữ.
-- Google Docs trên Safari 27.2 (17/11/2026, cùng máy, bộ gõ Debug `34644a3`, ô `gdocssafari`, cùng hai câu, một lượt mỗi câu) cũng sai, gần giống Chrome. Câu thử ở trên ra "Homo nay minhf hocj tiengé Vietẹ voiws banj, buôir học online râts vui.", còn câu không có ⌫ ra "Hôm nay minhf học tiêngs Viêtj voiws banj, buôir học online râts vui." Safari cũng trả vị trí `(1, 0)` ở cả 24 lần hỏi. Như ở Chrome, thay một ký tự thì được, còn lần thay hai, ba ký tự thì Dấu không gửi đi. Safari chưa có EditContext, nên chỉ đưa bộ gõ một ký tự trước con trỏ là cách Google Docs tự làm ở cả hai trình duyệt, không do EditContext của Chrome.
+- Google Docs trên Safari 27.2 (17/11/2026, cùng máy, bộ gõ Debug `34644a3`, ô `gdocssafari`, cùng hai câu, một lượt mỗi câu) cũng sai, gần giống Chrome. Câu thử ở trên ra "Homo nay minhf hocj tiengé Vietẹ voiws banj, buôir học online râts vui.", còn câu không có ⌫ ra "Hôm nay minhf học tiêngs Viêtj voiws banj, buôir học online râts vui." Safari cũng trả vị trí `(1, 0)` ở cả 24 lần hỏi. Như ở Chrome, thay một ký tự thì được, còn lần thay hai, ba ký tự thì Lynk Key không gửi đi. Safari chưa có EditContext, nên chỉ đưa bộ gõ một ký tự trước con trỏ là cách Google Docs tự làm ở cả hai trình duyệt, không do EditContext của Chrome.
 - Lượt dò ngày 22/11/2026 chạy trên máy M3 Max, Chrome 157.0.8103.79, Safari 27.2. Bộ gõ là bản Debug của `5637bdf` có thêm mã dò, không giữ lại trong repo. Câu thử là câu không có ⌫ ở trên, 80 ± 30 ms một phím. Mã dò ghi trước mỗi phím vị trí con trỏ, `length()` và kết quả đọc các vùng `(0, 1)`, `(0, 8)`, `(0, 64)`, `(0, 4096)`, 64 ký tự trước và 16 ký tự sau con trỏ. Với mỗi vùng, mã dò chỉ ghi độ dài và số ký tự theo lớp (chữ cái, ký tự vô hình, dấu cách, khác), không ghi chữ (D8). Ở lượt gửi thẳng, khi vị trí là 1, mã dò gửi lần thay cần xoá N ký tự thành `insertText(…, (0, N))` thay vì cho phím đi thẳng.
   - **Trước con trỏ chỉ có đúng một ký tự, ở cả hai trình duyệt.** Vị trí là `(1, 0)` ở mọi phím đang gõ, gồm 82/92 lần đọc ở Chrome và 79/80 ở Safari. Các lần còn lại rơi vào lúc gõ chuỗi đánh dấu hay lúc script chọn chữ. `length()` luôn trả 0. Đọc vùng vượt quá chữ có sẵn thì trả nil, không cắt bớt.
   - **Chrome:** ký tự ở vị trí 0 đổi lớp theo phím vừa gõ, nên đó là ký tự ngay trước con trỏ. Từ vị trí 1 trở đi còn một đoạn chữ dài gần bằng câu đã gõ. Lần đọc `(0, 64)` có chữ khi câu đã quá 64 ký tự. Lần đọc 16 ký tự từ vị trí 1 có chữ cái dù sau con trỏ trong tài liệu không có gì. Đoạn đó không phải chữ nằm sau con trỏ. Chưa rõ đoạn đó là chữ gì, vì mã dò không ghi chữ.
   - **Safari:** cả ô chỉ có một ký tự vô hình (79/79). Mọi vùng dài hơn một ký tự đều trả nil.
   - **Thay `(0, N)` với N từ 2 trở lên không chạy ở trình duyệt nào.** Ở Chrome (1 lượt), Google Docs không áp lần thay đầu tiên ("minhf" ra "minh", mất cả dấu lẫn phím f). Sau đó vị trí báo về tăng dần theo phím, nhưng mọi lần thay sau đều mất dấu ("Hôm nay minh hoc tiengs Viet voi ban, buoi hoc online rat vui."). Tải lại trang thì tab về như cũ: một lượt chỉ đọc sau đó ra đúng chữ của ngày 17/11. Ở Safari (1 lượt), Google Docs chỉ thay một ký tự rồi chèn cả phần mới ("Hôm nay minình học tiênếng Viêệt voơới baạn, buôổi học online râất vui."). Tab vẫn chạy bình thường.
-  - Lượt chỉ đọc ra cùng chữ với ngày 17/11 ở cả hai trình duyệt. Bản `5637bdf` đã tự chèn ký tự (N3), nên chẩn đoán ngày 17/11 cũng đúng với cách Dấu gửi ký tự hiện nay.
+  - Lượt chỉ đọc ra cùng chữ với ngày 17/11 ở cả hai trình duyệt. Bản `5637bdf` đã tự chèn ký tự (N3), nên chẩn đoán ngày 17/11 cũng đúng với cách Lynk Key gửi ký tự hiện nay.
 
 ## 11. Bộ gõ IMK cho tiếng khác
 
-Mục này hỏi có bộ gõ IMK nào cho tiếng khác làm như Dấu, tức sửa chữ đã xuất bằng `insertText` có vùng thay và không dùng chữ đánh dấu, mà gõ đúng trong Google Docs không. Mã đọc ngày 18/11/2026, chỉ đọc chứ không chạy.
+Mục này hỏi có bộ gõ IMK nào cho tiếng khác làm như Lynk Key, tức sửa chữ đã xuất bằng `insertText` có vùng thay và không dùng chữ đánh dấu, mà gõ đúng trong Google Docs không. Mã đọc ngày 18/11/2026, chỉ đọc chứ không chạy.
 
 ### 11.1 Keyman (SIL)
 
-- Mã nguồn: https://github.com/keymanapp/keyman (MIT), thư mục `mac/Keyman4MacIM`, commit `e5b4e13`. Keyman là bộ gõ IMK cho hàng nghìn bàn phím: Amharic, Khmer, Myanmar, Thái, các tiếng châu Phi, tiếng Việt… Luật của bàn phím viết lại chữ ngay trước con trỏ, nên Keyman thường phải xoá và thay chữ đã xuất. Đây là cùng bài toán với Dấu.
+- Mã nguồn: https://github.com/keymanapp/keyman (MIT), thư mục `mac/Keyman4MacIM`, commit `e5b4e13`. Keyman là bộ gõ IMK cho hàng nghìn bàn phím: Amharic, Khmer, Myanmar, Thái, các tiếng châu Phi, tiếng Việt… Luật của bàn phím viết lại chữ ngay trước con trỏ, nên Keyman thường phải xoá và thay chữ đã xuất. Đây là cùng bài toán với Lynk Key.
 - **Đọc và sửa chữ đã xuất (đọc mã `TextApiCompliance.m`, `KMInputMethodEventHandler.m`, `KeySender.m`):**
   - Keyman xếp mỗi client vào loại "tuân thủ" hay "không tuân thủ".
     - Phép kiểm hỏi `selectedRange`. Sau lần chèn đầu, Keyman xem vị trí có dời đúng như dự kiến không: chèn khác độ dài chữ bị xoá thì vị trí phải đổi. Rồi Keyman đọc lại tối đa 80 ký tự trước con trỏ bằng `attributedSubstring` và xem có kết thúc bằng chữ vừa chèn không.
@@ -389,9 +389,9 @@ Mục này hỏi có bộ gõ IMK nào cho tiếng khác làm như Dấu, tức 
   - Issue #11942 (2024, Amharic, Google Docs trên Safari) báo rằng sau khi dời con trỏ bằng mũi tên, bàn phím bỏ qua ngữ cảnh. Người bảo trì trả lời Safari không phải app tuân thủ, nên Keyman không đọc được ngữ cảnh khi con trỏ dời. Safari không có trong danh sách ghi cứng, nên đây là kết quả tự phát hiện (suy luận).
   - Issue #14879 (2025, macOS 26) báo Google Sheets trên Safari lặp chữ, còn Google Docs trên Safari chỉ ra chữ Latin. Lỗi hết ở macOS 26.2 và Safari 26.2. Chrome chạy đúng.
   - Issue #6656 (2022) báo sai chữ ở Word trên web (Chrome) và Google Docs trên Safari. Issue đóng năm 2026 với ghi chú chạy đúng ở Keyman 19 beta.
-- **Dấu học được gì:**
-  - Phép kiểm "vị trí có dời sau lần chèn đầu" giống ý của Phím Việt (mục 3). Keyman cũng kết luận rằng phép kiểm đó không bắt được Google Docs. Đường lui của Keyman là ⌫ giả, cách Dấu không làm được (N4; mục "Đã cân nhắc và loại bỏ" của `docs/Decisions.md`).
-  - Keyman, bộ gõ IMK nhiều năm tuổi với chính bài toán của Dấu, không tìm ra cách thay tại chỗ trong Google Docs chỉ bằng API của IMK.
+- **Lynk Key học được gì:**
+  - Phép kiểm "vị trí có dời sau lần chèn đầu" giống ý của Phím Việt (mục 3). Keyman cũng kết luận rằng phép kiểm đó không bắt được Google Docs. Đường lui của Keyman là ⌫ giả, cách Lynk Key không làm được (N4; mục "Đã cân nhắc và loại bỏ" của `docs/Decisions.md`).
+  - Keyman, bộ gõ IMK nhiều năm tuổi với chính bài toán của Lynk Key, không tìm ra cách thay tại chỗ trong Google Docs chỉ bằng API của IMK.
 
 ### 11.2 Các bộ gõ IMK khác
 
@@ -411,13 +411,13 @@ Mục này hỏi có bộ gõ IMK nào cho tiếng khác làm như Dấu, tức 
 
 - Không tìm được nguồn chính (Google, Apple, ATOK, Google Japanese Input, macSKK, Azooky) nói chuyển lại chạy hay không trong Google Docs trên macOS.
 - Nguồn thứ cấp duy nhất là một blog (mục 10.4) viết rằng Google Docs không có sẵn chức năng chuyển lại chữ đã chốt. Bài không dẫn nguồn và không nói hệ điều hành.
-- Theo cửa sổ một ký tự Dấu đo được, chuyển lại cả một từ không thể có (suy luận).
+- Theo cửa sổ một ký tự Lynk Key đo được, chuyển lại cả một từ không thể có (suy luận).
 
 ### 11.4 Hướng dẫn của Google
 
 - **Công cụ nhập liệu dựng sẵn của Google Docs:** trang trợ giúp "Translate documents or write in a different language" viết rằng menu Input tools hiện trên thanh công cụ khi chọn một ngôn ngữ không dùng chữ Latin (ví dụ tiếng Hindi, tiếng Trung). Menu có gõ theo âm, bàn phím ảo hoặc phím thật và viết tay. Menu mở bằng ⌘⌥⇧K. Trang không nói gì về tiếng Việt hay bộ gõ của hệ điều hành.
 - Theo trang danh sách ngôn ngữ của **Google Input Tools**, tiếng Việt có "IME", bàn phím Telex, TCVN, VIQR và viết tay. Trang không nói công cụ nào có trong Google Docs. Trang dịch vụ liệt kê Search, Gmail, Drive, Translate, YouTube, không có Docs.
-- Tiện ích Chrome AVIM (gõ tiếng Việt bên trong trang, không phải bộ gõ của hệ điều hành) ghi Google Docs trong mục "WHERE IT WORKS" (cập nhật 08/09/2026). Đây là mã chạy trong trang, nên Dấu không dùng được cách này (suy luận).
+- Tiện ích Chrome AVIM (gõ tiếng Việt bên trong trang, không phải bộ gõ của hệ điều hành) ghi Google Docs trong mục "WHERE IT WORKS" (cập nhật 08/09/2026). Đây là mã chạy trong trang, nên Lynk Key không dùng được cách này (suy luận).
 - **Hỗ trợ bộ gõ cần chữ quanh con trỏ:** không tìm thấy trang nào của Google Docs nói về vấn đề này. Phía Chromium và W3C chỉ có đề xuất `contextrequest` (mục 10.1), đang ở giai đoạn prototype.
 
 ## 12. VieLotus (Sen Việt)
@@ -429,7 +429,7 @@ Mục này hỏi có bộ gõ IMK nào cho tiếng khác làm như Dấu, tức 
   - Ở app thay tại chỗ, khi `selectedRange` trả NSNotFound hoặc phép kiểm vị trí (`DirectReplacementGuard`) thấy vị trí app báo lệch vị trí bộ gõ tự theo dõi trong lúc soạn từ, bộ gõ chuyển sang chữ đánh dấu. Bộ gõ ghim cả app (bundle id) vào chữ đánh dấu. Danh sách ghim chỉ nằm trong bộ nhớ và mất khi tiến trình bộ gõ chạy lại. Người dùng gỡ được từng app trong cài đặt.
   - Ở chế độ chữ đánh dấu, ⌫ về từ đã chốt mở lại từ đó. Bộ gõ thay cả từ bằng `insertText` có vùng thay. Chú thích trong mã ghi lý do: `setMarkedText` có vùng thay làm Chromium nhân đôi từ.
   - Một tuỳ chọn thử nghiệm, mặc định tắt, cho app Chromium thay tại chỗ kèm phép kiểm vị trí. ⌫ không dời vị trí thì ô đó về chữ đánh dấu tới khi chuyển ô.
-- **Gạch chân:** một tuỳ chọn chỉ đặt được bằng `defaults write` đổi thuộc tính của chữ đánh dấu ở nhóm Chromium thành màu device RGB alpha 1/255, `NSColor.clear` hoặc kiểu gạch chân 0. Mặc định là gạch chân đơn của Apple, nên chữ đang soạn có gạch chân như Telex của Apple. Ở Google Docs, bộ alpha 1/255 không nằm trong năm bộ Dấu đã thử, nhưng Google Docs tự vẽ gạch chân và Chrome bỏ màu gạch chân trước khi chuyển cho trang dùng EditContext (mục 10.7). Vậy tuỳ chọn này không giấu được gạch chân ở Google Docs (suy luận, cần kiểm chứng).
+- **Gạch chân:** một tuỳ chọn chỉ đặt được bằng `defaults write` đổi thuộc tính của chữ đánh dấu ở nhóm Chromium thành màu device RGB alpha 1/255, `NSColor.clear` hoặc kiểu gạch chân 0. Mặc định là gạch chân đơn của Apple, nên chữ đang soạn có gạch chân như Telex của Apple. Ở Google Docs, bộ alpha 1/255 không nằm trong năm bộ Lynk Key đã thử, nhưng Google Docs tự vẽ gạch chân và Chrome bỏ màu gạch chân trước khi chuyển cho trang dùng EditContext (mục 10.7). Vậy tuỳ chọn này không giấu được gạch chân ở Google Docs (suy luận, cần kiểm chứng).
 - **Google Docs:** VieLotus không có xử lý riêng. Chuỗi "docs.google" chỉ có trong hàm nhận ra URL ở thanh địa chỉ.
   - Ở Chrome và trình duyệt Chromium khác, mọi tab và mọi ô dùng chữ đánh dấu, nên Google Docs nhận chữ như với Telex của Apple (mục 6).
   - Ở Safari, VieLotus thay tại chỗ. Google Docs báo vị trí `(1, 0)` cố định ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10), nên theo mã thì phép kiểm vị trí thấy lệch ngay trong từ đầu và ghim cả Safari vào chữ đánh dấu. Từ đang gõ lúc đó có thể đã sai (suy luận, cần kiểm chứng).

@@ -1,12 +1,12 @@
 #!/bin/zsh
-# Types a sentence into real apps with the Dấu input method and checks the text.
+# Types a sentence into real apps with the Lynk Key input method and checks the text.
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
 # (webstorm, webstormterm: WebStorm records the run's temporary project and file in its settings;
 # webstorm-cleanup.sh removes those entries, and only those, once WebStorm is not running. A
 # WebStorm the script launched is quit at the end.)
-# Needs the Accessibility permission for the process running the script and the Dấu input method
+# Needs the Accessibility permission for the process running the script and the Lynk Key input method
 # installed (Debug for per-key timings: a Release build logs none per key, D8) and its source
-# enabled (scripts/dev/install-app.sh; the first time, "Bật Dấu" in Dấu.app), and the apps. Terminal,
+# enabled (scripts/dev/install-app.sh; the first time, "Bật Lynk Key" in LynkKey.app), and the apps. Terminal,
 # Ghostty, Notes and TextEdit are driven through AppleScript too: the Automation permission for each.
 #
 # Usage:
@@ -59,18 +59,18 @@
 #                     page, note, message body or file: safari, chrome, edge, firefox, brave,
 #                     vivaldi, zen, vscode, vscodefile, cursor, notes, textedit, mail, sublime,
 #                     zed, xcode, obsidian, tiptap, webstorm); an error elsewhere; ⇄ switches the input source to
-#                     U.S. (com.apple.keylayout.US, must be enabled) and back to Dấu with
+#                     U.S. (com.apple.keylayout.US, must be enabled) and back to Lynk Key with
 #                     TISSelectInputSource from this process. The field keeps its input method, so
 #                     this checks only that the observer reacts to the notification
 #                     (docs/internal/Architecture.md, "Đổi nguồn đầu vào không qua
 #                     `activateServer`"). Example (D20): --keys "hoc ⌫j " --expect "học "
-#                     {source:us} and {source:dau} (only in --keys) switch the way a user does:
+#                     {source:us} and {source:lynkkey} (only in --keys) switch the way a user does:
 #                     macOS's "Select next source in Input menu" shortcut pressed while the field
 #                     has focus, so the field's own input method changes, unlike ⇄. The keys are
-#                     split at the token; the front guard runs again before each part; {source:dau}
-#                     means the source under test (--source replaces Dấu). The source right after
+#                     split at the token; the front guard runs again before each part; {source:lynkkey}
+#                     means the source under test (--source replaces Lynk Key). The source right after
 #                     the last key must still be the source under test. {source:us} needs U.S.
-#                     enabled. Example: --keys "thichs {source:us}coffee {source:dau}vaf "
+#                     enabled. Example: --keys "thichs {source:us}coffee {source:lynkkey}vaf "
 #                     ⇥ Tab (terminal, and the code editor cells webstorm, vscode, vscodefile,
 #                     cursor, sublime and xcode, where it indents), and terminal only: ↑, →, ␗ ⌃W,
 #                     ␕ ⌃U (keys a shell's line editor acts on; docs/internal/research/UnseenEdits.md).
@@ -86,23 +86,23 @@
 #                     same marks as --keys except ↩.
 #   --expect2 "…"     expected editor text for --keys2 (U+007F shown as ␡); without it, no
 #                     verdict. --expect is then the terminal's line, as for vscodeterm.
-#   --source ID       type with this enabled input source instead of Dấu (such as
+#   --source ID       type with this enabled input source instead of Lynk Key (such as
 #                     com.apple.inputmethod.VietnameseIM.VietnameseTelex), for
-#                     scripts/research/compare-ims/run.sh. Dấu must still be installed. Text that
+#                     scripts/research/compare-ims/run.sh. Lynk Key must still be installed. Text that
 #                     comes back as the keys typed means the source did not take: an invalid cell
 #                     (status 4). The wanted source is switched to, and back at the end, with
 #                     macOS's own "Select next source in Input menu" shortcut, only when it is not
 #                     the current one.
 #   --input-method PATH
-#                     the installed Dấu input method bundle to check and type with, instead of
-#                     ~/Library/Input Methods/DauInputMethod.app: a copy moved elsewhere for a
+#                     the installed Lynk Key input method bundle to check and type with, instead of
+#                     ~/Library/Input Methods/LynkKeyInputMethod.app: a copy moved elsewhere for a
 #                     measurement (docs/internal/research/InputMethodInstall.md section 10.9).
 #   --keep-source     leave the input source as it is at the end: for a caller that runs several
 #                     calls with the same source and puts the first back itself (load/heavy.sh).
 #   --word-pause MS   extra pause of MS ms after each space (people stop between words), on top of
 #                     --delay and --jitter. Close to everyday typing: --delay 80 --jitter 30
 #                     --word-pause 250
-#   --no-perf-log     a Debug build with its per-key log off (DauPerfLog absent for the run, put back
+#   --no-perf-log     a Debug build with its per-key log off (LynkKeyPerfLog absent for the run, put back
 #                     at exit): the D-off group of docs/internal/research/ChromeStaleAnswerPastEditLimit.md
 #                     17.1. The key is read when a client session starts, so the input method process
 #                     must start after it is off. No per-key timings and no diagnostics cut.
@@ -138,13 +138,13 @@
 #                     (time of each phase, to read next to the perf log's activations);
 #                     vscodeswitch <app>.editor.txt.
 #   --underline       force underline mode (D13) for each app tested, without touching the user's
-#                     Dấu settings. Debug input method only: the script writes the bundle ID to
-#                     the global defaults key DauDebugForceUnderline (the only domain a shell can
+#                     Lynk Key settings. Debug input method only: the script writes the bundle ID to
+#                     the global defaults key LynkKeyDebugForceUnderline (the only domain a shell can
 #                     write and the sandboxed input method can read) before the app runs and
 #                     deletes it at exit. The input method reads it at activation; the report
 #                     shows `underline-on` when it took effect. By hand:
-#                       defaults write -g DauDebugForceUnderline -array com.google.Chrome
-#                       defaults delete -g DauDebugForceUnderline
+#                       defaults write -g LynkKeyDebugForceUnderline -array com.google.Chrome
+#                       defaults delete -g LynkKeyDebugForceUnderline
 #   --shot            with --out: a picture of the app's window right after the keys, before the
 #                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, edge,
 #                     firefox, brave, vivaldi, zen, gdocs, gdocssafari, wordweb, notes, textedit,
@@ -157,10 +157,10 @@
 #                     writes the same report. Before the cells, an app whose installed version is
 #                     not the one it last passed with is named.
 #
-# For each app: opens a new, empty window, selects the Dấu input source (must be enabled already;
+# For each app: opens a new, empty window, selects the Lynk Key input source (must be enabled already;
 # nothing is enabled or disabled, N4), types, reads the text back, closes the window without
 # saving, prints the text, a ✓/✗ verdict and the input method's counts and timings
-# (scripts/perf/perf-report.sh; the script sets the global defaults key DauPerfLog for the run and
+# (scripts/perf/perf-report.sh; the script sets the global defaults key LynkKeyPerfLog for the run and
 # puts back what was there at exit, D8). The input source selected before and the clipboard (read
 # through ⌘C in browsers, editors, Notes, Mail; emptied before each ⌘C so a failed copy cannot
 # pass) are restored. A text that differs from the expected one only where macOS changed words by
@@ -226,7 +226,7 @@
 #   then ⌘1 for a click that landed elsewhere; the editor's read-back shows where the keys went.
 # WebStorm (webstorm, webstormterm; process "webstorm", bundle com.jetbrains.WebStorm, in
 #   ~/Applications or /Applications): `webstorm --temp-project <file>` always opens a new window
-#   titled with the file's name (dau-selftest-webstorm.txt, dau-selftest-webstormterm.txt), found by
+#   titled with the file's name (lynkkey-selftest-webstorm.txt, lynkkey-selftest-webstormterm.txt), found by
 #   that title only; no other window is touched. The IDE marks the project's folder trusted itself;
 #   any other window that takes the focus fails the title check and the run stops (exit 3).
 #   webstorm types the keys into the new empty file after a fixed wait for the editor to take the
@@ -249,7 +249,7 @@
 #
 # Safety: keys and shortcuts (⌘A ⌘C ⌘W ⌃U ⌃D) are only sent while the app under test is frontmost
 # (browsers: the test page in front and the focus in its text field; VS Code: an Untitled editor;
-# Mail: the New Message window; Sublime Text, Ghostty: the window titled dau-selftest; WebStorm: the
+# Mail: the New Message window; Sublime Text, Ghostty: the window titled lynkkey-selftest; WebStorm: the
 # window titled with this run's file). If a check fails (another app in front, focus outside the
 # test field, another window, a Cursor Agents box that is not empty, the typing command failing)
 # the script stops sending keys and exits with status 3, also during the last app; the last message
@@ -258,8 +258,8 @@
 # Events answers the checks and queries and performs Accessibility actions (set the focus, press a
 # window's close button, move a window); it sends no key and no mouse event.
 #
-# After selecting the Dấu input source the script checks that Dấu is the current source (TIS is
-# trusted for the current source only); if not, it stops with status 4. "Dấu is enabled" is
+# After selecting the Lynk Key input source the script checks that Lynk Key is the current source (TIS is
+# trusted for the current source only); if not, it stops with status 4. "Lynk Key is enabled" is
 # cross-checked against com.apple.inputsources › AppleEnabledThirdPartyInputSources
 # (InputSource.swift).
 #
@@ -268,10 +268,10 @@
 #   1  the text was read back and an app gave other text (and no app is a 3, 4 or 5);
 #   2  not run: a bad call (an unknown flag, a flag with no value or a value that does not fit, two
 #      flags that do not go together, no --apps or --all), or a failed preparation (input method not installed, screen locked,
-#      --source not enabled, a Swift tool that did not build, DauPerfLog of an unsupported type);
+#      --source not enabled, a Swift tool that did not build, LynkKeyPerfLog of an unsupported type);
 #   3  stopped on a failed front/focus/window check, or before the first app without the
 #      Accessibility permission, or because the built-in sentence (no --keys, no --source) is
-#      Telex and Dấu is set to another typing method;
+#      Telex and Lynk Key is set to another typing method;
 #   4  stopped on the input source (not selected, not the current one right after the keys, or
 #      without effect in the field);
 #   5  no result: the text could not be read back (empty read-back, no window, a missing line
@@ -290,9 +290,9 @@
 # summary block (--- tóm tắt) has the counts pass, wrong, no_result, and evidence: the folder with
 # the text read back, the perf log and the perf-report output of every app. It is DIR with --out;
 # without --out a run that did not pass every cell copies it to build/typing/<time>-<reason>/ (a
-# run that passed everything keeps nothing). Per-key timings are reported only for Dấu, and only
+# run that passed everything keeps nothing). Per-key timings are reported only for Lynk Key, and only
 # when the installed input method is a Debug build.
-# The typing method Dấu is set to is read before any app opens, from the App Group settings the
+# The typing method Lynk Key is set to is read before any app opens, from the App Group settings the
 # input method reads (typing-common.sh), and printed with the summary as typing_method:. The built-in
 # sentence is Telex: with --keys the caller chose the keys for the method they set, so no check.
 # Messages: Vietnamese, through scripts/lib/log.sh (the per-app text and verdict to stdout, stops
@@ -313,7 +313,7 @@ source "$ROOT/scripts/lib/swift-tool.sh"
 source "$HERE/typing-common.sh"
 
 # "carr" comes first: after Vietnamese text, macOS 27.2 autocorrect turns a typed "car"
-# into "cả" (D4, known limit), which would hide what Dấu did.
+# into "cả" (D4, known limit), which would hide what Lynk Key did.
 KEYS='windows carr tooi yeeu tieengs Vieetj, Sunrise '
 EXPECT='windows car tôi yêu tiếng Việt, Sunrise '
 KEYS_GIVEN=0
@@ -326,7 +326,7 @@ DELAY_MS=30
 UNDERLINE=0
 SHOT=0
 SOURCE_ID=""
-IM_BUNDLE="$HOME/Library/Input Methods/DauInputMethod.app"
+IM_BUNDLE="$HOME/Library/Input Methods/LynkKeyInputMethod.app"
 SAVE_DIR=""
 KEEP_SOURCE=0
 JITTER_MS=0
@@ -337,7 +337,7 @@ DOC_FILE=""
 TERMINAL_COMMAND=""
 PERF_LOG_ON=1
 LOG_STREAM=""
-FORCE_KEY=DauDebugForceUnderline
+FORCE_KEY=LynkKeyDebugForceUnderline
 APPS=()
 ALL=0
 PROBE=0
@@ -406,7 +406,7 @@ if ioreg -n Root -d1 -a | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>';
   log_die 2 "Màn hình Mac đang khoá: không mở app, không gõ. Mở khoá rồi chạy lại."
 fi
 US_SOURCE=com.apple.keylayout.US
-# Splits keys at their {source:us} and {source:dau} tokens: SEG_KEYS holds the parts, SEG_SOURCE[i]
+# Splits keys at their {source:us} and {source:lynkkey} tokens: SEG_KEYS holds the parts, SEG_SOURCE[i]
 # the token that precedes part i (empty before the first). Status 1 on an unknown or unclosed token.
 split_source_tokens() { # keys
   local rest="$1" tok
@@ -416,13 +416,13 @@ split_source_tokens() { # keys
     rest="${rest#*'{source:'}"
     [[ "$rest" == *'}'* ]] || return 1
     tok="${rest%%\}*}"
-    [[ "$tok" == (us|dau) ]] || return 1
+    [[ "$tok" == (us|lynkkey) ]] || return 1
     SEG_SOURCE+=("$tok")
     rest="${rest#*\}}"
   done
   SEG_KEYS+=("$rest")
 }
-split_source_tokens "$KEYS" || log_die 2 "--keys có {source:…} không hợp lệ: chỉ có {source:us} và {source:dau}, mỗi token đóng bằng }"
+split_source_tokens "$KEYS" || log_die 2 "--keys có {source:…} không hợp lệ: chỉ có {source:us} và {source:lynkkey}, mỗi token đóng bằng }"
 [[ "$KEYS2" != *'{source:'* ]] || log_die 2 "{source:…} chỉ dùng trong --keys, không dùng trong --keys2"
 if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
   log_die 2 "Phím gõ không được có xuống dòng (không bao giờ nhấn Return trong Terminal)."
@@ -464,17 +464,17 @@ elif (( KEYS2_GIVEN || EXPECT2_GIVEN )); then
   log_die 2 "--keys2 và --expect2 chỉ dùng với vscodeswitch"
 fi
 
-# The typing method Dấu is set to, from the settings the input method reads. The built-in sentence
+# The typing method Lynk Key is set to, from the settings the input method reads. The built-in sentence
 # is Telex: under another method every cell would read as wrong text, so the run stops before
 # anything opens. With --keys the caller typed keys for the method they set; another input source
-# (--source) is not Dấu's method at all.
+# (--source) is not Lynk Key's method at all.
 TYPING_METHOD=""
 if [[ -z "$SOURCE_ID" ]]; then
   TYPING_METHOD="$(typing_method)"
-  log_detail "cách gõ của Dấu: $TYPING_METHOD (cài đặt ghi lúc $(typing_method_mtime))"
+  log_detail "cách gõ của Lynk Key: $TYPING_METHOD (cài đặt ghi lúc $(typing_method_mtime))"
   if (( ! KEYS_GIVEN )) && [[ "$TYPING_METHOD" != telex ]]; then
-    log_error "Dừng: câu thử có sẵn gõ theo Telex, mà Dấu đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
-    log_hint "Đổi về Telex trong cài đặt của Dấu, hoặc đưa phím của cách gõ đó bằng --keys và --expect."
+    log_error "Dừng: câu thử có sẵn gõ theo Telex, mà Lynk Key đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
+    log_hint "Đổi về Telex trong cài đặt của Lynk Key, hoặc đưa phím của cách gõ đó bằng --keys và --expect."
     log_facts "typing_method: $TYPING_METHOD" "exit: 3"
     exit 3
   fi
@@ -490,31 +490,31 @@ fi
 [[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die 2 "Không tạo được thư mục $SAVE_DIR"
 
 # --- helpers -------------------------------------------------------------------------
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
-CLIPBOARD="$(dau_swift_tool clipboard "$ROOT/scripts/lib/Clipboard.swift")" || exit 2
-POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
-KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
-UPTIME_NS="$(dau_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
-CELL_LOG="$(dau_swift_tool cell-log "$HERE/CellLog.swift")" || exit 2
-SYSTEM_CORRECTION="$(dau_swift_tool system-correction "$HERE/SystemCorrection.swift")" || exit 2
+INPUT_SOURCE="$(lynkkey_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+CLIPBOARD="$(lynkkey_swift_tool clipboard "$ROOT/scripts/lib/Clipboard.swift")" || exit 2
+POINTER="$(lynkkey_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
+KEY_SENDER="$(lynkkey_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
+UPTIME_NS="$(lynkkey_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
+CELL_LOG="$(lynkkey_swift_tool cell-log "$HERE/CellLog.swift")" || exit 2
+SYSTEM_CORRECTION="$(lynkkey_swift_tool system-correction "$HERE/SystemCorrection.swift")" || exit 2
 
 IM_PLIST="$IM_BUNDLE/Contents/Info.plist"
-[[ -f "$IM_PLIST" ]] || log_die 2 "Không thấy bộ gõ ở $IM_BUNDLE. Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
+[[ -f "$IM_PLIST" ]] || log_die 2 "Không thấy bộ gõ ở $IM_BUNDLE. Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Lynk Key trong /Applications và bấm \"Bật Lynk Key\"."
 IM_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IM_PLIST")"
 # Debug or Release (scripts/lib/bundle-info.sh): only Debug logs per key (D8).
 IM_CONFIG="$(bundle_config "${IM_PLIST:h:h}")"
-DAU_SOURCE="$("$INPUT_SOURCE" enabled "$IM_ID" | grep '\.vi$' | head -1)"
+LYNKKEY_SOURCE="$("$INPUT_SOURCE" enabled "$IM_ID" | grep '\.vi$' | head -1)"
 # The helper cross-checks TIS with com.apple.inputsources and says on stderr when they
 # disagree (TIS alone has been wrong on macOS 27.2).
-[[ -n "$DAU_SOURCE" ]] || {
-  log_error "Nguồn đầu vào Dấu – Tiếng Việt chưa được bật (hoặc TIS và com.apple.inputsources không khớp, xem dòng trên)."
-  log_hint "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (không bật được: docs/internal/Compatibility.md mục 4.1)."
+[[ -n "$LYNKKEY_SOURCE" ]] || {
+  log_error "Nguồn đầu vào Lynk – Tiếng Việt chưa được bật (hoặc TIS và com.apple.inputsources không khớp, xem dòng trên)."
+  log_hint "Mở Lynk Key trong /Applications rồi bấm \"Bật Lynk Key\" (không bật được: docs/internal/Compatibility.md mục 4.1)."
   exit 2
 }
 if [[ -n "$SOURCE_ID" ]]; then
   (( ${${(f)"$("$INPUT_SOURCE" enabled "$SOURCE_ID")"}[(Ie)$SOURCE_ID]} )) \
     || log_die 2 "Nguồn $SOURCE_ID chưa được bật (script không tự bật, N4)."
-  DAU_SOURCE="$SOURCE_ID"
+  LYNKKEY_SOURCE="$SOURCE_ID"
 fi
 if [[ "$KEYS" == *("⇄"|'{source:us}')* ]] && (( ! ${${(f)"$("$INPUT_SOURCE" enabled "$US_SOURCE")"}[(Ie)$US_SOURCE]} )); then
   log_die 2 "⇄ và {source:us} cần nguồn $US_SOURCE đã bật (script không tự bật, N4)."
@@ -545,16 +545,16 @@ no_result() { # reason
 # work-directory folder that the end of the run copies to build/typing/ unless every cell passed.
 EVID="${SAVE_DIR:-$WORK/evidence}"
 mkdir -p "$EVID" || log_die 2 "Không tạo được thư mục $EVID"
-# ⇄: U.S., then back to Dấu, from this (unsandboxed) process; the key sender runs it
+# ⇄: U.S., then back to Lynk Key, from this (unsandboxed) process; the key sender runs it
 # (--switch-cmd) between two keys. Each select waits (3 s at most) until TIS reports the new
 # source as current; if it never does, "source" goes into the stop file and the keys stop.
 # The 0.3 s after that stays fixed: the input method learns of the switch through a
 # notification this script cannot observe.
 SWITCH_CMD="$(printf 'sw() { %q select "$1" >/dev/null || exit 1; i=0; while [ "$(%q current)" != "$1" ]; do i=$((i+1)); if [ $i -ge 30 ]; then echo source > %q; exit 1; fi; sleep 0.1; done; sleep 0.3; }; sw %q; sw %q' \
-  "$INPUT_SOURCE" "$INPUT_SOURCE" "$STOP_FILE" "$US_SOURCE" "$DAU_SOURCE")"
+  "$INPUT_SOURCE" "$INPUT_SOURCE" "$STOP_FILE" "$US_SOURCE" "$LYNKKEY_SOURCE")"
 ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
 "$CLIPBOARD" save "$WORK/clipboard.plist" || exit 2
-PERF_KEY=DauPerfLog
+PERF_KEY=LynkKeyPerfLog
 if ! defaults_save -g "$PERF_KEY"; then
   log_error "$PERF_KEY có kiểu mà script không khôi phục được ($(defaults read-type -g "$PERF_KEY"))."
   log_hint "Xoá hoặc đổi tay (defaults delete -g $PERF_KEY) rồi chạy lại."
@@ -644,8 +644,8 @@ if (( NO_ANSWER )); then
 else
   log_detail "phím: \"$KEYS\"   mong đợi: \"$EXPECT\"   nghỉ giữa phím: ${DELAY_MS} ms"
 fi
-DAU_RUN=1
-[[ -z "$SOURCE_ID" ]] || DAU_RUN=0   # a run of another input method: Dấu's own logs say nothing about it
+LYNKKEY_RUN=1
+[[ -z "$SOURCE_ID" ]] || LYNKKEY_RUN=0   # a run of another input method: Lynk Key's own logs say nothing about it
 source "$HERE/app-bundles.sh" || exit 2
 [[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) ép bằng $FORCE_KEY cho từng app"
 log_detail "phím và cú bấm chuột gửi bằng CGEvent (KeySender.swift, Pointer.swift)"
@@ -666,7 +666,7 @@ for app in "${APPS[@]}"; do
   CELL_LOG_FROM="$(log_stream_size)"
   start="$(date '+%Y-%m-%d %H:%M:%S')"
   if diag_cell; then
-    # No start drain when the input method's log is not started yet (DauPerfLog takes effect in
+    # No start drain when the input method's log is not started yet (LynkKeyPerfLog takes effect in
     # text fields opened after it is set): CellLog.swift then bounds the cell by the log's start.
     request_drain start 4
     CELL_TYPED_FROM="$("$UPTIME_NS")"
@@ -761,7 +761,7 @@ for app in "${APPS[@]}"; do
   # activated the input method again.
   if [[ ( "$app" == vscodeterm || "$app" == vscodeswitch || "$app" == webstormterm ) && -s "$VSCODE_PHASES" ]]; then
     log_detail "$([[ $app == webstormterm ]] && echo WebStorm || echo VS Code), các pha: $(tr '\n' ';' < "$VSCODE_PHASES")"
-    if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
+    if (( LYNKKEY_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
       if (( ! PERF_LOG_OK )); then
         log_detail "không có log perf: log stream của bộ gõ đã dừng, không đếm được lần kích hoạt bộ gõ"
       elif [[ ! -s "$WORK/perf.log" ]]; then
@@ -772,17 +772,17 @@ for app in "${APPS[@]}"; do
       fi
     fi
   fi
-  # Timings come from the per-key log of a Debug Dấu (D8): a Release build and another input
+  # Timings come from the per-key log of a Debug Lynk Key (D8): a Release build and another input
   # method write none, so say that in one line instead of reporting "no measurements".
-  if (( ! DAU_RUN )); then
-    :   # another input method: nothing of Dấu's to report
+  if (( ! LYNKKEY_RUN )); then
+    :   # another input method: nothing of Lynk Key's to report
   elif [[ "$IM_CONFIG" == Release ]]; then
     log_detail "bộ gõ bản Release không ghi nhật ký từng phím (D8): không có số đo thời gian"
   else
     grep -E 'count_|gap_|lag_us|handle_replace_us|selectedRange_us|insertText_us|attributedSubstring_us|event_' "$EVID/$app.perf-report.txt" || true
   fi
   underline_line=""
-  if [[ $UNDERLINE == 1 ]] && (( DAU_RUN )); then
+  if [[ $UNDERLINE == 1 ]] && (( LYNKKEY_RUN )); then
     settings_log="$(cell_log "$start" settings)"
     if [[ "$settings_log" == *"event=underline-on app=$(bundle_id "$app")"* ]]; then
       log_detail "underline-on"
@@ -796,7 +796,7 @@ for app in "${APPS[@]}"; do
       fi
     fi
   elif [[ $UNDERLINE == 1 ]]; then
-    log_warn "--underline chỉ có tác dụng với Dấu: $SOURCE_ID không đọc khoá $FORCE_KEY"
+    log_warn "--underline chỉ có tác dụng với Lynk Key: $SOURCE_ID không đọc khoá $FORCE_KEY"
   fi
   if (( NO_ANSWER )); then cell_status "$app" read "$underline_line"; READ_ONLY=$(( READ_ONLY + 1 ))
   elif (( cell_wrong )); then cell_status "$app" wrong "$underline_line"; WRONG=$(( WRONG + 1 ))

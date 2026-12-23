@@ -1,11 +1,11 @@
-"""Section 3.2 of docs/internal/research/external-test-inputs/README.md: join the key sequences, Dấu's output and the
+"""Section 3.2 of docs/internal/research/external-test-inputs/README.md: join the key sequences, Lynk Key's output and the
 other projects' expected output per case, normalise by `their_note`, and count agreement.
 Called by compare.sh (python3 -I). Reads only TSVs; writes build/external-review/<source>.tsv.
 
 Classes (section 3.3 of the doc): agree, no-answer, A–E, X (with a rule note "X-…"), and
 "unreviewed" for a disagreement nobody has classified yet. Classification needs judgement:
 this script only carries a class forward from the previous review file when the case is the
-same (same keys, same Dấu output, same expected text), and applies hand classifications given
+same (same keys, same Lynk Key output, same expected text), and applies hand classifications given
 with --set FILE (TSV: source, id, class, rule_notes).
 """
 import argparse, collections, os, re, sys, unicodedata
@@ -41,28 +41,28 @@ def last_word(s):
     return re.split("[" + SEP + "]", s)[-1]
 
 
-def normalise(dau, their, note, keys=""):
-    """Return (dau', their') to compare, following what their test checks (their_note)."""
+def normalise(lynkkey, their, note, keys=""):
+    """Return (lynkkey', their') to compare, following what their test checks (their_note)."""
     commit = re.search(r"committed with Return|commit on Return|committed part only|commit expectations are a queue", note)
     if commit:
         # text after the cursor (⟦before|after⟧) stays after the committed text; drop it
         m = re.match(r"⟦[^⟧|]*\|([^⟧]*)⟧", keys)
-        if m and m.group(1) and dau.endswith(m.group(1)):
-            dau = dau[:-len(m.group(1))]
+        if m and m.group(1) and lynkkey.endswith(m.group(1)):
+            lynkkey = lynkkey[:-len(m.group(1))]
         # the key that commits (Return, ß…) is not part of the committed text
-        if keys and dau.endswith(keys[-1]) and not their.endswith(keys[-1]):
-            dau = dau[:-1]
+        if keys and lynkkey.endswith(keys[-1]) and not their.endswith(keys[-1]):
+            lynkkey = lynkkey[:-1]
     if "harness types a final Space and drops one trailing space" in note:
-        if dau.endswith("␣"):
-            dau = dau[:-1]
-        if dau[-1:] in ("⏎", "⇥") and not their.endswith(dau[-1]):
-            dau = dau[:-1]
+        if lynkkey.endswith("␣"):
+            lynkkey = lynkkey[:-1]
+        if lynkkey[-1:] in ("⏎", "⇥") and not their.endswith(lynkkey[-1]):
+            lynkkey = lynkkey[:-1]
     if re.search(r"current word only|^preedit|; preedit$|buffer view", note):
         if not any(c in their for c in SEP):
-            return last_word(dau), their
+            return last_word(lynkkey), their
     if re.search(r"covers only the (output of the )?last \d+ keys|committed part only", note):
-        return (their if dau.endswith(their) else dau), their
-    return dau, their
+        return (their if lynkkey.endswith(their) else lynkkey), their
+    return lynkkey, their
 
 
 def main():
@@ -85,16 +85,16 @@ def main():
     table, ctable = [], []
     for src in sources:
         inp = load(os.path.join(pub, src + ".tsv"))
-        dau = load(os.path.join(REPO, "build/external-dau-output", src + ".tsv"))
+        lynkkey = load(os.path.join(REPO, "build/external-lynkkey-output", src + ".tsv"))
         ans = load(os.path.join(REPO, "build/external-answers", src + ".tsv"))
         prev = load(os.path.join(out_dir, src + ".tsv"))
-        if not inp or not dau or not ans:
-            sys.exit(f"{src}: missing inputs, Dấu output or answers (run extract.sh and the engine's ExternalCasesTests)")
+        if not inp or not lynkkey or not ans:
+            sys.exit(f"{src}: missing inputs, Lynk Key output or answers (run extract.sh and the engine's ExternalCasesTests)")
         rows, cnt, cls = [], collections.Counter(), collections.Counter()
         for id, r in inp.items():
-            if id not in dau or id not in ans:
-                sys.exit(f"{src}: {id} missing from Dấu output or answers; re-run extract.sh, then ExternalCasesTests")
-            d = nfc(dau[id]["dau_output"])
+            if id not in lynkkey or id not in ans:
+                sys.exit(f"{src}: {id} missing from Lynk Key output or answers; re-run extract.sh, then ExternalCasesTests")
+            d = nfc(lynkkey[id]["lynkkey_output"])
             t = nfc(ans[id]["their_expected"])
             note = ans[id]["their_note"]
             has_src = any(o.startswith("src:") for o in r["options"].split(";") if o)
@@ -110,11 +110,11 @@ def main():
                     c = "unreviewed"
                     p = prev.get(id)
                     if p and p["class"] in CLASSES + ["unreviewed"]:
-                        same = (p["keys"], nfc(p["dau_output"]), nfc(p["their_expected"])) == (r["keys"], d, t)
+                        same = (p["keys"], nfc(p["lynkkey_output"]), nfc(p["their_expected"])) == (r["keys"], d, t)
                         if same:
                             c, notes = p["class"], p["rule_notes"]
                         elif p["class"] != "unreviewed":
-                            notes = f"was {p['class']} with keys {p['keys']} and Dấu output {p['dau_output']}: {p['rule_notes']}"
+                            notes = f"was {p['class']} with keys {p['keys']} and Lynk Key output {p['lynkkey_output']}: {p['rule_notes']}"
                     if id in manual[src]:
                         c, notes = manual[src][id]
             rows.append((id, r["keys"], d, t, c, notes))

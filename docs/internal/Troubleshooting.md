@@ -1,24 +1,24 @@
 # Xử lý sự cố
 
-Tài liệu này cho người dùng Dấu và người phát triển khi gặp sự cố. Nó ghi các sự cố đã gặp khi dùng và khi phát triển Dấu, nguyên nhân đã xác định và cách xử lý. `scripts/dev/doctor.sh` tự kiểm phần lớn các mục dưới đây.
+Tài liệu này cho người dùng Lynk Key và người phát triển khi gặp sự cố. Nó ghi các sự cố đã gặp khi dùng và khi phát triển Lynk Key, nguyên nhân đã xác định và cách xử lý. `scripts/dev/doctor.sh` tự kiểm phần lớn các mục dưới đây.
 
 ## Khi dùng
 
-### "Dấu – Tiếng Việt" bị xám trong menu nguồn đầu vào, máy tự về U.S.
+### "Lynk – Tiếng Việt" bị xám trong menu nguồn đầu vào, máy tự về U.S.
 
-- **Nguyên nhân:** một app đang bật Secure Keyboard Entry, thường là vì một ô mật khẩu đang được chọn (đã gặp với Google Chrome). Trong lúc đó Dấu xám ở mọi app, kể cả app khác app đang bật. Dấu đang được chọn sẵn vẫn gõ được, nhưng khi ô mật khẩu đã chuyển nguồn về U.S. thì người dùng không chọn lại được Dấu. Telex của Apple vẫn chọn được, vì macOS chỉ cho chọn nguồn của Apple, bàn phím và bộ gõ ở `/Library/Input Methods` do root sở hữu, còn Dấu cài cho từng tài khoản theo D37 (Cài bộ gõ) ([`InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.9).
-- **Chrome giữ lâu sau khi ô mật khẩu biến mất:** trang gỡ ô mật khẩu đang được chọn, như khi đăng nhập xong rồi chuyển trang, thì Chrome vẫn giữ chế độ này thêm một lúc. Đo ngày 16/12/2026 (máy M3 Max, `ioreg` mỗi 0,5 giây): Chrome giữ thêm 17 giây ở một trang thử và 25 giây ở một trang đăng nhập; có lần Dấu xám hơn 1 phút. Đóng tab thì Chrome nhả ngay.
+- **Nguyên nhân:** một app đang bật Secure Keyboard Entry, thường là vì một ô mật khẩu đang được chọn (đã gặp với Google Chrome). Trong lúc đó Lynk Key xám ở mọi app, kể cả app khác app đang bật. Lynk Key đang được chọn sẵn vẫn gõ được, nhưng khi ô mật khẩu đã chuyển nguồn về U.S. thì người dùng không chọn lại được Lynk Key. Telex của Apple vẫn chọn được, vì macOS chỉ cho chọn nguồn của Apple, bàn phím và bộ gõ ở `/Library/Input Methods` do root sở hữu, còn Lynk Key cài cho từng tài khoản theo D37 (Cài bộ gõ) ([`InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.9).
+- **Chrome giữ lâu sau khi ô mật khẩu biến mất:** trang gỡ ô mật khẩu đang được chọn, như khi đăng nhập xong rồi chuyển trang, thì Chrome vẫn giữ chế độ này thêm một lúc. Đo ngày 16/12/2026 (máy M3 Max, `ioreg` mỗi 0,5 giây): Chrome giữ thêm 17 giây ở một trang thử và 25 giây ở một trang đăng nhập; có lần Lynk Key xám hơn 1 phút. Đóng tab thì Chrome nhả ngay.
 - **Kiểm:** chạy `ioreg -l -w 0 | grep kCGSSessionSecureInputPID`, rồi `ps -p <pid>` để biết đó là app nào. `doctor.sh` cũng in ra app đó.
-- **Xử lý:** rời khỏi ô mật khẩu, đóng tab đó hoặc thoát app đó. Đây không phải lỗi của Dấu.
+- **Xử lý:** rời khỏi ô mật khẩu, đóng tab đó hoặc thoát app đó. Đây không phải lỗi của Lynk Key.
 
-### "Cài đặt Dấu…" trong menu bộ gõ không mở gì
+### "Cài đặt Lynk Key…" trong menu bộ gõ không mở gì
 
-Bộ gõ chỉ mở một bản Dấu.app đạt kiểm chữ ký. Bộ gõ chọn bản theo thứ tự sau (`HostApp.choose`). Trước hết là bản đang chạy, rồi bản chứa chính bộ gõ, rồi bản có cùng phiên bản với bộ gõ; với bản cùng phiên bản, bộ gõ ưu tiên thư mục Applications và nếu LaunchServices chưa biết bản đó thì tìm thẳng trong `/Applications`. Tiếp theo là bản trong `~/Applications`, khi `/Applications` không có bản nào đạt. Cuối cùng là bản duy nhất LaunchServices biết. Mỗi bản đều phải qua bước kiểm chữ ký. Nhật ký xem bằng `log show --last 5m --predicate 'subsystem == "com.codefastlabs.dau.inputmethod.Dau"' | grep host-app`.
+Bộ gõ chỉ mở một bản LynkKey.app đạt kiểm chữ ký. Bộ gõ chọn bản theo thứ tự sau (`HostApp.choose`). Trước hết là bản đang chạy, rồi bản chứa chính bộ gõ, rồi bản có cùng phiên bản với bộ gõ; với bản cùng phiên bản, bộ gõ ưu tiên thư mục Applications và nếu LaunchServices chưa biết bản đó thì tìm thẳng trong `/Applications`. Tiếp theo là bản trong `~/Applications`, khi `/Applications` không có bản nào đạt. Cuối cùng là bản duy nhất LaunchServices biết. Mỗi bản đều phải qua bước kiểm chữ ký. Nhật ký xem bằng `log show --last 5m --predicate 'subsystem == "com.waynedevvn.lynkkey.inputmethod.LynkKey"' | grep host-app`.
 
-- **Không có bản cùng phiên bản** (nhật ký có `host-app-not-found`): bộ gõ đã cài khác phiên bản với Dấu.app trong `/Applications`. Tình trạng này thường gặp khi Dấu.app chép vào `/Applications` mà chưa mở lần nào hoặc khi bước thay bộ gõ của `scripts/dev/install-app.sh` báo lỗi. Bản trong thư mục build hay DerivedData chỉ được chọn khi nó đang chạy (bước đầu); nếu không, nó bị bỏ qua, vì sandbox của bộ gõ không đọc được các bản đó.
-- **Xử lý:** mở Dấu.app trong `/Applications` một lần. App sẽ thay bộ gõ đã cài bằng bản nằm trong nó (D37 (Cài bộ gõ)). Cách khác là chạy lại `scripts/dev/install-app.sh`. `scripts/dev/dau-version.sh` cho biết hai bản đã khớp nhau chưa.
+- **Không có bản cùng phiên bản** (nhật ký có `host-app-not-found`): bộ gõ đã cài khác phiên bản với LynkKey.app trong `/Applications`. Tình trạng này thường gặp khi LynkKey.app chép vào `/Applications` mà chưa mở lần nào hoặc khi bước thay bộ gõ của `scripts/dev/install-app.sh` báo lỗi. Bản trong thư mục build hay DerivedData chỉ được chọn khi nó đang chạy (bước đầu); nếu không, nó bị bỏ qua, vì sandbox của bộ gõ không đọc được các bản đó.
+- **Xử lý:** mở LynkKey.app trong `/Applications` một lần. App sẽ thay bộ gõ đã cài bằng bản nằm trong nó (D37 (Cài bộ gõ)). Cách khác là chạy lại `scripts/dev/install-app.sh`. `scripts/dev/lynkkey-version.sh` cho biết hai bản đã khớp nhau chưa.
 - **Bản tìm được không đạt kiểm chữ ký** (nhật ký có `host-app-signature-invalid`): chữ ký hỏng, không do Apple cấp, khác Team ID với bộ gõ hoặc khác bundle ID của app chủ. Bộ gõ bỏ qua bản đó.
-- **Xử lý:** dựng và cài lại Dấu.app bằng `scripts/dev/install-app.sh`, với cùng Team đã ký bộ gõ.
+- **Xử lý:** dựng và cài lại LynkKey.app bằng `scripts/dev/install-app.sh`, với cùng Team đã ký bộ gõ.
 
 ## Khi phát triển
 

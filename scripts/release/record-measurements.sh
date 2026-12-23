@@ -6,18 +6,18 @@
 # Usage:
 #   scripts/release/record-measurements.sh --evidence DIR --tag vX.Y.Z[-beta.N] [--out FILE]
 #     --evidence  a heavy.sh evidence directory (build/load/heavy-YYYYMMDD-HHMMSS): summary.tsv,
-#                 stats.tsv, input-method-commit.txt and the perf log of every Dấu cell under load.
+#                 stats.tsv, input-method-commit.txt and the perf log of every Lynk Key cell under load.
 #     --tag       the release tag the numbers are for (heavyLoad.tag, which check-measurements.sh compares).
 #     --out       the JSON file to update (default site/src/data/measurements.json). Only its
 #                 heavyLoad object is replaced; engineTests stays as it is.
 # It refuses to write (exit 1) unless the run satisfies D42: no cell with a wrong text or without
-# a result, every Dấu replace_p50_us at most 3000 and replace_p99_us at most 20000 (a missing
+# a result, every Lynk Key replace_p50_us at most 3000 and replace_p99_us at most 20000 (a missing
 # value counts as a failure), the input method's highest RSS at most 96000 KB, and the commit
 # of the measured input method known (7 hex characters; a trailing "+" means the build had
 # uncommitted changes, so the numbers belong to no commit). The p50 and p99 of D42 are per cell; a cell
 # has about 40 replacing keys, so its p99 is its slowest key.
 # heavyLoad.p99Ms, the number the site shows for a busy Mac, is the p99 of every replacing key of the
-# Dấu cells under load taken as one sample (perf-report.sh --pool), with its sample count in
+# Lynk Key cells under load taken as one sample (perf-report.sh --pool), with its sample count in
 # p99Samples. Machine and macOS are read from the Mac running this script, which is the measured one
 # when heavy.sh calls it.
 # A relative path is read from the current directory.
@@ -27,14 +27,14 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-REPORT=$DAU_ROOT/scripts/perf/perf-report.sh
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+REPORT=$LYNKKEY_ROOT/scripts/perf/perf-report.sh
 
 P50_LIMIT_US=3000   # D42
 P99_LIMIT_US=20000  # D42
 RSS_LIMIT_KB=96000  # D42
 
-out_given=0 evidence="" tag="" output=$DAU_ROOT/site/src/data/measurements.json
+out_given=0 evidence="" tag="" output=$LYNKKEY_ROOT/site/src/data/measurements.json
 while (( $# )); do
   case $1 in
     --evidence) arg_value "$@"; evidence=$2; shift 2 ;;
@@ -69,16 +69,16 @@ else
     || { refusals+=("input-method-commit.txt ghi '${commit}': cần đúng 7 ký tự hex, không có '+' (bộ gõ đã build từ mã chưa commit thì số đo không thuộc commit nào)"); commit=""; }
 fi
 
-# D42: texts. A Dấu cell is 0 or 1; Apple Telex is ref or 1; 0 and none are never accepted.
+# D42: texts. A Lynk Key cell is 0 or 1; Apple Telex is ref or 1; 0 and none are never accepted.
 bad_cells=("${(@f)$(awk -F'\t' 'NR > 1 && ($5 == "0" || $5 == "none") { print "nhóm " $1 ", " $2 ", " $3 ", " $4 ": text_ok " $5 }' "$summary")}")
 bad_cells=(${bad_cells:#})
 for c in $bad_cells; do refusals+=("chữ gõ ra không đạt ($c)"); done
 
-# D42: per-key times of the Dấu cells.
-dau_rows=$(awk -F'\t' 'NR > 1 && $2 == "dau"' "$summary")
-[[ -n $dau_rows ]] || refusals+=("summary.tsv không có dòng nào của Dấu")
+# D42: per-key times of the Lynk Key cells.
+lynkkey_rows=$(awk -F'\t' 'NR > 1 && $2 == "lynkkey"' "$summary")
+[[ -n $lynkkey_rows ]] || refusals+=("summary.tsv không có dòng nào của Lynk Key")
 over=("${(@f)$(awk -F'\t' -v p50="$P50_LIMIT_US" -v p99="$P99_LIMIT_US" '
-  NR > 1 && $2 == "dau" {
+  NR > 1 && $2 == "lynkkey" {
     cell = "nhóm " $1 ", " $3 ", " $4
     if ($12 !~ /^[0-9.]+$/) print cell ": replace_p50_us không đọc được (" $12 ")"
     else if ($12 + 0 > p50) print cell ": replace_p50_us " $12 " > " p50
@@ -96,9 +96,9 @@ elif (( max_rss_kb > RSS_LIMIT_KB )); then
   refusals+=("RSS cao nhất $max_rss_kb KB vượt ngưỡng D42 $RSS_LIMIT_KB KB")
 fi
 
-# Apps of the Dấu cells, in first-seen order.
+# Apps of the Lynk Key cells, in first-seen order.
 apps=()
-for key in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "dau" && !($4 in seen) { seen[$4] = 1; print $4 }' "$summary")"}; do
+for key in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "lynkkey" && !($4 in seen) { seen[$4] = 1; print $4 }' "$summary")"}; do
   case $key in
     safari)     apps+=(Safari) ;;
     chrome)     apps+=(Chrome) ;;
@@ -107,11 +107,11 @@ for key in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "dau" && !($4 in seen) { seen[$4]
   esac
 done
 
-# The busy-Mac number: every replacing key of the Dấu cells under load as one sample. A cell's log may
+# The busy-Mac number: every replacing key of the Lynk Key cells under load as one sample. A cell's log may
 # hold lines of another app typed meanwhile: only the cell's app is kept, matched as heavy.sh --app does.
-pooled=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-pooled.XXXXXX")
+pooled=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-pooled.XXXXXX")
 trap 'command rm -f "$pooled"' EXIT
-for cell in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "dau" && $3 == "load" { print $1 "-dau-load/" $4 }' "$summary")"}; do
+for cell in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "lynkkey" && $3 == "load" { print $1 "-lynkkey-load/" $4 }' "$summary")"}; do
   log_file=$evidence/$cell.perf.log
   if [[ ! -s $log_file ]]; then refusals+=("thiếu log của ô dưới tải: ${cell}.perf.log"); continue; fi
   key=${${cell:t}%file}
@@ -145,7 +145,7 @@ machine=$(sysctl -n machdep.cpu.brand_string) || log_die 1 "Không đọc đư�
 machine=${machine#Apple }
 macos=$(sw_vers -productVersion) || log_die 1 "Không đọc được phiên bản macOS."
 
-tmp=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-measurements.XXXXXX")
+tmp=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-measurements.XXXXXX")
 trap 'command rm -f "$tmp" "$pooled"' EXIT
 jq --arg tag "$tag" --argjson apps "$(printf '%s\n' "${apps[@]}" | jq -R . | jq -s .)" \
   --argjson p99 "$p99_ms" --argjson samples "$p99_samples" --argjson rss "$rss_mb" --arg machine "$machine" --arg macos "$macos" \

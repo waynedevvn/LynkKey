@@ -72,8 +72,8 @@ body{margin:0}
 <h1 id="wt">Báo ứng dụng gõ lỗi</h1>
 </header>
 <div class="body">
-<p class="intro">Khi bạn mở GitHub, Dấu gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó. <a href="#">Xem các lỗi đã có người báo</a></p>
-<div class="note" role="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span><b>Ứng dụng không chọn được Dấu?</b>Ứng dụng đó có thể còn giữ danh sách nguồn đầu vào cũ. Đăng xuất ( › Log Out) rồi đăng nhập lại một lần, sau đó thử lại; thoát rồi mở lại ứng dụng thì chưa đủ. Vẫn lỗi thì gửi báo lỗi bên dưới.</span></div>
+<p class="intro">Khi bạn mở GitHub, Lynk Key gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó. <a href="#">Xem các lỗi đã có người báo</a></p>
+<div class="note" role="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span><b>Ứng dụng không chọn được Lynk Key?</b>Ứng dụng đó có thể còn giữ danh sách nguồn đầu vào cũ. Đăng xuất ( › Log Out) rồi đăng nhập lại một lần, sau đó thử lại; thoát rồi mở lại ứng dụng thì chưa đủ. Vẫn lỗi thì gửi báo lỗi bên dưới.</span></div>
 <div class="card">
 <div class="row"><label class="lab" for="ap">Ứng dụng</label><button class="pop" id="ap"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; background: conic-gradient(#ea4335 0 120deg, #fbbc05 0 240deg, #34a853 0); box-shadow: inset 0 0 0 4px transparent; position: relative; display: inline-block"><span style="position: absolute; inset: 4px; border-radius: 4px; background: #4285f4; box-shadow: 0 0 0 1.5px #fff"></span></span>Google Chrome<svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="var(--t2)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5L5 1.5L8 4.5M2 7.5L5 10.5L8 7.5"></path></svg></button></div>
 <div class="sep"></div>
@@ -90,20 +90,20 @@ body{margin:0}
 <div class="sep"></div>
 <div class="row"><label class="lab" for="ew">Chữ đúng</label><input class="in" id="ew" value="Xin chào, tiếng Việt"></div>
 </div>
-<p class="foot"><b style="font-weight: 600; color: var(--t1)">Gửi kèm:</b> macOS 27.2 · Dấu 0.1.0 (9800, b3bbffa) · Telex · Không gạch chân · Google Chrome 143.0. Chỉ gửi những gì có trong cửa sổ này.</p>
+<p class="foot"><b style="font-weight: 600; color: var(--t1)">Gửi kèm:</b> macOS 27.2 · Lynk Key 0.1.0 (9800, b3bbffa) · Telex · Không gạch chân · Google Chrome 143.0. Chỉ gửi những gì có trong cửa sổ này.</p>
 </section>
 <section>
-<div class="hd"><h2 class="sec">Lỗi của Dấu trên máy này</h2></div>
+<div class="hd"><h2 class="sec">Lỗi của Lynk Key trên máy này</h2></div>
 <div class="card">
 <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
-<div class="row" role="status"><span class="spin" aria-hidden="true"></span><span class="sub" style="font-size: 13px; line-height: 17.5px">Đang đọc nhật ký lỗi và báo cáo crash của Dấu…</span></div>
+<div class="row" role="status"><span class="spin" aria-hidden="true"></span><span class="sub" style="font-size: 13px; line-height: 17.5px">Đang đọc nhật ký lỗi và báo cáo crash của Lynk Key…</span></div>
 </sc-if>
 <sc-if value="{{hasLog}}" hint-placeholder-val="{{ true }}">
-<div class="row top"><input type="checkbox" class="cb" checked aria-label="Gửi kèm nhật ký lỗi của Dấu"><div class="lbl"><span>Nhật ký lỗi của Dấu</span><span class="sub">33 dòng trong 7 ngày qua, gộp còn 3 dòng</span></div></div>
-<div class="log" aria-label="Các dòng sẽ gửi"><span>11/12 14:40</span><span>Dấu</span><span>event=enable-failed kind=invalidSignature</span><span class="n">×28</span><span>10/12 14:02</span><span>bộ gõ</span><span>event=off-main site=menu</span><span class="n">×3</span><span>09/12 09:15</span><span>Dấu</span><span>event=install-copy-failed code=513</span><span class="n">×2</span></div>
+<div class="row top"><input type="checkbox" class="cb" checked aria-label="Gửi kèm nhật ký lỗi của Lynk Key"><div class="lbl"><span>Nhật ký lỗi của Lynk Key</span><span class="sub">33 dòng trong 7 ngày qua, gộp còn 3 dòng</span></div></div>
+<div class="log" aria-label="Các dòng sẽ gửi"><span>11/12 14:40</span><span>Lynk Key</span><span>event=enable-failed kind=invalidSignature</span><span class="n">×28</span><span>10/12 14:02</span><span>bộ gõ</span><span>event=off-main site=menu</span><span class="n">×3</span><span>09/12 09:15</span><span>Lynk Key</span><span>event=install-copy-failed code=513</span><span class="n">×2</span></div>
 </sc-if>
 <sc-if value="{{noLog}}" hint-placeholder-val="{{ false }}">
-<div class="row top"><span class="gap" aria-hidden="true"></span><div class="lbl"><span>Nhật ký lỗi của Dấu</span><span class="sub">{{noLogText}}</span></div><sc-if value="{{retry}}" hint-placeholder-val="{{ false }}"><button class="btn c">Đọc lại</button></sc-if></div>
+<div class="row top"><span class="gap" aria-hidden="true"></span><div class="lbl"><span>Nhật ký lỗi của Lynk Key</span><span class="sub">{{noLogText}}</span></div><sc-if value="{{retry}}" hint-placeholder-val="{{ false }}"><button class="btn c">Đọc lại</button></sc-if></div>
 </sc-if>
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{hasCrash}}" hint-placeholder-val="{{ true }}">
@@ -116,18 +116,18 @@ body{margin:0}
 </sc-if>
 </sc-if>
 </div>
-<p class="foot">Nhật ký chỉ có tên sự kiện và mã lỗi của Dấu, không có chữ bạn gõ hay ứng dụng bạn dùng.</p>
+<p class="foot">Nhật ký chỉ có tên sự kiện và mã lỗi của Lynk Key, không có chữ bạn gõ hay ứng dụng bạn dùng.</p>
 </section>
 </div>
 <footer class="fbar">
 <sc-if value="{{long}}" hint-placeholder-val="{{ false }}">
-<div class="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span>Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Dấu sao chép nhật ký lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào ô “Nhật ký lỗi của Dấu”.</span></div>
+<div class="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span>Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Lynk Key sao chép nhật ký lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào ô “Nhật ký lỗi của Lynk Key”.</span></div>
 </sc-if>
 <sc-if value="{{tooLong}}" hint-placeholder-val="{{ false }}">
-<div class="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span>Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Dấu sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi.</span></div>
+<div class="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span>Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Lynk Key sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi.</span></div>
 </sc-if>
 <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
-<div class="status" role="status"><span class="spin" aria-hidden="true" style="margin-top: 1px"></span><span>Đọc xong nhật ký thì Dấu mới mở được GitHub hay sao chép báo lỗi.</span></div>
+<div class="status" role="status"><span class="spin" aria-hidden="true" style="margin-top: 1px"></span><span>Đọc xong nhật ký thì Lynk Key mới mở được GitHub hay sao chép báo lỗi.</span></div>
 </sc-if>
 <sc-if value="{{opened}}" hint-placeholder-val="{{ false }}">
 <div class="status" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f8a3b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.6 2.6L16 9.5"></path></svg><span>Đã mở trang báo lỗi trên GitHub. Cửa sổ này giữ nguyên những gì bạn ghi tới khi bạn đóng nó.</span></div>
@@ -153,9 +153,9 @@ const s = this.props.state ?? 'default';
 const loading = s === 'loading';
 const opened = s === 'opened';
 const noLogText = {
-empty: 'Không thấy lỗi nào của Dấu trong 7 ngày qua.',
+empty: 'Không thấy lỗi nào của Lynk Key trong 7 ngày qua.',
 unreadable: 'Tài khoản này không đọc được nhật ký của macOS, nên báo lỗi gửi đi không kèm nhật ký.',
-timeout: 'Đọc nhật ký lâu quá nên Dấu đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại.'
+timeout: 'Đọc nhật ký lâu quá nên Lynk Key đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại.'
 }[s];
 return {
 accent: this.props.accent ?? '#0A64D8',

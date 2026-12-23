@@ -1,11 +1,11 @@
 #!/bin/zsh
-# Types the comparison cases with Dấu and with the macOS Vietnamese Telex input source in
+# Types the comparison cases with Lynk Key and with the macOS Vietnamese Telex input source in
 # Safari and Chrome, then scores both (docs/internal/research/CompetitorComparison.md, section 1).
 # Side effects: builds, takes the screen, changes input source, changes user settings
 #
-# Usage: scripts/research/compare-ims/run.sh (--all | --source dau|apple) [--delay MS] [--dry-run]
-#   --all          both input sources, Dấu first
-#   --source S     one input source: dau or apple (Telex of Apple); given once
+# Usage: scripts/research/compare-ims/run.sh (--all | --source lynkkey|apple) [--delay MS] [--dry-run]
+#   --all          both input sources, Lynk Key first
+#   --source S     one input source: lynkkey or apple (Telex of Apple); given once
 #   --delay MS     pause between keys (default 30, at least 1)
 #   --dry-run      print what the run would do, type nothing (exit 0)
 # A call with neither --all nor --source prints the plan like --dry-run and exits 2: the run takes
@@ -41,7 +41,7 @@ while (( $# )); do
     --source)
       arg_value "$@"
       (( source_given )) && arg_missing "--source chỉ dùng một lần; muốn cả hai nguồn thì dùng --all"
-      [[ $2 == (dau|apple) ]] || arg_missing "--source cần dau hoặc apple, nhận '$2'"
+      [[ $2 == (lynkkey|apple) ]] || arg_missing "--source cần lynkkey hoặc apple, nhận '$2'"
       SOURCES=($2); source_given=1; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) arg_help ;;
@@ -50,18 +50,18 @@ while (( $# )); do
 done
 (( ALL && source_given )) && arg_conflict --all --source
 (( DELAY >= 1 )) || arg_missing "--delay phải từ 1 ms trở lên"
-(( ALL )) && SOURCES=(dau apple)
+(( ALL )) && SOURCES=(lynkkey apple)
 if (( DRY_RUN || ! ${#SOURCES} )); then
-  (( ${#SOURCES} )) || SOURCES=(dau apple)
-  log_step "So Dấu với Telex của Apple: nguồn ${(j:, :)SOURCES}, Safari và Chrome, ${DELAY} ms giữa hai phím"
+  (( ${#SOURCES} )) || SOURCES=(lynkkey apple)
+  log_step "So Lynk Key với Telex của Apple: nguồn ${(j:, :)SOURCES}, Safari và Chrome, ${DELAY} ms giữa hai phím"
   log_detail "mỗi nguồn một lần gọi scripts/selftest/typing/run.sh; chiếm màn hình và đổi nguồn đầu vào"
   (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
-  arg_missing "Chưa chọn nguồn: thêm --all hoặc --source dau|apple (hoặc --dry-run để chỉ xem kế hoạch)"
+  arg_missing "Chưa chọn nguồn: thêm --all hoặc --source lynkkey|apple (hoặc --dry-run để chỉ xem kế hoạch)"
 fi
 
 OUT="$ROOT/build/compare-ims/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
-CASES=$(dau_swift_tool compare-ims-cases "$HERE/Cases.swift") || exit 2
+CASES=$(lynkkey_swift_tool compare-ims-cases "$HERE/Cases.swift") || exit 2
 KEYS="$("$CASES" keys)"
 EXPECT="$("$CASES" expect)"
 

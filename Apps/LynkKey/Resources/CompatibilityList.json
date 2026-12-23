@@ -1,0 +1,354 @@
+{
+  "version": 14,
+  "updated": "2026-12-21",
+  "about": "Lynk Key labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
+  "apps": [
+    {
+      "name": "Visual Studio Code",
+      "bundleIDs": [
+        "com.microsoft.VSCode"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Latest 13/12/2026 (1.150.0, M3 Max machine): in-place right at every pace from 30 to 1 ms, Release and Debug builds, and under whole-machine load. docs/internal/Compatibility.md 5.3."
+    },
+    {
+      "name": "Google Chrome",
+      "bundleIDs": [
+        "com.google.Chrome"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Chromium. Latest 13/12/2026 (158.0.8127.109, M3 Max machine): in-place right from 30 to 2 ms; at 1 ms the Release build wrong 2 of 10 (open); with a busy page, select-all then typing over sometimes loses the first letters. docs/internal/Compatibility.md 5.2."
+    },
+    {
+      "name": "Microsoft Edge",
+      "bundleIDs": [
+        "com.microsoft.edgemac"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Chromium (Microsoft Edge Framework). Latest 12/12/2026 (158.0.4370.61, M3 Max machine): in-place right; right at 5 and 20 ms and with a busy page on 28/11/2026. docs/internal/Compatibility.md 5.2."
+    },
+    {
+      "name": "Brave",
+      "bundleIDs": [
+        "com.brave.Browser"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Chromium (Brave Browser Framework). Measured 15/12/2026 (Brave 159.1.101.63, M3 Max machine, docs/internal/Compatibility.md 5.2): in-place right in 11 of 11 regression cases at 80 ± 30 ms."
+    },
+    {
+      "name": "Vivaldi",
+      "bundleIDs": [
+        "com.vivaldi.Vivaldi"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Chromium (Vivaldi Framework). Measured 15/12/2026 (Vivaldi 8.3.4191.57, M3 Max machine, docs/internal/Compatibility.md 5.2): in-place right in 11 of 11 regression cases at 80 ± 30 ms."
+    },
+    {
+      "name": "Zen",
+      "bundleIDs": [
+        "app.zen-browser.zen"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Gecko (built from Firefox). Measured 15/12/2026 (Zen 1.26b, M3 Max machine, docs/internal/Compatibility.md 5.2): in-place right in 11 of 11 regression cases at 80 ± 30 ms in the main window."
+    },
+    {
+      "name": "Arc",
+      "bundleIDs": [
+        "company.thebrowser.Browser"
+      ],
+      "suggestUnderline": false,
+      "measured": false,
+      "note": "Chromium (inferred). Not measured."
+    },
+    {
+      "name": "Cursor",
+      "bundleIDs": [
+        "com.todesktop.230313mzl4w4u92"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron; from 3.33 the bundle is named Grok Build. Latest 05/12/2026 (Grok Build 3.33.23, M3 Max machine): the editor in-place right at 30 and 20 ms; agent panel and Agents box right in every run. Underline not measured. docs/internal/Compatibility.md 5.4."
+    },
+    {
+      "name": "Ghostty",
+      "bundleIDs": [
+        "com.mitchellh.ghostty"
+      ],
+      "suggestUnderline": true,
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "Terminal drawn by the app (AppKit, Metal). Ignores replacementRange and reports the cursor at {0,0}; Lynk Key has no special handling for it (D43). Measured 11–12/11/2026 (1.4.0, docs/internal/Compatibility.md 5.6): in-place wrong at 120 ms; underline right, but Return right after an underlined word is swallowed (Ghostty's own bug, Apple's Telex too)."
+    },
+    {
+      "name": "Warp",
+      "bundleIDs": [
+        "dev.warp.Warp-Stable"
+      ],
+      "suggestUnderline": true,
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "Terminal drawn by the app (Rust, Metal). Its command input reports the cursor at {0,0}, so Lynk Key leaves the keys as typed. Measured 21/12/2026 (0.2026.12.16, M1 Pro machine, docs/internal/Compatibility.md 5.14): in-place wrong at 120 ms; underline right, but Return right after an underlined word is swallowed (Warp's own bug, Apple's Telex too); a space before Return runs the line."
+    },
+    {
+      "name": "Zalo",
+      "bundleIDs": [
+        "com.vng.zalo"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Measured 06/12/2026 (26.11.20, docs/internal/Compatibility.md 5.12): message box of My Documents in-place right at 80 ± 30, 30 and 10 ms."
+    },
+    {
+      "name": "Discord",
+      "bundleIDs": [
+        "com.hnc.Discord"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Measured 06/12/2026 (0.0.425, docs/internal/Compatibility.md 5.12): channel message box in-place right at 80 ± 30, 30 and 10 ms."
+    },
+    {
+      "name": "Slack",
+      "bundleIDs": [
+        "com.tinyspeck.slackmacgap"
+      ],
+      "suggestUnderline": false,
+      "measured": false,
+      "note": "Electron (inferred). Not measured."
+    },
+    {
+      "name": "Notion",
+      "bundleIDs": [
+        "notion.id"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Latest 26/11/2026 (7.43.2, M1 Pro machine): adding marks to typed words right 3 of 3 at 80 ± 30 ms; in-place right at 30 ms on 23/11/2026. docs/internal/Compatibility.md 5.11."
+    },
+    {
+      "name": "Obsidian",
+      "bundleIDs": [
+        "md.obsidian"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Latest 13/12/2026 (M3 Max machine): every regression case right at 80 ± 30 ms. docs/internal/Compatibility.md 5.11."
+    },
+    {
+      "name": "Figma",
+      "bundleIDs": [
+        "com.figma.Desktop"
+      ],
+      "suggestUnderline": false,
+      "measured": false,
+      "note": "Electron, content drawn on a canvas. Not measured."
+    },
+    {
+      "name": "Firefox",
+      "bundleIDs": [
+        "org.mozilla.firefox"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Gecko. Latest 12/12/2026 (162.0, M3 Max machine): in-place right; 03/12/2026 (161.0): right 3 of 3 with a busy page. docs/internal/Compatibility.md 5.2."
+    },
+    {
+      "name": "Terminal",
+      "bundleIDs": [
+        "com.apple.Terminal"
+      ],
+      "suggestUnderline": true,
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "Apple Terminal 2.15. Latest 13/12/2026 (M3 Max machine): in-place right 9 of 9 at 30 ms and 8 of 9 at 20 ms, wrong at 10 ms and faster, like Apple Telex. Underline right at 5, 10 and 20 ms (17/11/2026). Terminal does not pass ⌫, ⌃W or ⌃U to the input method. docs/internal/Compatibility.md 5.5, 6.5."
+    },
+    {
+      "name": "Safari",
+      "bundleIDs": [
+        "com.apple.Safari"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "WebKit. Latest 20/12/2026 (27.3, M3 Max machine): in-place right from 30 to 1 ms, and with a busy page arrow keys then adding a mark is right (5/5). docs/internal/Compatibility.md 5.1."
+    },
+    {
+      "name": "Sublime Text",
+      "bundleIDs": [
+        "com.sublimetext.4"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Drawn by the app, AppKit shell. Latest 23/11/2026 (Build 4215, M3 Max machine): in-place right at 30 ms, also after ⌫ and ←. Tab right after a word to restore comes as a commit request, and the word is restored (20/12/2026, 3/3). docs/internal/Compatibility.md 5.7, 5.13."
+    },
+    {
+      "name": "Zed",
+      "bundleIDs": [
+        "dev.zed.Zed"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "GPUI (Metal), AppKit shell. Latest 13/12/2026 (M3 Max machine): every regression case right at 80 ± 30 ms. Return right after a word to restore does not reach the input method; Lynk Key sees the word end in the text it reads and restores the word (1.33.0, 20/12/2026, 3/3). docs/internal/Compatibility.md 5.11, 5.13."
+    },
+    {
+      "name": "Xcode",
+      "bundleIDs": [
+        "com.apple.dt.Xcode"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit. Latest 05/12/2026 (27.2, M3 Max machine): in-place right in a Swift file, where Xcode offers code completion, and in a plain text file. Underline not measured. docs/internal/Compatibility.md 5.11."
+    },
+    {
+      "name": "Antigravity",
+      "bundleIDs": [
+        "com.google.antigravity"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Measured 23/11/2026 (2.33.0, docs/internal/Compatibility.md 5.11): message box in-place right at 30 ms."
+    },
+    {
+      "name": "Telegram",
+      "bundleIDs": [
+        "ru.keepcoder.Telegram"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit (Telegram for macOS). Latest 28/11/2026 (M3 Max machine): in-place right at 5 and 30 ms. docs/internal/Compatibility.md 5.8."
+    },
+    {
+      "name": "Notes",
+      "localizedNames": {
+        "vi": "Ghi chú"
+      },
+      "bundleIDs": [
+        "com.apple.Notes"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit. Latest 13/12/2026 (4.13, M3 Max machine): regression cases right at 80 ± 30 ms, except ⌘⇧Z after ⌘Z, which Apple Telex also gets wrong. docs/internal/Compatibility.md 5.8."
+    },
+    {
+      "name": "Mail",
+      "bundleIDs": [
+        "com.apple.mail"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit. Latest 28/11/2026 (M3 Max machine): in-place right at 30 ms. docs/internal/Compatibility.md 5.8."
+    },
+    {
+      "name": "WebStorm",
+      "bundleIDs": [
+        "com.jetbrains.WebStorm"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "JetBrains Runtime. Latest 20/12/2026 (2026.3.2, M3 Max machine): the editor right in every regression case at 80 ± 30 ms; Return and Tab after a word to restore keep the word (D4), also as the first replacement since activation. The Reworked terminal ignores the replacement range (D43) and is not labeled for it. docs/internal/Compatibility.md 5.9."
+    },
+    {
+      "name": "TextEdit",
+      "bundleIDs": [
+        "com.apple.TextEdit"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit (NSTextView). Measured 13/12/2026 (1.21, M3 Max machine): regression cases right at 80 ± 30 ms; macOS autocorrect turns \"đi\" into \"dì\", with Apple Telex too. docs/internal/Compatibility.md 5, 6.1."
+    }
+  ],
+  "webApps": [
+    {
+      "name": {
+        "vi": "Word trên web",
+        "en": "Word on the web"
+      },
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "In Chrome. Measured (docs/internal/Compatibility.md 5.10): in-place right at 80 ± 30 ms, 9 of 9 on 22/11/2026 (Chrome 158)."
+    },
+    {
+      "name": {
+        "vi": "Google Docs",
+        "en": "Google Docs"
+      },
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "In Chrome and Safari. Measured (docs/internal/Compatibility.md 5.10): in-place wrong, the page reports the cursor at (1, 0)."
+    },
+    {
+      "name": {
+        "vi": "Facebook",
+        "en": "Facebook"
+      },
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "In Chrome and Safari. Measured (docs/internal/Compatibility.md 5.12): post composer in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 in each browser on 06/12/2026 (Chrome 158, Safari 27.2)."
+    },
+    {
+      "name": {
+        "vi": "Messenger",
+        "en": "Messenger"
+      },
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "messenger.com in Chrome and Safari. Measured (docs/internal/Compatibility.md 5.12): message box in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 in each browser on 06/12/2026 (Chrome 158, Safari 27.2)."
+    }
+  ]
+}

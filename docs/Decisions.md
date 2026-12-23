@@ -1,6 +1,6 @@
 # Sổ quyết định
 
-Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết định (D) đang có hiệu lực. Người dùng và người góp mã đọc sổ để biết Dấu theo luật nào và vì sao. Mỗi mục có số và tên ngắn. Tài liệu khác dẫn tới mục theo dạng "D4 (Từ nước ngoài)". Lần dẫn đầu tiên trong mỗi file kèm tên.
+Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết định (D) đang có hiệu lực. Người dùng và người góp mã đọc sổ để biết Lynk Key theo luật nào và vì sao. Mỗi mục có số và tên ngắn. Tài liệu khác dẫn tới mục theo dạng "D4 (Từ nước ngoài)". Lần dẫn đầu tiên trong mỗi file kèm tên.
 
 - **Cách đọc:** tra số ở mục lục. Mỗi mục gồm luật, hệ quả đã chấp nhận (nếu có), một hai câu **Vì sao** và **Xem thêm**. Số đo, ví dụ thêm và phương án đã so nằm ở tài liệu nghiên cứu (`docs/internal/research/`) và ở [`Compatibility.md`](internal/Compatibility.md). Cách mã làm nằm ở [`docs/internal/Architecture.md`](internal/Architecture.md).
 - **Cách đổi:** sửa thẳng luật và lý do ở đây. Ngày và số đo dẫn tới thay đổi ghi ở commit message; người cần bản cũ đọc `git log -p docs/Decisions.md`. Thay đổi trong sổ nằm cùng commit với thay đổi mã.
@@ -9,39 +9,39 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 
 | Số | Tên | Luật |
 |---|---|---|
-| [N1](#n1-không-làm-lại-việc-hệ-thống-đã-có) | Không làm lại việc hệ thống đã có | Hệ thống đã có thì Dấu không làm lại, trừ khi có lý do đo được. |
+| [N1](#n1-không-làm-lại-việc-hệ-thống-đã-có) | Không làm lại việc hệ thống đã có | Hệ thống đã có thì Lynk Key không làm lại, trừ khi có lý do đo được. |
 | [N2](#n2-bộ-gõ-không-có-quyền-mạng) | Bộ gõ không có quyền mạng | Tiến trình bộ gõ không có quyền mạng. Mọi kết nối nằm ở app chủ. |
-| [N3](#n3-ít-lời-gọi-vào-ứng-dụng-đích) | Ít lời gọi vào ứng dụng đích | Mỗi phím gọi `insertText` tối đa một lần, trừ phím kết thúc lần giữ chữ sau phím tắt. Dấu chỉ hỏi vị trí hay đọc chữ trong các trường hợp được nêu. |
-| [N4](#n4-không-tự-đổi-cài-đặt-hệ-thống) | Không tự đổi cài đặt hệ thống | Dấu chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó. |
+| [N3](#n3-ít-lời-gọi-vào-ứng-dụng-đích) | Ít lời gọi vào ứng dụng đích | Mỗi phím gọi `insertText` tối đa một lần, trừ phím kết thúc lần giữ chữ sau phím tắt. Lynk Key chỉ hỏi vị trí hay đọc chữ trong các trường hợp được nêu. |
+| [N4](#n4-không-tự-đổi-cài-đặt-hệ-thống) | Không tự đổi cài đặt hệ thống | Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó. |
 | [N5](#n5-chỉ-hứa-điều-đã-kiểm-chứng) | Chỉ hứa điều đã kiểm chứng | Mọi chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng. |
-| [D1](#d1-nền-tảng) | Nền tảng | Dấu chỉ chạy trên macOS 14 trở lên, là binary universal và viết bằng Swift. |
-| [D2](#d2-chuyển-việtanh) | Chuyển Việt/Anh | Dấu có chế độ tiếng Việt, và chế độ tiếng Anh cho phím đi thẳng để dùng được phần viết cùng AI. |
-| [D3](#d3-không-macro-chỉ-unicode-dựng-sẵn) | Không macro, chỉ Unicode dựng sẵn | Dấu không làm macro, bảng mã cũ hay công cụ chuyển mã và chỉ xuất NFC. |
-| [D4](#d4-từ-nước-ngoài) | Từ nước ngoài | Từ không phải âm tiết hợp lệ được khôi phục khi kết thúc từ. Dấu không dùng từ điển. |
+| [D1](#d1-nền-tảng) | Nền tảng | Lynk Key chỉ chạy trên macOS 14 trở lên, là binary universal và viết bằng Swift. |
+| [D2](#d2-chuyển-việtanh) | Chuyển Việt/Anh | Lynk Key có chế độ tiếng Việt, và chế độ tiếng Anh cho phím đi thẳng để dùng được phần viết cùng AI. |
+| [D3](#d3-không-macro-chỉ-unicode-dựng-sẵn) | Không macro, chỉ Unicode dựng sẵn | Lynk Key không làm macro, bảng mã cũ hay công cụ chuyển mã và chỉ xuất NFC. |
+| [D4](#d4-từ-nước-ngoài) | Từ nước ngoài | Từ không phải âm tiết hợp lệ được khôi phục khi kết thúc từ. Lynk Key không dùng từ điển. |
 | [D5](#d5-quy-tắc-theo-ứng-dụng) | Quy tắc theo ứng dụng | Quy tắc riêng của một app chỉ quy định có gạch chân hay không. |
-| [D6](#d6-phát-hành) | Phát hành | Dấu phát hành theo GPLv3 dưới dạng DMG ký Developer ID và notarize. Homebrew cask nằm trong tap riêng từ beta đầu tiên. Dấu không lên App Store. |
+| [D6](#d6-phát-hành) | Phát hành | Lynk Key phát hành theo GPLv3 dưới dạng DMG ký Developer ID và notarize. Homebrew cask nằm trong tap riêng từ beta đầu tiên. Lynk Key không lên App Store. |
 | [D7](#d7-cập-nhật-và-loại-bản-dựng) | Cập nhật và loại bản dựng | Sparkle 2 cập nhật qua kênh Beta và kênh Chính thức, kênh mặc định theo giai đoạn lúc cài. Bản dựng chia thành bản phát hành và bản phát triển. |
-| [D8](#d8-không-telemetry) | Không telemetry | Dấu không gửi gì đi. Bản Release không ghi gì theo từng phím. Ngoại lệ duy nhất là chữ gửi cho AI khi người dùng yêu cầu, hoặc trong app họ đã bật (D46). |
+| [D8](#d8-không-telemetry) | Không telemetry | Lynk Key không gửi gì đi. Bản Release không ghi gì theo từng phím. Ngoại lệ duy nhất là chữ gửi cho AI khi người dùng yêu cầu, hoặc trong app họ đã bật (D46). |
 | [D9](#d9-giao-diện) | Giao diện | Giao diện dùng control hệ thống, theo System Settings và chỉ dùng màu hệ thống. |
 | [D10](#d10-engine-tự-viết) | Engine tự viết | Engine viết bằng Swift thuần. OpenKey chỉ là tài liệu tham khảo. |
-| [D11](#d11-kiểm-tra-ngữ-cảnh) | Kiểm tra ngữ cảnh | Dấu hỏi vị trí con trỏ ở mỗi phím có thay chữ. Khi vị trí lệch, Dấu dựng lại bộ đệm, chứng minh app chậm hoặc reset. |
-| [D12](#d12-ưu-tiên-tiến-trình) | Ưu tiên tiến trình | Dấu không bật ưu tiên tiến trình khi chưa đo thấy cần. |
-| [D13](#d13-gạch-chân-là-đường-lui-cuối-cùng) | Gạch chân là đường lui cuối cùng | Dấu thay chữ tại chỗ. Gạch chân chỉ có khi người dùng tự bật. Nhãn "Đề xuất" gắn theo số đo. Lỗi gõ xếp ba mức theo điều kiện đã đo; mức 3 không chặn phát hành. |
+| [D11](#d11-kiểm-tra-ngữ-cảnh) | Kiểm tra ngữ cảnh | Lynk Key hỏi vị trí con trỏ ở mỗi phím có thay chữ. Khi vị trí lệch, Lynk Key dựng lại bộ đệm, chứng minh app chậm hoặc reset. |
+| [D12](#d12-ưu-tiên-tiến-trình) | Ưu tiên tiến trình | Lynk Key không bật ưu tiên tiến trình khi chưa đo thấy cần. |
+| [D13](#d13-gạch-chân-là-đường-lui-cuối-cùng) | Gạch chân là đường lui cuối cùng | Lynk Key thay chữ tại chỗ. Gạch chân chỉ có khi người dùng tự bật. Nhãn "Đề xuất" gắn theo số đo. Lỗi gõ xếp ba mức theo điều kiện đã đo; mức 3 không chặn phát hành. |
 | [D14](#d14-onboarding) | Onboarding | Onboarding có ba bước. Bước 1 chỉ hiện khi một bộ gõ chặn phím đang chạy. |
 | [D15](#d15-cài-đặt-mặc-định) | Cài đặt mặc định | Mặc định là Telex và đặt dấu kiểu mới, với đặt dấu tự do, tự khôi phục và thêm dấu cho từ đã gõ đều bật. |
-| [D16](#d16-bảo-trì-và-gỡ-cài-đặt) | Bảo trì và gỡ cài đặt | App chỉ gỡ bộ gõ sau khi người dùng bỏ Dấu khỏi nguồn đầu vào bằng nút "–", rồi tự chuyển chính nó vào Thùng rác. |
-| [D17](#d17-trợ-năng) | Trợ năng | Hệ thống để VoiceOver đọc tên nguồn. Dấu không thông báo thêm. |
-| [D18](#d18-phòng-thủ-với-imk) | Phòng thủ với IMK | Dấu coi mọi đầu vào là có thể bất thường và không crash vì chúng. |
+| [D16](#d16-bảo-trì-và-gỡ-cài-đặt) | Bảo trì và gỡ cài đặt | App chỉ gỡ bộ gõ sau khi người dùng bỏ Lynk Key khỏi nguồn đầu vào bằng nút "–", rồi tự chuyển chính nó vào Thùng rác. |
+| [D17](#d17-trợ-năng) | Trợ năng | Hệ thống để VoiceOver đọc tên nguồn. Lynk Key không thông báo thêm. |
+| [D18](#d18-phòng-thủ-với-imk) | Phòng thủ với IMK | Lynk Key coi mọi đầu vào là có thể bất thường và không crash vì chúng. |
 | [D19](#d19-quay-về-bản-trước) | Quay về bản trước | Khi quay về bản trước, tự cập nhật tạm tắt tới khi có bản mới hơn bản lỗi. |
 | [D20](#d20-thêm-dấu-cho-từ-đã-gõ) | Thêm dấu cho từ đã gõ | Phím dấu áp lên chữ đang hiện trước con trỏ khi kết quả là âm tiết hợp lệ. |
 | [D21](#d21-gõ-tắt-phụ-âm) | Gõ tắt phụ âm | Gõ tắt phụ âm là tuỳ chọn Nâng cao, chỉ chạy khi kết thúc từ và khi kết quả hợp lệ. |
 | [D22](#d22-gõ-tắt-loại-trừ-z-f-w-j) | Gõ tắt loại trừ z, f, w, j | Hai tuỳ chọn gõ tắt phụ âm và cho phép z, f, w, j loại trừ nhau. |
 | [D23](#d23-w--qu-chỉ-ở-vni) | w → qu chỉ ở VNI | Với Telex, w đầu từ luôn là ư. |
-| [D24](#d24-tên-và-định-danh) | Tên và định danh | Trước người dùng, "Dấu" luôn viết có dấu. Định danh kỹ thuật theo tên miền đảo, tên file tải về bắt đầu bằng `dau-`. |
+| [D24](#d24-tên-và-định-danh) | Tên và định danh | Trước người dùng, "Lynk Key" luôn viết có dấu. Định danh kỹ thuật theo tên miền đảo, tên file tải về bắt đầu bằng `lynkkey-`. |
 | [D25](#d25-nhận-diện) | Nhận diện | Chỉ bản phát hành mang biểu tượng chuẩn. |
 | [D26](#d26-gõ-đúp-phím-dấu) | Gõ đúp phím dấu | Gõ đúp phím dấu xoá dấu và khoá phím dấu tới hết từ hoặc tới khi ⌫ xoá chữ của phím gõ đúp. |
 | [D27](#d27-không-có-phím-gõ-nhanh-ơ-ư) | Không có phím gõ nhanh ơ, ư | `[` và `]` luôn là dấu câu. |
-| [D28](#d28-đặt-dấu-tự-do) | Đặt dấu tự do | Phím dấu gõ ở đâu trong từ cũng được. Dấu tự vào đúng chỗ. |
+| [D28](#d28-đặt-dấu-tự-do) | Đặt dấu tự do | Phím dấu gõ ở đâu trong từ cũng được. Lynk Key tự vào đúng chỗ. |
 | [D29](#d29-telex-đơn-giản) | Telex đơn giản | Telex đơn giản là Telex, trừ w chỉ biến đổi khi trong từ có a, o, u. |
 | [D30](#d30-kiểm-tra-chính-tả) | Kiểm tra chính tả | Khi từ không còn là tiền tố hợp lệ thì engine ngừng biến đổi. |
 | [D31](#d31-âm-tiết-tiếng-việt-hợp-lệ) | Âm tiết tiếng Việt hợp lệ | Âm tiết hợp lệ định nghĩa theo chính tả chuẩn, có nới cho địa danh. |
@@ -52,14 +52,14 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D36](#d36-vni-chữ-số-thành-dấu) | VNI: chữ số thành dấu | Với VNI, chữ số sau âm tiết hợp lệ thành dấu. |
 | [D37](#d37-cài-bộ-gõ) | Cài bộ gõ | App chủ không chạy sandbox, bản chủ giữ bộ gõ đã cài trùng với bản nhúng và app kiểm chữ ký bộ gõ. |
 | [D38](#d38-chữ-trên-giao-diện) | Chữ trên giao diện | Tên giao diện của macOS hiện đúng như macOS của người dùng đang hiện. |
-| [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Dấu nhận ủng hộ tự nguyện cho người làm Dấu, vẫn hoàn toàn miễn phí và ghi công người ủng hộ khi họ đồng ý. |
+| [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Lynk Key nhận ủng hộ tự nguyện cho người làm Lynk Key, vẫn hoàn toàn miễn phí và ghi công người ủng hộ khi họ đồng ý. |
 | [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. Nội dung song ngữ đặt tiếng Việt trước. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
-| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Trong terminal đã biết (Rex, Ghostty), Dấu xoá chữ cũ bằng ký tự xoá, không gạch chân. Ở ô khác bỏ qua vùng thay chữ, người dùng tự bật gạch chân. |
+| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Trong terminal đã biết (Rex, Ghostty), Lynk Key xoá chữ cũ bằng ký tự xoá, không gạch chân. Ở ô khác bỏ qua vùng thay chữ, người dùng tự bật gạch chân. |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
-| [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
-| [D46](#d46-viết-cùng-ai) | Viết cùng AI | Dấu gửi đoạn đang viết cho công cụ AI người dùng chọn để sửa, viết lại hay dịch khi họ yêu cầu, và để báo lỗi, gợi ý từ trong app họ đã bật. Tắt mặc định. |
+| [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Lynk Key ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
+| [D46](#d46-viết-cùng-ai) | Viết cùng AI | Lynk Key gửi đoạn đang viết cho công cụ AI người dùng chọn để sửa, viết lại hay dịch khi họ yêu cầu, và để báo lỗi, gợi ý từ trong app họ đã bật. Tắt mặc định. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -67,7 +67,7 @@ Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), 
 
 ### N1. Không làm lại việc hệ thống đã có
 
-Hệ thống đã có thì Dấu không tự làm lại. Ngoại lệ phải có lý do đo được (ví dụ D4 (Từ nước ngoài)).
+Hệ thống đã có thì Lynk Key không tự làm lại. Ngoại lệ phải có lý do đo được (ví dụ D4 (Từ nước ngoài)).
 
 ### N2. Bộ gõ không có quyền mạng
 
@@ -75,30 +75,30 @@ Tiến trình bộ gõ không có quyền mạng. Mọi kết nối mạng nằm
 
 ### N3. Ít lời gọi vào ứng dụng đích
 
-Khi đang gõ, Dấu gọi vào ứng dụng đích ít nhất có thể.
+Khi đang gõ, Lynk Key gọi vào ứng dụng đích ít nhất có thể.
 
 - Mỗi phím gọi `insertText` tối đa một lần. Phím khác ký tự kết thúc lần giữ chữ sau phím tắt (D11, ý "Bản sao phím bổ trợ") gọi thêm một lần cho chữ đang giữ.
-- Ở mọi app, ký tự mà engine để nguyên (chữ, số, dấu câu, dấu cách, phím không kèm ⌘, ⌃, ⌥) do Dấu chèn bằng `insertText` tại con trỏ (`NSNotFound`), không để phím đi thẳng. Phím đi thẳng chỉ gồm ⌫ (D32 (Backspace)), Return, Tab, Esc, mũi tên, phím chức năng, phím có ⌘, ⌃, ⌥, phím gõ đè vùng chọn (ý dưới), phím chết (phím không cho ký tự, như dấu ´ của bàn phím quốc tế), sự kiện mang nhiều ký tự một lúc và phím đến khi Dấu còn đang xử lý phím trước. Ký tự đến khi Dấu còn đang xử lý phím trước mà Dấu đang giữ chữ sau phím tắt thì vào hàng đang giữ. Với loại cuối, từ đang gõ kết thúc khi phím trước xong (D18 (Phòng thủ với IMK)). Không có ngoại lệ theo app (D5 (Quy tắc theo ứng dụng)).
-- Dấu hỏi vị trí con trỏ (`selectedRange`) ở mỗi phím có thay chữ, không tự cộng dồn từ một vị trí gốc. Chế độ gạch chân là ngoại lệ (D13 (Gạch chân là đường lui cuối cùng)). Ở ô chỉ giữ từ trước con trỏ (D11, ý "Ô chỉ giữ từ trước con trỏ"), Dấu tự tính vị trí từ chữ nó đã gửi và chỉ dùng câu trả lời để kiểm. Phím Dấu tự chèn và phím đi thẳng không hỏi, trừ lần đọc của D20 (Thêm dấu cho từ đã gõ), lần đọc của D11 (Kiểm tra ngữ cảnh) ở từ đã hết hợp lệ, lần hỏi ở ký tự Dấu tự chèn đầu tiên sau phím tắt và lần hỏi khi ⌘ nhả ra mà không phím hay cú bấm kèm ⌘ nào tới bộ gõ kể từ lần nhả ⌘ trước (cả hai ở D11, ý "Sau phím tắt"), cùng phím của ý "Ngoại lệ dò loại ô" dưới đây. Ngay sau `insertText` có vùng thay, Dấu hỏi thêm một lần để biết ô áp chữ ngay hay chọn vùng rồi mới gõ (D4, ý "Ô chọn rồi gõ"), tối đa ba lần mỗi lần kích hoạt, và thôi hỏi khi đã biết. Ký tự Dấu giữ lại sau phím tắt ở Chrome (D11, ý "Bản sao phím bổ trợ") không gọi gì vào app; khi Dấu thôi giữ, mọi ký tự đó đi trong một `insertText`, và phím khác ký tự kết thúc lần giữ có thêm lời gọi của chính nó.
-- Dấu chỉ đọc chữ trước con trỏ khi một quyết định cho phép, mỗi trường hợp một lần. Đó là lệch vị trí, từ đã hết hợp lệ (D11), phím đầu khi chưa biết chữ trước con trỏ (D20) và lời đòi chốt từ của app khi con trỏ đã qua khoảng trắng sau từ (D4 (Từ nước ngoài), ý "Khi app đòi chốt từ").
-- Khi app đòi chốt từ mà từ đang gõ sẽ được khôi phục (D4, ý "Khi app đòi chốt từ"), Dấu hỏi `selectedRange` một lần, đọc chữ tối đa một lần và gọi `insertText` tối đa một lần, dù lời đòi đó không phải một phím. Lời đòi chốt từ khi từ không đổi hay khi không có từ không gọi gì vào app.
-- **Ngoại lệ sau ⌫ chưa áp:** phím đến trong hạn chờ ngay sau một ⌫ đi thẳng mà Dấu biết chữ bị xoá thì hỏi `selectedRange`, kể cả phím Dấu tự chèn. Nếu câu trả lời đầu là vị trí con trỏ trước khi ⌫ áp (theo hệ vị trí đang dùng, D11), Dấu hỏi lại tới khi app áp xong ⌫ hoặc hết hạn 20 ms, rồi xử lý phím như thường, kể cả một lần đọc chữ nếu đường đó cần. Hết hạn thì Dấu xử lý như khi không chờ. Không có ngoại lệ theo app.
-- **Ngoại lệ gõ đè vùng chọn:** khi lần hỏi của D20 cho thấy ô có vùng chọn (độ dài lớn hơn 0) và engine để nguyên phím, phím đó đi thẳng để app tự thay vùng chọn. Phím kế tiếp đến trong hạn chờ thì hỏi `selectedRange` và chờ app áp phím đó, như sau ⌫. Khi D20 tắt, Dấu không hỏi nên không biết có vùng chọn. Phím đầu mà engine đổi chữ vẫn do Dấu chèn. Không có ngoại lệ theo app.
-- **Ngoại lệ sau phím di chuyển chưa áp:** phím đến trong hạn chờ ngay sau một loạt phím di chuyển con trỏ hay vùng chọn liền nhau (mũi tên, Home, End, Page Up, Page Down, kèm mọi phím bổ trợ) thì hỏi `selectedRange` và chờ như sau ⌫, nếu Dấu biết vị trí con trỏ trước phím đầu của loạt. Loạt chỉ có một phím thì mọi câu trả lời khác vị trí ấy là app đã áp phím, vì Dấu không biết trước phím đó đưa con trỏ tới đâu. Loạt nhiều phím mà mọi phím là ← hay → không kèm ⇧, ⌘, ⌃, ⌥ thì app đã áp cả loạt khi câu trả lời là vị trí ấy dời đúng số ký tự của loạt. Loạt khác chờ như loạt một phím, vì Dấu không biết loạt đó đưa con trỏ tới đâu nên không phân biệt được câu trả lời có vài phím đầu với câu trả lời có cả loạt. Hết hạn thì Dấu xử lý phím với câu trả lời cuối cùng, như khi không chờ. Không có ngoại lệ theo app.
-- **Ngoại lệ dò loại ô:** khi chưa biết loại ô (D4, ý "Ô chọn rồi gõ"), phím chỉ thêm chữ tại con trỏ vào từ đang gõ, mà sau phím đó từ sẽ đổi nếu kết thúc ngay (D4 khôi phục hay D21 gõ tắt), thì Dấu không chèn chữ tại con trỏ. Dấu gửi phím đó thành lần thay đơn vị cuối của từ bằng chính đơn vị ấy cộng chữ mới ("windows": phím "n" thay "i" bằng "in"), mỗi lần kích hoạt một lần. Phím đó hỏi `selectedRange` như mọi phím có thay chữ, rồi hỏi thêm một lần như sau mọi lần thay. Câu trả lời không cho thay (không có vị trí hay lệch vị trí) thì Dấu chèn chữ tại con trỏ như thường. Không có ngoại lệ theo app.
-- **Chỉ chờ khi có ích:** khi một lần chờ ⌫ hay chờ phím gõ đè vùng chọn hết hạn mà câu trả lời không đổi lần nào, Dấu thôi chờ ở client đó tới lần kích hoạt sau, ở cả ba ngoại lệ chờ trên. Lần chờ sau phím hay loạt phím di chuyển không tính, vì phím di chuyển có thể không dời con trỏ.
+- Ở mọi app, ký tự mà engine để nguyên (chữ, số, dấu câu, dấu cách, phím không kèm ⌘, ⌃, ⌥) do Lynk Key chèn bằng `insertText` tại con trỏ (`NSNotFound`), không để phím đi thẳng. Phím đi thẳng chỉ gồm ⌫ (D32 (Backspace)), Return, Tab, Esc, mũi tên, phím chức năng, phím có ⌘, ⌃, ⌥, phím gõ đè vùng chọn (ý dưới), phím chết (phím không cho ký tự, như dấu ´ của bàn phím quốc tế), sự kiện mang nhiều ký tự một lúc và phím đến khi Lynk Key còn đang xử lý phím trước. Ký tự đến khi Lynk Key còn đang xử lý phím trước mà Lynk Key đang giữ chữ sau phím tắt thì vào hàng đang giữ. Với loại cuối, từ đang gõ kết thúc khi phím trước xong (D18 (Phòng thủ với IMK)). Không có ngoại lệ theo app (D5 (Quy tắc theo ứng dụng)).
+- Lynk Key hỏi vị trí con trỏ (`selectedRange`) ở mỗi phím có thay chữ, không tự cộng dồn từ một vị trí gốc. Chế độ gạch chân là ngoại lệ (D13 (Gạch chân là đường lui cuối cùng)). Ở ô chỉ giữ từ trước con trỏ (D11, ý "Ô chỉ giữ từ trước con trỏ"), Lynk Key tự tính vị trí từ chữ nó đã gửi và chỉ dùng câu trả lời để kiểm. Phím Lynk Key tự chèn và phím đi thẳng không hỏi, trừ lần đọc của D20 (Thêm dấu cho từ đã gõ), lần đọc của D11 (Kiểm tra ngữ cảnh) ở từ đã hết hợp lệ, lần hỏi ở ký tự Lynk Key tự chèn đầu tiên sau phím tắt và lần hỏi khi ⌘ nhả ra mà không phím hay cú bấm kèm ⌘ nào tới bộ gõ kể từ lần nhả ⌘ trước (cả hai ở D11, ý "Sau phím tắt"), cùng phím của ý "Ngoại lệ dò loại ô" dưới đây. Ngay sau `insertText` có vùng thay, Lynk Key hỏi thêm một lần để biết ô áp chữ ngay hay chọn vùng rồi mới gõ (D4, ý "Ô chọn rồi gõ"), tối đa ba lần mỗi lần kích hoạt, và thôi hỏi khi đã biết. Ký tự Lynk Key giữ lại sau phím tắt ở Chrome (D11, ý "Bản sao phím bổ trợ") không gọi gì vào app; khi Lynk Key thôi giữ, mọi ký tự đó đi trong một `insertText`, và phím khác ký tự kết thúc lần giữ có thêm lời gọi của chính nó.
+- Lynk Key chỉ đọc chữ trước con trỏ khi một quyết định cho phép, mỗi trường hợp một lần. Đó là lệch vị trí, từ đã hết hợp lệ (D11), phím đầu khi chưa biết chữ trước con trỏ (D20) và lời đòi chốt từ của app khi con trỏ đã qua khoảng trắng sau từ (D4 (Từ nước ngoài), ý "Khi app đòi chốt từ").
+- Khi app đòi chốt từ mà từ đang gõ sẽ được khôi phục (D4, ý "Khi app đòi chốt từ"), Lynk Key hỏi `selectedRange` một lần, đọc chữ tối đa một lần và gọi `insertText` tối đa một lần, dù lời đòi đó không phải một phím. Lời đòi chốt từ khi từ không đổi hay khi không có từ không gọi gì vào app.
+- **Ngoại lệ sau ⌫ chưa áp:** phím đến trong hạn chờ ngay sau một ⌫ đi thẳng mà Lynk Key biết chữ bị xoá thì hỏi `selectedRange`, kể cả phím Lynk Key tự chèn. Nếu câu trả lời đầu là vị trí con trỏ trước khi ⌫ áp (theo hệ vị trí đang dùng, D11), Lynk Key hỏi lại tới khi app áp xong ⌫ hoặc hết hạn 20 ms, rồi xử lý phím như thường, kể cả một lần đọc chữ nếu đường đó cần. Hết hạn thì Lynk Key xử lý như khi không chờ. Không có ngoại lệ theo app.
+- **Ngoại lệ gõ đè vùng chọn:** khi lần hỏi của D20 cho thấy ô có vùng chọn (độ dài lớn hơn 0) và engine để nguyên phím, phím đó đi thẳng để app tự thay vùng chọn. Phím kế tiếp đến trong hạn chờ thì hỏi `selectedRange` và chờ app áp phím đó, như sau ⌫. Khi D20 tắt, Lynk Key không hỏi nên không biết có vùng chọn. Phím đầu mà engine đổi chữ vẫn do Lynk Key chèn. Không có ngoại lệ theo app.
+- **Ngoại lệ sau phím di chuyển chưa áp:** phím đến trong hạn chờ ngay sau một loạt phím di chuyển con trỏ hay vùng chọn liền nhau (mũi tên, Home, End, Page Up, Page Down, kèm mọi phím bổ trợ) thì hỏi `selectedRange` và chờ như sau ⌫, nếu Lynk Key biết vị trí con trỏ trước phím đầu của loạt. Loạt chỉ có một phím thì mọi câu trả lời khác vị trí ấy là app đã áp phím, vì Lynk Key không biết trước phím đó đưa con trỏ tới đâu. Loạt nhiều phím mà mọi phím là ← hay → không kèm ⇧, ⌘, ⌃, ⌥ thì app đã áp cả loạt khi câu trả lời là vị trí ấy dời đúng số ký tự của loạt. Loạt khác chờ như loạt một phím, vì Lynk Key không biết loạt đó đưa con trỏ tới đâu nên không phân biệt được câu trả lời có vài phím đầu với câu trả lời có cả loạt. Hết hạn thì Lynk Key xử lý phím với câu trả lời cuối cùng, như khi không chờ. Không có ngoại lệ theo app.
+- **Ngoại lệ dò loại ô:** khi chưa biết loại ô (D4, ý "Ô chọn rồi gõ"), phím chỉ thêm chữ tại con trỏ vào từ đang gõ, mà sau phím đó từ sẽ đổi nếu kết thúc ngay (D4 khôi phục hay D21 gõ tắt), thì Lynk Key không chèn chữ tại con trỏ. Lynk Key gửi phím đó thành lần thay đơn vị cuối của từ bằng chính đơn vị ấy cộng chữ mới ("windows": phím "n" thay "i" bằng "in"), mỗi lần kích hoạt một lần. Phím đó hỏi `selectedRange` như mọi phím có thay chữ, rồi hỏi thêm một lần như sau mọi lần thay. Câu trả lời không cho thay (không có vị trí hay lệch vị trí) thì Lynk Key chèn chữ tại con trỏ như thường. Không có ngoại lệ theo app.
+- **Chỉ chờ khi có ích:** khi một lần chờ ⌫ hay chờ phím gõ đè vùng chọn hết hạn mà câu trả lời không đổi lần nào, Lynk Key thôi chờ ở client đó tới lần kích hoạt sau, ở cả ba ngoại lệ chờ trên. Lần chờ sau phím hay loạt phím di chuyển không tính, vì phím di chuyển có thể không dời con trỏ.
 
 **Vì sao:** `insertText(_:replacementRange:)` cần vị trí của từ trong chữ ô nhận đang giữ (tài liệu Apple của `NSTextInputClient`), mà cộng dồn vị trí thì không biết lúc app tự sửa chữ hay con trỏ đi chỗ khác.
 
-**Vì sao Dấu tự chèn ký tự:** WebKit giữ phím đi thẳng trong một hàng riêng, còn lời gọi của bộ gõ tới trang ngay, nên chỉ khi mọi ký tự đều do bộ gõ gửi thì thứ tự mới đúng ở mọi app. ⌫ vẫn đi thẳng vì ứng dụng Chromium tự xoá cho ⌫ (D32).
+**Vì sao Lynk Key tự chèn ký tự:** WebKit giữ phím đi thẳng trong một hàng riêng, còn lời gọi của bộ gõ tới trang ngay, nên chỉ khi mọi ký tự đều do bộ gõ gửi thì thứ tự mới đúng ở mọi app. ⌫ vẫn đi thẳng vì ứng dụng Chromium tự xoá cho ⌫ (D32).
 
 **Vì sao ngoại lệ sau ⌫ chưa áp:** WebKit giữ cả ⌫ trong hàng đó, nên khi trang bận, phím ngay sau ⌫ có thể tới trước lúc ⌫ áp. Hạn chờ bằng ngưỡng p99 của D42, vì ở Chrome mọi lần chờ đều hết hạn.
 
 **Vì sao ngoại lệ gõ đè vùng chọn:** Google Docs trên Safari áp sai ký tự bộ gõ chèn khi có vùng chọn, còn phím đi thẳng thì đúng.
 
-**Vì sao ngoại lệ sau phím di chuyển chưa áp:** WebKit giữ cả phím di chuyển trong hàng phím. Khi trang bận, ký tự Dấu chèn ngay sau ⇧⌥← tới trang trước lúc trang tạo vùng chọn, nên ký tự đó nằm sau chữ thay vì thay chữ đã chọn. Hàng đó gửi trang mỗi lần một phím, nên sau một loạt phím, câu trả lời đầu có thể chỉ có vài phím đầu của loạt: sau "Ha Nooij←←←←f", câu trả lời 13 hay 12 thay cho 10 làm dấu rơi vào "Nội" hoặc chữ "f" bị chèn nguyên. Với ← và → không kèm phím bổ trợ, mỗi phím dời con trỏ một ký tự, nên Dấu biết loạt kết thúc ở đâu.
+**Vì sao ngoại lệ sau phím di chuyển chưa áp:** WebKit giữ cả phím di chuyển trong hàng phím. Khi trang bận, ký tự Lynk Key chèn ngay sau ⇧⌥← tới trang trước lúc trang tạo vùng chọn, nên ký tự đó nằm sau chữ thay vì thay chữ đã chọn. Hàng đó gửi trang mỗi lần một phím, nên sau một loạt phím, câu trả lời đầu có thể chỉ có vài phím đầu của loạt: sau "Ha Nooij←←←←f", câu trả lời 13 hay 12 thay cho 10 làm dấu rơi vào "Nội" hoặc chữ "f" bị chèn nguyên. Với ← và → không kèm phím bổ trợ, mỗi phím dời con trỏ một ký tự, nên Lynk Key biết loạt kết thúc ở đâu.
 
-**Vì sao ngoại lệ dò loại ô:** loại ô chỉ lộ ra ở lần hỏi ngay sau một lần thay. Khi từ đầu tiên từ lúc kích hoạt chỉ đổi tại con trỏ, lần thay đầu tiên là lần khôi phục ở Enter hay Tab, mà ở ô chọn rồi gõ lần đó đã xoá từ (D4). Từ không đổi khi kết thúc thì Enter không thay gì, nên Dấu không dò ở từ đó.
+**Vì sao ngoại lệ dò loại ô:** loại ô chỉ lộ ra ở lần hỏi ngay sau một lần thay. Khi từ đầu tiên từ lúc kích hoạt chỉ đổi tại con trỏ, lần thay đầu tiên là lần khôi phục ở Enter hay Tab, mà ở ô chọn rồi gõ lần đó đã xoá từ (D4). Từ không đổi khi kết thúc thì Enter không thay gì, nên Lynk Key không dò ở từ đó.
 
 **Vì sao chỉ chờ khi có ích:** Chrome trả lời từ bộ đệm không cập nhật trong lúc bộ gõ chặn phím. Vì vậy mọi lần chờ ở Chrome đều hết hạn và chỉ cộng 20 ms vào phím, bằng đúng ngưỡng p99 của D42.
 
@@ -106,13 +106,13 @@ Khi đang gõ, Dấu gọi vào ứng dụng đích ít nhất có thể.
 
 ### N4. Không tự đổi cài đặt hệ thống
 
-Dấu không tự ý đổi cài đặt hệ thống của người dùng.
+Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 
-- Dấu chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó ("Bật Dấu", "Gỡ cài đặt"). Việc đổi luôn có Hoàn tác hoặc xác nhận. Việc bật vẫn do người dùng xác nhận trong hộp thoại của macOS.
-- Với mọi thứ khác, Dấu chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
-- Sau khi bật, Dấu đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
-- Việc đi kèm hai nút đó do quyết định nêu: "Bật Dấu" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" xoá bộ đệm của System Settings sau khi người dùng đã bỏ Dấu khỏi nguồn đầu vào bằng "–" (D16 (Bảo trì và gỡ cài đặt)).
-- Dấu không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal.
+- Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó ("Bật Lynk Key", "Gỡ cài đặt"). Việc đổi luôn có Hoàn tác hoặc xác nhận. Việc bật vẫn do người dùng xác nhận trong hộp thoại của macOS.
+- Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
+- Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
+- Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk Key" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" xoá bộ đệm của System Settings sau khi người dùng đã bỏ Lynk Key khỏi nguồn đầu vào bằng "–" (D16 (Bảo trì và gỡ cài đặt)).
+- Lynk Key không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal.
 
 ### N5. Chỉ hứa điều đã kiểm chứng
 
@@ -122,69 +122,69 @@ Chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng
 
 ### D1. Nền tảng
 
-Dấu chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Apple silicon và Intel) và viết bằng Swift trong Xcode. Dấu không làm bản cho Windows, Linux hay web.
+Lynk Key chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Apple silicon và Intel) và viết bằng Swift trong Xcode. Lynk Key không làm bản cho Windows, Linux hay web.
 
-- Dấu mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14 hay macOS 26 tới khi kiểm (N5).
+- Lynk Key mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14 hay macOS 26 tới khi kiểm (N5).
 
-**Vì sao:** Windows có UniKey, Android có Gboard của Google và iOS có bàn phím tiếng Việt của Apple, nên trên các nền tảng đó người dùng ít phải tìm bộ gõ khác. Trên macOS, khoảng hai chục bộ gõ tiếng Việt bên thứ ba ([`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md)) cho thấy bộ gõ có sẵn chưa đủ dùng, nên Dấu chỉ làm cho macOS.
+**Vì sao:** Windows có UniKey, Android có Gboard của Google và iOS có bàn phím tiếng Việt của Apple, nên trên các nền tảng đó người dùng ít phải tìm bộ gõ khác. Trên macOS, khoảng hai chục bộ gõ tiếng Việt bên thứ ba ([`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md)) cho thấy bộ gõ có sẵn chưa đủ dùng, nên Lynk Key chỉ làm cho macOS.
 
 ### D2. Chuyển Việt/Anh
 
-- Dấu có hai input mode: "Tiếng Việt", và "Tiếng Anh" cho mọi phím đi thẳng tới app như bàn phím U.S. Chế độ tiếng Anh tắt cho tới khi người dùng tự thêm.
-- Chế độ tiếng Anh có mặt vì phần viết cùng AI (D46 (Viết cùng AI)): macOS chỉ gọi Dấu khi một nguồn của Dấu đang được chọn. Người không dùng phần đó gõ tiếng Anh bằng nguồn tiếng Anh của macOS (U.S., ABC).
+- Lynk Key có hai input mode: "Tiếng Việt", và "Tiếng Anh" cho mọi phím đi thẳng tới app như bàn phím U.S. Chế độ tiếng Anh tắt cho tới khi người dùng tự thêm.
+- Chế độ tiếng Anh có mặt vì phần viết cùng AI (D46 (Viết cùng AI)): macOS chỉ gọi Lynk Key khi một nguồn của Lynk Key đang được chọn. Người không dùng phần đó gõ tiếng Anh bằng nguồn tiếng Anh của macOS (U.S., ABC).
 - Người dùng chuyển nguồn bằng phím tắt nguồn đầu vào của macOS.
 - Chỉ báo dưới con trỏ do hệ thống hiển thị (N1 (Không làm lại việc hệ thống đã có)).
-- Dấu không có phím chuyển riêng, không có thông báo nổi và không phát âm thanh.
+- Lynk Key không có phím chuyển riêng, không có thông báo nổi và không phát âm thanh.
 - Từ tiếng Anh lẫn trong câu tiếng Việt do D4 xử lý.
 
-**Hệ quả đã chấp nhận:** Caps Lock không chuyển được sang chế độ tiếng Anh của Dấu như với bàn phím tiếng Anh của macOS.
+**Hệ quả đã chấp nhận:** Caps Lock không chuyển được sang chế độ tiếng Anh của Lynk Key như với bàn phím tiếng Anh của macOS.
 
 **Vì sao:** một chế độ tiếng Anh chỉ cho phím đi thẳng thì trùng bàn phím của macOS (N1). Chế độ này đáng có khi nó mang thứ bàn phím của macOS không có, tức phần viết cùng AI.
 
 ### D3. Không macro, chỉ Unicode dựng sẵn
 
-Dấu không làm macro (macOS đã có Thay thế văn bản), viết hoa đầu câu, bảng mã cũ (TCVN3, VNI-Windows…) hay công cụ chuyển mã (N1). Dấu chỉ xuất Unicode dựng sẵn (NFC).
+Lynk Key không làm macro (macOS đã có Thay thế văn bản), viết hoa đầu câu, bảng mã cũ (TCVN3, VNI-Windows…) hay công cụ chuyển mã (N1). Lynk Key chỉ xuất Unicode dựng sẵn (NFC).
 
 ### D4. Từ nước ngoài
 
 - **Chữ viết tắt bắt đầu bằng dd:** hai phím đầu của từ là "dd" (VNI: `d9`) và từ không có nguyên âm thì từ đó không khôi phục: `ddc` → "đc", `ddkm` → "đkm", `DDHQG` → "ĐHQG". Không có từ tiếng Anh nào viết như vậy, nên không cần danh sách chữ viết tắt. Từ có nguyên âm vẫn theo luật chung, vì gõ lại phần đuôi của "address" sẽ ra "ađress". Vài từ tin học ("ddr", "ddl") muốn giữ chữ gốc thì gõ đúp (`dddr` → "ddr").
-Dấu dùng một quy tắc duy nhất cho từ nước ngoài.
+Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 
 - Khi kết thúc từ, từ không phải âm tiết tiếng Việt hợp lệ (D31 (Âm tiết tiếng Việt hợp lệ)) được khôi phục đúng như phím đã gõ ("windows").
 - Từ vừa là tiếng Anh vừa là tiếng Việt hợp lệ thì tiếng Việt thắng ("car" → "cả"). Muốn giữ chữ gốc thì gõ đúp phím dấu theo chuẩn Telex ("carr" → "car").
-- Dấu không dùng từ điển tiếng Anh.
+- Lynk Key không dùng từ điển tiếng Anh.
 - **Ranh giới từ:** mọi ký tự kết thúc từ có in ra (Space, Enter, Tab và **mọi** dấu câu, ký hiệu, kể cả `! ? ( ) "`) kích hoạt kiểm tra và khôi phục như nhau, trừ Enter và Tab ở ô chọn rồi gõ (ý dưới).
-- **Ranh giới từ không tới bộ gõ:** có app tự chạy Return hay Tab mà không đưa phím cho bộ gõ, như Zed. Khi một lần đọc chữ mà Dấu vốn làm ở phím hiện tại (lần đọc khi lệch vị trí hay khi từ đã hết hợp lệ, D11 (Kiểm tra ngữ cảnh)) cho thấy ngay sau chữ Dấu đang giữ là khoảng trắng hay xuống dòng mà Dấu không gõ, rồi tới đúng các chữ Dấu đã gõ tại con trỏ từ lần app trả lời trước, Dấu kết thúc từ đó như khi nhận được phím ấy, kể cả khôi phục. Sau đó Dấu xử lý các phím sau ranh giới cùng phím hiện tại như một từ mới ("Sunrise↩tooi" ra "Sunrise", xuống dòng, "tôi"). Cả hai việc đi chung một lần `insertText` (N3 (Ít lời gọi vào ứng dụng đích)) và không thêm lời hỏi hay lần đọc nào. Ký tự khác khoảng trắng và xuống dòng không tính là ranh giới bị lỡ, vì chúng tới bộ gõ như phím thường.
-- **Ô chọn rồi gõ:** ở ô áp chữ thay bằng cách chọn vùng thay rồi mới gõ chữ mới, Enter (cả Return lẫn Enter của bàn phím số) và Tab không khôi phục. Từ giữ nguyên chữ đang hiện và phím tới ứng dụng như thường. Dấu cách và dấu câu vẫn khôi phục. Dấu nhận ra ô này khi `selectedRange` ngay sau lần thay trả đúng vùng vừa thay (N3), không theo tên ứng dụng (D5 (Quy tắc theo ứng dụng)). Ô chưa nhận ra thì khôi phục như mọi ô. Để lần hỏi đó có trước Enter hay Tab cả khi từ chỉ đổi tại con trỏ, như "w" đầu từ thành "ư" ở Telex, Dấu gửi phím chữ đầu tiên sau đó mà từ sẽ đổi nếu kết thúc ngay thành một lần thay (N3, ý "Ngoại lệ dò loại ô"). Vì vậy "windows" gõ ngay sau lúc kích hoạt vẫn giữ "ưindows" ở ô chọn rồi gõ. Hệ quả đã chấp nhận: từ một chữ cái mà gõ tắt (D21) đổi khi kết thúc ("j" thành "gi") không có đơn vị nào trước phím để thay. Khi đó là từ đầu tiên từ lúc kích hoạt, ô chọn rồi gõ vẫn xoá từ ở Enter hay Tab.
-- **Khi app đòi chốt từ:** có app giữ một phím cho mình, không đưa phím đó cho bộ gõ mà đòi bộ gõ chốt từ đang gõ (`commitComposition`), như Sublime Text với Tab. Khi con trỏ còn ngay sau từ hay chỉ cách từ bằng khoảng trắng (dấu cách, Tab, xuống dòng), Dấu kết thúc từ như ở dấu cách; ngoài ra Dấu chỉ reset. Dấu chờ 30 ms trước khi xét, vì app cũng đòi chốt từ khi đổi ô nhập, ứng dụng hay nguồn đầu vào, và khi đó `deactivateServer` tới trong lúc chờ và reset từ. Phím hay cú bấm tới trong lúc chờ cũng chỉ reset. Ở ô chọn rồi gõ, ở ô chỉ giữ từ trước con trỏ (D11 (Kiểm tra ngữ cảnh)) và ở chế độ gạch chân (D13 (Gạch chân là đường lui cuối cùng)), lời đòi chốt từ chỉ reset. Nếu `deactivateServer` tới sau 30 ms thì từ được khôi phục như ở dấu cách, và vì con trỏ đã được kiểm nên chữ không bị thay sai chỗ.
+- **Ranh giới từ không tới bộ gõ:** có app tự chạy Return hay Tab mà không đưa phím cho bộ gõ, như Zed. Khi một lần đọc chữ mà Lynk Key vốn làm ở phím hiện tại (lần đọc khi lệch vị trí hay khi từ đã hết hợp lệ, D11 (Kiểm tra ngữ cảnh)) cho thấy ngay sau chữ Lynk Key đang giữ là khoảng trắng hay xuống dòng mà Lynk Key không gõ, rồi tới đúng các chữ Lynk Key đã gõ tại con trỏ từ lần app trả lời trước, Lynk Key kết thúc từ đó như khi nhận được phím ấy, kể cả khôi phục. Sau đó Lynk Key xử lý các phím sau ranh giới cùng phím hiện tại như một từ mới ("Sunrise↩tooi" ra "Sunrise", xuống dòng, "tôi"). Cả hai việc đi chung một lần `insertText` (N3 (Ít lời gọi vào ứng dụng đích)) và không thêm lời hỏi hay lần đọc nào. Ký tự khác khoảng trắng và xuống dòng không tính là ranh giới bị lỡ, vì chúng tới bộ gõ như phím thường.
+- **Ô chọn rồi gõ:** ở ô áp chữ thay bằng cách chọn vùng thay rồi mới gõ chữ mới, Enter (cả Return lẫn Enter của bàn phím số) và Tab không khôi phục. Từ giữ nguyên chữ đang hiện và phím tới ứng dụng như thường. Dấu cách và dấu câu vẫn khôi phục. Lynk Key nhận ra ô này khi `selectedRange` ngay sau lần thay trả đúng vùng vừa thay (N3), không theo tên ứng dụng (D5 (Quy tắc theo ứng dụng)). Ô chưa nhận ra thì khôi phục như mọi ô. Để lần hỏi đó có trước Enter hay Tab cả khi từ chỉ đổi tại con trỏ, như "w" đầu từ thành "ư" ở Telex, Lynk Key gửi phím chữ đầu tiên sau đó mà từ sẽ đổi nếu kết thúc ngay thành một lần thay (N3, ý "Ngoại lệ dò loại ô"). Vì vậy "windows" gõ ngay sau lúc kích hoạt vẫn giữ "ưindows" ở ô chọn rồi gõ. Hệ quả đã chấp nhận: từ một chữ cái mà gõ tắt (D21) đổi khi kết thúc ("j" thành "gi") không có đơn vị nào trước phím để thay. Khi đó là từ đầu tiên từ lúc kích hoạt, ô chọn rồi gõ vẫn xoá từ ở Enter hay Tab.
+- **Khi app đòi chốt từ:** có app giữ một phím cho mình, không đưa phím đó cho bộ gõ mà đòi bộ gõ chốt từ đang gõ (`commitComposition`), như Sublime Text với Tab. Khi con trỏ còn ngay sau từ hay chỉ cách từ bằng khoảng trắng (dấu cách, Tab, xuống dòng), Lynk Key kết thúc từ như ở dấu cách; ngoài ra Lynk Key chỉ reset. Lynk Key chờ 30 ms trước khi xét, vì app cũng đòi chốt từ khi đổi ô nhập, ứng dụng hay nguồn đầu vào, và khi đó `deactivateServer` tới trong lúc chờ và reset từ. Phím hay cú bấm tới trong lúc chờ cũng chỉ reset. Ở ô chọn rồi gõ, ở ô chỉ giữ từ trước con trỏ (D11 (Kiểm tra ngữ cảnh)) và ở chế độ gạch chân (D13 (Gạch chân là đường lui cuối cùng)), lời đòi chốt từ chỉ reset. Nếu `deactivateServer` tới sau 30 ms thì từ được khôi phục như ở dấu cách, và vì con trỏ đã được kiểm nên chữ không bị thay sai chỗ.
 - Mũi tên, Esc, click chuột, tổ hợp có ⌘, ⌃ hoặc ⌥, cùng việc đổi cài đặt, nguồn đầu vào, ô nhập hay ứng dụng giữa chừng một từ chỉ reset bộ đệm, **không** khôi phục, trừ trường hợp ở ý "Khi app đòi chốt từ".
 - **Mốc khôi phục:** "đúng như phím đã gõ" tính từ mốc gần nhất. Mặc định mốc là đầu từ. Sau gõ đúp (D26 (Gõ đúp phím dấu)), sau Backspace (D32) hoặc khi từ được đọc từ ứng dụng (D20), mốc là chữ đang hiển thị lúc đó, cộng các phím gõ sau ("tesst␣" → "test␣"). Ngoại lệ: chữ đã nhớ của từ vừa khôi phục sau gõ đúp, và từ để nguyên như đã gõ khi ⌫ lùi vào rồi gõ lại chữ vừa xoá, tính lại từ phím của từ đó (D20, ý "Từ D4 vừa khôi phục sau gõ đúp" và ý "Gõ lại chữ vừa xoá").
-  - Khi chữ khôi phục từ mốc do gõ đúp vẫn còn dấu tiếng Việt (dấu thanh, mũ, móc, trăng hay đ), lần gõ đúp đó không đưa được chữ gốc ra. Dấu bỏ mốc đó và khôi phục từ mốc trước nó ("monsoon␣" → "monsoon␣", "worry␣" → "worry␣"; "tesst␣" vẫn ra "test␣"). Mốc do Backspace hay do đọc từ ứng dụng không bị bỏ.
+  - Khi chữ khôi phục từ mốc do gõ đúp vẫn còn dấu tiếng Việt (dấu thanh, mũ, móc, trăng hay đ), lần gõ đúp đó không đưa được chữ gốc ra. Lynk Key bỏ mốc đó và khôi phục từ mốc trước nó ("monsoon␣" → "monsoon␣", "worry␣" → "worry␣"; "tesst␣" vẫn ra "test␣"). Mốc do Backspace hay do đọc từ ứng dụng không bị bỏ.
 
-**Giới hạn đã biết — tự sửa chính tả của macOS:** trên macOS 27.2 (bản đã đo), ở app bật tự sửa chính tả, hệ thống có thể sửa chữ vừa gõ sau dấu cách, với mọi bộ gõ, kể cả chữ Dấu đã trả đúng và chữ cái đứng một mình ("carr" → "car" rồi thành "cả"). Dấu không tắt tự sửa (N4 (Không tự đổi cài đặt hệ thống)), không chặn hệ thống thêm dấu cho từ gõ không dấu và không đoán từ người gõ định viết. Người gõ quay lại thêm dấu thì tính trên chữ đang hiện (D20, ý "Từ hệ thống vừa sửa"). Người dùng hoàn tác bằng ⌘Z hoặc bấm vào chữ bị sửa.
+**Giới hạn đã biết — tự sửa chính tả của macOS:** trên macOS 27.2 (bản đã đo), ở app bật tự sửa chính tả, hệ thống có thể sửa chữ vừa gõ sau dấu cách, với mọi bộ gõ, kể cả chữ Lynk Key đã trả đúng và chữ cái đứng một mình ("carr" → "car" rồi thành "cả"). Lynk Key không tắt tự sửa (N4 (Không tự đổi cài đặt hệ thống)), không chặn hệ thống thêm dấu cho từ gõ không dấu và không đoán từ người gõ định viết. Người gõ quay lại thêm dấu thì tính trên chữ đang hiện (D20, ý "Từ hệ thống vừa sửa"). Người dùng hoàn tác bằng ⌘Z hoặc bấm vào chữ bị sửa.
 
-**Vì sao:** từ điển tiếng Anh chỉ có tác dụng ở nhóm từ trùng, mà ở đó lại làm hỏng các từ tiếng Việt rất phổ biến như "cả", "sẽ". Mũi tên, click và tổ hợp phím không khôi phục vì con trỏ có thể đã đi chỗ khác, nên khôi phục theo bộ đệm dễ thay sai vùng. Ở ô chọn rồi gõ, Enter hay Tab tới ứng dụng sau lúc vùng thay được chọn và trước chữ thay, nên lệnh của phím chạy trên vùng chọn và xoá từ; không khôi phục thì không mất chữ. Không lời gọi nào trong chính phím Enter cứu được từ ở ô chưa nhận ra: JetBrains Runtime biến chữ thay thành ký tự của chính phím Enter, lệnh Enter chạy trên vùng chọn trước, rồi IntelliJ bỏ các ký tự đó. Vì thế Dấu phải biết loại ô trước Enter. Zed đưa phím mang ký tự điều khiển (Return, Tab) cho bảng phím tắt của nó trước bộ gõ khi ô không có chữ đánh dấu, nên Dấu chỉ thấy ranh giới đó qua chữ đọc được. Khi app đòi chốt từ, con trỏ lúc đổi ô hay đổi nguồn vẫn ngay sau từ như lúc app giữ phím Tab, nên chỉ việc `deactivateServer` có tới hay không mới tách được hai trường hợp. Trong 166 lần đòi chốt từ có `deactivateServer` theo sau mà log đã ghi, lâu nhất là 13,7 ms, nên 30 ms đủ chờ mà vẫn ngắn hơn khoảng cách giữa hai phím ở nhịp người gõ ([`Compatibility.md`](internal/Compatibility.md) mục 5.13).
+**Vì sao:** từ điển tiếng Anh chỉ có tác dụng ở nhóm từ trùng, mà ở đó lại làm hỏng các từ tiếng Việt rất phổ biến như "cả", "sẽ". Mũi tên, click và tổ hợp phím không khôi phục vì con trỏ có thể đã đi chỗ khác, nên khôi phục theo bộ đệm dễ thay sai vùng. Ở ô chọn rồi gõ, Enter hay Tab tới ứng dụng sau lúc vùng thay được chọn và trước chữ thay, nên lệnh của phím chạy trên vùng chọn và xoá từ; không khôi phục thì không mất chữ. Không lời gọi nào trong chính phím Enter cứu được từ ở ô chưa nhận ra: JetBrains Runtime biến chữ thay thành ký tự của chính phím Enter, lệnh Enter chạy trên vùng chọn trước, rồi IntelliJ bỏ các ký tự đó. Vì thế Lynk Key phải biết loại ô trước Enter. Zed đưa phím mang ký tự điều khiển (Return, Tab) cho bảng phím tắt của nó trước bộ gõ khi ô không có chữ đánh dấu, nên Lynk Key chỉ thấy ranh giới đó qua chữ đọc được. Khi app đòi chốt từ, con trỏ lúc đổi ô hay đổi nguồn vẫn ngay sau từ như lúc app giữ phím Tab, nên chỉ việc `deactivateServer` có tới hay không mới tách được hai trường hợp. Trong 166 lần đòi chốt từ có `deactivateServer` theo sau mà log đã ghi, lâu nhất là 13,7 ms, nên 30 ms đủ chờ mà vẫn ngắn hơn khoảng cách giữa hai phím ở nhịp người gõ ([`Compatibility.md`](internal/Compatibility.md) mục 5.13).
 
 **Xem thêm:** các ca tự sửa ở [`Compatibility.md`](internal/Compatibility.md) mục 6.1; Return và Tab không tới bộ gõ ở mục 5.13 cùng file.
 
 ### D5. Quy tắc theo ứng dụng
 
 - Quy tắc riêng của một app chỉ quy định có hay không gạch chân khi gõ trong app đó (D13). Quy tắc này luôn áp dụng.
-- Dấu **không** tự đổi Việt/Anh theo app và không có "Nhớ chế độ theo từng ứng dụng".
-- Nhớ nguồn đầu vào theo từng cửa sổ thuộc về tuỳ chọn "Tự động chuyển sang nguồn đầu vào của tài liệu" của macOS (N1). Cài đặt của Dấu không hiện tuỳ chọn đó.
+- Lynk Key **không** tự đổi Việt/Anh theo app và không có "Nhớ chế độ theo từng ứng dụng".
+- Nhớ nguồn đầu vào theo từng cửa sổ thuộc về tuỳ chọn "Tự động chuyển sang nguồn đầu vào của tài liệu" của macOS (N1). Cài đặt của Lynk Key không hiện tuỳ chọn đó.
 
-**Vì sao:** Dấu chỉ có một input mode (D2 (Chuyển Việt/Anh)), nên đổi sang U.S. cần `TISSelectInputSource` mà chưa chứng minh được là đổi bộ gõ của ô đang gõ. Khi U.S. đang bật, Dấu cũng không nhận sự kiện nào để đổi lại.
+**Vì sao:** Lynk Key chỉ có một input mode (D2 (Chuyển Việt/Anh)), nên đổi sang U.S. cần `TISSelectInputSource` mà chưa chứng minh được là đổi bộ gõ của ô đang gõ. Khi U.S. đang bật, Lynk Key cũng không nhận sự kiện nào để đổi lại.
 
 ### D6. Phát hành
 
-Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có trên Mac App Store.
+Lynk Key phát hành theo GPLv3, dạng DMG trên GitHub Releases. Lynk Key không có trên Mac App Store.
 
 - **Ký:** bản phát hành ký Developer ID và notarize, cùng một quy trình trên CI. Tài khoản Apple Developer Program đăng ký dưới dạng cá nhân. codefastlabs là tên mà người bảo trì dùng cho các dự án của mình, không phải một tổ chức riêng.
   - Bản chính thức chỉ quảng bá từ một beta đã ký Developer ID và notarize, nên tệp người dùng Beta đã thử là tệp người dùng Ổn định nhận.
-  - Các beta tới `v0.1.0-beta.3` ra trước khi có tài khoản, ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP` và không notarize.
-- **Homebrew:** từ beta đầu tiên, cask `dau` (`auto_updates true`) nằm trong tap riêng `codefastlabs/homebrew-tap`. Lệnh cài là `brew install --cask codefastlabs/tap/dau`.
+  - Các beta tới `v0.1.0-beta.3` ra trước khi có tài khoản, ký bằng chứng chỉ Apple Development của Personal Team `5R3BP67QL8` và không notarize.
+- **Homebrew:** từ beta đầu tiên, cask `lynkkey` (`auto_updates true`) nằm trong tap riêng `codefastlabs/homebrew-tap`. Lệnh cài là `brew install --cask codefastlabs/tap/lynkkey`.
 - **Cask và nút "Tải về" theo bản nào:** cả hai theo giai đoạn, như kênh mặc định (D7 (Cập nhật và loại bản dựng)). Chưa có bản chính thức thì chúng trỏ vào beta mới nhất đã công bố; đã có thì chỉ trỏ vào bản chính thức. Cask chỉ quyết định bản cài lần đầu, vì Sparkle nâng bản chứ không phải `brew upgrade`.
-- Khi repo đạt ngưỡng nổi bật của Homebrew, cask được gửi vào `homebrew/cask` với tên `dau`, còn tap riêng xoá cask và khai nó trong `tap_migrations.json` ([cách Homebrew chuyển gói](https://docs.brew.sh/Migrating-A-Formula-To-A-Tap)).
+- Khi repo đạt ngưỡng nổi bật của Homebrew, cask được gửi vào `homebrew/cask` với tên `lynkkey`, còn tap riêng xoá cask và khai nó trong `tap_migrations.json` ([cách Homebrew chuyển gói](https://docs.brew.sh/Migrating-A-Formula-To-A-Tap)).
 
 **Hệ quả đã chấp nhận:** người cài một beta tới `v0.1.0-beta.3` qua một bước Gatekeeper lần đầu; Sparkle nâng các bản đó lên bản đã notarize. Chữ ký mang họ tên của người bảo trì chứ không mang tên codefastlabs, vì Apple chỉ cho chữ ký mang tên tổ chức khi tài khoản đăng ký dạng tổ chức (cần pháp nhân và mã D-U-N-S).
 
@@ -192,7 +192,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 ### D7. Cập nhật và loại bản dựng
 
-- Sparkle 2 nằm trong app chủ, appcast ký EdDSA ở `https://dau.codefastlabs.com/appcast.xml`, với hai kênh Beta và Chính thức. Phát hành theo đợt làm sau bản chính thức đầu tiên.
+- Sparkle 2 nằm trong app chủ, appcast ký EdDSA ở `https://lynkkey.codefastlabs.com/appcast.xml`, với hai kênh Beta và Chính thức. Phát hành theo đợt làm sau bản chính thức đầu tiên.
 - Chỉ bản phát hành có URL appcast và khoá công khai EdDSA, nên chỉ bản phát hành kiểm tra và cài bản mới. Sparkle không chạy trong bản phát triển, nên không bao giờ thay bản phát triển bằng bản phát hành.
 - **Kênh:** người dùng chọn kênh ở trang Cập nhật & hỗ trợ. Không có cask Homebrew riêng cho Beta (D6 (Phát hành)).
   - Kênh mặc định theo giai đoạn lúc cài, là Beta khi appcast chưa có bản chính thức và Chính thức khi đã có. App ghi kênh ở lần tải appcast thành công đầu tiên, sau đó chỉ người dùng đổi được. Bản chính thức ra đời không chuyển kênh của ai.
@@ -200,10 +200,10 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
   - Trong appcast, mục beta gắn kênh `beta` của Sparkle; mục không gắn kênh là bản chính thức, kênh nào cũng thấy. Quảng bá beta cuối là bỏ thẻ kênh khỏi mục của nó.
   - Người rời kênh Beta giữ bản đang chạy tới khi có bản chính thức với số build cao hơn, vì Sparkle không hạ bản.
 - Danh sách ứng dụng tương thích đi kèm app, đổi theo bản cập nhật app và không tải riêng.
-- **Cửa sổ của Sparkle:** thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới". Menu Dấu của app cũng có mục "Kiểm tra bản mới…".
-- **Khi nào kiểm tra:** Dấu.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra khi mở Dấu, tối đa mỗi ngày một lần. Kiểm tra cả khi Dấu không mở là việc chưa gắn mốc.
-- **Không cài ngầm:** app luôn hỏi trước khi cài. Cài xong, Sparkle mở lại Dấu và bản chủ vừa mở thay bộ gõ đã cài, lúc người dùng đang ở Dấu chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
-- **Loại bản dựng:** Dấu có đúng bốn loại bản dựng.
+- **Cửa sổ của Sparkle:** thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới". Menu Lynk Key của app cũng có mục "Kiểm tra bản mới…".
+- **Khi nào kiểm tra:** LynkKey.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra khi mở Lynk Key, tối đa mỗi ngày một lần. Kiểm tra cả khi Lynk Key không mở là việc chưa gắn mốc.
+- **Không cài ngầm:** app luôn hỏi trước khi cài. Cài xong, Sparkle mở lại Lynk Key và bản chủ vừa mở thay bộ gõ đã cài, lúc người dùng đang ở Lynk Key chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
+- **Loại bản dựng:** Lynk Key có đúng bốn loại bản dựng.
   - **Bản phát triển Debug** dùng để chẩn đoán và chỉ có trên máy người dựng từ mã nguồn. Bản này có log chẩn đoán mà bản Release không có (D8 (Không telemetry)).
   - **Bản phát triển Release** dùng để thử mã mới như bản thật. Loại này gồm bản Release tự dựng từ mã nguồn, bản fork và bản Nightly nếu có. Bản Nightly do CI dựng và chỉ phát qua GitHub, không qua Sparkle.
   - **Bản beta** là bản phát hành chỉ tới kênh Beta.
@@ -219,20 +219,20 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
   - **Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên, không dựng lại.** Tag `v1.3.0` đặt vào đúng commit của beta cuối. Muốn sửa gì sau beta cuối thì phát thêm một beta.
   - Beta đầu tiên là tag `v0.1.0-beta.1`, số hiển thị "0.1.0".
 - Tính năng mới có thể nằm sau công tắc "Thử nghiệm" trong bản chính thức như một cài đặt cục bộ. Tính năng đó được kiểm chéo với các tính năng cùng tác động lên một đầu vào như mọi tính năng khác.
-- Dấu không phát hành dần theo số liệu, không có cờ tính năng điều khiển từ xa và không dùng TestFlight.
+- Lynk Key không phát hành dần theo số liệu, không có cờ tính năng điều khiển từ xa và không dùng TestFlight.
 
-**Hệ quả đã chấp nhận:** nếu người dùng chọn cài rồi thoát Dấu (⌘Q) trước khi cài xong, Sparkle cài lúc thoát mà không mở lại Dấu. Bộ gõ cũ chạy tới lần mở Dấu sau. Dấu không thêm mã cho trường hợp này.
+**Hệ quả đã chấp nhận:** nếu người dùng chọn cài rồi thoát Lynk Key (⌘Q) trước khi cài xong, Sparkle cài lúc thoát mà không mở lại Lynk Key. Bộ gõ cũ chạy tới lần mở Lynk Key sau. Lynk Key không thêm mã cho trường hợp này.
 
-**Vì sao:** phát hành dần và cờ điều khiển từ xa cần số liệu từ máy người dùng (D8), nên Dấu dựa vào người dùng Beta và báo lỗi. Bản chính thức là nguyên tệp của beta cuối để mọi người nhận đúng tệp người dùng Beta đã chạy, vì dựng lại từ cùng commit chưa chắc ra cùng tệp.
+**Vì sao:** phát hành dần và cờ điều khiển từ xa cần số liệu từ máy người dùng (D8), nên Lynk Key dựa vào người dùng Beta và báo lỗi. Bản chính thức là nguyên tệp của beta cuối để mọi người nhận đúng tệp người dùng Beta đã chạy, vì dựng lại từ cùng commit chưa chắc ra cùng tệp.
 
 ### D8. Không telemetry
 
-- Dấu không có telemetry. Báo lỗi chỉ đi qua GitHub issue điền sẵn, người dùng xem lại trước khi gửi. Không có đường email, vì Dấu chưa có địa chỉ nhận báo lỗi.
-- Dấu không tự gửi nội dung người dùng đã gõ. Ngoại lệ duy nhất là phần viết cùng AI (D46), tắt mặc định: đoạn chữ người dùng yêu cầu gửi, và đoạn đang viết trong những app họ đã bật cho ngữ pháp và gợi ý từ.
+- Lynk Key không có telemetry. Báo lỗi chỉ đi qua GitHub issue điền sẵn, người dùng xem lại trước khi gửi. Không có đường email, vì Lynk Key chưa có địa chỉ nhận báo lỗi.
+- Lynk Key không tự gửi nội dung người dùng đã gõ. Ngoại lệ duy nhất là phần viết cùng AI (D46), tắt mặc định: đoạn chữ người dùng yêu cầu gửi, và đoạn đang viết trong những app họ đã bật cho ngữ pháp và gợi ý từ.
 - Log chẩn đoán dùng `os.Logger` và nằm trên máy.
-- Bản Release không ghi gì theo từng phím, kể cả bản ghi không có chữ. Nhật ký từng phím chỉ có ở bản Debug và chỉ bật bằng khoá `DauPerfLog`.
-- Log của bộ gõ ở bản Release không ghi app nào đang gõ hay gõ lúc nào, kể cả bundle ID theo từng lần kích hoạt và kể cả ở mức riêng tư (`.private`). Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Dấu (khởi chạy, thoát, nạp cài đặt, mở app chủ) và lỗi của chính Dấu.
-- Lỗi của chính Dấu ghi ở cả bản Release. Lỗi có thể lặp ở mỗi phím hay mỗi lần kích hoạt chỉ ghi một lần mỗi tiến trình, để giờ của dòng log không thành giờ gõ.
+- Bản Release không ghi gì theo từng phím, kể cả bản ghi không có chữ. Nhật ký từng phím chỉ có ở bản Debug và chỉ bật bằng khoá `LynkKeyPerfLog`.
+- Log của bộ gõ ở bản Release không ghi app nào đang gõ hay gõ lúc nào, kể cả bundle ID theo từng lần kích hoạt và kể cả ở mức riêng tư (`.private`). Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Lynk Key (khởi chạy, thoát, nạp cài đặt, mở app chủ) và lỗi của chính Lynk Key.
+- Lỗi của chính Lynk Key ghi ở cả bản Release. Lỗi có thể lặp ở mỗi phím hay mỗi lần kích hoạt chỉ ghi một lần mỗi tiến trình, để giờ của dòng log không thành giờ gõ.
 
 **Vì sao:** giờ và app của từng phím hay từng lần kích hoạt là siêu dữ liệu về cách gõ. Giá trị công khai trong log thì tiến trình nào chạy dưới tài khoản admin cũng đọc được, không cần quyền Theo dõi đầu vào. Mức riêng tư che được tên app nhưng không che được giờ của dòng log.
 
@@ -243,7 +243,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 - Giao diện theo macOS hiện hành (mockup vẽ theo macOS 27). App dùng control hệ thống qua SwiftUI, cửa sổ Cài đặt có sidebar và không tự vẽ control (N1).
 - **Chuẩn đối chiếu:** app dùng thành phần của macOS với thông số mặc định. Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay hình dáng control thì theo **System Settings của macOS hiện hành**. Mockup quy định nội dung (mục nào, chữ gì, thứ tự, icon, màu hệ thống). App không chỉnh thông số của thành phần hệ thống để khớp pixel mockup.
 - Mọi thay đổi giao diện sửa artboard trên canvas trước. Artboard được duyệt rồi mới sửa mã. Mã xong thì đối chiếu lại với artboard.
-- **Màu:** app chỉ dùng màu hệ thống, không dùng mã hex, không có ngoại lệ. Ô icon sidebar dùng `systemBlue/systemPurple/systemOrange/systemGreen`, glyph trắng đặc. Nhãn "Mới" có nền `accentColor`. Banner "Dấu chưa được bật" dùng cam hệ thống.
+- **Màu:** app chỉ dùng màu hệ thống, không dùng mã hex, không có ngoại lệ. Ô icon sidebar dùng `systemBlue/systemPurple/systemOrange/systemGreen`, glyph trắng đặc. Nhãn "Mới" có nền `accentColor`. Banner "Lynk Key chưa được bật" dùng cam hệ thống.
 - Nút mở/thu "Nâng cao" được phép ghép từ nút hệ thống và chevron.
 - **Vỏ cửa sổ Cài đặt:** cửa sổ không có cụm Lùi/Tiến. Thanh công cụ cao như nhau trên mọi trang, kể cả trang không có nút. Tiêu đề trang là `navigationTitle` của hệ thống; app không tự vẽ tiêu đề và không ẩn tiêu đề cửa sổ qua `NSWindow`.
 - **Sidebar cố định như System Settings:** sidebar có độ rộng cố định, không kéo rộng hẹp, không thu gọn được và không có lệnh "Show/Hide Sidebar" (⌃⌘S). Con trỏ ở đường chia là mũi tên thường. Sidebar dựng bằng `NSSplitViewController` của chính app, chỉ dùng thuộc tính có tài liệu Apple, không với vào cấu trúc bên trong của SwiftUI.
@@ -256,62 +256,62 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 ### D10. Engine tự viết
 
-Engine do Dấu tự viết bằng Swift thuần (struct, hàm thuần, không Foundation).
+Engine do Lynk Key tự viết bằng Swift thuần (struct, hàm thuần, không Foundation).
 
-- OpenKey chỉ là tài liệu tham khảo. Người phát triển đọc mã nguồn OpenKey để hiểu tính năng và ca biên, rồi ghi vào `docs/internal/research/OpenKeyNotes.md`. Dấu không nhúng mã OpenKey và không dùng kết quả chạy OpenKey làm đáp án test.
-- Dấu không dùng UniKey.
+- OpenKey chỉ là tài liệu tham khảo. Người phát triển đọc mã nguồn OpenKey để hiểu tính năng và ca biên, rồi ghi vào `docs/internal/research/OpenKeyNotes.md`. Lynk Key không nhúng mã OpenKey và không dùng kết quả chạy OpenKey làm đáp án test.
+- Lynk Key không dùng UniKey.
 
 ### D11. Kiểm tra ngữ cảnh
 
-- Engine tự theo dõi trạng thái trong bộ nhớ. Ở mỗi phím có thay chữ, Dấu hỏi `selectedRange` một lần để lấy vị trí con trỏ trong chữ ô nhận đang giữ (N3 (Ít lời gọi vào ứng dụng đích)), thường tính từ đầu văn bản hay đầu dòng.
-- Khi vị trí khác dự đoán (app tự sửa chữ hoặc con trỏ đã đi chỗ khác), Dấu reset bộ đệm và không thay chữ, trừ các trường hợp dưới đây.
-- **Vùng thay còn chọn:** có app, như Blink, báo vùng thay thành một vùng chọn trong lúc đang áp dở một thao tác. Câu trả lời là vùng chọn trùng vùng thay của một thao tác Dấu đã gửi, trong giới hạn chậm, thì Dấu coi là vị trí con trỏ trước thao tác ấy. Dấu xét ý này trước mọi cách hiểu khác của vùng chọn, gồm ý "Gợi ý tự hoàn thành" và ý "Ngoại lệ gõ đè vùng chọn" của N3.
-- **Gợi ý tự hoàn thành:** khi Dấu đang giữ một từ, vùng bôi đen bắt đầu đúng chỗ con trỏ là gợi ý tự hoàn thành của app (thanh địa chỉ, Spotlight). Dấu thay cả từ lẫn phần gợi ý, như phím thường gõ đè vùng chọn.
-- **Dựng lại khi lệch:** nếu app cho đọc chữ, Dấu đọc từ ngay trước con trỏ. Khi chữ đọc được cho thấy một ranh giới từ không tới bộ gõ, Dấu làm theo D4 (ý "Ranh giới từ không tới bộ gõ"). Ngoài trường hợp đó, Dấu dựng lại bộ đệm từ chữ thật rồi xử lý phím, khi phím trước cách ít nhất 50 ms hoặc khi từ trước vị trí app trả kết thúc bằng mọi ký tự Dấu đã chèn tại con trỏ từ lần app trả lời trước, tối thiểu hai ký tự. Không có điều kiện nào trong hai điều kiện đó thì phím vào như phím đầu của một từ mới. Không đọc được hoặc không có từ thì Dấu reset.
-- **App trả lời chậm:** Dấu tự theo dõi vị trí con trỏ qua các từ, cùng các thao tác và chữ nó vừa gõ. Ở phím có thay chữ mà `selectedRange` khác vị trí đó, ở mọi tốc độ gõ, Dấu đọc chữ trước con trỏ một lần. Nếu chữ đó chứng minh app chỉ chưa áp vài thao tác vừa gõ (số thao tác được chậm có giới hạn), Dấu thay ở vị trí nó theo dõi thay vì tin chữ cũ app trả. Lần đọc của D20 (Thêm dấu cho từ đã gõ) và của ý "Từ đã hết hợp lệ" dùng phép chứng minh này, mỗi lần đọc có giới hạn chậm riêng ([`Architecture.md`](internal/Architecture.md) mục "App trả lời chậm"). Các bất biến:
-  - Vùng thay luôn kết thúc ở vị trí Dấu theo dõi, theo hệ vị trí đang dùng.
-  - Vị trí app trả mà có thể là vị trí cũ thì không ghi đè vị trí Dấu theo dõi.
-  - Không chứng minh được và đang ở giữa từ thì Dấu làm như "Dựng lại khi lệch", trừ ý về loạt phím dồn ở dưới. Ở lần thay đầu của một từ, khi app chậm trong giới hạn và trước vị trí app trả không có đủ cả từ, Dấu vẫn thay ở vị trí nó theo dõi.
-  - Ở đầu văn bản, khi mọi chữ trước con trỏ là chữ Dấu vừa gõ và phím thuộc cùng loạt phím dồn, Dấu coi là app chậm mà không cần chữ của app để so. Sau một quãng nghỉ thì luật này không áp dụng.
-  - Trong một loạt phím dồn, khi Dấu đã quên bớt các thao tác cũ (lịch sử có giới hạn) và câu trả lời lùi về trước mọi thao tác Dấu còn nhớ, Dấu vẫn thay ở vị trí nó theo dõi, trừ khi chữ trước câu trả lời kết thúc bằng trọn từ đang gõ. Còn đủ lịch sử mà chữ của app trái với các thao tác Dấu đã gửi thì câu trả lời của app vẫn đứng, như ở ô bỏ qua vùng thay (D43). Câu trả lời và chữ trước nó giống hệt lần vừa chứng minh là chậm thì Dấu không chứng minh lại. Hệ quả đã chấp nhận: ở phím đầu sau một quãng nghỉ, khi app vẫn chậm hơn số thao tác được chậm, Dấu tin câu trả lời cũ.
-  - Hệ quả đã chấp nhận: ở app tự xử lý ⌫, ⌃W, ⌃U hay ← mà không đưa phím đó cho bộ gõ, như Terminal của macOS, chữ còn lại sau phím đó có thể khớp một trạng thái cũ của các thao tác Dấu đã gửi. Phép chứng minh khi đó qua, và chữ đã xoá hiện lại.
-- **Sau phím tắt:** phím tắt (như ⌘Z, ⌘⇧Z, ⌘A) đi thẳng tới app và có thể đổi chữ hay dời con trỏ, nên sau phím tắt Dấu không còn theo dõi vị trí con trỏ. Phím chữ cái đầu tiên lấy lại vị trí qua lần đọc của D20. Khi ký tự đầu tiên sau phím tắt là ký tự Dấu tự chèn (dấu cách, dấu câu) ở ô cho biết vị trí (D18 (Phòng thủ với IMK)), Dấu hỏi `selectedRange` một lần. Câu trả lời là một vị trí, không có vùng chọn, thì Dấu lấy nó làm vị trí theo dõi, để phép chứng minh của ý "App trả lời chậm" dùng được ở từ sau đó. App chạy phím tắt của menu (⌘A, ⌘Z ở TextEdit và Notes) mà không đưa phím đó cho bộ gõ; bộ gõ chỉ thấy ⌘ nhấn rồi nhả. Khi ⌘ nhả ra mà không phím hay cú bấm kèm ⌘ nào tới bộ gõ kể từ lần nhả ⌘ trước, Dấu hỏi `selectedRange` một lần. Câu trả lời là một vị trí không có vùng chọn, đúng vị trí Dấu đang theo dõi hoặc khi Dấu chưa theo dõi vị trí nào, thì từ đang gõ giữ nguyên, như khi chỉ nhấn riêng ⌘. Câu trả lời khác thì Dấu xử lý như sau một phím tắt. Hệ quả đã chấp nhận: ở app trả lời chậm, câu trả lời khi chỉ nhấn riêng ⌘ có thể thiếu phím cuối, và từ đang gõ kết thúc như sau phím tắt ("express⌘␣" ra "êps "). Vị trí neo ngay sau phím tắt, ở ký tự Dấu tự chèn hay ở lần đọc của D20, có thể là vị trí trước khi app áp phím tắt: Chrome chạy phím tắt của menu (⌘A, ⌘Z, ⌘⇧Z) chỉ khi trang trả phím đó lại, nên các phím gõ trong lúc ấy tới trang trước phím tắt. Vì vậy Dấu biết chắc chữ mình gõ từ lúc neo, còn vị trí neo chỉ là tạm cho tới khi chữ đọc được cho biết. Ở lần thay mà phép chứng minh không qua, hay chỉ qua khi coi app thiếu mọi thao tác từ lúc neo, Dấu so chữ trước câu trả lời với chữ đã gõ từ lúc neo, trong đó app được thiếu tối đa hai thao tác cuối như ở nhịp người gõ, và phần chữ đọc được đem so có ít nhất hai đơn vị:
-  - Chữ đó kết thúc bằng mọi chữ đã gõ từ lúc neo và có từ đang gõ ở cuối: Dấu dời vị trí theo dõi tới vị trí app thật có và thay ở đó (Chrome áp ⌘Z sau câu trả lời ở dấu cách: "Hôm nay trời đẹp⌘Z quas" ra "Hôm nay trời đ quá").
-  - Chữ đó chỉ còn phần cuối của từ đang gõ, đứng sau một ký tự không thuộc từ hay ở đầu văn bản, và mọi chữ đã gõ từ lúc neo là từ đó: ⌘A tới muộn đã chọn rồi để phím sau gõ đè phần đầu của từ. Dấu viết lại cả từ thay cho phần còn lại (Chrome áp ⌘A sau chữ "C": "…đẹp⌘AChucs" ra "Chúc"). Chữ bị gõ đè thuộc một từ đã kết thúc thì Dấu không viết lại, vì chữ gõ từ lúc neo khi đó không còn là một từ.
-  - Ngoài hai trường hợp đó, câu trả lời của app đứng, như khi Dấu không theo dõi.
-- **Bản sao phím bổ trợ:** Chrome gửi lại cho bộ gõ mỗi sự kiện phím bổ trợ khi trang trả nó về, theo thứ tự bàn phím gửi; bản sao của lần nhả ⌘ sau phím tắt tới khi lệnh của phím tắt đã gửi cho trang. Bản sao lặp lại mã phím và phím bổ trợ, phân biệt phím trái với phím phải, của một thay đổi bàn phím chưa có bản sao, trong vài giây; chỉ ⌘, ⇧, ⌥ và ⌃ được xét. Trước khi client gửi bản sao nào, Dấu chỉ tính là bản sao thay đổi mà bàn phím không gửi được: thay đổi không đổi trạng thái và lặp lại đúng thay đổi mới nhất của bàn phím, hay thay đổi mà chính phím bổ trợ của nó trái với trạng thái bàn phím đang giữ, tới sau thay đổi bàn phím gần nhất lâu hơn khoảng trạng thái đó có thể trễ. Thay đổi trái với trạng thái bàn phím chỉ được tính là bản sao khi trạng thái đó là một trạng thái Dấu đã thấy gần đây; trạng thái Dấu chưa thấy nghĩa là bàn phím đã đi trước và thay đổi là của bàn phím, xử lý muộn. Bản sao không tính ở ý ⌘ nhả của "Sau phím tắt". Ở client đã gửi bản sao, sau một phím có ⌘ tới bộ gõ, Dấu giữ các ký tự gõ tiếp mà không gửi gì, cho tới khi bản sao của lần nhả ⌘ sau phím đó tới; rồi Dấu chèn chúng tại con trỏ trong một lần `insertText`, và chữ đó tới trang sau lệnh của phím tắt. Phím khác ký tự, cú bấm và mọi lần kết thúc từ chèn chữ đang giữ trước, nên phím khác ký tự kết thúc lần giữ đi sau một `insertText` của chữ đang giữ. Đổi client thì chữ đang giữ bỏ đi. Bản sao không tới sau `ModifierCopies.shortcutWait` thì Dấu chèn chữ đang giữ và không giữ nữa cho tới khi client gửi bản sao của một thay đổi ⌘. Hệ quả đã chấp nhận: ở trang bận, chữ gõ sau phím tắt hiện một lượt khi trang trả phím tắt; ở trang nuốt sự kiện ⌘, chữ đầu tiên sau phím tắt chậm tới hạn chờ một lần. Phím tắt đầu tiên trước khi client gửi bản sao nào thì không được giữ, và khi đó ý "Sau phím tắt" ở trên áp dụng. Chữ đang giữ đi qua engine như phím đầu của một từ mới, không qua lần đọc của D20: lúc thôi giữ, câu trả lời của app có thể còn là trạng thái trước phím tắt (với ⌘Z, ⌘⇧Z thì chắc chắn, vì Chrome không báo vùng chọn mới; với ⌘A là suy luận), nên đọc khi đó sẽ thêm dấu nhầm vào từ cũ ("⌘A sao" ra dấu sắc cho từ trước). Hệ quả đã chấp nhận: khi chữ bị giữ (trang bận, phím dồn), phím dấu gõ cho từ trước con trỏ ngay sau một phím tắt không chọn gì (⌘S, ⌘C) ra chữ thường ("toi⌘Ss" ra "tois"). Từ mới bắt đầu bằng phím dấu sau ⌘A hay ⌘Z thường gặp hơn nhiều.
-- **Ô chỉ giữ từ trước con trỏ:** có ô chỉ đưa bộ gõ từ ngay trước con trỏ (hoặc một ký tự khi không có từ) và áp vùng thay trong chữ đó, như trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Dấu nhận ra loại ô này từ câu trả lời, không theo tên app (D5).
-  - Dấu chỉ xét ở lần đọc vốn có của ý "App trả lời chậm" và của D20, khi phép chứng minh app chậm không qua. Câu trả lời phải cho thấy toàn bộ chữ app giữ, khớp chữ ô giữ ở một trạng thái gần đây tính từ chữ Dấu đã gửi (kể cả trạng thái đó cộng ký tự Dấu chèn sau nó) và không trùng trạng thái nào của văn bản tính từ đầu văn bản. Câu trả lời một đơn vị chỉ được tính khi đó là một chữ cái khớp một trạng thái của từ đang gõ đã chậm ít nhất một thao tác, không khớp trạng thái hiện tại. Google Docs luôn trả một ký tự là ký tự ngay trước con trỏ, nên chỉ còn bị nhận nhầm khi chữ cái cuối của từ trùng chữ cái đầu của chính từ đó; ca này chưa đo.
-  - Ở loại ô này, Dấu tự tính chữ ô giữ sau mọi thao tác nó đã gửi theo luật ngăn từ của Monaco và thay k đơn vị cuối của chữ đó. Câu trả lời chỉ dùng để kiểm: trùng vị trí Dấu tính là app đúng giờ, khớp một trạng thái gần đây là app chậm, không khớp thì xử lý như lệch.
-  - Khi câu trả lời cho thấy chữ ngoài từ trước con trỏ hoặc khi đổi client, Dấu về cách tính từ đầu văn bản.
-- **Ô bỏ qua vùng thay chữ** (như terminal): Dấu không xử lý riêng (D43 (Ô bỏ qua vùng thay chữ)).
-- **Từ đã hết hợp lệ:** khi từ trong bộ đệm đã hết hợp lệ (D30 (Kiểm tra chính tả), không tính D33 (Độ dài từ)) mà người dùng gõ phím dấu thanh hoặc phím biến đổi, Dấu đọc chữ trước con trỏ một lần cho từ đó. Nếu từ trước con trỏ không kết thúc bằng từ trong bộ đệm, Dấu dựng lại từ chữ thật rồi xử lý phím, với cùng điều kiện và cùng ngoại lệ về ranh giới từ không tới bộ gõ như ý "Dựng lại khi lệch". Chữ cái đứng ngay trước từ trong bộ đệm thuộc từ khác khi D20 đã cho phím bắt đầu từ mới sau chúng ("address␣⌫⌫⌫⌫⌫⌫⌫e⌫ddress␣" ra "address␣"). Khi phím trước cách chưa tới 50 ms, Dấu chỉ đọc nếu bộ đệm còn chữ có từ trước lần app trả lời trước. Mỗi từ không phải tiếng Việt được đọc tối đa một lần. Chữ đọc được ở đúng vị trí Dấu theo dõi mà chỉ thiếu các phép thay cùng độ dài vừa gửi (như "ww" vừa đổi "ư" thành "w") là app trả lời chậm, nên Dấu không dựng lại từ.
+- Engine tự theo dõi trạng thái trong bộ nhớ. Ở mỗi phím có thay chữ, Lynk Key hỏi `selectedRange` một lần để lấy vị trí con trỏ trong chữ ô nhận đang giữ (N3 (Ít lời gọi vào ứng dụng đích)), thường tính từ đầu văn bản hay đầu dòng.
+- Khi vị trí khác dự đoán (app tự sửa chữ hoặc con trỏ đã đi chỗ khác), Lynk Key reset bộ đệm và không thay chữ, trừ các trường hợp dưới đây.
+- **Vùng thay còn chọn:** có app, như Blink, báo vùng thay thành một vùng chọn trong lúc đang áp dở một thao tác. Câu trả lời là vùng chọn trùng vùng thay của một thao tác Lynk Key đã gửi, trong giới hạn chậm, thì Lynk Key coi là vị trí con trỏ trước thao tác ấy. Lynk Key xét ý này trước mọi cách hiểu khác của vùng chọn, gồm ý "Gợi ý tự hoàn thành" và ý "Ngoại lệ gõ đè vùng chọn" của N3.
+- **Gợi ý tự hoàn thành:** khi Lynk Key đang giữ một từ, vùng bôi đen bắt đầu đúng chỗ con trỏ là gợi ý tự hoàn thành của app (thanh địa chỉ, Spotlight). Lynk Key thay cả từ lẫn phần gợi ý, như phím thường gõ đè vùng chọn.
+- **Dựng lại khi lệch:** nếu app cho đọc chữ, Lynk Key đọc từ ngay trước con trỏ. Khi chữ đọc được cho thấy một ranh giới từ không tới bộ gõ, Lynk Key làm theo D4 (ý "Ranh giới từ không tới bộ gõ"). Ngoài trường hợp đó, Lynk Key dựng lại bộ đệm từ chữ thật rồi xử lý phím, khi phím trước cách ít nhất 50 ms hoặc khi từ trước vị trí app trả kết thúc bằng mọi ký tự Lynk Key đã chèn tại con trỏ từ lần app trả lời trước, tối thiểu hai ký tự. Không có điều kiện nào trong hai điều kiện đó thì phím vào như phím đầu của một từ mới. Không đọc được hoặc không có từ thì Lynk Key reset.
+- **App trả lời chậm:** Lynk Key tự theo dõi vị trí con trỏ qua các từ, cùng các thao tác và chữ nó vừa gõ. Ở phím có thay chữ mà `selectedRange` khác vị trí đó, ở mọi tốc độ gõ, Lynk Key đọc chữ trước con trỏ một lần. Nếu chữ đó chứng minh app chỉ chưa áp vài thao tác vừa gõ (số thao tác được chậm có giới hạn), Lynk Key thay ở vị trí nó theo dõi thay vì tin chữ cũ app trả. Lần đọc của D20 (Thêm dấu cho từ đã gõ) và của ý "Từ đã hết hợp lệ" dùng phép chứng minh này, mỗi lần đọc có giới hạn chậm riêng ([`Architecture.md`](internal/Architecture.md) mục "App trả lời chậm"). Các bất biến:
+  - Vùng thay luôn kết thúc ở vị trí Lynk Key theo dõi, theo hệ vị trí đang dùng.
+  - Vị trí app trả mà có thể là vị trí cũ thì không ghi đè vị trí Lynk Key theo dõi.
+  - Không chứng minh được và đang ở giữa từ thì Lynk Key làm như "Dựng lại khi lệch", trừ ý về loạt phím dồn ở dưới. Ở lần thay đầu của một từ, khi app chậm trong giới hạn và trước vị trí app trả không có đủ cả từ, Lynk Key vẫn thay ở vị trí nó theo dõi.
+  - Ở đầu văn bản, khi mọi chữ trước con trỏ là chữ Lynk Key vừa gõ và phím thuộc cùng loạt phím dồn, Lynk Key coi là app chậm mà không cần chữ của app để so. Sau một quãng nghỉ thì luật này không áp dụng.
+  - Trong một loạt phím dồn, khi Lynk Key đã quên bớt các thao tác cũ (lịch sử có giới hạn) và câu trả lời lùi về trước mọi thao tác Lynk Key còn nhớ, Lynk Key vẫn thay ở vị trí nó theo dõi, trừ khi chữ trước câu trả lời kết thúc bằng trọn từ đang gõ. Còn đủ lịch sử mà chữ của app trái với các thao tác Lynk Key đã gửi thì câu trả lời của app vẫn đứng, như ở ô bỏ qua vùng thay (D43). Câu trả lời và chữ trước nó giống hệt lần vừa chứng minh là chậm thì Lynk Key không chứng minh lại. Hệ quả đã chấp nhận: ở phím đầu sau một quãng nghỉ, khi app vẫn chậm hơn số thao tác được chậm, Lynk Key tin câu trả lời cũ.
+  - Hệ quả đã chấp nhận: ở app tự xử lý ⌫, ⌃W, ⌃U hay ← mà không đưa phím đó cho bộ gõ, như Terminal của macOS, chữ còn lại sau phím đó có thể khớp một trạng thái cũ của các thao tác Lynk Key đã gửi. Phép chứng minh khi đó qua, và chữ đã xoá hiện lại.
+- **Sau phím tắt:** phím tắt (như ⌘Z, ⌘⇧Z, ⌘A) đi thẳng tới app và có thể đổi chữ hay dời con trỏ, nên sau phím tắt Lynk Key không còn theo dõi vị trí con trỏ. Phím chữ cái đầu tiên lấy lại vị trí qua lần đọc của D20. Khi ký tự đầu tiên sau phím tắt là ký tự Lynk Key tự chèn (dấu cách, dấu câu) ở ô cho biết vị trí (D18 (Phòng thủ với IMK)), Lynk Key hỏi `selectedRange` một lần. Câu trả lời là một vị trí, không có vùng chọn, thì Lynk Key lấy nó làm vị trí theo dõi, để phép chứng minh của ý "App trả lời chậm" dùng được ở từ sau đó. App chạy phím tắt của menu (⌘A, ⌘Z ở TextEdit và Notes) mà không đưa phím đó cho bộ gõ; bộ gõ chỉ thấy ⌘ nhấn rồi nhả. Khi ⌘ nhả ra mà không phím hay cú bấm kèm ⌘ nào tới bộ gõ kể từ lần nhả ⌘ trước, Lynk Key hỏi `selectedRange` một lần. Câu trả lời là một vị trí không có vùng chọn, đúng vị trí Lynk Key đang theo dõi hoặc khi Lynk Key chưa theo dõi vị trí nào, thì từ đang gõ giữ nguyên, như khi chỉ nhấn riêng ⌘. Câu trả lời khác thì Lynk Key xử lý như sau một phím tắt. Hệ quả đã chấp nhận: ở app trả lời chậm, câu trả lời khi chỉ nhấn riêng ⌘ có thể thiếu phím cuối, và từ đang gõ kết thúc như sau phím tắt ("express⌘␣" ra "êps "). Vị trí neo ngay sau phím tắt, ở ký tự Lynk Key tự chèn hay ở lần đọc của D20, có thể là vị trí trước khi app áp phím tắt: Chrome chạy phím tắt của menu (⌘A, ⌘Z, ⌘⇧Z) chỉ khi trang trả phím đó lại, nên các phím gõ trong lúc ấy tới trang trước phím tắt. Vì vậy Lynk Key biết chắc chữ mình gõ từ lúc neo, còn vị trí neo chỉ là tạm cho tới khi chữ đọc được cho biết. Ở lần thay mà phép chứng minh không qua, hay chỉ qua khi coi app thiếu mọi thao tác từ lúc neo, Lynk Key so chữ trước câu trả lời với chữ đã gõ từ lúc neo, trong đó app được thiếu tối đa hai thao tác cuối như ở nhịp người gõ, và phần chữ đọc được đem so có ít nhất hai đơn vị:
+  - Chữ đó kết thúc bằng mọi chữ đã gõ từ lúc neo và có từ đang gõ ở cuối: Lynk Key dời vị trí theo dõi tới vị trí app thật có và thay ở đó (Chrome áp ⌘Z sau câu trả lời ở dấu cách: "Hôm nay trời đẹp⌘Z quas" ra "Hôm nay trời đ quá").
+  - Chữ đó chỉ còn phần cuối của từ đang gõ, đứng sau một ký tự không thuộc từ hay ở đầu văn bản, và mọi chữ đã gõ từ lúc neo là từ đó: ⌘A tới muộn đã chọn rồi để phím sau gõ đè phần đầu của từ. Lynk Key viết lại cả từ thay cho phần còn lại (Chrome áp ⌘A sau chữ "C": "…đẹp⌘AChucs" ra "Chúc"). Chữ bị gõ đè thuộc một từ đã kết thúc thì Lynk Key không viết lại, vì chữ gõ từ lúc neo khi đó không còn là một từ.
+  - Ngoài hai trường hợp đó, câu trả lời của app đứng, như khi Lynk Key không theo dõi.
+- **Bản sao phím bổ trợ:** Chrome gửi lại cho bộ gõ mỗi sự kiện phím bổ trợ khi trang trả nó về, theo thứ tự bàn phím gửi; bản sao của lần nhả ⌘ sau phím tắt tới khi lệnh của phím tắt đã gửi cho trang. Bản sao lặp lại mã phím và phím bổ trợ, phân biệt phím trái với phím phải, của một thay đổi bàn phím chưa có bản sao, trong vài giây; chỉ ⌘, ⇧, ⌥ và ⌃ được xét. Trước khi client gửi bản sao nào, Lynk Key chỉ tính là bản sao thay đổi mà bàn phím không gửi được: thay đổi không đổi trạng thái và lặp lại đúng thay đổi mới nhất của bàn phím, hay thay đổi mà chính phím bổ trợ của nó trái với trạng thái bàn phím đang giữ, tới sau thay đổi bàn phím gần nhất lâu hơn khoảng trạng thái đó có thể trễ. Thay đổi trái với trạng thái bàn phím chỉ được tính là bản sao khi trạng thái đó là một trạng thái Lynk Key đã thấy gần đây; trạng thái Lynk Key chưa thấy nghĩa là bàn phím đã đi trước và thay đổi là của bàn phím, xử lý muộn. Bản sao không tính ở ý ⌘ nhả của "Sau phím tắt". Ở client đã gửi bản sao, sau một phím có ⌘ tới bộ gõ, Lynk Key giữ các ký tự gõ tiếp mà không gửi gì, cho tới khi bản sao của lần nhả ⌘ sau phím đó tới; rồi Lynk Key chèn chúng tại con trỏ trong một lần `insertText`, và chữ đó tới trang sau lệnh của phím tắt. Phím khác ký tự, cú bấm và mọi lần kết thúc từ chèn chữ đang giữ trước, nên phím khác ký tự kết thúc lần giữ đi sau một `insertText` của chữ đang giữ. Đổi client thì chữ đang giữ bỏ đi. Bản sao không tới sau `ModifierCopies.shortcutWait` thì Lynk Key chèn chữ đang giữ và không giữ nữa cho tới khi client gửi bản sao của một thay đổi ⌘. Hệ quả đã chấp nhận: ở trang bận, chữ gõ sau phím tắt hiện một lượt khi trang trả phím tắt; ở trang nuốt sự kiện ⌘, chữ đầu tiên sau phím tắt chậm tới hạn chờ một lần. Phím tắt đầu tiên trước khi client gửi bản sao nào thì không được giữ, và khi đó ý "Sau phím tắt" ở trên áp dụng. Chữ đang giữ đi qua engine như phím đầu của một từ mới, không qua lần đọc của D20: lúc thôi giữ, câu trả lời của app có thể còn là trạng thái trước phím tắt (với ⌘Z, ⌘⇧Z thì chắc chắn, vì Chrome không báo vùng chọn mới; với ⌘A là suy luận), nên đọc khi đó sẽ thêm dấu nhầm vào từ cũ ("⌘A sao" ra dấu sắc cho từ trước). Hệ quả đã chấp nhận: khi chữ bị giữ (trang bận, phím dồn), phím dấu gõ cho từ trước con trỏ ngay sau một phím tắt không chọn gì (⌘S, ⌘C) ra chữ thường ("toi⌘Ss" ra "tois"). Từ mới bắt đầu bằng phím dấu sau ⌘A hay ⌘Z thường gặp hơn nhiều.
+- **Ô chỉ giữ từ trước con trỏ:** có ô chỉ đưa bộ gõ từ ngay trước con trỏ (hoặc một ký tự khi không có từ) và áp vùng thay trong chữ đó, như trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Lynk Key nhận ra loại ô này từ câu trả lời, không theo tên app (D5).
+  - Lynk Key chỉ xét ở lần đọc vốn có của ý "App trả lời chậm" và của D20, khi phép chứng minh app chậm không qua. Câu trả lời phải cho thấy toàn bộ chữ app giữ, khớp chữ ô giữ ở một trạng thái gần đây tính từ chữ Lynk Key đã gửi (kể cả trạng thái đó cộng ký tự Lynk Key chèn sau nó) và không trùng trạng thái nào của văn bản tính từ đầu văn bản. Câu trả lời một đơn vị chỉ được tính khi đó là một chữ cái khớp một trạng thái của từ đang gõ đã chậm ít nhất một thao tác, không khớp trạng thái hiện tại. Google Docs luôn trả một ký tự là ký tự ngay trước con trỏ, nên chỉ còn bị nhận nhầm khi chữ cái cuối của từ trùng chữ cái đầu của chính từ đó; ca này chưa đo.
+  - Ở loại ô này, Lynk Key tự tính chữ ô giữ sau mọi thao tác nó đã gửi theo luật ngăn từ của Monaco và thay k đơn vị cuối của chữ đó. Câu trả lời chỉ dùng để kiểm: trùng vị trí Lynk Key tính là app đúng giờ, khớp một trạng thái gần đây là app chậm, không khớp thì xử lý như lệch.
+  - Khi câu trả lời cho thấy chữ ngoài từ trước con trỏ hoặc khi đổi client, Lynk Key về cách tính từ đầu văn bản.
+- **Ô bỏ qua vùng thay chữ** (như terminal): Lynk Key không xử lý riêng (D43 (Ô bỏ qua vùng thay chữ)).
+- **Từ đã hết hợp lệ:** khi từ trong bộ đệm đã hết hợp lệ (D30 (Kiểm tra chính tả), không tính D33 (Độ dài từ)) mà người dùng gõ phím dấu thanh hoặc phím biến đổi, Lynk Key đọc chữ trước con trỏ một lần cho từ đó. Nếu từ trước con trỏ không kết thúc bằng từ trong bộ đệm, Lynk Key dựng lại từ chữ thật rồi xử lý phím, với cùng điều kiện và cùng ngoại lệ về ranh giới từ không tới bộ gõ như ý "Dựng lại khi lệch". Chữ cái đứng ngay trước từ trong bộ đệm thuộc từ khác khi D20 đã cho phím bắt đầu từ mới sau chúng ("address␣⌫⌫⌫⌫⌫⌫⌫e⌫ddress␣" ra "address␣"). Khi phím trước cách chưa tới 50 ms, Lynk Key chỉ đọc nếu bộ đệm còn chữ có từ trước lần app trả lời trước. Mỗi từ không phải tiếng Việt được đọc tối đa một lần. Chữ đọc được ở đúng vị trí Lynk Key theo dõi mà chỉ thiếu các phép thay cùng độ dài vừa gửi (như "ww" vừa đổi "ư" thành "w") là app trả lời chậm, nên Lynk Key không dựng lại từ.
   - Hệ quả đã chấp nhận: nếu app tự đổi từ về đúng chữ trước phép thay đó mà bộ gõ không thấy, phím dấu tiếp theo vào như chữ cái ("ww", app về "ư", rồi "s" ra "ưs").
 
-**Vì sao:** app có thể tự sửa chữ, dời con trỏ mà không báo bộ gõ, hay trả vị trí và chữ cũ khi trang bận, nên Dấu kiểm vị trí ở mỗi lần thay và chỉ tin vị trí nó tự theo dõi trong các trường hợp luật trên nêu. Phép chứng minh app chậm coi app áp mọi thao tác theo thứ tự Dấu gửi, điều đúng với Chromium và Firefox theo mã nguồn và đúng với Safari nhờ N3. Trong loạt phím dồn, người dùng không kịp bấm chuột hay dùng phím tắt, nên ở app đưa cho bộ gõ mọi phím sửa chữ hay dời con trỏ, câu trả lời lùi quá mọi thao tác Dấu còn nhớ chỉ có thể là chữ cũ. Cũng vì app áp theo thứ tự, câu trả lời đã có mọi ký tự Dấu chèn sau lần trả lời trước không thể là chữ cũ. Luật cần tối thiểu hai ký tự vì bộ đệm Chromium trả chữ cũ cộng đúng ký tự Dấu chèn sau cùng.
+**Vì sao:** app có thể tự sửa chữ, dời con trỏ mà không báo bộ gõ, hay trả vị trí và chữ cũ khi trang bận, nên Lynk Key kiểm vị trí ở mỗi lần thay và chỉ tin vị trí nó tự theo dõi trong các trường hợp luật trên nêu. Phép chứng minh app chậm coi app áp mọi thao tác theo thứ tự Lynk Key gửi, điều đúng với Chromium và Firefox theo mã nguồn và đúng với Safari nhờ N3. Trong loạt phím dồn, người dùng không kịp bấm chuột hay dùng phím tắt, nên ở app đưa cho bộ gõ mọi phím sửa chữ hay dời con trỏ, câu trả lời lùi quá mọi thao tác Lynk Key còn nhớ chỉ có thể là chữ cũ. Cũng vì app áp theo thứ tự, câu trả lời đã có mọi ký tự Lynk Key chèn sau lần trả lời trước không thể là chữ cũ. Luật cần tối thiểu hai ký tự vì bộ đệm Chromium trả chữ cũ cộng đúng ký tự Lynk Key chèn sau cùng.
 
 **Xem thêm:** cơ chế ở [`Architecture.md`](internal/Architecture.md) mục "App trả lời chậm"; ô chỉ giữ từ trước con trỏ ở [`MonacoInput.md`](internal/research/MonacoInput.md) mục 6.
 
 ### D12. Ưu tiên tiến trình
 
-Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. Dấu chỉ thêm chúng khi bài tải nặng chứng minh có App Nap hoặc bộ gõ bị xếp vào nhân tiết kiệm điện.
+Lynk Key không bật `.latencyCritical` hay `beginActivity` theo mặc định. Lynk Key chỉ thêm chúng khi bài tải nặng chứng minh có App Nap hoặc bộ gõ bị xếp vào nhân tiết kiệm điện.
 
-**Vì sao:** dưới tải, Dấu đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím gần như không đổi so với lúc rảnh. Đo ngày 10/11/2026, máy M1 Pro, bộ gõ Debug, `scripts/selftest/load/heavy.sh` với mọi nhân bận: thời gian xử lý phím có thay chữ không cao hơn lúc rảnh ở ô nào, trừ p99 ở Chrome tăng từ 6,0 lên 6,7 ms. App Nap và nhân tiết kiệm điện chưa đo trực tiếp.
+**Vì sao:** dưới tải, Lynk Key đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím gần như không đổi so với lúc rảnh. Đo ngày 10/11/2026, máy M1 Pro, bộ gõ Debug, `scripts/selftest/load/heavy.sh` với mọi nhân bận: thời gian xử lý phím có thay chữ không cao hơn lúc rảnh ở ô nào, trừ p99 ở Chrome tăng từ 6,0 lên 6,7 ms. App Nap và nhân tiết kiệm điện chưa đo trực tiếp.
 
 ### D13. Gạch chân là đường lui cuối cùng
 
-- Thay tại chỗ là cách gõ của Dấu. Gõ sai ở một app là lỗi của Dấu và phải sửa, không giải quyết bằng gạch chân (marked text). Ngoại lệ là ô bỏ qua vùng thay chữ (terminal như Ghostty, xterm.js): ở đó gạch chân là cách gõ đúng và Dấu không xử lý riêng (D43).
+- Thay tại chỗ là cách gõ của Lynk Key. Gõ sai ở một app là lỗi của Lynk Key và phải sửa, không giải quyết bằng gạch chân (marked text). Ngoại lệ là ô bỏ qua vùng thay chữ (terminal như Ghostty, xterm.js): ở đó gạch chân là cách gõ đúng và Lynk Key không xử lý riêng (D43).
 - Gạch chân chỉ là đường lui cho app mà thay tại chỗ chưa sửa được. Người dùng tự bật theo từng app (D5). **Mặc định mọi app không gạch chân.**
-- Nhãn "Đề xuất" trong danh sách tương thích chỉ gắn cho app mà số đo cho thấy thay tại chỗ còn sai ở tốc độ gõ thật. Sửa được ở app nào thì bỏ nhãn của app đó. Dấu không gắn nhãn theo công nghệ giao diện khi chưa đo. Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không dùng làm tiêu chí.
+- Nhãn "Đề xuất" trong danh sách tương thích chỉ gắn cho app mà số đo cho thấy thay tại chỗ còn sai ở tốc độ gõ thật. Sửa được ở app nào thì bỏ nhãn của app đó. Lynk Key không gắn nhãn theo công nghệ giao diện khi chưa đo. Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không dùng làm tiêu chí.
 - Ở chế độ gạch chân, ký tự chốt chữ (dấu cách, dấu câu) gửi cùng chữ chốt trong một `insertText`, không đi thẳng, cùng lý do với N3.
 - Ghostty, Warp và Terminal của macOS là các app có nhãn.
 - **Mức của lỗi gõ:** lỗi gõ xếp mức theo điều kiện đã đo mà nó xảy ra.
   - Mức 1 là sai ở nhịp người gõ (từ khoảng 50 ms giữa hai phím) khi máy và trang bình thường, hay sai ở bài tải của D42 (Ngưỡng hiệu năng). Lỗi mức 1 chặn phát hành.
   - Mức 2 là sai ở nhịp người gõ trong điều kiện xấu mà người dùng vẫn gặp: trang bận tới 300:1000 (`--busy`), máy tải nặng hay một chuỗi phím hiếm. Lỗi mức 2 là việc mở của mốc đang làm.
   - Mức 3 là chỉ sai ở điều kiện dựng ra, vượt mức dùng thật: cả chuỗi phím cách nhau từ 10 ms trở xuống, hay trang treo phần lớn thời gian (từ 600:1000). Lỗi mức 3 không chặn mốc hay bản phát hành và nằm ở [`Compatibility.md`](internal/Compatibility.md) mục 6.11, kèm ranh giới đã đo.
-  - Một lỗi chỉ xếp mức 3 khi đã đo ranh giới (điều kiện nhẹ hơn mà Dấu đúng) và đã rõ cơ chế; lỗi chưa rõ cơ chế ở mức 2. Lỗi mức 3 gặp ở điều kiện nhẹ hơn hay có người dùng báo thì lên mức. Lỗi mức 3 vẫn là lỗi của Dấu, không phải hệ quả đã chấp nhận.
+  - Một lỗi chỉ xếp mức 3 khi đã đo ranh giới (điều kiện nhẹ hơn mà Lynk Key đúng) và đã rõ cơ chế; lỗi chưa rõ cơ chế ở mức 2. Lỗi mức 3 gặp ở điều kiện nhẹ hơn hay có người dùng báo thì lên mức. Lỗi mức 3 vẫn là lỗi của Lynk Key, không phải hệ quả đã chấp nhận.
 
-**Vì sao:** gạch chân là cách bộ gõ mặc định của macOS hiện chữ. Dấu muốn làm tốt hơn cách đó. Ở Ghostty, Warp và Terminal của macOS, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì đúng; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
+**Vì sao:** gạch chân là cách bộ gõ mặc định của macOS hiện chữ. Lynk Key muốn làm tốt hơn cách đó. Ở Ghostty, Warp và Terminal của macOS, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì đúng; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
 
 **Xem thêm:** [`Compatibility.md`](internal/Compatibility.md) mục 6.2; số đo của Terminal, Ghostty và Warp ở mục 5.5, 5.6 và 5.14 cùng file.
 
@@ -319,11 +319,11 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
 
 - **Bước 1** chỉ hiện khi một bộ gõ chặn phím (OpenKey, EVKey, GoTiengViet…) đang chạy trong phiên người dùng. App phát hiện nó qua `NSWorkspace` theo bundle ID, hướng dẫn tắt và không tự thoát nó (N4). Đã cài mà không chạy thì không chặn bước nào.
 - Nguồn tiếng Việt kiểu IMK khác đang bật (Telex hay VNI của Apple, XKeyIM) không phải xung đột. App chỉ nhắc nhẹ về nó ở bước 2 và không chặn bước nào.
-- **Bước 2** bật Dấu, một nguồn đầu vào duy nhất (D2). Nếu bộ gõ đã cài có chữ ký sai, bước này yêu cầu cài lại trước (D37).
+- **Bước 2** bật Lynk Key, một nguồn đầu vào duy nhất (D2). Nếu bộ gõ đã cài có chữ ký sai, bước này yêu cầu cài lại trước (D37).
 - **Bước 3** cho chọn kiểu gõ và gõ thử.
-- Ở bản không phải bản chủ mà bộ gõ chưa cài, ba bước thay bằng màn hướng dẫn chuyển Dấu vào thư mục Applications (D37).
+- Ở bản không phải bản chủ mà bộ gõ chưa cài, ba bước thay bằng màn hướng dẫn chuyển Lynk Key vào thư mục Applications (D37).
 
-**Vì sao:** bộ gõ chặn phím bằng event tap biến đổi phím bất kể nguồn nào đang chọn, nên gõ chồng với Dấu. Bộ gõ IMK chỉ xử lý phím khi chính nó đang được chọn.
+**Vì sao:** bộ gõ chặn phím bằng event tap biến đổi phím bất kể nguồn nào đang chọn, nên gõ chồng với Lynk Key. Bộ gõ IMK chỉ xử lý phím khi chính nó đang được chọn.
 
 **Xem thêm:** danh sách bộ gõ ở [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) mục 8; mã ở [`Architecture.md`](internal/Architecture.md) mục "Danh sách tương thích, bộ gõ cũ".
 
@@ -335,21 +335,21 @@ Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là ki�
 
 - App có nút "Gỡ cài đặt", vì bộ gõ nằm trong `~/Library/Input Methods` và không gỡ được bằng cách kéo vào Thùng rác. "Quay về bản trước" (D19) làm sau bản chính thức đầu tiên.
 - **Gỡ cài đặt cần người dùng bấm "–":**
-  - Sau khi người dùng xác nhận, app mở thẳng danh sách Input Sources của System Settings và hướng dẫn bỏ "Dấu – Tiếng Việt" bằng "–".
-  - App không tự chuyển bàn phím. Nếu Dấu đang được chọn, sheet nhắc chọn bàn phím khác khi nút "–" bị mờ.
-  - Chỉ khi tự nhận ra Dấu đã ra khỏi `com.apple.inputsources`, app mới chuyển bộ gõ vào Thùng rác, dừng nó và xoá bộ đệm danh sách nguồn của System Settings, để "+" không còn dòng không tên. Người dùng không bấm "–" thì app không gỡ gì.
-- **Dấu đã cài nhưng không có trong nguồn đầu vào:** app gỡ luôn sau alert xác nhận, không mở System Settings và không hiện sheet bấm "–".
+  - Sau khi người dùng xác nhận, app mở thẳng danh sách Input Sources của System Settings và hướng dẫn bỏ "Lynk – Tiếng Việt" bằng "–".
+  - App không tự chuyển bàn phím. Nếu Lynk Key đang được chọn, sheet nhắc chọn bàn phím khác khi nút "–" bị mờ.
+  - Chỉ khi tự nhận ra Lynk Key đã ra khỏi `com.apple.inputsources`, app mới chuyển bộ gõ vào Thùng rác, dừng nó và xoá bộ đệm danh sách nguồn của System Settings, để "+" không còn dòng không tên. Người dùng không bấm "–" thì app không gỡ gì.
+- **Lynk Key đã cài nhưng không có trong nguồn đầu vào:** app gỡ luôn sau alert xác nhận, không mở System Settings và không hiện sheet bấm "–".
 - Huỷ hoặc lỗi thì app không xoá gì và không đổi nguồn đầu vào nào.
-- App không đụng container riêng của bộ gõ (`~/Library/Containers/com.codefastlabs.dau.inputmethod.Dau`), vì app khác đụng vào container có thể làm macOS hỏi quyền.
+- App không đụng container riêng của bộ gõ (`~/Library/Containers/com.waynedevvn.lynkkey.inputmethod.LynkKey`), vì app khác đụng vào container có thể làm macOS hỏi quyền.
 - **Gỡ trọn cả app:** sau khi bộ gõ đã ra khỏi máy, app chuyển chính nó (bản đang chạy) vào Thùng rác rồi thoát. Nếu không chuyển được (thiếu quyền ghi, chạy từ ảnh đĩa), alert cuối có nút "Hiển thị trong Finder" mở Finder chọn sẵn app để người dùng tự kéo vào Thùng rác, rồi app thoát.
 
-**Vì sao:** chỉ System Settings ghi được danh sách nguồn đang bật, nên việc gỡ do người dùng xác nhận bằng "–". Gỡ mà không qua "–" để lại mục "đã bật" ẩn. Khi cài lại, macOS bật Dấu ngay mà không hỏi.
+**Vì sao:** chỉ System Settings ghi được danh sách nguồn đang bật, nên việc gỡ do người dùng xác nhận bằng "–". Gỡ mà không qua "–" để lại mục "đã bật" ẩn. Khi cài lại, macOS bật Lynk Key ngay mà không hỏi.
 
 **Xem thêm:** [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) mục 5.
 
 ### D17. Trợ năng
 
-- Chuyển Việt/Anh là chuyển nguồn đầu vào của hệ thống, nên VoiceOver tự đọc tên nguồn (N1). Dấu không tự thông báo thêm.
+- Chuyển Việt/Anh là chuyển nguồn đầu vào của hệ thống, nên VoiceOver tự đọc tên nguồn (N1). Lynk Key không tự thông báo thêm.
 - Khi VoiceOver bật, ⌃⌥Space không chuyển nguồn vì ⌃⌥ là phím bổ trợ của VoiceOver. Người dùng VoiceOver chuyển nguồn bằng menu nguồn đầu vào, đường mà onboarding cũng chỉ.
 - Nếu hệ thống không đọc thì quyết định này được xét lại.
 
@@ -357,10 +357,10 @@ Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là ki�
 
 ### D18. Phòng thủ với IMK
 
-Dấu coi mọi tham số từ IMK là có thể nil hoặc bất thường và không bao giờ crash vì đầu vào.
+Lynk Key coi mọi tham số từ IMK là có thể nil hoặc bất thường và không bao giờ crash vì đầu vào.
 
-- Số do app trả (`selectedRange` và các vùng khác) kiểm biên ở một chỗ trước khi dùng. Số âm, `NSNotFound` hay vượt trần thì coi như app không cho dùng vị trí. Dấu không thay chữ theo nó.
-- Lời gọi từ IMK hay từ app đến trong lúc Dấu đang xử lý một phím hoặc đang chốt chữ hoãn tới khi xong, không chạy lồng.
+- Số do app trả (`selectedRange` và các vùng khác) kiểm biên ở một chỗ trước khi dùng. Số âm, `NSNotFound` hay vượt trần thì coi như app không cho dùng vị trí. Lynk Key không thay chữ theo nó.
+- Lời gọi từ IMK hay từ app đến trong lúc Lynk Key đang xử lý một phím hoặc đang chốt chữ hoãn tới khi xong, không chạy lồng.
 - Thông báo từ tiến trình khác (đổi nguồn, đổi cài đặt, yêu cầu thoát) chỉ là gợi ý để đọc lại trạng thái thật, không tự làm reset hay đổi hành vi.
 - **Kiểm bằng fuzz:** engine có test fuzz với seed cố định trong `swift test`, chạy mọi cấu hình với đầu vào thù địch. Người sửa engine hay đường xử lý đầu vào giữ test đó xanh và thêm loại đầu vào mới vào nó.
 
@@ -377,30 +377,30 @@ Quay về bản trước tạm tắt tự động cập nhật cho tới khi có
 
 ### D20. Thêm dấu cho từ đã gõ
 
-Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như chữ cái, không như chuỗi phím đã gõ. Tính năng áp cả phím dấu thanh lẫn phím biến đổi (aa, ee, oo, w, dd…) theo luật bình thường trên chữ đó. Tính năng chỉ áp dụng khi kết quả là âm tiết tiếng Việt hợp lệ; nếu không, Dấu chèn nguyên phím đó như chữ cái.
+Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như chữ cái, không như chuỗi phím đã gõ. Tính năng áp cả phím dấu thanh lẫn phím biến đổi (aa, ee, oo, w, dd…) theo luật bình thường trên chữ đó. Tính năng chỉ áp dụng khi kết quả là âm tiết tiếng Việt hợp lệ; nếu không, Lynk Key chèn nguyên phím đó như chữ cái.
 
 - Tính năng không xung đột với D4: "car" giữ bằng "carr", quay lại gõ thêm "s" vẫn ra "cars". Gõ liền trong cùng từ thì theo D26.
-- Dấu không tự thêm biến đổi khác để từ thành hợp lệ ("viet" + j → "vietj").
-- "Hợp lệ" ở đây xét theo mức tiền tố của D30 (Kiểm tra chính tả), như lúc đang gõ, với một khác biệt. Nguyên âm phải giữ đúng dấu phụ đang hiển thị, vì Dấu không tự thêm biến đổi khác. Vì vậy "viet" + j → "vietj", không chờ mũ như lúc gõ "viẹt". Hệ quả là "hoc" + f hiện "hòc". Khi kết thúc từ thì D31 khôi phục thành "hocf".
+- Lynk Key không tự thêm biến đổi khác để từ thành hợp lệ ("viet" + j → "vietj").
+- "Hợp lệ" ở đây xét theo mức tiền tố của D30 (Kiểm tra chính tả), như lúc đang gõ, với một khác biệt. Nguyên âm phải giữ đúng dấu phụ đang hiển thị, vì Lynk Key không tự thêm biến đổi khác. Vì vậy "viet" + j → "vietj", không chờ mũ như lúc gõ "viẹt". Hệ quả là "hoc" + f hiện "hòc". Khi kết thúc từ thì D31 khôi phục thành "hocf".
 - Gõ đúp trên từ đọc lại vẫn là xoá dấu theo D26 ("cả" + r → "car").
-- Dấu không giữ "lịch sử từ" để Backspace quay lại sửa như OpenKey, trừ hai ý "Từ D4 vừa khôi phục sau gõ đúp" và "Gõ lại chữ vừa xoá" dưới đây.
-- **Khi nào đọc:** Dấu đọc ở phím chữ cái, phím dấu thanh hoặc phím biến đổi đầu tiên khi bộ đệm trống mà chưa biết chữ trước con trỏ (sau reset, click, ⌫, Return hoặc Tab), kể cả khi trước con trỏ không có chữ hay phím cuối cùng được chèn nguyên. Mỗi lần gồm một `selectedRange` và một lần đọc chữ trước con trỏ (N3). Gõ liền qua dấu cách thì không đọc.
+- Lynk Key không giữ "lịch sử từ" để Backspace quay lại sửa như OpenKey, trừ hai ý "Từ D4 vừa khôi phục sau gõ đúp" và "Gõ lại chữ vừa xoá" dưới đây.
+- **Khi nào đọc:** Lynk Key đọc ở phím chữ cái, phím dấu thanh hoặc phím biến đổi đầu tiên khi bộ đệm trống mà chưa biết chữ trước con trỏ (sau reset, click, ⌫, Return hoặc Tab), kể cả khi trước con trỏ không có chữ hay phím cuối cùng được chèn nguyên. Mỗi lần gồm một `selectedRange` và một lần đọc chữ trước con trỏ (N3). Gõ liền qua dấu cách thì không đọc.
 - **Phạm vi:**
   - Tính năng không áp dụng ở app đang bật gạch chân (D13), vì chế độ đó không thay chữ đã chốt.
-  - App không trả vị trí hay chữ cho một lần đọc thì phím đó đi như phím đầu của từ mới. Hai lần đọc liền nhau đều không nhận được gì thì Dấu không đọc lại tới lần kích hoạt sau; một lần đọc được ở giữa thì bộ đếm bắt đầu lại.
-  - Dấu đọc ở mọi nhịp gõ, kể cả khi phím dồn. Chữ đọc được kiểm như ở D11, ý "App trả lời chậm"; không tin được thì phím đó không đặt dấu vào chữ đã có.
-  - Dấu chỉ xét phần chữ ngay trước con trỏ ("hoc|tap" + j → "họctap").
-- **Chữ cái gõ sát chữ có sẵn:** khi phím đầu tiên là chữ cái thường, Dấu cũng đọc từ ngay trước con trỏ. Chữ đó chỉ nối vào từ khi từ ghép vẫn là tiền tố hợp lệ theo D30 ("q" có sẵn + "uer" → "quẻ"); ngược lại, chữ đó bắt đầu từ mới. Vì vậy chữ cái gõ sau khi ⌫ qua dấu cách nối lại vào từ trước nếu kết quả hợp lệ ("ba␣⌫nj" → "bạn").
+  - App không trả vị trí hay chữ cho một lần đọc thì phím đó đi như phím đầu của từ mới. Hai lần đọc liền nhau đều không nhận được gì thì Lynk Key không đọc lại tới lần kích hoạt sau; một lần đọc được ở giữa thì bộ đếm bắt đầu lại.
+  - Lynk Key đọc ở mọi nhịp gõ, kể cả khi phím dồn. Chữ đọc được kiểm như ở D11, ý "App trả lời chậm"; không tin được thì phím đó không đặt dấu vào chữ đã có.
+  - Lynk Key chỉ xét phần chữ ngay trước con trỏ ("hoc|tap" + j → "họctap").
+- **Chữ cái gõ sát chữ có sẵn:** khi phím đầu tiên là chữ cái thường, Lynk Key cũng đọc từ ngay trước con trỏ. Chữ đó chỉ nối vào từ khi từ ghép vẫn là tiền tố hợp lệ theo D30 ("q" có sẵn + "uer" → "quẻ"); ngược lại, chữ đó bắt đầu từ mới. Vì vậy chữ cái gõ sau khi ⌫ qua dấu cách nối lại vào từ trước nếu kết quả hợp lệ ("ba␣⌫nj" → "bạn").
 - **Ba ngoại lệ:**
   - (a) Chữ cuối của từ có sẵn là chữ thường mà phím là chữ hoa thì phím đó bắt đầu từ mới ("#Hà" + "Nooij" → "#HàNội"), trừ khi phím đó đặt dấu thanh hoặc biến đổi lên từ có sẵn ("hoc" + "J" → "học").
   - (b) Từ có sẵn không phải tiếng Việt thì chữ gõ tiếp, kể cả phím dấu, thuộc về từ đó và được chèn nguyên tới hết từ ("foo" + "bar" → "foobar"). Từ không phải tiếng Việt khi nó không là tiền tố hợp lệ theo D30, dài hơn 7 chữ cái như D33 hoặc có chữ cái engine không biết. (b) thắng (a), vì chữ hoa giữa từ nước ngoài là kiểu viết camelCase.
   - (c) Phím đầu tiên là phím dấu thanh hoặc phím biến đổi mà không áp dụng được lên từ tiếng Việt có sẵn thì phím đó bắt đầu từ mới như chữ cái ("anh" + "emx" → "anhẽm"). Gõ đúp để xoá dấu theo D26 vẫn tính là áp dụng được.
-- **Từ hệ thống vừa sửa:** tự sửa chính tả của macOS (D4) có thể đổi từ Dấu vừa trả ngay sau dấu cách. Giả sử người gõ ⌫ qua dấu cách hoặc dấu câu vừa kết thúc từ (không tính Return, Tab) rồi gõ phím dấu và kết quả D20 trên từ Dấu đã trả trùng chữ đang hiện (không phân biệt hoa thường). Khi đó Dấu giữ nguyên chữ ("Tôi hoc␣⌫j bài" → "Tôi học bài"). Hệ thống sửa thành chữ khác kết quả đó thì D20 tính trên chữ đang hiện.
-  - Luật này không áp dụng khi từ Dấu đã trả kết thúc lúc còn hiện chữ của phím gõ đúp (D26) hoặc là từ D4 đã khôi phục, vì người gõ đã chọn chữ không dấu. Từ mà Backspace đã xoá chữ của phím gõ đúp thì tính như mọi từ.
-  - Dấu chỉ nhớ đúng từ vừa trả và quên nó khi có click, mũi tên, phím tắt, đổi nguồn hay ⌫ thứ hai.
-- **Từ D4 vừa khôi phục sau gõ đúp:** khi D4 bỏ mốc gõ đúp ở cuối từ (D4, ý "Mốc khôi phục"), Dấu nhớ chữ đang ghép ngay trước lúc khôi phục. Mỗi ⌫ lùi vào từ bỏ chữ cuối ở cả chữ trên màn hình lẫn chữ đã nhớ (D32). Khi chuỗi ⌫ dừng ngay sau khi xoá chữ do phím gõ đúp thêm vào, phím tiếp theo áp lên chữ đã nhớ thay cho chữ trên màn hình nếu kết quả còn là tiền tố hợp lệ theo D30 ("nhaamff␣⌫⌫f␣" → "nhầm␣"); mốc khôi phục của từ khi đó là chữ đang hiện trên màn hình, như mọi từ đọc lại ("worry␣⌫⌫⌫ry␣" → "worry␣"). Chưa xoá tới chữ đó hay đã xoá quá chữ đó thì từ theo luật thường ("monsoom␣⌫⌫n␣" → "monsoon␣"). Chữ đã nhớ cũng không dùng khi ⌫ xoá luôn dấu của một phím trước đó, tức khi gõ phím gõ đúp hai lần lên chữ đã nhớ không cho lại chữ lúc phím đó vừa gõ ("oroo" ⌫ bỏ cả dấu hỏi của r). Dấu chỉ dùng chữ đã nhớ cho phím đầu tiên sau chuỗi ⌫, và cho phím ngay sau một ⌫ rút lại phím đó (ý "Gõ lại chữ vừa xoá"). Dấu quên nó khi có phím khác ⌫, click, mũi tên, phím tắt, đổi nguồn, khi ⌫ xoá hết từ (trừ ⌫ rút lại phím đầu) hay khi chữ đọc được khác chữ đã nhớ. Lần khôi phục giữa từ của D33 không nhớ chữ.
-- **Gõ lại chữ vừa xoá:** ⌫ lùi vào một từ mà khi kết thúc D4 để nguyên như đã gõ (từ không phải âm tiết hợp lệ, kể cả từ dài hơn 7 chữ cái của D33), rồi gõ lại đúng chữ đầu tiên vừa xoá. Khi đó Dấu tính tiếp như gõ lại từ đầu các phím của chữ đang hiện cộng phím đó ("their␣⌫⌫⌫ir␣" → "their␣", "ddungsg␣⌫⌫⌫s␣" → "đúng␣"). Ở phím đầu, chữ đã nhớ của ý trên thắng khi áp được ("nhaamff␣⌫⌫f␣" → "nhầm␣"), và ngoại lệ (a) cũng thắng, nên chữ hoa gõ sau chữ thường vẫn bắt đầu từ mới ("xinChaof␣⌫⌫⌫⌫⌫⌫Chaof␣" → "xinChào␣"). Chữ đã nhớ chỉ thắng ở phím đó: phím kế tiếp gõ lại đúng chữ thứ hai vừa xoá thì từ trở về các phím đã gõ ("defender␣⌫⌫⌫er␣" → "defender␣"). Một ⌫ ngay sau phím đầu (phím áp lên chữ đã nhớ hay gõ lại chữ vừa xoá) là người gõ rút phím đó lại: phím ký tự kế tiếp, bất kể phím nào, đi như phím đầu sau chuỗi ⌫ trên từ đã khôi phục, và Return hay Tab kết thúc từ đã khôi phục như chuỗi ⌫ để lại, nên phím và ⌫ đó không đổi gì ("nhaamff␣⌫⌫f⌫f␣" → "nhầm␣", "defender␣⌫⌫⌫e⌫er␣" → "defender␣", "defender␣⌫⌫⌫e⌫a␣" như "defender␣⌫⌫⌫a␣", "defender␣⌫⌫⌫e⌫⏎" → "defend⏎"), kể cả khi ⌫ đã xoá cả từ một ký tự ("are␣⌫⌫⌫r⌫re␣" → "are␣"). Dấu thay chữ trên màn hình mà không đọc lại. Ở ô chọn rồi gõ, Return hay Tab ở đó giữ chữ trên màn hình, vì D4 ý "Ô chọn rồi gõ" thắng. Mũi tên, click và phím tắt sau ⌫ đó giữ chữ ⌫ để lại trên màn hình, như sau mọi ⌫ (D32). Ngoài các trường hợp sau phím đầu đó, Dấu chỉ xét phím đầu tiên sau chuỗi ⌫ và không áp ý này khi chữ đọc được khác chữ đã nhớ. Dấu quên từ đó khi có phím khác ⌫, click, mũi tên, phím tắt, đổi nguồn hay khi ⌫ xoá hết từ (trừ ⌫ rút lại phím đầu).
-- **Sau sự kiện reset của D4:** sự kiện reset của D4 (mũi tên, click, đổi nguồn, ⌘, ⌃, ⌥) chỉ xoá bộ đệm, không chặn D20, nên phím dấu kế tiếp có thể đặt dấu vào chữ ngay trước con trỏ ("tô|i" + s → "tối"). Ngoại lệ: ký tự Dấu giữ lại sau phím tắt ở client gửi bản sao không qua D20 (D11, ý "Bản sao phím bổ trợ"). Muốn không có hành vi này thì tắt công tắc D20.
+- **Từ hệ thống vừa sửa:** tự sửa chính tả của macOS (D4) có thể đổi từ Lynk Key vừa trả ngay sau dấu cách. Giả sử người gõ ⌫ qua dấu cách hoặc dấu câu vừa kết thúc từ (không tính Return, Tab) rồi gõ phím dấu và kết quả D20 trên từ Lynk Key đã trả trùng chữ đang hiện (không phân biệt hoa thường). Khi đó Lynk Key giữ nguyên chữ ("Tôi hoc␣⌫j bài" → "Tôi học bài"). Hệ thống sửa thành chữ khác kết quả đó thì D20 tính trên chữ đang hiện.
+  - Luật này không áp dụng khi từ Lynk Key đã trả kết thúc lúc còn hiện chữ của phím gõ đúp (D26) hoặc là từ D4 đã khôi phục, vì người gõ đã chọn chữ không dấu. Từ mà Backspace đã xoá chữ của phím gõ đúp thì tính như mọi từ.
+  - Lynk Key chỉ nhớ đúng từ vừa trả và quên nó khi có click, mũi tên, phím tắt, đổi nguồn hay ⌫ thứ hai.
+- **Từ D4 vừa khôi phục sau gõ đúp:** khi D4 bỏ mốc gõ đúp ở cuối từ (D4, ý "Mốc khôi phục"), Lynk Key nhớ chữ đang ghép ngay trước lúc khôi phục. Mỗi ⌫ lùi vào từ bỏ chữ cuối ở cả chữ trên màn hình lẫn chữ đã nhớ (D32). Khi chuỗi ⌫ dừng ngay sau khi xoá chữ do phím gõ đúp thêm vào, phím tiếp theo áp lên chữ đã nhớ thay cho chữ trên màn hình nếu kết quả còn là tiền tố hợp lệ theo D30 ("nhaamff␣⌫⌫f␣" → "nhầm␣"); mốc khôi phục của từ khi đó là chữ đang hiện trên màn hình, như mọi từ đọc lại ("worry␣⌫⌫⌫ry␣" → "worry␣"). Chưa xoá tới chữ đó hay đã xoá quá chữ đó thì từ theo luật thường ("monsoom␣⌫⌫n␣" → "monsoon␣"). Chữ đã nhớ cũng không dùng khi ⌫ xoá luôn dấu của một phím trước đó, tức khi gõ phím gõ đúp hai lần lên chữ đã nhớ không cho lại chữ lúc phím đó vừa gõ ("oroo" ⌫ bỏ cả dấu hỏi của r). Lynk Key chỉ dùng chữ đã nhớ cho phím đầu tiên sau chuỗi ⌫, và cho phím ngay sau một ⌫ rút lại phím đó (ý "Gõ lại chữ vừa xoá"). Lynk Key quên nó khi có phím khác ⌫, click, mũi tên, phím tắt, đổi nguồn, khi ⌫ xoá hết từ (trừ ⌫ rút lại phím đầu) hay khi chữ đọc được khác chữ đã nhớ. Lần khôi phục giữa từ của D33 không nhớ chữ.
+- **Gõ lại chữ vừa xoá:** ⌫ lùi vào một từ mà khi kết thúc D4 để nguyên như đã gõ (từ không phải âm tiết hợp lệ, kể cả từ dài hơn 7 chữ cái của D33), rồi gõ lại đúng chữ đầu tiên vừa xoá. Khi đó Lynk Key tính tiếp như gõ lại từ đầu các phím của chữ đang hiện cộng phím đó ("their␣⌫⌫⌫ir␣" → "their␣", "ddungsg␣⌫⌫⌫s␣" → "đúng␣"). Ở phím đầu, chữ đã nhớ của ý trên thắng khi áp được ("nhaamff␣⌫⌫f␣" → "nhầm␣"), và ngoại lệ (a) cũng thắng, nên chữ hoa gõ sau chữ thường vẫn bắt đầu từ mới ("xinChaof␣⌫⌫⌫⌫⌫⌫Chaof␣" → "xinChào␣"). Chữ đã nhớ chỉ thắng ở phím đó: phím kế tiếp gõ lại đúng chữ thứ hai vừa xoá thì từ trở về các phím đã gõ ("defender␣⌫⌫⌫er␣" → "defender␣"). Một ⌫ ngay sau phím đầu (phím áp lên chữ đã nhớ hay gõ lại chữ vừa xoá) là người gõ rút phím đó lại: phím ký tự kế tiếp, bất kể phím nào, đi như phím đầu sau chuỗi ⌫ trên từ đã khôi phục, và Return hay Tab kết thúc từ đã khôi phục như chuỗi ⌫ để lại, nên phím và ⌫ đó không đổi gì ("nhaamff␣⌫⌫f⌫f␣" → "nhầm␣", "defender␣⌫⌫⌫e⌫er␣" → "defender␣", "defender␣⌫⌫⌫e⌫a␣" như "defender␣⌫⌫⌫a␣", "defender␣⌫⌫⌫e⌫⏎" → "defend⏎"), kể cả khi ⌫ đã xoá cả từ một ký tự ("are␣⌫⌫⌫r⌫re␣" → "are␣"). Lynk Key thay chữ trên màn hình mà không đọc lại. Ở ô chọn rồi gõ, Return hay Tab ở đó giữ chữ trên màn hình, vì D4 ý "Ô chọn rồi gõ" thắng. Mũi tên, click và phím tắt sau ⌫ đó giữ chữ ⌫ để lại trên màn hình, như sau mọi ⌫ (D32). Ngoài các trường hợp sau phím đầu đó, Lynk Key chỉ xét phím đầu tiên sau chuỗi ⌫ và không áp ý này khi chữ đọc được khác chữ đã nhớ. Lynk Key quên từ đó khi có phím khác ⌫, click, mũi tên, phím tắt, đổi nguồn hay khi ⌫ xoá hết từ (trừ ⌫ rút lại phím đầu).
+- **Sau sự kiện reset của D4:** sự kiện reset của D4 (mũi tên, click, đổi nguồn, ⌘, ⌃, ⌥) chỉ xoá bộ đệm, không chặn D20, nên phím dấu kế tiếp có thể đặt dấu vào chữ ngay trước con trỏ ("tô|i" + s → "tối"). Ngoại lệ: ký tự Lynk Key giữ lại sau phím tắt ở client gửi bản sao không qua D20 (D11, ý "Bản sao phím bổ trợ"). Muốn không có hành vi này thì tắt công tắc D20.
 
 **Hệ quả đã chấp nhận:** từ tiếng Anh mà ⌫⌫ rồi gõ lại chính chữ cuối, khi chữ đó là phím dấu, thì ra chữ Việt ("express␣⌫⌫s␣" → "ếp␣"), vì chuỗi phím trùng với cách sửa một lần lỡ gõ đúp. Ngược lại, chuỗi phím trùng với gõ lại từ vừa xoá thì ra các phím đã gõ, kể cả khi người gõ muốn chữ Việt: người muốn "để" gõ thừa "ddeeer", ⌫⌫⌫ rồi gõ lại đúng "er" thì được "ddeeer␣" (VNI tương tự: "d9e66n␣⌫⌫⌫6n␣" → "d9e66n␣"). Từ mới viết thường hoặc viết hoa như từ có sẵn, gõ dính sau từ tiếng Việt mà vài chữ đầu ghép lại vẫn hợp lệ, thì vẫn nối ("ba" + "nawm" → "banawm"). Theo ngoại lệ (b), từ tiếng Việt gõ dính sau từ nước ngoài cũng được chèn nguyên ("iPhone" + "mowis" → "iPhonemowis"). Với từ hệ thống vừa sửa, gõ lại phím dấu để xoá dấu hệ thống vừa thêm không đổi gì ở lần đầu; z hay ⌘Z vẫn xoá được.
 
@@ -415,7 +415,7 @@ Gõ tắt phụ âm thuộc nhóm Nâng cao và mặc định tắt.
 - Gõ tắt chỉ áp dụng khi kết thúc từ (ranh giới theo D4) và khi kết quả là âm tiết tiếng Việt hợp lệ; nếu không thì D4 khôi phục. OpenKey thì cho gõ tắt chạy trước và chặn luôn bước khôi phục.
 - Từ trùng như "fix" → "phĩ" vẫn xảy ra vì người dùng đã chủ động bật tuỳ chọn. Test ghi rõ các ca này.
 - Khi tuỳ chọn bật, trong lúc gõ, f, j (VNI thêm w) ở đầu từ và g, h, k ở cuối từ được coi là phụ âm tạm hợp lệ để phím dấu vẫn có tác dụng ("fanf" hiện "fàn", kết thúc từ ra "phàn").
-- Dấu không làm Quick Telex (cc → ch, nn → ng…).
+- Lynk Key không làm Quick Telex (cc → ch, nn → ng…).
 
 **Vì sao:** Quick Telex kích hoạt cả giữa từ nên phá từ tiếng Anh có phụ âm đôi ("connect" → "congect") và trùng mục đích với gõ tắt phụ âm.
 
@@ -435,26 +435,24 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 ### D24. Tên và định danh
 
-- "Dấu" là tên thương hiệu, như "Phở". Ở mọi ngôn ngữ, tên vẫn viết là "Dấu", không dịch và không viết không dấu (`scripts/check-l10n/check.sh` chặn "Dau" trong chuỗi giao diện). Tên luôn có dấu ở mọi chỗ người dùng thấy: tên app, tên nguồn đầu vào ("Dấu – Tiếng Việt", trên macOS tiếng Anh là "Dấu – Vietnamese", D41), website và logo.
-- Bản không dấu "dau" chỉ dùng cho định danh kỹ thuật (bundle ID, tên target, repo, cask) và không bao giờ đứng một mình trước người dùng.
-- Tên file người dùng tải về hay lưu (DMG, dSYM, ảnh) cũng là định danh kỹ thuật. Tên đó viết chữ thường kebab-case và bắt đầu bằng `dau-` (`dau-0.1.0-beta.3.dmg`, `dau-vietqr.png`). Tên thương hiệu hiện ở tên ổ đĩa và tên app.
-- Tên miền là `dau.codefastlabs.com`. Định danh kỹ thuật theo tên miền đảo: app `com.codefastlabs.dau`, bộ gõ `com.codefastlabs.dau.inputmethod.Dau`, input mode `com.codefastlabs.dau.inputmethod.Dau.vi`, App Group `<Team ID>.com.codefastlabs.dau.shared`. Tên cask Homebrew là `dau`, trong tap `codefastlabs/homebrew-tap` (D6).
-- Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Bản phát hành và bản phát triển của người bảo trì (Team mặc định trong `Config/Signing.xcconfig`) dùng cùng Team ID `M58DANM3ZP`, cả trước và sau khi chuyển sang Developer ID (D6). Personal Team và tài khoản Apple Developer Program của người bảo trì có chung Team ID này. Người góp mã ký bằng team của mình.
+- Tên hiển thị là "Lynk Key", viết hai chữ, không dịch. Tên ngắn "Lynk" chỉ dùng ở tên nguồn đầu vào: "Lynk – Tiếng Việt" và "Lynk – Tiếng Anh", trên macOS tiếng Anh là "Lynk – Vietnamese" và "Lynk – English" (D41). `scripts/check-l10n/check.sh` chặn "LynkKey" trong chuỗi giao diện.
+- Tên kỹ thuật là `LynkKey` (target, kiểu, repo) và `lynkkey` (bundle ID, tên file tải về: `lynkkey-0.1.0-beta.1.dmg`).
+- Bundle ID: app `com.waynedevvn.lynkkey`, bộ gõ `com.waynedevvn.lynkkey.inputmethod.LynkKey`, input mode thêm `.vi` và `.en`, App Group `<Team ID>.com.waynedevvn.lynkkey.shared`. Tiền tố theo tài khoản GitHub của người bảo trì, không theo tên miền.
+- Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Team mặc định nằm trong `Config/Signing.xcconfig`; người góp mã ký bằng team của mình.
+- **Nguồn gốc:** Lynk Key tách ra từ bộ gõ Dấu của Codefast Labs (GPLv3) và giữ nguyên lịch sử commit, giấy phép và dòng bản quyền của dự án đó. Hai bộ gõ có định danh khác nhau nên cài cùng máy được, nhưng chỉ nên bật một.
 
-**Hệ quả đã chấp nhận:** `v0.1.0-beta.1` và `v0.1.0-beta.2` giữ tên file `Dau-…` cũ, vì appcast và cask đã trỏ vào chúng.
-
-**Vì sao:** "dau" đứng một mình dễ bị đọc thành "đau" hay "dầu". Bản ký ad-hoc bị macOS 27 từ chối App Group mà không báo gì, còn bản có Team ID, kể cả Personal Team miễn phí, dùng được App Group không cần hồ sơ cấp phép và không có hộp thoại. Bản phát triển khác Team với bản phát hành thì dùng App Group khác và hiện banner "Cài lại" khi bộ gõ đang cài là bản phát hành.
+**Vì sao:** bản ký ad-hoc bị macOS 27 từ chối App Group mà không báo gì, còn bản có Team ID, kể cả Personal Team miễn phí, dùng được App Group không cần hồ sơ cấp phép và không có hộp thoại. Bản phát triển khác Team với bản phát hành thì dùng App Group khác và hiện banner "Cài lại" khi bộ gõ đang cài là bản phát hành.
 
 ### D25. Nhận diện
 
-- Biểu tượng là chữ "ấ" màu Giấy trên nền Mực, riêng dấu sắc màu Son. Logo chữ "Dấu" dùng phông Be Vietnam Pro, một màu. App vẫn dùng phông và màu hệ thống (D9 (Giao diện)).
+- Biểu tượng là chữ "ấ" màu Giấy trên nền Mực, riêng dấu sắc màu Son. Logo chữ "Lynk Key" dùng phông Be Vietnam Pro, một màu. App vẫn dùng phông và màu hệ thống (D9 (Giao diện)).
 - Hình trang trí theo mùa trên dải của thẻ ủng hộ (website) dùng Son cho phong bao lì xì và Vàng mai cho hoa mai. Ngoại lệ này chỉ nằm trong hình minh hoạ đó, không bao giờ làm chữ, nút hay nền, và không dùng Hổ phách.
 - **Biểu tượng theo loại bản** (D7):
   - Biểu tượng chuẩn chỉ có ở bản phát hành, chọn bằng một cờ build mà chỉ quy trình phát hành trên CI đặt. Mọi bản phát triển dùng biểu tượng **bản phát triển**: giữ chữ "ấ", **nền Chì, dải chéo màu Hổ phách ở góc dưới phải**, để vẫn nhận ra khi macOS bỏ màu. Biểu tượng đó không có chữ, không dùng Son cho dải và không đảo màu.
-  - Kênh Beta dùng biểu tượng chuẩn. Bản phát hành ghi số build trong ngoặc ("Dấu 1.3.0 (6520)") ở trang Cập nhật & hỗ trợ và thanh bên, như bảng About chuẩn của AppKit và cửa sổ của Sparkle. Hàng "Kênh phát hành" cho biết bản là beta hay chính thức, không ghi cạnh số phiên bản.
-  - Báo lỗi điền sẵn (D8) ghi cả số build và commit ("Dấu 1.3.0 (6520, a1b2c3d)").
-  - Bản phát triển ghi commit thay cho số build ("Dấu 1.0.0 (a1b2c3d)"), cả ở bảng About. Chỉ bản Debug ghi thêm "Debug" ("Dấu 1.0.0 (a1b2c3d, Debug)"), cả cho bộ gõ đã cài. Debug và Release không có hai biểu tượng riêng. Trang Cập nhật & hỗ trợ không có dòng ghi loại bản. `scripts/dev/dau-version.sh` in commit và cấu hình của từng bản đã cài.
-  - Bundle ID (D37) và tên ("Dấu", "Dấu – Tiếng Việt") không đổi theo loại bản, vì đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS.
+  - Kênh Beta dùng biểu tượng chuẩn. Bản phát hành ghi số build trong ngoặc ("Lynk Key 1.3.0 (6520)") ở trang Cập nhật & hỗ trợ và thanh bên, như bảng About chuẩn của AppKit và cửa sổ của Sparkle. Hàng "Kênh phát hành" cho biết bản là beta hay chính thức, không ghi cạnh số phiên bản.
+  - Báo lỗi điền sẵn (D8) ghi cả số build và commit ("Lynk Key 1.3.0 (6520, a1b2c3d)").
+  - Bản phát triển ghi commit thay cho số build ("Lynk Key 1.0.0 (a1b2c3d)"), cả ở bảng About. Chỉ bản Debug ghi thêm "Debug" ("Lynk Key 1.0.0 (a1b2c3d, Debug)"), cả cho bộ gõ đã cài. Debug và Release không có hai biểu tượng riêng. Trang Cập nhật & hỗ trợ không có dòng ghi loại bản. `scripts/dev/lynkkey-version.sh` in commit và cấu hình của từng bản đã cài.
+  - Bundle ID (D37) và tên ("Lynk Key", "Lynk – Tiếng Việt") không đổi theo loại bản, vì đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS.
   - Biểu tượng "V" trên thanh menu giống nhau ở mọi bản (ảnh template, D9).
 
 **Vì sao:** biểu tượng chỉ trả lời câu "đây có phải bản phát hành không". Bằng chứng thật là SHA-256 của DMG khớp trang tải về, chữ ký Developer ID đã notarize (từ khi chuyển, D6) và phép kiểm chữ ký bộ gõ (D37).
@@ -485,7 +483,7 @@ Sau khi gõ đúp phím dấu để giữ chữ gốc (chuẩn Telex, D4), các 
 
 ### D27. Không có phím gõ nhanh ơ, ư
 
-Telex của Dấu không có phím gõ nhanh `[` → ơ, `]` → ư. `[` và `]` luôn là dấu câu và kết thúc từ.
+Telex của Lynk Key không có phím gõ nhanh `[` → ơ, `]` → ư. `[` và `]` luôn là dấu câu và kết thúc từ.
 
 ### D28. Đặt dấu tự do
 
@@ -523,14 +521,14 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 - Phụ âm đầu thuộc danh sách chuẩn, có thêm "p" (pin, pa-tê) và "dz" (xì dzách, dzô, dzui); không có từ tiếng Anh thông thường nào bắt đầu bằng "dz".
 - c, k, q, g, gh, ng, ngh phân bố theo chính tả. gh và ngh chỉ đứng trước i, e, ê. c, g, ng không đứng trước i, e, ê, y. k đứng trước i, e, ê, y. Theo luật nới cho địa danh thì k đứng trước mọi nguyên âm. c không đứng trước oa, oă, oe, uy, uê, uâ, vì chính tả viết qu. q luôn đi với u.
 - iê không đứng đầu âm tiết mà viết là yê (yên). yê sau phụ âm chỉ có trong uyê (khuyên).
-- Vần phải thuộc bảng vần hợp lệ do Dấu tự lập theo chính tả, không chép bảng của OpenKey. Bảng vần có "oao" (ngoao) và "uêu" (nguều).
+- Vần phải thuộc bảng vần hợp lệ do Lynk Key tự lập theo chính tả, không chép bảng của OpenKey. Bảng vần có "oao" (ngoao) và "uêu" (nguều).
 - Vần kết thúc bằng p, t, c, ch chỉ mang sắc hoặc nặng, nên không có dấu thanh là không hợp lệ ("bak" với gõ tắt phụ âm vẫn giữ "bak").
 - ă, â không đứng cuối âm tiết ("traw" khôi phục thành "traw").
 - **Chữ cái đứng một mình:** từ chỉ gồm đúng một chữ ă hoặc â (có hoặc không có dấu thanh) hoặc một chữ đ được giữ khi kết thúc từ, hoa hay thường như nhau (`DD/c` → "Đ/c"). Muốn giữ chữ gốc thì gõ đúp phím (D26: `aaa` → "aa"). Từ dài hơn một chữ không đổi. Với D20, chữ "a" hoặc "d" có sẵn sát con trỏ rồi gõ `a`, `w` hoặc `d` cũng là từ một chữ, nên ra "â", "ă", "đ".
 - **Chữ viết tắt có d gõ sau:** phím d gõ sau "dc", "dk", "dh" cũng cho "đc", "đk", "đh" (`dcd` → "đc"), theo D28. d gõ sau v, t thì không nhận vì "DVD", "DTD" là từ. Hai chữ d gõ liền theo D4, ý "Chữ viết tắt bắt đầu bằng dd".
 - Phím dấu gõ ngay sau "qu" được nhận như sau "gi" ("qusa" → "quá"). "qui" vẫn không hợp lệ, vì chính tả chuẩn chỉ có "quy".
 - b, m, p, v đi với âm đệm o, u là hợp lệ (buýt, voan), nên "more" → "moẻ" theo D4.
-- **Nới cho địa danh:** k được đứng trước mọi nguyên âm (Kon Tum), "kr" được làm phụ âm đầu (Krông Pắc) và k được làm âm cuối **chỉ sau ă**, với cùng ràng buộc dấu như c (Đắk Lắk). Dấu không dùng danh sách ngoại lệ, cùng tinh thần với D4.
+- **Nới cho địa danh:** k được đứng trước mọi nguyên âm (Kon Tum), "kr" được làm phụ âm đầu (Krông Pắc) và k được làm âm cuối **chỉ sau ă**, với cùng ràng buộc dấu như c (Đắk Lắk). Lynk Key không dùng danh sách ngoại lệ, cùng tinh thần với D4.
   - Vần "ăk" chỉ được nhận khi ă đã có trước k ("Lawks" → "Lắk"). Phím biến đổi gõ sau k ("lakws") không biến đổi.
 
 **Hệ quả đã chấp nhận:** "AA", "DD", "aw", "dd" gõ hai phím ra "Â", "Đ", "ă", "đ"; muốn chữ gốc thì gõ đúp. Với luật nới cho địa danh, 5 trên 428 từ tiếng Anh đổi (karma → kẩm).
@@ -543,18 +541,18 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 
 Backspace bỏ chữ cuối đang hiển thị cùng mọi dấu trên chữ đó. Dấu thanh nằm ở chữ khác thì giữ nguyên chỗ ("hoà" ⌫ → "ho", "toán" ⌫ → "toá").
 
-- Từ lúc đó, mốc khôi phục của từ là chữ đang hiển thị; Dấu không giữ chuỗi phím gốc cũ. Ngoại lệ là chữ đã nhớ của từ D4 vừa khôi phục sau gõ đúp, và từ D4 để nguyên như đã gõ khi ⌫ lùi vào rồi gõ lại chữ vừa xoá (D20, ý "Gõ lại chữ vừa xoá").
-- Ở chế độ thay tại chỗ, ⌫ luôn đi thẳng tới app và Dấu không thay chữ khi ⌫.
+- Từ lúc đó, mốc khôi phục của từ là chữ đang hiển thị; Lynk Key không giữ chuỗi phím gốc cũ. Ngoại lệ là chữ đã nhớ của từ D4 vừa khôi phục sau gõ đúp, và từ D4 để nguyên như đã gõ khi ⌫ lùi vào rồi gõ lại chữ vừa xoá (D20, ý "Gõ lại chữ vừa xoá").
+- Ở chế độ thay tại chỗ, ⌫ luôn đi thẳng tới app và Lynk Key không thay chữ khi ⌫.
 
 **Hệ quả đã chấp nhận:** ở kiểu đặt dấu cũ, dấu thanh của phần còn lại có thể đứng ở chỗ của kiểu mới cho tới khi từ đổi tiếp ("hoàn" ⌫ → "hoà", không phải "hòa").
 
-**Vì sao:** người gõ không phân biệt được từ đang gõ với từ đã nằm trong app (D13 (Gạch chân là đường lui cuối cùng)). ⌫ trên từ đã nằm trong app do app tự xoá chữ cuối cùng dấu trên chữ đó, nên ⌫ trong từ đang gõ làm đúng như vậy. Dấu chỉ có một bộ đệm là chữ đang hiển thị, nên hai bộ đệm không lệch nhau như ở OpenKey.
+**Vì sao:** người gõ không phân biệt được từ đang gõ với từ đã nằm trong app (D13 (Gạch chân là đường lui cuối cùng)). ⌫ trên từ đã nằm trong app do app tự xoá chữ cuối cùng dấu trên chữ đó, nên ⌫ trong từ đang gõ làm đúng như vậy. Lynk Key chỉ có một bộ đệm là chữ đang hiển thị, nên hai bộ đệm không lệch nhau như ở OpenKey.
 
 **Xem thêm:** bốn cách xử lý ⌫ so trên mọi âm tiết ở [`BackspacePolicy.md`](internal/research/BackspacePolicy.md).
 
 ### D33. Độ dài từ
 
-Từ dài hơn âm tiết dài nhất (7 chữ cái, như "nghiêng") được khôi phục ngay về chuỗi phím đã gõ nếu đã biến đổi, không chờ kết thúc từ. Dấu chèn nguyên mọi phím còn lại tới hết từ.
+Từ dài hơn âm tiết dài nhất (7 chữ cái, như "nghiêng") được khôi phục ngay về chuỗi phím đã gõ nếu đã biến đổi, không chờ kết thúc từ. Lynk Key chèn nguyên mọi phím còn lại tới hết từ.
 
 - Khi công tắc "Tự khôi phục từ không phải tiếng Việt" tắt, engine chỉ ngừng biến đổi mà không khôi phục (D30).
 - Xoá hết từ bằng Backspace thì trạng thái chèn nguyên chấm dứt.
@@ -579,37 +577,37 @@ Móc trên cặp u-o (Telex "uow"/"uwo", VNI "uo7") cho "uơ" khi cặp đứng 
 Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn"), cùng luật tiếng Việt thắng (D4).
 
 - Muốn giữ chữ số thì gõ đúp ("U223" → "U23", D26).
-- Dấu chèn nguyên chữ số gõ khi bộ đệm rỗng ("2024"), trừ khi trước con trỏ là âm tiết hợp lệ mà D20 đọc lại: khi đó chữ số thành dấu như khi vừa gõ từ đó.
+- Lynk Key chèn nguyên chữ số gõ khi bộ đệm rỗng ("2024"), trừ khi trước con trỏ là âm tiết hợp lệ mà D20 đọc lại: khi đó chữ số thành dấu như khi vừa gõ từ đó.
 - Bảng gõ VNI và phần hỏi đáp của website ghi rõ luật này.
 
 ### D37. Cài bộ gõ
 
 - **App chủ không chạy sandbox.** Bộ gõ vẫn chạy sandbox và không có quyền mạng (N2 (Bộ gõ không có quyền mạng)). App Group giữ nguyên.
-- **Không đổi giữa các bản:** bundle ID, ID mode `….Dau.vi`, tên kết nối, tên file, tên tiến trình bộ gõ và ngôn ngữ của nguồn. Tên hiển thị và biểu tượng nguồn cũng nên giữ nguyên.
-- **Bật lần đầu:** khi người dùng bấm "Bật Dấu", app chép bộ gõ, rồi ngay trước khi đăng ký xoá bộ đệm danh sách nguồn đầu vào của System Settings và của từng app (thư mục không có quyền thì bỏ qua và ghi nhật ký). App thoát System Settings nếu đang chạy, rồi xin macOS bật mục cha; macOS mở System Settings và hỏi "Allow “Dấu” to enable “…”?". Trên macOS 27.2, ở tài khoản đã từng cài Dấu, các bước này cho bật mà không cần đăng xuất.
-- App chỉ tính là đã bật khi `com.apple.inputsources` › `AppleEnabledThirdPartyInputSources` có mục của Dấu, không tin cờ enabled của TIS. Sau khi bật, app quét lại một lượt; bộ đệm nào vẫn không có Dấu vì dựng lại giữa lúc xoá và lúc đăng ký thì app xoá rồi đăng ký lại một lần.
+- **Không đổi giữa các bản:** bundle ID, ID mode `….LynkKey.vi`, tên kết nối, tên file, tên tiến trình bộ gõ và ngôn ngữ của nguồn. Tên hiển thị và biểu tượng nguồn cũng nên giữ nguyên.
+- **Bật lần đầu:** khi người dùng bấm "Bật Lynk Key", app chép bộ gõ, rồi ngay trước khi đăng ký xoá bộ đệm danh sách nguồn đầu vào của System Settings và của từng app (thư mục không có quyền thì bỏ qua và ghi nhật ký). App thoát System Settings nếu đang chạy, rồi xin macOS bật mục cha; macOS mở System Settings và hỏi "Allow “Lynk Key” to enable “…”?". Trên macOS 27.2, ở tài khoản đã từng cài Lynk Key, các bước này cho bật mà không cần đăng xuất.
+- App chỉ tính là đã bật khi `com.apple.inputsources` › `AppleEnabledThirdPartyInputSources` có mục của Lynk Key, không tin cờ enabled của TIS. Sau khi bật, app quét lại một lượt; bộ đệm nào vẫn không có Lynk Key vì dựng lại giữa lúc xoá và lúc đăng ký thì app xoá rồi đăng ký lại một lần.
 - Gỡ cài đặt chỉ xoá bộ đệm của System Settings (D16). Bộ đệm riêng của từng app vẫn nhớ bộ gõ đã gỡ; hậu quả chưa đo.
-- **Đường lui:** hành vi bộ đệm không có tài liệu Apple và có thể khác ở bản macOS sau. Đọc lại không thấy mục của Dấu thì app hướng dẫn tự thêm bằng "+"; "+" không có Dấu thì người dùng đăng xuất một lần (Apple DTS).
-- **Một app vẫn không chọn được Dấu** khi bộ đệm riêng của nó không xoá được (thư mục hệ thống bảo vệ). Dấu hướng dẫn đăng xuất rồi đăng nhập lại một lần ở màn "Đã bật" của onboarding, cửa sổ Báo lỗi và phần Hỏi đáp của trang tải về.
+- **Đường lui:** hành vi bộ đệm không có tài liệu Apple và có thể khác ở bản macOS sau. Đọc lại không thấy mục của Lynk Key thì app hướng dẫn tự thêm bằng "+"; "+" không có Lynk Key thì người dùng đăng xuất một lần (Apple DTS).
+- **Một app vẫn không chọn được Lynk Key** khi bộ đệm riêng của nó không xoá được (thư mục hệ thống bảo vệ). Lynk Key hướng dẫn đăng xuất rồi đăng nhập lại một lần ở màn "Đã bật" của onboarding, cửa sổ Báo lỗi và phần Hỏi đáp của trang tải về.
 - Homebrew cask chỉ khai `app`.
-- **Bản chủ:** Dấu.app nằm trực tiếp trong `/Applications`, tìm theo bundle ID chứ không theo tên file và không tính liên kết tượng trưng, là bản chủ của bộ gõ đã cài. `/Applications` không có thì bản nằm trực tiếp trong `~/Applications` là bản chủ. Một bản đang chạy là bản chủ khi mã băm chữ ký (cdhash) của nó trùng bản đó, bất kể chạy từ đường dẫn nào; thư mục có hơn một bản thì trùng bản nào cũng được. Khi đó mở bản nào thì bộ gõ theo bản đó. App không thêm màn yêu cầu xoá bớt.
-- **Chỉ bản chủ cài và thay bộ gõ:** bản không phải bản chủ (ảnh đĩa, Downloads, thư mục build) không chép, không thay, không cài lại và không kiểm chữ ký bộ gõ đã cài. Khi bộ gõ chưa cài, bản đó hướng dẫn chuyển Dấu vào thư mục Applications rồi mở lại. Cài đặt, bật lại và gỡ cài đặt vẫn dùng được.
+- **Bản chủ:** LynkKey.app nằm trực tiếp trong `/Applications`, tìm theo bundle ID chứ không theo tên file và không tính liên kết tượng trưng, là bản chủ của bộ gõ đã cài. `/Applications` không có thì bản nằm trực tiếp trong `~/Applications` là bản chủ. Một bản đang chạy là bản chủ khi mã băm chữ ký (cdhash) của nó trùng bản đó, bất kể chạy từ đường dẫn nào; thư mục có hơn một bản thì trùng bản nào cũng được. Khi đó mở bản nào thì bộ gõ theo bản đó. App không thêm màn yêu cầu xoá bớt.
+- **Chỉ bản chủ cài và thay bộ gõ:** bản không phải bản chủ (ảnh đĩa, Downloads, thư mục build) không chép, không thay, không cài lại và không kiểm chữ ký bộ gõ đã cài. Khi bộ gõ chưa cài, bản đó hướng dẫn chuyển Lynk Key vào thư mục Applications rồi mở lại. Cài đặt, bật lại và gỡ cài đặt vẫn dùng được.
 - **Bộ gõ đã cài là bản nhúng của bản chủ:** mỗi lần mở, bản chủ so mã băm chữ ký của bộ gõ đã cài với bản nhúng ở mọi kiến trúc, khác thì thay bằng bản nhúng mà không đổi trạng thái bật hay chọn. Bản chủ không so số phiên bản. Bộ gõ chưa cài thì bản chủ không làm gì, vì lần cài đầu do người dùng bấm.
 - **Thay bộ gõ đã cài** (cài lại, nâng cấp, lùi bản):
   - App chép bản nhúng vào một thư mục tạm ẩn trong thư mục đích, gỡ cờ quarantine, kiểm chữ ký bản tạm, rồi đổi chỗ cả khối trong một bước, không ghi đè từng file lên bundle đang chạy.
-  - App dừng bộ gõ cũ bằng một thông báo Darwin. Bộ gõ chốt từ đang gõ rồi tự thoát và chỉ thoát khi bundle trên đĩa không còn là bản nó đã chạy. Quá hạn mà bộ gõ còn chạy thì app chủ dừng đúng tiến trình bộ gõ của Dấu.
+  - App dừng bộ gõ cũ bằng một thông báo Darwin. Bộ gõ chốt từ đang gõ rồi tự thoát và chỉ thoát khi bundle trên đĩa không còn là bản nó đã chạy. Quá hạn mà bộ gõ còn chạy thì app chủ dừng đúng tiến trình bộ gõ của Lynk Key.
   - Khi bộ gõ cũ đang chạy lúc thay, app chủ chạy bản mới ngay sau khi bản cũ thoát, không mở cửa sổ và không đi qua đường người dùng tự mở bộ gõ. Nếu chờ macOS chạy bản mới ở phím kế tiếp thì các phím gõ trong khoảng một giây mà bản mới cần để khởi động đi thẳng vào app ở dạng thô. Khi không có tiến trình bộ gõ nào đang chạy, app không chạy bản mới; macOS chạy nó khi một app cần.
   - App không dừng tiến trình hệ thống nào (`imklaunchagent`, `TextInputMenuAgent`…), đăng ký lại bộ gõ và không đổi trạng thái bật hay chọn.
   - Lần thay diễn ra khi bản chủ vừa mở, lúc người dùng không gõ ở app khác (D7).
 - **Kiểm chữ ký:** mỗi lần mở app và mỗi lần app lên trước, app kiểm bộ gõ đã cài theo một yêu cầu mã (code requirement): chữ ký hợp lệ ở mọi kiến trúc, chứng chỉ do Apple cấp, chứng chỉ lá thuộc Team ID của app chủ và định danh là bundle ID của bộ gõ. App chủ không có Team ID thì không bản nào đạt. Không đạt thì app hiện banner "Cài lại". Bản tạm lúc cài và thay cũng kiểm theo yêu cầu đó.
-  - Mục "Cài đặt Dấu…" của bộ gõ kiểm app chủ trước khi mở, theo bundle ID app chủ và cùng Team ID với bộ gõ. Bản nào đọc được mà không đạt thì không được mở.
-  - **Giới hạn:** kiểm chữ ký chỉ phát hiện, không chặn. Mọi tiến trình của người dùng ghi được `~/Library/Input Methods`. Bản thay thế giữ trạng thái đã bật nên macOS không hỏi lại. Bản đó nhận phím tới lúc người dùng mở app chủ. macOS có chặn bundle bị thay hay vẫn đưa phím cho nó thì chưa đo. Cách chặn là cài vào thư mục chỉ quản trị viên ghi được. Dấu chỉ cài cho từng tài khoản (`~/Library/Input Methods`) nên chấp nhận giới hạn này; cài cho cả máy để sau, khi có người dùng cần.
-- **Chữ ký sai thì không tự thay:** khi bộ gõ đã cài có chữ ký sai hoặc khác Team ID, app không tự thay, kể cả khi nó khác bản nhúng; banner "Cài lại" hiện ra và người dùng bấm. Trong onboarding (D14 (Onboarding)), bước 2 hiện màn lỗi cài với nút "Cài lại" thay cho "Bật Dấu", cài lại xong mới bật. Bản chủ không bật một bộ gõ có chữ ký sai.
+  - Mục "Cài đặt Lynk Key…" của bộ gõ kiểm app chủ trước khi mở, theo bundle ID app chủ và cùng Team ID với bộ gõ. Bản nào đọc được mà không đạt thì không được mở.
+  - **Giới hạn:** kiểm chữ ký chỉ phát hiện, không chặn. Mọi tiến trình của người dùng ghi được `~/Library/Input Methods`. Bản thay thế giữ trạng thái đã bật nên macOS không hỏi lại. Bản đó nhận phím tới lúc người dùng mở app chủ. macOS có chặn bundle bị thay hay vẫn đưa phím cho nó thì chưa đo. Cách chặn là cài vào thư mục chỉ quản trị viên ghi được. Lynk Key chỉ cài cho từng tài khoản (`~/Library/Input Methods`) nên chấp nhận giới hạn này; cài cho cả máy để sau, khi có người dùng cần.
+- **Chữ ký sai thì không tự thay:** khi bộ gõ đã cài có chữ ký sai hoặc khác Team ID, app không tự thay, kể cả khi nó khác bản nhúng; banner "Cài lại" hiện ra và người dùng bấm. Trong onboarding (D14 (Onboarding)), bước 2 hiện màn lỗi cài với nút "Cài lại" thay cho "Bật Lynk Key", cài lại xong mới bật. Bản chủ không bật một bộ gõ có chữ ký sai.
 
 **Hệ quả đã chấp nhận:**
 
-- Bản đổi biểu tượng thì macOS còn hiện biểu tượng cũ tới khi đăng xuất, vì Dấu không dừng tiến trình hệ thống giữ ảnh đó. Tên nguồn chưa đo, nên mọi bản giữ cùng tên (D25).
-- Trong lúc một app giữ Secure Input (ô mật khẩu đang được chọn), người dùng không chọn lại được Dấu, vì macOS chỉ cho chọn bộ gõ bên thứ ba nằm ở `/Library/Input Methods` do root sở hữu. Dấu đang được chọn sẵn vẫn gõ được. Cài cho cả máy thì tránh được, nhưng cần quyền quản trị mỗi lần cài, cập nhật và gỡ, mà tài khoản thường (như máy công ty) không có.
+- Bản đổi biểu tượng thì macOS còn hiện biểu tượng cũ tới khi đăng xuất, vì Lynk Key không dừng tiến trình hệ thống giữ ảnh đó. Tên nguồn chưa đo, nên mọi bản giữ cùng tên (D25).
+- Trong lúc một app giữ Secure Input (ô mật khẩu đang được chọn), người dùng không chọn lại được Lynk Key, vì macOS chỉ cho chọn bộ gõ bên thứ ba nằm ở `/Library/Input Methods` do root sở hữu. Lynk Key đang được chọn sẵn vẫn gõ được. Cài cho cả máy thì tránh được, nhưng cần quyền quản trị mỗi lần cài, cập nhật và gỡ, mà tài khoản thường (như máy công ty) không có.
 
 **Vì sao:** app chủ phải chép bộ gõ, nâng cấp tại chỗ và dừng bộ gõ cũ, mà app có sandbox thì không gỡ được cờ quarantine và không dừng được app khác. Bộ đệm danh sách nguồn không tự làm mới khi có nguồn mới, nên app xoá nó để bật không cần đăng xuất; bản chủ giữ bộ gõ khớp bản app đã cài, kể cả khi lùi bản.
 
@@ -617,8 +615,8 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 ### D38. Chữ trên giao diện
 
-- Chữ của Dấu theo ngôn ngữ giao diện của Dấu (D41).
-- Mọi tên giao diện của macOS (System Settings, Keyboard, Input Sources, Allow, tên bàn phím…) hiện **đúng như macOS của người dùng đang hiện**, theo ngôn ngữ của macOS chứ không theo ngôn ngữ của app. Dấu lấy chữ từ chuỗi của hệ thống và không tự dịch.
+- Chữ của Lynk Key theo ngôn ngữ giao diện của Lynk Key (D41).
+- Mọi tên giao diện của macOS (System Settings, Keyboard, Input Sources, Allow, tên bàn phím…) hiện **đúng như macOS của người dùng đang hiện**, theo ngôn ngữ của macOS chứ không theo ngôn ngữ của app. Lynk Key lấy chữ từ chuỗi của hệ thống và không tự dịch.
 - Tên "Thùng rác" (Trash) trong thông báo gỡ cài đặt cũng đọc từ chuỗi của macOS; không đọc được thì dùng tên tiếng Anh.
 - Khi nói về khái niệm chung, câu tiếng Việt dùng thuật ngữ Apple tiếng Việt ("nguồn đầu vào", không phải "nguồn nhập liệu"), câu tiếng Anh dùng thuật ngữ Apple tiếng Anh ("input source").
 - D38 áp cho chữ người dùng thấy. Tài liệu nội bộ có thể còn "nguồn nhập liệu".
@@ -627,21 +625,21 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 ### D39. Ủng hộ dự án
 
-- Dấu nhận ủng hộ tự nguyện qua GitHub Sponsors và qua chuyển khoản trong nước bằng mã VietQR cho người không có thẻ thanh toán quốc tế. Dấu vẫn hoàn toàn miễn phí (D6): không có bản trả phí, không khoá tính năng, không quảng cáo.
-- **Tiền ủng hộ đến tay người làm Dấu,** với tư cách cá nhân, như lời cảm ơn cho công sức. Một phần dùng cho chi phí của Dấu, trước hết là tài khoản Apple Developer Program (99 USD/năm) để ký Developer ID và notarize (D6). Trang web và app nói đúng điều này, không nói như thể tiền đến một nhóm hay tổ chức. Tài khoản Sponsors của `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản là của người làm Dấu, người cũng lo phần thuế và pháp lý.
+- Lynk Key nhận ủng hộ tự nguyện qua GitHub Sponsors và qua chuyển khoản trong nước bằng mã VietQR cho người không có thẻ thanh toán quốc tế. Lynk Key vẫn hoàn toàn miễn phí (D6): không có bản trả phí, không khoá tính năng, không quảng cáo.
+- **Tiền ủng hộ đến tay người làm Lynk Key,** với tư cách cá nhân, như lời cảm ơn cho công sức. Một phần dùng cho chi phí của Lynk Key, trước hết là tài khoản Apple Developer Program (99 USD/năm) để ký Developer ID và notarize (D6). Trang web và app nói đúng điều này, không nói như thể tiền đến một nhóm hay tổ chức. Tài khoản Sponsors của `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản là của người làm Lynk Key, người cũng lo phần thuế và pháp lý.
 - **Mục tiêu tài khoản Apple:** mục Góp sức ghi mục tiêu này cùng trạng thái "đang gây quỹ" hay "đã đăng ký ngày …", không ghi số tiền. Trạng thái không nói tiền đăng ký đến từ đâu. Khoản đã chi từ tiền ủng hộ ghi ở phần "đã chi" như mọi khoản khác.
 - **Người ủng hộ tự chọn số tiền.** Mã VietQR mang sẵn số tiền và nội dung người ủng hộ chọn, sinh ngay trên trình duyệt, không gọi dịch vụ ngoài (D45 (Trang web)). Không có số tiền nào được chọn sẵn.
 - Chân trang tải về có liên kết "Ủng hộ dự án". Trang Cập nhật & hỗ trợ của app có hàng "Ủng hộ dự án" với nút "Ủng hộ…" mở mục Góp sức của trang web.
-- **Ghi nhận người ủng hộ.** Dấu ghi công người ủng hộ ở bốn chỗ:
+- **Ghi nhận người ủng hộ.** Lynk Key ghi công người ủng hộ ở bốn chỗ:
   - Trang Cập nhật & hỗ trợ của app có mục "Người ủng hộ". Danh sách đi kèm bản phát hành như danh sách tương thích (D7); app không tải danh sách qua mạng.
   - Mục Góp sức của trang web có phần Cảm ơn hiện cùng danh sách đó.
   - Ghi chú phát hành của mỗi bản nêu những người ủng hộ trong khoảng thời gian làm ra bản đó.
   - Mục Góp sức ghi tiền ủng hộ đã dùng vào việc gì, chỉ ghi khoản đã chi thật (N5).
 - Danh sách tên nằm ở một file trong repo. App, trang web và ghi chú phát hành cùng lấy tên từ file đó.
-- Dấu chỉ nêu tên khi người ủng hộ đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai tính là đồng ý. Người chuyển khoản VietQR muốn được nêu tên thì ghi tên vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản ngân hàng.
-- Dấu không hiện số tiền, không xếp hạng người ủng hộ và không có huy hiệu hay đặc quyền nào trong app.
+- Lynk Key chỉ nêu tên khi người ủng hộ đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai tính là đồng ý. Người chuyển khoản VietQR muốn được nêu tên thì ghi tên vào nội dung chuyển khoản; Lynk Key không bao giờ nêu tên chủ tài khoản ngân hàng.
+- Lynk Key không hiện số tiền, không xếp hạng người ủng hộ và không có huy hiệu hay đặc quyền nào trong app.
 
-**Vì sao:** Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8, N2), nên ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền xác minh qua mạng. Số tiền và xếp hạng lộ thông tin riêng và tạo áp lực.
+**Vì sao:** Lynk Key không có tài khoản người dùng và không gửi dữ liệu đi (D8, N2), nên ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền xác minh qua mạng. Số tiền và xếp hạng lộ thông tin riêng và tạo áp lực.
 
 ### D40. Chữ dựng sẵn và phím z
 
@@ -655,13 +653,13 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 App chủ và bộ gõ có tiếng Việt và tiếng Anh.
 
-- **Chọn ngôn ngữ:** Dấu lấy ngôn ngữ đầu tiên có bản dịch trong danh sách ngôn ngữ ưu tiên của macOS, không có thì dùng tiếng Anh. Ngôn ngữ khác chỉ được thêm khi có người nói thạo duyệt bản dịch (N5).
+- **Chọn ngôn ngữ:** Lynk Key lấy ngôn ngữ đầu tiên có bản dịch trong danh sách ngôn ngữ ưu tiên của macOS, không có thì dùng tiếng Anh. Ngôn ngữ khác chỉ được thêm khi có người nói thạo duyệt bản dịch (N5).
 - **String Catalog:** ngôn ngữ gốc là tiếng Anh (`developmentLanguage: en`) và khoá là câu tiếng Anh. Tiếng Việt là bản dịch và phải đủ mọi chuỗi; thiếu chuỗi nào thì người dùng Việt thấy tiếng Anh ở chuỗi đó.
-- **Tên nguồn đầu vào:** "Dấu – Tiếng Việt" trên macOS tiếng Việt và "Dấu – Vietnamese" trên macOS tiếng Anh. macOS chọn tên theo ngôn ngữ hệ thống, Dấu không đổi được. ID input mode không đổi (D24, D37). Câu chữ của Dấu nhắc tên nguồn thì dùng đúng tên macOS đang hiện, như ở D38 (Chữ trên giao diện).
+- **Tên nguồn đầu vào:** "Lynk – Tiếng Việt" trên macOS tiếng Việt và "Lynk – Vietnamese" trên macOS tiếng Anh. macOS chọn tên theo ngôn ngữ hệ thống, Lynk Key không đổi được. ID input mode không đổi (D24, D37). Câu chữ của Lynk Key nhắc tên nguồn thì dùng đúng tên macOS đang hiện, như ở D38 (Chữ trên giao diện).
 - **Nội dung song ngữ:** chỗ nào đặt hai thứ tiếng cạnh nhau, như ghi chú phát hành, hộp thoại cập nhật hay mẫu issue, thì tiếng Việt đứng trước.
-- **Đặt ngôn ngữ riêng cho Dấu:** người dùng dùng mục ngôn ngữ riêng từng ứng dụng của macOS (System Settings › General › Language & Region › Applications). Dấu không làm ô chọn riêng. Cài đặt không có hàng "Ngôn ngữ" (N1). Menu bộ gõ theo ngôn ngữ hệ thống (câu hỏi mở "Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng").
+- **Đặt ngôn ngữ riêng cho Lynk Key:** người dùng dùng mục ngôn ngữ riêng từng ứng dụng của macOS (System Settings › General › Language & Region › Applications). Lynk Key không làm ô chọn riêng. Cài đặt không có hàng "Ngôn ngữ" (N1). Menu bộ gõ theo ngôn ngữ hệ thống (câu hỏi mở "Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng").
 
-**Vì sao:** Dấu có hai nhóm người dùng, người Việt và người nước ngoài học tiếng Việt. Người Việt là nhóm chính, nên nội dung song ngữ đặt tiếng Việt trước. Khoá là câu tiếng Anh vì macOS tự lùi về ngôn ngữ gốc. Mục ngôn ngữ của macOS đã làm việc của một ô chọn riêng (N1).
+**Vì sao:** Lynk Key có hai nhóm người dùng, người Việt và người nước ngoài học tiếng Việt. Người Việt là nhóm chính, nên nội dung song ngữ đặt tiếng Việt trước. Khoá là câu tiếng Anh vì macOS tự lùi về ngôn ngữ gốc. Mục ngôn ngữ của macOS đã làm việc của một ô chọn riêng (N1).
 
 ### D42. Ngưỡng hiệu năng
 
@@ -677,9 +675,9 @@ Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với 
 
 ### D43. Ô bỏ qua vùng thay chữ
 
-Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code) và terminal Reworked của WebStorm. Cursor và terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Dấu không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. Ở các ô này, trừ hai terminal dưới đây, Dấu thay tại chỗ như mọi ô nên chữ ra sai; cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
+Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code) và terminal Reworked của WebStorm. Cursor và terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Lynk Key không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. Ở các ô này, trừ hai terminal dưới đây, Lynk Key thay tại chỗ như mọi ô nên chữ ra sai; cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
 
-- **Rex và Ghostty gõ bằng ký tự xoá** (`TerminalComposer`): Dấu nhận hai app theo bundle ID và gửi phím vừa gõ, đủ số ký tự xoá (U+007F) rồi chữ mới trong một `insertText` tại con trỏ, như "o⌫⌫ô". Chữ gửi không bao giờ bắt đầu bằng ký tự điều khiển, vì Ghostty bỏ chữ như vậy trong lúc xử lý phím. Return và Tab đi cùng phần khôi phục của từ trước nó, để shell đọc đúng lệnh. Cách này không cần quyền Trợ năng. Người dùng chọn gạch chân cho app đó thì gạch chân thắng (D5).
+- **Rex và Ghostty gõ bằng ký tự xoá** (`TerminalComposer`): Lynk Key nhận hai app theo bundle ID và gửi phím vừa gõ, đủ số ký tự xoá (U+007F) rồi chữ mới trong một `insertText` tại con trỏ, như "o⌫⌫ô". Chữ gửi không bao giờ bắt đầu bằng ký tự điều khiển, vì Ghostty bỏ chữ như vậy trong lúc xử lý phím. Return và Tab đi cùng phần khôi phục của từ trước nó, để shell đọc đúng lệnh. Cách này không cần quyền Trợ năng. Người dùng chọn gạch chân cho app đó thì gạch chân thắng (D5).
   - Rex: người dùng gõ tay đúng trong Claude Code (22/12/2026, Rex 1.0.1, macOS 26.5). Ghostty chưa đo với cách gửi này.
   - Chương trình nhận ký tự xoá như phím thường (vim ở chế độ lệnh, less) sẽ hiểu sai. D20 không chạy, vì terminal không cho đọc chữ.
 
@@ -703,7 +701,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Văn tiếng Việt, không văn dịch.** Câu theo cú pháp tiếng Việt, không theo khuôn câu tiếng Anh, ở cả tài liệu lẫn chuỗi giao diện tiếng Việt. Danh mục lỗi và cách sửa ở [`docs/CLAUDE.md`](CLAUDE.md) mục "Văn tiếng Việt, không văn dịch"; nguồn ở [`VietnameseProse.md`](internal/research/VietnameseProse.md).
 - Tiêu đề và cột nhãn dùng cụm danh từ rõ nghĩa, không viết tắt khó hiểu. Phần diễn giải, tóm tắt luật và ghi chú phân tích là văn xuôi đủ câu.
 - Chuỗi giao diện theo quy chuẩn của macOS về độ dài và cách gọi tên, nhưng dấu câu và cú pháp theo luật văn tiếng Việt.
-- Chữ trên trang web là lời giới thiệu sản phẩm, viết bằng giọng trong sáng và trang nhã. Tiêu đề và câu dẫn được viết gọn, dùng phép đối, từ láy và thành ngữ có nghĩa đen khớp nội dung, và không câu nào buộc phải mở bằng chủ ngữ "Dấu". Hướng dẫn từng bước, quyền riêng tư và hỏi đáp vẫn viết câu đủ ý. Luật văn tiếng Việt, không văn dịch áp cho mọi chữ trên trang.
+- Chữ trên trang web là lời giới thiệu sản phẩm, viết bằng giọng trong sáng và trang nhã. Tiêu đề và câu dẫn được viết gọn, dùng phép đối, từ láy và thành ngữ có nghĩa đen khớp nội dung, và không câu nào buộc phải mở bằng chủ ngữ "Lynk Key". Hướng dẫn từng bước, quyền riêng tư và hỏi đáp vẫn viết câu đủ ý. Luật văn tiếng Việt, không văn dịch áp cho mọi chữ trên trang.
 
 **Hệ quả đã chấp nhận:** phần diễn giải dài hơn.
 
@@ -714,7 +712,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 ### D45. Trang web
 
 - **Công nghệ:** trang dựng bằng TanStack Start bản React và Tailwind CSS, prerender thành HTML tĩnh lúc build. Trang không có server lúc chạy, không dùng Nitro và không dùng API mà TanStack ghi là thử nghiệm. Vercel phục vụ đầu ra như file tĩnh.
-- **Chỗ đặt:** mã trang nằm trong repo của Dấu, ở `site/`. `site/appcast.xml` giữ nguyên chỗ và được chép nguyên byte vào đầu ra. Trang đọc lúc build đúng các file dữ liệu app dùng (danh sách tương thích, người ủng hộ, D39 (Ủng hộ dự án)).
+- **Chỗ đặt:** mã trang nằm trong repo của Lynk Key, ở `site/`. `site/appcast.xml` giữ nguyên chỗ và được chép nguyên byte vào đầu ra. Trang đọc lúc build đúng các file dữ liệu app dùng (danh sách tương thích, người ủng hộ, D39 (Ủng hộ dự án)).
 - **Ngôn ngữ:** tiếng Việt ở `/`, tiếng Anh ở `/en`, `x-default` trỏ về `/en` như cách D41 lùi về tiếng Anh. Trang không tự chuyển theo ngôn ngữ trình duyệt. App mở trang theo ngôn ngữ app đang hiện (D41).
 - **Đo lượt xem:** trang đếm lượt xem bằng Vercel Web Analytics, không cookie, không định danh người đọc. Sự kiện (bấm tải về, sao chép lệnh Homebrew, đổi ngôn ngữ) đi qua `@codefast/tracking`, chỉ ở làn không cần đồng ý (`consentRequirement: "exempt"`), nên không có định danh ẩn danh, banner xin đồng ý, Google Analytics hay mạng quảng cáo. Ở gói Hobby, Vercel chỉ ghi lượt xem; mã gửi sự kiện giữ sẵn cho khi lên Pro. Trang không gọi bên thứ ba: script, điểm nhận số liệu và phông đều trên cùng tên miền.
 - **Chỉ giao diện sáng:** trang chỉ có một bảng màu sáng và khai báo `color-scheme: light`, không đổi theo chế độ tối của hệ thống và không có nút chuyển.
@@ -725,21 +723,21 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ### D46. Viết cùng AI
 
-- **Mở bằng hai cách:** ⌃⇧R hay nút cạnh chữ vừa bôi đen. Có vùng chọn thì Dấu lấy vùng chọn, không thì lấy đoạn văn chứa con trỏ, tới đâu app cho đọc. Mọi bước theo Writing Tools của macOS: bảng chọn việc có mũi nhọn chỉ vào chữ, rồi chữ mới thay ngay tại chỗ, dưới một thanh nhỏ có số chỗ đã sửa, Hoàn tác (bấm lần nữa là lấy lại chữ mới) và nút đóng; gõ tiếp cũng là xong. Dấu chỉ gửi chữ khi người dùng chọn một việc. Return chọn "Sửa lỗi" rồi đóng thanh, Esc hoàn tác.
-- **Nút cạnh chữ vừa bôi đen:** khi công tắc bật, bôi đen chữ bằng chuột, ⌘A hay ⇧ với phím di chuyển thì một nút tròn hiện cạnh đó; bấm nút là mở bảng cho đoạn đó. Dấu nghe sự kiện nhấn và nhả chuột của app khác, thứ macOS cho mọi app mà không cần quyền, và không nghe phím. Dấu chỉ hỏi app có vùng chọn hay không và không đọc chữ cho tới khi người dùng bấm. Nút mất khi gõ phím, bấm chỗ khác, đổi app hoặc sau vài giây. Nút hiện thì Dấu khởi động sẵn công cụ AI, chưa gửi chữ nào, và tắt nó sau một phút không dùng. Nút không hiện trong terminal.
+- **Mở bằng hai cách:** ⌃⇧R hay nút cạnh chữ vừa bôi đen. Có vùng chọn thì Lynk Key lấy vùng chọn, không thì lấy đoạn văn chứa con trỏ, tới đâu app cho đọc. Mọi bước theo Writing Tools của macOS: bảng chọn việc có mũi nhọn chỉ vào chữ, rồi chữ mới thay ngay tại chỗ, dưới một thanh nhỏ có số chỗ đã sửa, Hoàn tác (bấm lần nữa là lấy lại chữ mới) và nút đóng; gõ tiếp cũng là xong. Lynk Key chỉ gửi chữ khi người dùng chọn một việc. Return chọn "Sửa lỗi" rồi đóng thanh, Esc hoàn tác.
+- **Nút cạnh chữ vừa bôi đen:** khi công tắc bật, bôi đen chữ bằng chuột, ⌘A hay ⇧ với phím di chuyển thì một nút tròn hiện cạnh đó; bấm nút là mở bảng cho đoạn đó. Lynk Key nghe sự kiện nhấn và nhả chuột của app khác, thứ macOS cho mọi app mà không cần quyền, và không nghe phím. Lynk Key chỉ hỏi app có vùng chọn hay không và không đọc chữ cho tới khi người dùng bấm. Nút mất khi gõ phím, bấm chỗ khác, đổi app hoặc sau vài giây. Nút hiện thì Lynk Key khởi động sẵn công cụ AI, chưa gửi chữ nào, và tắt nó sau một phút không dùng. Nút không hiện trong terminal.
 - **Báo lỗi khi ngừng gõ:** từ sai có gạch chân lượn sóng, đỏ là chính tả, xanh là ngữ pháp hay sai từ; bấm vào từ thì hiện chữ đúng, "Sửa hết" và "Bỏ qua". Chính tả kiểm trên máy bằng từ điển của macOS: một từ chỉ bị báo khi sai ở cả tiếng Việt lẫn tiếng Anh, từ có dấu thì chỉ xét tiếng Việt. Ngữ pháp do công cụ AI kiểm. Từ đã bỏ qua thì không báo lại, cho tới khi app phụ thoát. App không cho biết từ nằm ở đâu thì chỉ hiện số lỗi cạnh con trỏ.
-- **Cụm từ hay viết sai** ("tựu chung", "sáng lạng"): AI quen thấy chúng nên tưởng là đúng. Khi dùng DeepSeek, Dấu tra từ điển trên máy, tìm hai chữ đi liền mà từ điển không có nhưng nghe giống một cụm có thật, rồi hỏi AI riêng từng chỗ. AI đọc cả câu và quyết định; từ điển không tự sửa gì.
+- **Cụm từ hay viết sai** ("tựu chung", "sáng lạng"): AI quen thấy chúng nên tưởng là đúng. Khi dùng DeepSeek, Lynk Key tra từ điển trên máy, tìm hai chữ đi liền mà từ điển không có nhưng nghe giống một cụm có thật, rồi hỏi AI riêng từng chỗ. AI đọc cả câu và quyết định; từ điển không tự sửa gì.
 - **Gợi ý từ tiếp theo:** ngừng gõ sau dấu cách ở cuối đoạn thì hiện tối đa tám từ; Tab để nhận, phím khác thì gợi ý mất và phím làm việc như thường.
-- **Ba công tắc riêng, đều tắt.** Ngữ pháp và gợi ý từ tự gửi đoạn đang viết, nên chỉ chạy trong app người dùng đã bật ở trang "Viết cùng AI" của Cài đặt hay ở menu của Dấu.
-- **Tắt mặc định.** Dòng dưới tên công cụ trong Cài đặt nói đúng thứ được gửi (đoạn đó, chữ xung quanh, tên ứng dụng) và gửi tới công cụ nào. Ngoài các app đã bật cho ngữ pháp và gợi ý từ, Dấu không gửi gì khi người dùng chưa bấm.
-- **AI là công cụ dòng lệnh người dùng đã cài và đăng nhập** (DeepSeek, Claude, Antigravity, Codex). Dấu liệt kê công cụ tìm thấy và người dùng chọn. Công cụ đã chọn mà bị gỡ thì Dấu báo, không tự gửi chữ sang công ty khác. Một công cụ mới chỉ vào danh sách khi đã chạy thật và biết nó lưu gì trên máy. DeepSeek lấy từ app DeepSeek Harness và luôn đi thẳng tới máy chủ của DeepSeek bằng tài khoản DeepSeek đã đăng nhập ở đó, dù app đang dùng nhà cung cấp, khoá hay mô hình nào; việc lưu phiên, gửi log và mọi công cụ đều tắt.
-- **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ `DauRefine.app`, nằm trong Dấu.app, chỉ chạy công cụ và không có cửa sổ. Hai bên trao đổi trong bộ nhớ. Dấu không ghi nội dung vào log, cài đặt hay file.
-- **Công cụ chạy không có quyền làm gì khác:** không công cụ con hoặc bị cấm dùng, không đọc cấu hình dự án, thư mục làm việc không có gì của người dùng. Dấu bỏ mọi thứ gửi kèm mà công cụ cho phép bỏ: chỉ dẫn viết mã, skills, luật, plugin và MCP. Chữ được gửi là dữ liệu, không phải lệnh. Antigravity tự lưu mỗi yêu cầu, nên Dấu xoá đúng bản lưu đó sau khi có câu trả lời.
-- **Người dùng quyết từng chỗ sửa.** Sau khi sửa lỗi, mỗi từ đã đổi có gạch chân; bấm vào thì lấy lại được chữ cũ. Dấu chỉ thay hay hoàn tác khi chữ trong app vẫn y như Dấu đã thấy.
-- **Trong terminal của D43**, app không cho đọc chữ, nên Dấu lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Dấu giữ dòng đó trong bộ nhớ và quên khi dòng kết thúc. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
-- Dấu không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
+- **Ba công tắc riêng, đều tắt.** Ngữ pháp và gợi ý từ tự gửi đoạn đang viết, nên chỉ chạy trong app người dùng đã bật ở trang "Viết cùng AI" của Cài đặt hay ở menu của Lynk Key.
+- **Tắt mặc định.** Dòng dưới tên công cụ trong Cài đặt nói đúng thứ được gửi (đoạn đó, chữ xung quanh, tên ứng dụng) và gửi tới công cụ nào. Ngoài các app đã bật cho ngữ pháp và gợi ý từ, Lynk Key không gửi gì khi người dùng chưa bấm.
+- **AI là công cụ dòng lệnh người dùng đã cài và đăng nhập** (DeepSeek, Claude, Antigravity, Codex). Lynk Key liệt kê công cụ tìm thấy và người dùng chọn. Công cụ đã chọn mà bị gỡ thì Lynk Key báo, không tự gửi chữ sang công ty khác. Một công cụ mới chỉ vào danh sách khi đã chạy thật và biết nó lưu gì trên máy. DeepSeek lấy từ app DeepSeek Harness và luôn đi thẳng tới máy chủ của DeepSeek bằng tài khoản DeepSeek đã đăng nhập ở đó, dù app đang dùng nhà cung cấp, khoá hay mô hình nào; việc lưu phiên, gửi log và mọi công cụ đều tắt.
+- **Bộ gõ vẫn không có mạng (N2).** Bộ gõ đọc và thay chữ; app phụ `LynkKeyRefine.app`, nằm trong LynkKey.app, chỉ chạy công cụ và không có cửa sổ. Hai bên trao đổi trong bộ nhớ. Lynk Key không ghi nội dung vào log, cài đặt hay file.
+- **Công cụ chạy không có quyền làm gì khác:** không công cụ con hoặc bị cấm dùng, không đọc cấu hình dự án, thư mục làm việc không có gì của người dùng. Lynk Key bỏ mọi thứ gửi kèm mà công cụ cho phép bỏ: chỉ dẫn viết mã, skills, luật, plugin và MCP. Chữ được gửi là dữ liệu, không phải lệnh. Antigravity tự lưu mỗi yêu cầu, nên Lynk Key xoá đúng bản lưu đó sau khi có câu trả lời.
+- **Người dùng quyết từng chỗ sửa.** Sau khi sửa lỗi, mỗi từ đã đổi có gạch chân; bấm vào thì lấy lại được chữ cũ. Lynk Key chỉ thay hay hoàn tác khi chữ trong app vẫn y như Lynk Key đã thấy.
+- **Trong terminal của D43**, app không cho đọc chữ, nên Lynk Key lấy dòng người dùng vừa gõ từ lần Return, phím tắt hay phím di chuyển gần nhất. Lynk Key giữ dòng đó trong bộ nhớ và quên khi dòng kết thúc. Chữ AI trả về vào terminal thành một dòng, bỏ mọi ký tự điều khiển, nên không bao giờ tự chạy lệnh.
+- Lynk Key không làm gì khi ô mật khẩu đang được chọn, và không xin quyền Trợ năng (N4).
 
-**Hệ quả đã chấp nhận:** thay bằng chữ trơn nên định dạng trong đoạn có thể mất. Chữ chỉ đọc không dùng được. Dấu bị dừng đột ngột thì bản lưu của Antigravity còn lại. Tiến trình khác của cùng người dùng có thể mạo danh app phụ, cùng mức với giới hạn ở D37. Dấu.app nằm trong `~/Applications` thì không dùng được, vì sandbox của bộ gõ không kiểm được chữ ký ở đó.
+**Hệ quả đã chấp nhận:** thay bằng chữ trơn nên định dạng trong đoạn có thể mất. Chữ chỉ đọc không dùng được. Lynk Key bị dừng đột ngột thì bản lưu của Antigravity còn lại. Tiến trình khác của cùng người dùng có thể mạo danh app phụ, cùng mức với giới hạn ở D37. LynkKey.app nằm trong `~/Applications` thì không dùng được, vì sandbox của bộ gõ không kiểm được chữ ký ở đó.
 
 **Vì sao:** bộ gõ là nơi biết ô đang viết mà không cần thêm quyền, còn người dùng đã trả tiền cho công cụ AI của họ. Tách phần gọi AI ra app khác giữ nguyên lời hứa rằng tiến trình thấy mọi phím không vào được Internet.
 
@@ -747,9 +745,9 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 ## Đã biết nhưng không làm
 
-Bộ gõ khác có các tính năng dưới đây, còn Dấu cố ý không làm; muốn làm thì sửa quyết định được dẫn trước. Cột "Bộ gõ khác có" theo `docs/internal/research/OpenKeyNotes.md` (OpenKey) và `docs/internal/research/external-test-inputs/README.md` (uvie-rs); "—" là chưa đối chiếu.
+Bộ gõ khác có các tính năng dưới đây, còn Lynk Key cố ý không làm; muốn làm thì sửa quyết định được dẫn trước. Cột "Bộ gõ khác có" theo `docs/internal/research/OpenKeyNotes.md` (OpenKey) và `docs/internal/research/external-test-inputs/README.md` (uvie-rs); "—" là chưa đối chiếu.
 
-| Tính năng | Bộ gõ khác có | Vì sao Dấu không làm |
+| Tính năng | Bộ gõ khác có | Vì sao Lynk Key không làm |
 |---|---|---|
 | Macro, gõ tắt văn bản | OpenKey | D3, N1 |
 | Viết hoa chữ đầu câu | OpenKey | D3 |
@@ -774,15 +772,15 @@ Các cách làm dưới đây đã bị loại.
 - Rust/WASM và đa nền tảng.
 - Thử gõ trên trang web.
 - Event tap kèm Backspace giả (cách của OpenKey).
-- Tự nhận ra terminal theo hành vi rồi mới gửi ký tự xoá (D43): một, hai từ đầu sau mỗi lần chuyển vào app luôn sai, và ký tự xoá lọt vào ô soạn thảo cùng cửa sổ. Dấu nhận theo bundle ID.
-- Gạch chân mặc định cho Ghostty (D13). Ghostty chỉ mang nhãn "Đề xuất" và người dùng tự bật gạch chân, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài.
+- Tự nhận ra terminal theo hành vi rồi mới gửi ký tự xoá (D43): một, hai từ đầu sau mỗi lần chuyển vào app luôn sai, và ký tự xoá lọt vào ô soạn thảo cùng cửa sổ. Lynk Key nhận theo bundle ID.
+- Gạch chân mặc định cho Ghostty (D13). Ghostty chỉ mang nhãn "Đề xuất" và người dùng tự bật gạch chân, vì mặc định theo bundle ID là mã Lynk Key phải giữ cho một app mà nhiều người dùng không cài.
 - Ghi bundle ID của app đang gõ ở mức riêng tư (`.private`) trong log bản Release (D8), vì giờ của dòng log vẫn lộ lúc gõ.
 - Dùng `NSSpellChecker` trong đường nóng.
 - Nhúng engine UniKey qua C++ interop.
 - Chạy engine OpenKey làm đáp án cho test (oracle).
 - Tách engine ra giấy phép MIT hay MPL riêng.
 - Nâng giới hạn lịch sử thao tác của D11, hay giữ vị trí tự theo dõi với mọi câu trả lời lùi không chứng minh được trong loạt phím dồn.
-- Sau phím tắt ở Chrome (D11, ý "Sau phím tắt" và "Bản sao phím bổ trợ"): không neo vị trí, chờ app áp phím tắt rồi mới xử lý phím, hay tin câu trả lời của app khi phép chứng minh không qua. Không neo thì câu trả lời chậm thay nhầm chỗ; chờ trong lúc xử lý phím không được vì Chrome chỉ áp phím tắt sau khi bộ gõ trả phím (Dấu giữ chữ mà vẫn trả phím ngay); tin câu trả lời thì thay nhầm chỗ khi vị trí neo là vị trí trước phím tắt.
+- Sau phím tắt ở Chrome (D11, ý "Sau phím tắt" và "Bản sao phím bổ trợ"): không neo vị trí, chờ app áp phím tắt rồi mới xử lý phím, hay tin câu trả lời của app khi phép chứng minh không qua. Không neo thì câu trả lời chậm thay nhầm chỗ; chờ trong lúc xử lý phím không được vì Chrome chỉ áp phím tắt sau khi bộ gõ trả phím (Lynk Key giữ chữ mà vẫn trả phím ngay); tin câu trả lời thì thay nhầm chỗ khi vị trí neo là vị trí trước phím tắt.
 - Chỉ coi chữ dạng phần đầu là bằng chứng app chậm sau khi client đã đưa ⌫ hay phím di chuyển trong lần kích hoạt, để chữ đã xoá không hiện lại trong Terminal của macOS. Luật này làm Firefox gõ sai khi trang bận, ngay từ đầu lần kích hoạt ([`UnseenEdits.md`](internal/research/UnseenEdits.md) mục 3.3).
 - Các cách cho Google Docs gõ được. Google Docs vẫn sai khi thay tại chỗ và là giới hạn đã biết ([`Compatibility.md`](internal/Compatibility.md) mục 5.10; nguyên nhân ở [`WebEditorInput.md`](internal/research/WebEditorInput.md)). Các cách đã loại:
   - Danh sách trang theo URL cần quyền Trợ năng (N4).
@@ -790,7 +788,7 @@ Các cách làm dưới đây đã bị loại.
   - Quy tắc theo app ba trạng thái không tách được Google Docs với các tab khác trong cùng trình duyệt.
   - Mọi đường sửa thay tại chỗ ngay trong Google Docs trong tầm bộ gõ đã thử và không được.
   - Gạch chân cho mọi app làm mọi app mất D20. Telex của Apple chỉ gạch chân ở các app không áp vùng thay, như Chromium và Electron ([`IMKCapabilities.md`](internal/research/IMKCapabilities.md) mục 5).
-  - Tự nhận ra ô giấu chữ và tự gạch chân riêng ô đó làm Dấu đổi cách gõ mà người dùng không chọn và không tắt được.
+  - Tự nhận ra ô giấu chữ và tự gạch chân riêng ô đó làm Lynk Key đổi cách gõ mà người dùng không chọn và không tắt được.
   - Cài đặt trợ năng trong Google Docs hay Telex của Apple cho tab Google Docs là cách vòng người dùng phải tự làm.
   - Gạch chân vô hình không làm được, vì Google Docs tự vẽ gạch chân cho chữ đang soạn.
 
@@ -799,9 +797,9 @@ Các cách làm dưới đây đã bị loại.
 Mục này chỉ giữ câu chưa có trả lời. Khi một câu đã được trả lời, luật chuyển vào quyết định liên quan và câu hỏi rời khỏi mục này.
 
 - **Hộp thoại và đăng xuất khi bật bộ gõ** (D37): trên macOS 27.2 và 15.8.1, bật có hộp thoại xin phép và không cần đăng xuất. Chưa biết điều đó có đúng trên macOS 14, macOS 26, với bản ký Developer ID (kể cả bản mang quarantine) và trên tài khoản macOS mới hay không.
-- **Bản chủ trong `~/Applications`** (D37): sandbox của bộ gõ không đọc được bản trong thư mục nhà, nên mục "Cài đặt Dấu…" không kiểm được chữ ký của bản đó và chỉ mở nó khi `/Applications` không có bản nào đạt. Việc mở nó từ sandbox có chạy thật không thì chưa đo.
-- **Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng** (D41): chưa biết mục đó có chọn được bộ gõ Dấu không. Nếu chọn được, cũng chưa biết menu bộ gõ có đổi theo không.
-- **VoiceOver đọc tên nguồn tiếng Việt** (D17): chưa biết VoiceOver có đọc đúng "Dấu – Tiếng Việt" khi macOS để tiếng Việt không.
+- **Bản chủ trong `~/Applications`** (D37): sandbox của bộ gõ không đọc được bản trong thư mục nhà, nên mục "Cài đặt Lynk Key…" không kiểm được chữ ký của bản đó và chỉ mở nó khi `/Applications` không có bản nào đạt. Việc mở nó từ sandbox có chạy thật không thì chưa đo.
+- **Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng** (D41): chưa biết mục đó có chọn được bộ gõ Lynk Key không. Nếu chọn được, cũng chưa biết menu bộ gõ có đổi theo không.
+- **VoiceOver đọc tên nguồn tiếng Việt** (D17): chưa biết VoiceOver có đọc đúng "Lynk – Tiếng Việt" khi macOS để tiếng Việt không.
 - **Độ ổn định của "Thêm dấu cho từ đã gõ"** (D20) trên các web editor (Google Docs, Notion…) chưa được biết.
 - **Từ tiếng Anh gõ nhầm rồi ⌫ trong từ** (D32, D4): giữ D32 hay đổi mốc khôi phục sau ⌫ cho phần chữ đã chèn nguyên ([`EditingTypedText.md`](internal/research/EditingTypedText.md), K3 và mục 4.2).
-- **Tên "Dấu"** (D24): việc tra nhãn hiệu (Cục Sở hữu trí tuệ VN) chưa làm. Bộ gõ macOS DauKey (`emizuki/daukey`) có tên đọc gần giống, nhưng định danh không trùng.
+- **Tên "Lynk Key"** (D24): chưa tra nhãn hiệu.

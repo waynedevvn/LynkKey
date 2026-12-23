@@ -2,7 +2,7 @@
 # One literal phrase per line; longer phrases before the shorter ones they contain.
 # Keep in step with docs/internal/Glossary.md, "Không dịch".
 # The name (D24).
-Dấu
+Lynk Key
 # Labels of other input methods, copied as those apps show them.
 Bảng điều khiển…
 Khởi động cùng macOS

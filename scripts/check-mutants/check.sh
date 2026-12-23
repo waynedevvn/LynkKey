@@ -16,7 +16,7 @@
 #   --out DIR      work directory for the copy and the logs (default: build/mutants); two runs
 #                  at once need two directories
 #   -h, --help     print this text
-# Environment: DAU_MUTANTS_ROOT is the repository root the data paths are relative to (default:
+# Environment: LYNKKEY_MUTANTS_ROOT is the repository root the data paths are relative to (default:
 # the root of this script); scripts/tests/check-mutants-tests.sh points it at a fixture.
 #
 # Data: every *.tsv next to the script, one mutant per line, six columns separated by one TAB,
@@ -45,7 +45,7 @@ selfroot=${here:h:h}
 source "$selfroot/scripts/lib/log.sh"
 source "$selfroot/scripts/lib/args.sh"
 
-root=${DAU_MUTANTS_ROOT:-$selfroot}
+root=${LYNKKEY_MUTANTS_ROOT:-$selfroot}
 root=${root:A}
 data=$here only=() list=0 timeout=600 work=$root/build/mutants
 while (( $# )); do

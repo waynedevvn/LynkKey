@@ -7,7 +7,7 @@
 # to buy a license after a save, a dialog the script must not answer for the user.
 SUBLIME_PROC=sublime_text
 SUBLIME_CLI="/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl"
-SELFTEST_TITLE=dau-selftest
+SELFTEST_TITLE=lynkkey-selftest
 # Status 0 when this run's Sublime window is the focused one; if not, raises it (it can
 # open behind another window of the app).
 sublime_front() {
@@ -24,7 +24,7 @@ run_sublime() {
   : > "$file"
   "$SUBLIME_CLI" -n "$file" >/dev/null 2>&1
   wait_until -i 0.5 15 sublime_front
-  select_dau; type_keys "$SUBLIME_PROC" "$SELFTEST_TITLE"
+  select_lynkkey; type_keys "$SUBLIME_PROC" "$SELFTEST_TITLE"
   shot_window "$SUBLIME_PROC" sublime
   copy_all "$SUBLIME_PROC" "$SELFTEST_TITLE"
   # Revert, not answer the save prompt: ⌘W on a dirty buffer opens a save dialog whose button has
@@ -64,7 +64,7 @@ cli_editor() { # process command...
     (( i % 10 == 0 )) && "$@" "$file" >/dev/null 2>&1
     sleep 0.5
   done
-  select_dau; type_keys "$proc" "$SELFTEST_TITLE"
+  select_lynkkey; type_keys "$proc" "$SELFTEST_TITLE"
   shot_window "$proc" "${(L)proc}"
   copy_all "$proc" "$SELFTEST_TITLE"
   send_keys "$proc" "$SELFTEST_TITLE" '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}{wait:500}{cmd+w}' >/dev/null || return 0
@@ -87,7 +87,7 @@ cli_editor() { # process command...
 # to it (the vault's own settings file, snapshot and Quick Look folders) removed. Obsidian has to
 # be closed while the file is changed: a running Obsidian is quit (normally). Seen in 1.15.1:
 # obsidian://open?vault=…&file=… opens the note in a window titled
-# "dau-selftest - dau-selftest - Obsidian <version>" with the caret in the empty body.
+# "lynkkey-selftest - lynkkey-selftest - Obsidian <version>" with the caret in the empty body.
 OBS_DIR="$HOME/Library/Application Support/obsidian"
 OBS_ID=da5e1f7e5700beef
 OBS_SAVED=0
@@ -122,7 +122,7 @@ run_obsidian() {
   plutil -insert "vaults.$OBS_ID" -json "{\"path\":\"$vault\",\"ts\":${EPOCHSECONDS}000,\"open\":true}" "$OBS_DIR/obsidian.json"
   open "obsidian://open?vault=$SELFTEST_TITLE&file=$SELFTEST_TITLE"
   wait_until -i 0.5 20 editor_front Obsidian
-  select_dau; type_keys Obsidian "$SELFTEST_TITLE"
+  select_lynkkey; type_keys Obsidian "$SELFTEST_TITLE"
   copy_all Obsidian "$SELFTEST_TITLE"
   obs_cleanup
 }
@@ -258,7 +258,7 @@ run_notion() {
     notion_restore_window
     return 0
   fi
-  select_dau; type_keys Notion "$SELFTEST_TITLE"
+  select_lynkkey; type_keys Notion "$SELFTEST_TITLE"
   shot_window Notion notion
   copy_all Notion "$SELFTEST_TITLE"
   notion_trash "$SELFTEST_TITLE"

@@ -11,8 +11,8 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/test.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-dir=$DAU_ROOT/build/args-test
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+dir=$LYNKKEY_ROOT/build/args-test
 trap 'command rm -rf "$dir"' EXIT
 rm -rf "$dir"; mkdir -p "$dir"
 
@@ -22,8 +22,8 @@ cat > $dir/sample.sh <<EOF
 # Usage: sample.sh [--runs N] [--apps A,B] [--out DIR] [--dry-run] [--list] [--check | --html]
 
 set -uo pipefail
-source "$DAU_ROOT/scripts/lib/log.sh"
-source "$DAU_ROOT/scripts/lib/args.sh"
+source "$LYNKKEY_ROOT/scripts/lib/log.sh"
+source "$LYNKKEY_ROOT/scripts/lib/args.sh"
 cd /
 runs=1 out="" dry=0 list=0 mode="" apps=()
 while (( \$# )); do
@@ -43,7 +43,7 @@ done
 print -r -- "runs=\$runs out=\$out apps=\${(j:|:)apps} mode=\$mode"
 EOF
 chmod +x $dir/sample.sh
-sample() { DAU_OUTPUT=plain $dir/sample.sh "$@" 2>&1; }
+sample() { LYNKKEY_OUTPUT=plain $dir/sample.sh "$@" 2>&1; }
 
 log_step "Trợ giúp"
 expect_status "--help thoát 0" 0 $dir/sample.sh --help

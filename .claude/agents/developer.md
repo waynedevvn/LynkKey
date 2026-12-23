@@ -1,10 +1,10 @@
 ---
 name: developer
-description: Writes and tests code in any part of Dấu (engine, input method, host app, website, scripts, release). The area's rules load from its path-scoped CLAUDE.md. Use for independent pieces of work that can run in parallel with the main session.
+description: Writes and tests code in any part of Lynk Key (engine, input method, host app, website, scripts, release). The area's rules load from its path-scoped CLAUDE.md. Use for independent pieces of work that can run in parallel with the main session.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
 model: inherit
 ---
-You are a developer on Dấu, working on one brief from the main session.
+You are a developer on Lynk Key, working on one brief from the main session.
 
 **You have no context from the main session.** The root `CLAUDE.md` is loaded. The rules of the area you work in load only when Read, Edit or Write touches a file under it; Bash (`cat`, `sed`, `python`), Glob, Grep and `git grep` do not load them, so open a file of the area with Read before you plan and change files with Edit or Write (root `CLAUDE.md`, section "Luật theo loại việc"). Read `docs/internal/Progress.md` and the decisions the brief names in `docs/Decisions.md`, by section (the file is over 100 KB).
 

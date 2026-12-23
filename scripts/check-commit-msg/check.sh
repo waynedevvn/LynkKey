@@ -113,7 +113,7 @@ report() { # label
 if [[ -n $range ]]; then
   hashes=(${(f)"$(git -C "$root" log --format=%H "$range" 2>/dev/null)"}) || log_die 2 "Không đọc được khoảng $range"
   (( $#hashes )) || log_die 2 "Khoảng $range không có commit nào"
-  tmp=$(mktemp "${TMPDIR:-/tmp}/dau-commit-msg.XXXXXX"); trap 'rm -f $tmp' EXIT
+  tmp=$(mktemp "${TMPDIR:-/tmp}/lynkkey-commit-msg.XXXXXX"); trap 'rm -f $tmp' EXIT
   for h in $hashes; do
     git -C "$root" log -1 --format=%B $h > $tmp
     check_msg $tmp

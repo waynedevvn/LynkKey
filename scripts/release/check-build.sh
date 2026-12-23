@@ -1,11 +1,11 @@
 #!/bin/zsh
-# Checks an official build of Dấu.app: icon, symbols, Sparkle keys, input method, signature (D7, D25, N2).
+# Checks an official build of LynkKey.app: icon, symbols, Sparkle keys, input method, signature (D7, D25, N2).
 # Side effects: none
 #
 # Usage:
 #   scripts/release/check-build.sh --app PATH [--archive XCARCHIVE]
 #   scripts/release/check-build.sh --app PATH --signed --feed URL --team TEAM [--archive XCARCHIVE]
-#     --app      the Dau.app to check (from an archive, an export or a mounted DMG); required.
+#     --app      the LynkKey.app to check (from an archive, an export or a mounted DMG); required.
 #     --archive  also check that the archive holds the dSYMs of the app and the input method.
 #     --signed   the build is the official one (Developer ID, notarized; D6): check its icon and Sparkle
 #                keys, the signature of the app, the input method and every nested bundle of Sparkle
@@ -16,14 +16,14 @@
 #                (D7). An unsigned build is a development build: no feed.
 #     --team     with --signed only, and required with it: the Team ID the leaf certificate must carry.
 # A relative path is read from the current directory.
-# Env: DAU_SPARKLE_PUBLIC_KEY, when set, must equal the SUPublicEDKey in the build (--signed).
+# Env: LYNKKEY_SPARKLE_PUBLIC_KEY, when set, must equal the SUPublicEDKey in the build (--signed).
 #      SUPublicEDKey must be a valid Ed25519 public key, base64 of 32 bytes (--signed).
 # Exit status: 0 every check passed; 1 at least one failed; 2 bad usage (an --app that is not a directory included).
 #
 # What is checked (Roadmap), both modes: both binaries are universal (D1) and stripped
 # (nm: no local symbols; an archive strips, a plain build does not); SUEnableSystemProfiling
 # is false (D8); no Sparkle keys in the input method, which does not link Sparkle (N2); the
-# input method passes dau_check_input_method.
+# input method passes lynkkey_check_input_method.
 # Official (--signed): CFBundleIconName of the app and the input method is AppIcon (D25);
 # SUFeedURL and SUPublicEDKey are in the app (D7).
 # Development: CFBundleIconName is AppIconDev (D25); no SUFeedURL and no SUPublicEDKey in the
@@ -73,7 +73,7 @@ check_signature() {
   done
   [[ $info == *"flags="*runtime* ]] || { fail "$name: hardened runtime tắt"; ok=0; }
   [[ $info == *$'\n'Timestamp=* ]] || { fail "$name: không có dấu thời gian bảo mật (--timestamp)"; ok=0; }
-  certs=$(mktemp -d "${TMPDIR:-/tmp}/dau-certs.XXXXXX")
+  certs=$(mktemp -d "${TMPDIR:-/tmp}/lynkkey-certs.XXXXXX")
   codesign -d --extract-certificates="$certs/c" "$code" >/dev/null 2>&1
   leaf_team=$(/usr/bin/openssl x509 -inform der -in "$certs/c0" -noout -subject -nameopt multiline 2>/dev/null | awk -F" = " '/organizationalUnitName/ {print $2}')
   command rm -rf "$certs"
@@ -84,9 +84,9 @@ check_signature() {
   return 0
 }
 
-im="$app/Contents/Library/Input Methods/DauInputMethod.app"
-app_bin="$app/Contents/MacOS/Dau"
-im_bin="$im/Contents/MacOS/DauInputMethod"
+im="$app/Contents/Library/Input Methods/LynkKeyInputMethod.app"
+app_bin="$app/Contents/MacOS/LynkKey"
+im_bin="$im/Contents/MacOS/LynkKeyInputMethod"
 
 log_step "Kiểm bản build: $app"
 
@@ -113,8 +113,8 @@ if (( signed )); then
   [[ $got_feed == $feed ]] && log_ok "SUFeedURL = $feed" || fail "SUFeedURL = '${got_feed}', cần $feed"
   if appcast_is_ed25519_public_key "$key"; then log_ok "SUPublicEDKey là khoá công khai Ed25519 (32 byte)"
   else fail "SUPublicEDKey trống hoặc không phải base64 của 32 byte: generate_appcast sẽ không ký bản cập nhật (docs/internal/Releasing.md, \"Việc của người phát hành\")"; fi
-  if [[ -n ${DAU_SPARKLE_PUBLIC_KEY-} && $key != "$DAU_SPARKLE_PUBLIC_KEY" ]]; then
-    fail "SUPublicEDKey khác DAU_SPARKLE_PUBLIC_KEY"
+  if [[ -n ${LYNKKEY_SPARKLE_PUBLIC_KEY-} && $key != "$LYNKKEY_SPARKLE_PUBLIC_KEY" ]]; then
+    fail "SUPublicEDKey khác LYNKKEY_SPARKLE_PUBLIC_KEY"
   fi
 else
   if [[ -z $got_feed && -z $key ]]; then log_ok "App không có SUFeedURL và SUPublicEDKey: Sparkle không khởi động (D7)"
@@ -133,16 +133,16 @@ else log_ok "Bộ gõ không link Sparkle (N2)"; fi
 
 codesign --verify --deep --strict "$app" 2>/dev/null && log_ok "Chữ ký của app hợp lệ (--deep --strict)" \
   || fail "Chữ ký của app không hợp lệ"
-dau_check_input_method "$im" Release || fails=$(( fails + 1 ))
+lynkkey_check_input_method "$im" Release || fails=$(( fails + 1 ))
 
 if [[ -n $archive ]]; then
-  for d in Dau DauInputMethod; do
+  for d in LynkKey LynkKeyInputMethod; do
     if [[ -d $archive/dSYMs/$d.app.dSYM ]]; then log_ok "dSYM của $d có trong archive"
     else fail "Archive thiếu dSYM của $d"; fi
   done
 fi
 if (( signed )); then
-  signed_code=("$app" "$im" "$app/Contents/Library/Helpers/DauRefine.app" "$app/Contents/Frameworks/Sparkle.framework")
+  signed_code=("$app" "$im" "$app/Contents/Library/Helpers/LynkKeyRefine.app" "$app/Contents/Frameworks/Sparkle.framework")
   signed_code+=("$app"/Contents/Frameworks/Sparkle.framework/Versions/B/**/*.(app|xpc)(N^@) "$app"/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate(N))
   for code in $signed_code; do check_signature "$code"; done
   auth=$(codesign -dvv "$app" 2>&1)

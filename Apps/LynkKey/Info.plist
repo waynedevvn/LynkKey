@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<!-- Unlocalized names must equal the bundle file name (ASCII, technical id) or Finder
+	     treats the bundle as renamed and ignores the localized name. The user-visible name
+	     "Lynk Key" (D24) comes from Resources/InfoPlist.xcstrings (vi and en). -->
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundleDisplayName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>LSHasLocalizedDisplayName</key>
+	<true/>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Codefast Labs, Bao Nguyen. Released under GPLv3.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<!-- D8: Sparkle never sends system information. SUFeedURL and SUPublicEDKey are not here:
+	     the "Sparkle keys" phase in project.yml adds them to the official build only (D7). -->
+	<key>SUEnableSystemProfiling</key>
+	<false/>
+	<!-- D7: check when Lynk Key opens, at most once a day, without Sparkle's permission prompt;
+	     never download or install in the background (the standard Sparkle window asks first). -->
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>LynkKeyAppGroupIdentifier</key>
+	<string>$(APP_GROUP_ID)</string>
+</dict>
+</plist>

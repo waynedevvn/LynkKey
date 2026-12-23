@@ -40,7 +40,7 @@ done
 mode=${mode:-staged}
 cd "$root"
 
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/dau-check-comments.XXXXXX")
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/lynkkey-check-comments.XXXXXX")
 trap 'rm -rf $tmp' EXIT
 
 wanted() { # path -> 0 when it is code this check reads
@@ -121,10 +121,10 @@ if [[ $mode == all ]]; then
   total_nb=0 total_cm=0
   while IFS=$'\t' read -r _ area nb cm; do
     (( total_nb += nb, total_cm += cm ))
-    if (( DAU_LOG_AGENT )); then log_facts "share.${area}: $(pct $nb $cm) (${cm}/${nb})"
+    if (( LYNKKEY_LOG_AGENT )); then log_facts "share.${area}: $(pct $nb $cm) (${cm}/${nb})"
     else log_detail "${area}: ${cm}/${nb} dòng = $(pct $nb $cm)"; fi
   done < <(print -r -- "$out" | grep '^S' | sort -t$'\t' -k2,2)
-  if (( DAU_LOG_AGENT )); then log_facts "share.total: $(pct $total_nb $total_cm) (${total_cm}/${total_nb})"
+  if (( LYNKKEY_LOG_AGENT )); then log_facts "share.total: $(pct $total_nb $total_cm) (${total_cm}/${total_nb})"
   else log_detail "tổng: ${total_cm}/${total_nb} dòng = $(pct $total_nb $total_cm)"; fi
 fi
 

@@ -1,13 +1,13 @@
 # Quảng bá beta cuối thành bản chính thức: tên DMG và mục appcast
 
-File này phân tích bước quảng bá beta cuối thành bản chính thức (D7 (Cập nhật và loại bản dựng)) và lập kế hoạch sửa để bản chính thức mang tên `dau-X.Y.Z.dmg` ở mọi nơi trỏ tới nó. Người phát hành và người góp mã đọc file này trước khi sửa `promote-release.sh`, `publish.sh`, các script kiểm appcast hay phần tải về của trang web. Quy trình phát hành hiện tại nằm ở [`Releasing.md`](../Releasing.md).
+File này phân tích bước quảng bá beta cuối thành bản chính thức (D7 (Cập nhật và loại bản dựng)) và lập kế hoạch sửa để bản chính thức mang tên `lynkkey-X.Y.Z.dmg` ở mọi nơi trỏ tới nó. Người phát hành và người góp mã đọc file này trước khi sửa `promote-release.sh`, `publish.sh`, các script kiểm appcast hay phần tải về của trang web. Quy trình phát hành hiện tại nằm ở [`Releasing.md`](../Releasing.md).
 
 Mỗi khẳng định trong file này ghi nguồn. "Đo" là điều đã thấy khi chạy lệnh hay so dữ liệu thật trong repo. "Đọc mã" là điều đọc thấy trong mã của repo. "Tài liệu Sparkle" là điều trang [Publishing](https://sparkle-project.org/documentation/publishing/) hay header `SUAppcastItem.h` của Sparkle 2 nói. "Suy luận, cần kiểm chứng" là ý của file này.
 
 ## Hiện trạng (17/12/2026)
 
-- **Tên DMG theo giai đoạn.** Beta mang tên `dau-X.Y.Z-beta.N.dmg`. Bản chính thức mang tên `dau-X.Y.Z.dmg`. `promote-release.sh` tải DMG của beta cuối về rồi đổi tên. Nội dung, chữ ký và vé notarize giữ nguyên (đọc mã).
-- **Mục appcast của bản chính thức vẫn là mục của beta, chỉ bỏ thẻ kênh.** URL, ngày và ghi chú giữ như của beta (đọc mã, `appcast_untag`). Vì vậy Sparkle và nút "Tải về" trên trang đưa file `dau-X.Y.Z-beta.N.dmg` của bản phát hành beta, còn cask đưa `dau-X.Y.Z.dmg` của bản phát hành chính thức. Ba đường cho cùng nội dung.
+- **Tên DMG theo giai đoạn.** Beta mang tên `lynkkey-X.Y.Z-beta.N.dmg`. Bản chính thức mang tên `lynkkey-X.Y.Z.dmg`. `promote-release.sh` tải DMG của beta cuối về rồi đổi tên. Nội dung, chữ ký và vé notarize giữ nguyên (đọc mã).
+- **Mục appcast của bản chính thức vẫn là mục của beta, chỉ bỏ thẻ kênh.** URL, ngày và ghi chú giữ như của beta (đọc mã, `appcast_untag`). Vì vậy Sparkle và nút "Tải về" trên trang đưa file `lynkkey-X.Y.Z-beta.N.dmg` của bản phát hành beta, còn cask đưa `lynkkey-X.Y.Z.dmg` của bản phát hành chính thức. Ba đường cho cùng nội dung.
 - **Gốc nằm ở cách nhận ra một bản.** Script và trang nhận ra một bản bằng tag đọc từ URL của DMG (`…/releases/download/<tag>/…`; comment đầu `scripts/lib/appcast.sh`). Danh tính thật của tệp là `sparkle:version`. Sparkle so bản bằng trường này (tài liệu Sparkle), còn `checksums.json` dùng trường này làm khoá (đọc mã). Một tệp đi qua hai tag, nên cách nhận ra theo URL không còn đúng khi tệp lên bản chính thức.
 - **Mã có sẵn hai lỗi mà chưa ai gặp, vì chưa có bản chính thức** (đọc mã).
   - Trang lấy số beta từ URL (`betaNumberIn(tagIn(url))` trong `site/src/data/appcast.ts`), nên phần tải về hiện "0.1.0 beta 3" cho bản chính thức.
@@ -24,9 +24,9 @@ Mỗi khẳng định trong file này ghi nguồn. "Đo" là điều đã thấy
 | `length`, `sparkle:edSignature` của `<enclosure>` | Sparkle kiểm tệp | giữ | giữ |
 | `sparkle:minimumSystemVersion` | Sparkle | giữ | giữ |
 | `sparkle:channel` | Sparkle, app (lựa chọn "Chính thức"), trang | bỏ | bỏ |
-| `url` của `<enclosure>` | Sparkle tải, nút "Tải về", lệnh `shasum` trên trang, nhãn beta trên trang, mọi script tìm mục theo tag | giữ URL beta | đổi sang `…/download/vX.Y.Z/dau-X.Y.Z.dmg` |
+| `url` của `<enclosure>` | Sparkle tải, nút "Tải về", lệnh `shasum` trên trang, nhãn beta trên trang, mọi script tìm mục theo tag | giữ URL beta | đổi sang `…/download/vX.Y.Z/lynkkey-X.Y.Z.dmg` |
 | `description` | Hộp thoại cập nhật của Sparkle | giữ ghi chú của beta | đổi sang ghi chú dựng từ `notes/X.Y.Z.md` |
-| `pubDate` | Sparkle chỉ dùng trường này cho phát hành theo đợt (tài liệu Sparkle), mà Dấu không dùng (D7). Trang hiện ngày này. | giữ ngày của beta | đổi theo Q2 |
+| `pubDate` | Sparkle chỉ dùng trường này cho phát hành theo đợt (tài liệu Sparkle), mà Lynk Key không dùng (D7). Trang hiện ngày này. | giữ ngày của beta | đổi theo Q2 |
 
 Chữ ký EdDSA là chữ ký của tệp lưu trữ (tài liệu Sparkle). `sign_update` chỉ nhận đường dẫn tệp. Tài liệu Sparkle không nói thẳng rằng chữ ký không phủ URL. Lần quảng bá đầu tiên kiểm điều này khi Sparkle trên máy thử nhận mục đã viết lại (mục 6).
 
@@ -42,13 +42,13 @@ Chữ ký EdDSA là chữ ký của tệp lưu trữ (tài liệu Sparkle). `sig
 | F | `publish.sh`, dòng "Đang ở đâu" của `docs/Overview.md` | Script dừng, vì nó chỉ viết lại được dòng của beta. | Viết theo Q4. |
 | G | `publish.sh` bước 3, mục "Đo được" | Script dừng. Bước này chạy với mọi tag và đòi trang có `id="measured"`, mà trang chỉ hiện mục đó khi `heavyLoad.tag` bằng tag đọc từ URL của bản đang cho tải. | Sửa theo Q3. |
 | H | `publish.sh`, kiểm mục mới nhất mang đúng tag | Bước này chỉ kiểm khi tag là beta. | Kiểm cả bản chính thức. |
-| I | Trang: `appcast.ts`, `Download.tsx` | Khi URL đổi, nhãn "beta N" tự mất. Lệnh `shasum` cũng tự nêu `dau-X.Y.Z.dmg`. | Thêm test cho bản chính thức. |
+| I | Trang: `appcast.ts`, `Download.tsx` | Khi URL đổi, nhãn "beta N" tự mất. Lệnh `shasum` cũng tự nêu `lynkkey-X.Y.Z.dmg`. | Thêm test cho bản chính thức. |
 | J | Trang: `site-data.ts` so `heavyLoad.tag` với tag của bản đang cho tải | Như G. | Sửa theo Q3. |
 | K | `check-site-appcast.sh`: tag của mục đầu appcast phải có trong `Overview.md` | Kiểm này đúng khi mục chính thức đứng đầu. | Không cần sửa mã nếu K3 bị chặn. |
 
 Các nơi sau không cần sửa (đọc mã, trừ khi ghi khác):
-- Trong app Dấu, `SparkleChannelDelegate` chỉ đọc `channel` của từng mục.
-- Cask `dau` ở `codefastlabs/homebrew-tap` có `url` là `…/download/v#{version}/dau-#{version}.dmg` (đọc file cask).
+- Trong app Lynk Key, `SparkleChannelDelegate` chỉ đọc `channel` của từng mục.
+- Cask `lynkkey` ở `codefastlabs/homebrew-tap` có `url` là `…/download/v#{version}/lynkkey-#{version}.dmg` (đọc file cask).
 - `.github/workflows/release.yml` chỉ gọi script.
 - README, CONTRIBUTING, `docs/Overview.md` và trang không có liên kết DMG nào khác và không dùng `releases/latest` (đo bằng `git grep`).
 - `generate_appcast` giữ nguyên từng byte các mục cũ khi dựng beta mới. Mục của beta 3 giữ nguyên qua lần dựng beta 4 và beta 5. Mục của beta 4 giữ nguyên qua lần dựng beta 5 và beta 6, còn mục của beta 5 giữ nguyên qua lần dựng beta 6. Ở lần dựng beta 6, mục của beta 3 rời appcast theo `--maximum-versions 3` (đo, so `site/appcast.xml` ở các commit công bố).
@@ -80,7 +80,7 @@ Các bước dưới đây làm sau khi Q1–Q5 đã chốt.
 
 | | Kịch bản | Kết quả cần |
 |---|---|---|
-| K1 | Bản chính thức đầu tiên `v0.1.0`, mọi người đang ở kênh Beta | Máy đã có beta cuối không tải lại, vì cùng số build (tài liệu Sparkle). Người tải mới nhận `dau-0.1.0.dmg`. |
+| K1 | Bản chính thức đầu tiên `v0.1.0`, mọi người đang ở kênh Beta | Máy đã có beta cuối không tải lại, vì cùng số build (tài liệu Sparkle). Người tải mới nhận `lynkkey-0.1.0.dmg`. |
 | K2 | Bản chính thức sau, `v0.2.0`, người dùng đang ở `0.1.0` | Sparkle tải từ URL của `v0.2.0`. Hộp thoại hiện ghi chú của `0.2.0`. |
 | K3 | Quảng bá `v0.1.0` khi `v0.2.0-beta.1` đã công bố | Kết quả theo Q5. |
 | K4 | Chạy lại `publish.sh` sau một lần dừng giữa chừng | Script nhận ra phần đã xong (appcast, `checksums.json`, `Overview.md`, `measurements.json`) và đi tiếp từ chỗ dừng. |
@@ -89,7 +89,7 @@ Các bước dưới đây làm sau khi Q1–Q5 đã chốt.
 | K7 | Bản sửa gấp `X.Y.Z+1` từ một nhánh (M12) | Bản sửa gấp đi qua cùng bước quảng bá. |
 | K8 | Quay về bản trước (D19 (Quay về bản trước)) | Mục chính thức cũ trỏ vào DMG của chính bản đó. |
 | K9 | Người dùng đã bấm bỏ qua bản beta cuối trong cửa sổ Sparkle | Bản chính thức cũng bị bỏ qua, vì cùng số build và cùng tệp. Ý này là suy luận, cần kiểm chứng, vì tài liệu Sparkle không nói Sparkle nhớ bản bỏ qua theo trường nào. |
-| K10 | Người dùng Homebrew | Cask lên `X.Y.Z` và tải `dau-X.Y.Z.dmg`. |
+| K10 | Người dùng Homebrew | Cask lên `X.Y.Z` và tải `lynkkey-X.Y.Z.dmg`. |
 
 ## 6. Cách kiểm
 
@@ -100,7 +100,7 @@ Các bước dưới đây làm sau khi Q1–Q5 đã chốt.
   - kiểm 2 bắt mọi lần ghi đè `description` hay `pubDate`;
   - các hàm tìm mục theo số build.
 - Phần thuần dữ liệu của `promote-release.sh` và `publish.sh` cần test offline mới, gồm K3, K4, dòng `Overview.md` và `measurements.json`. Hai script này hiện chưa có test offline nào.
-- Ở `site/`, chạy `pnpm test` và `pnpm build`. Test mới kiểm rằng bản chính thức không có nhãn beta, lệnh `shasum` nêu `dau-X.Y.Z.dmg` và mục "Đo được" hiện ra.
+- Ở `site/`, chạy `pnpm test` và `pnpm build`. Test mới kiểm rằng bản chính thức không có nhãn beta, lệnh `shasum` nêu `lynkkey-X.Y.Z.dmg` và mục "Đo được" hiện ra.
 - Chạy lại `promote-release.sh --tag v0.1.0 --dry-run` với tag chỉ có ở máy, như lần ghi ở `Releasing.md`, rồi đọc diff của appcast.
 - Workflow Test đạt trên commit đó.
 

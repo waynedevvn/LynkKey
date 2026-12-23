@@ -79,7 +79,7 @@ def emit(fileid, fn, idx, method, opts, raw_keys, expected, note=""):
         s.skip("D27: [ ] as ơ ư (their bracket shortcut on)")
         return
     if "src:escRestore=on" in opts and "\x1b" in raw_keys:
-        s.skip("Esc restores the raw keys (their option), Dấu has no such feature (D4: Esc only resets)")
+        s.skip("Esc restores the raw keys (their option), Lynk Key has no such feature (D4: Esc only resets)")
         return
     opts = [o for o in opts if o not in ("src:bracketShortcut=on", "src:escRestore=on")]
     s.add(f"{fileid}:{fn}#{idx}", method, opts, to_keys(raw_keys), f"core/tests/{fileid}", expected, note)

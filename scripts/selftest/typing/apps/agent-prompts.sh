@@ -28,7 +28,7 @@ run_cursoragents() {
     stop_run front "ô nhập của Cursor Agents không trống"
     return 0
   fi
-  select_dau; type_keys Cursor "$agents"
+  select_lynkkey; type_keys Cursor "$agents"
   copy_all Cursor "$agents"
   send_keys Cursor "$agents" '{cmd+a}{wait:100}{delete}' >/dev/null
 }
@@ -64,7 +64,7 @@ run_antigravity() {
     stop_run front "ô nhập của Antigravity không trống"
     return 0
   fi
-  select_dau; type_keys Antigravity Antigravity
+  select_lynkkey; type_keys Antigravity Antigravity
   shot_window Antigravity antigravity
   copy_all Antigravity Antigravity
   send_keys Antigravity Antigravity '{cmd+a}{wait:100}{delete}' >/dev/null
@@ -90,12 +90,12 @@ cursor_chat_focus() {
   [[ "$out" == "AXTextArea, Prompt" ]]
 }
 run_cursorchat() {
-  local file="$WORK/dau-selftest.txt" draft
+  local file="$WORK/lynkkey-selftest.txt" draft
   open_editor_window Cursor "$(cursor_cli)" "$file"
   # The window takes a moment to load after it is in front: a ⌘L sent at once was lost.
   osascript -e 'tell application "System Events" to tell process "Cursor" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   sleep 3
-  send_keys Cursor dau-selftest '{cmd+l}' \
+  send_keys Cursor lynkkey-selftest '{cmd+l}' \
     >/dev/null || { cursorchat_close; return 0; }
   if ! wait_until -i 0.3 10 cursor_chat_focus; then
     log_error "Dừng: focus của Cursor không nằm trong ô nhập của agent (phần tử focus không phải ô \"Prompt\") — không gõ gì"
@@ -103,23 +103,23 @@ run_cursorchat() {
     cursorchat_close
     return 0
   fi
-  draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor dau-selftest)"
+  draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor lynkkey-selftest)"
   if [[ -n "$draft" ]]; then
     log_error "Dừng: ô nhập agent của Cursor không trống — không gõ gì"
     stop_run front "ô nhập agent của cửa sổ IDE Cursor không trống"
     cursorchat_close
     return 0
   fi
-  select_dau; type_keys Cursor dau-selftest
-  copy_all Cursor dau-selftest
+  select_lynkkey; type_keys Cursor lynkkey-selftest
+  copy_all Cursor lynkkey-selftest
   cursorchat_close
 }
 # Empties the box, closes the agent tab, then the window without saving. The keys go
 # through the guard; if the guard refuses (the window is not the front one), nothing is
 # sent and the window is left for the user to close.
 cursorchat_close() {
-  send_keys Cursor dau-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' && sleep 0.5
-  osascript -e 'tell application "System Events" to tell process "Cursor" to click (first button of (first window whose name contains "dau-selftest") whose subrole is "AXCloseButton")' >/dev/null 2>&1
+  send_keys Cursor lynkkey-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' && sleep 0.5
+  osascript -e 'tell application "System Events" to tell process "Cursor" to click (first button of (first window whose name contains "lynkkey-selftest") whose subrole is "AXCloseButton")' >/dev/null 2>&1
 }
 
 

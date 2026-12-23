@@ -11,11 +11,11 @@
 #
 # Needs macOS's "Automatically switch to a document's input source" on
 # (com.apple.HIToolbox AppleGlobalTextInputProperties TextInputGlobalPropertyPerContextInput),
-# the "Select next source in Input menu" shortcut on, and U.S. and Dấu enabled.
+# the "Select next source in Input menu" shortcut on, and U.S. and Lynk Key enabled.
 # Opens one new Chrome window with two tabs of a local page (a text field that copies its
-# text into the page title; Esc empties it), puts U.S. in tab A and Dấu in tab B with the
+# text into the page title; Esc empties it), puts U.S. in tab A and Lynk Key in tab B with the
 # system's shortcut, then switches tabs and reads which source macOS selects and which
-# input method actually handles keys: "vieetj " gives "việt " with Dấu, "vieetj " with U.S. Then tab A
+# input method actually handles keys: "vieetj " gives "việt " with Lynk Key, "vieetj " with U.S. Then tab A
 # loads another page in the same tab, and a new tab is opened from tab A; both are read too.
 # Keys are only sent while Chrome is the front app. At the end the window is closed and the
 # input source put back. The pages and the table go to build/input-source-memory/<time>/.
@@ -48,23 +48,23 @@ done
 (( DRY_RUN && YES )) && arg_conflict --dry-run --yes
 if (( DRY_RUN || ! YES )); then
   log_step "Đo bộ nhớ nguồn đầu vào theo ô nhập của Chrome: $ROUNDS vòng qua lại giữa hai tab"
-  log_detail "mở một cửa sổ Chrome mới với hai tab trang cục bộ, đặt U.S. ở tab A và Dấu ở tab B bằng phím tắt chuyển nguồn, gõ \"vieetj \" để đọc bộ gõ nào xử lý"
+  log_detail "mở một cửa sổ Chrome mới với hai tab trang cục bộ, đặt U.S. ở tab A và Lynk Key ở tab B bằng phím tắt chuyển nguồn, gõ \"vieetj \" để đọc bộ gõ nào xử lý"
   log_detail "chiếm màn hình; cuối lượt đóng cửa sổ và trả lại nguồn đầu vào"
   (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
   arg_missing "Chưa xác nhận: thêm --yes (hoặc --dry-run để chỉ xem kế hoạch)"
 fi
 
 US=com.apple.keylayout.US
-DAU=com.codefastlabs.dau.inputmethod.Dau.vi
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
-KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
+LYNKKEY=com.waynedevvn.lynkkey.inputmethod.LynkKey.vi
+INPUT_SOURCE="$(lynkkey_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+KEY_SENDER="$(lynkkey_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
 OUT="$ROOT/build/input-source-memory/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 
 per_context="$(defaults read com.apple.HIToolbox AppleGlobalTextInputProperties 2>/dev/null)"
 [[ "$per_context" == *"TextInputGlobalPropertyPerContextInput = 1"* ]] \
   || log_die 2 "Tuỳ chọn tự chuyển nguồn theo tài liệu của macOS đang tắt: phép đo này không có nghĩa"
-"$INPUT_SOURCE" enabled "" | grep -qx "$DAU" || log_die 2 "Dấu chưa có trong nguồn đầu vào"
+"$INPUT_SOURCE" enabled "" | grep -qx "$LYNKKEY" || log_die 2 "Lynk Key chưa có trong nguồn đầu vào"
 "$INPUT_SOURCE" enabled "" | grep -qx "$US" || log_die 2 "U.S. chưa có trong nguồn đầu vào"
 START_SOURCE="$("$INPUT_SOURCE" current)"
 
@@ -111,7 +111,7 @@ cycle_to() { # source-id; status 3: a key was not sent (Chrome not in front), 4:
 }
 
 # Which input method handles keys in the focused field: types "vieetj " and reads the title.
-# Prints "dau", "us", other(<text seen>), or "không đọc được" with status 1 when the keys
+# Prints "lynkkey", "us", other(<text seen>), or "không đọc được" with status 1 when the keys
 # were not sent or the title is not the page's "<name>:<text>|" form (an error, no page).
 probe() {
   local title text unreadable="không đọc được"
@@ -124,13 +124,13 @@ probe() {
   key '{esc}' >/dev/null  # Esc empties the field
   sleep 0.3
   case "$text" in
-    "việt ") print dau ;;
+    "việt ") print lynkkey ;;
     "vieetj ") print us ;;
     *) print "other($text)" ;;
   esac
 }
 
-short() { case "$1" in $US) print US ;; $DAU) print Dấu ;; *) print "$1" ;; esac; }
+short() { case "$1" in $US) print US ;; $LYNKKEY) print Lynk Key ;; *) print "$1" ;; esac; }
 
 ERR=0
 TABLE="$OUT/summary.md"
@@ -177,14 +177,14 @@ chrome "set URL of active tab of front window to \"file://$OUT/tabA.html\""
 chrome "make new tab at end of tabs of front window with properties {URL:\"file://$OUT/tabB.html\"}" >/dev/null
 sleep 2
 
-log_step "Đặt U.S. ở tab A, Dấu ở tab B"
+log_step "Đặt U.S. ở tab A, Lynk Key ở tab B"
 chrome 'set active tab index of front window to 1'; sleep 1
 cycle_to "$US" || exit $?
 read_step "A, vừa đặt U.S."
 chrome 'set active tab index of front window to 2'; sleep 1
 read_step "B, lần đầu vào (chưa đặt)"
-cycle_to "$DAU" || exit $?
-read_step "B, vừa đặt Dấu"
+cycle_to "$LYNKKEY" || exit $?
+read_step "B, vừa đặt Lynk Key"
 
 log_step "Chuyển qua lại $ROUNDS vòng"
 for r in {1..$ROUNDS}; do

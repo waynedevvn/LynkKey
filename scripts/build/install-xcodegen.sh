@@ -31,7 +31,7 @@ while (( $# )); do
   esac
 done
 
-work=$(mktemp -d "${${TMPDIR:-/tmp}%/}/dau-xcodegen.XXXXXX")
+work=$(mktemp -d "${${TMPDIR:-/tmp}%/}/lynkkey-xcodegen.XXXXXX")
 trap 'command rm -rf "$work"' EXIT
 zip=$work/xcodegen.zip
 if [[ -n $input ]]; then

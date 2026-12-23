@@ -30,11 +30,11 @@ commit_file() { # path text → prints the new commit
   print -r -- "$2" > $REPO/$1
   g add -A && g commit -q -m "$1" && g rev-parse --short=7 HEAD
 }
-C1=$(commit_file Apps/DauInputMethod/Sources/Controller.swift one)
+C1=$(commit_file Apps/LynkKeyInputMethod/Sources/Controller.swift one)
 C2=$(commit_file docs/Notes.md note)
-C3=$(commit_file Apps/DauInputMethod/Tests/ControllerTests.swift test)
-C4=$(commit_file Apps/DauInputMethod/CLAUDE.md rules)
-C5=$(commit_file Packages/DauEngine/Sources/DauEngine/Engine.swift two)
+C3=$(commit_file Apps/LynkKeyInputMethod/Tests/ControllerTests.swift test)
+C4=$(commit_file Apps/LynkKeyInputMethod/CLAUDE.md rules)
+C5=$(commit_file Packages/LynkKeyEngine/Sources/LynkKeyEngine/Engine.swift two)
 
 LEDGER=$WORK/ledger.tsv
 KEY=$(regression_ledger_key 26C62 "Apple M3 Max" settings system pace chrome 159 word-edits keys expect)

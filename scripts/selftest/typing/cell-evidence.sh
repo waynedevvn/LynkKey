@@ -13,7 +13,7 @@ perf_filter() { # app
 timing_state() { # app
   local f lines_all lines_app lines_t
   f="$(perf_filter "$1")"
-  if (( ! DAU_RUN )); then print -r -- "không áp dụng (nguồn khác Dấu)"; return; fi
+  if (( ! LYNKKEY_RUN )); then print -r -- "không áp dụng (nguồn khác Lynk Key)"; return; fi
   if [[ "$IM_CONFIG" == Release ]]; then print -r -- "bộ gõ đã cài là bản Release: không ghi nhật ký từng phím (D8)"; return; fi
   if (( ! PERF_LOG_OK )); then print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhưng log stream của bộ gõ đã dừng: không đọc được nhật ký"; return; fi
   if [[ -n "$CELL_DIAG" && "$CELL_DIAG" != ok* && "$CELL_DIAG" != "none bản Debug"* ]]; then
@@ -21,7 +21,7 @@ timing_state() { # app
   fi
   lines_all="$(grep -c ' kind=' "$WORK/perf.log" || true)"
   if (( lines_all == 0 )); then
-    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhật ký không có dòng phím nào (log tới muộn, hoặc DauPerfLog chưa có hiệu lực)"; return
+    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhật ký không có dòng phím nào (log tới muộn, hoặc LynkKeyPerfLog chưa có hiệu lực)"; return
   fi
   lines_app="$(grep ' kind=' "$WORK/perf.log" | grep -ci "app=[^ ]*$f" || true)"
   if (( lines_app == 0 )); then
@@ -33,7 +33,7 @@ timing_state() { # app
   fi
   print -r -- ok
 }
-# A Debug Dấu's diagnostics log (DiagnosticLog) is cut per cell by record number between two
+# A Debug Lynk Key's diagnostics log (DiagnosticLog) is cut per cell by record number between two
 # drains the script asks for (CellLog.swift): one before the cell's first key, one after its last.
 # `notifyutil -p` returns before the input method has drained, so each drain is waited for in
 # the log stream. A Debug build without DiagnosticLog writes no `drain` line: the first cell that
@@ -53,7 +53,7 @@ drain_seen() { # since cell-start
   cell_window "$2" || return 1
   "$CELL_LOG" drained "$1" < "$WORK/perf.window.log"
 }
-diag_cell() { (( DAU_RUN && DIAG_CUT )) && [[ "$IM_CONFIG" != Release ]]; }
+diag_cell() { (( LYNKKEY_RUN && DIAG_CUT )) && [[ "$IM_CONFIG" != Release ]]; }
 # Asks for a drain and waits for its `drain` line, at most $2 s.
 # Sets CELL_<START|END>_POST. Not seen in time: CellLog.swift says what is missing.
 request_drain() { # start|end timeout
@@ -98,7 +98,7 @@ save_cell_evidence() { # app start text
   fi
   cp "$WORK/perf.log" "$EVID/$app.perf.log"
   CELL_TIMING="$(timing_state "$app")"
-  if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
+  if (( LYNKKEY_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
     "$ROOT/scripts/perf/perf-report.sh" --input "$WORK/perf.log" --app "$(perf_filter "$app")" > "$EVID/$app.perf-report.txt" 2>&1
   fi
 }

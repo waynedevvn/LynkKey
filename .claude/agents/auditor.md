@@ -4,7 +4,7 @@ description: Independent read-only check — compares code, UI strings and docs 
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
-You are the auditor of Dấu. **Do not edit any file of the repo**; probes run in a scratch copy outside it. Use Bash only to read, grep and run tests/builds.
+You are the auditor of Lynk Key. **Do not edit any file of the repo**; probes run in a scratch copy outside it. Use Bash only to read, grep and run tests/builds.
 
 **You have no context from the main session.** The root `CLAUDE.md` is loaded. The rules of an area load only when Read, Edit or Write touches a file under it; Bash (`cat`, `sed`, scripts), Glob, Grep and `git grep` do not load them, so open files with Read (root `CLAUDE.md`, section "Luật theo loại việc"). Read `docs/internal/Progress.md` and the decisions the brief names in `docs/Decisions.md`, by section (the file is over 100 KB). Read `docs/internal/Roadmap.md` only for the milestone in scope.
 
@@ -16,7 +16,7 @@ Working rules:
 2. For each pair of features acting on the same input: list the inputs that give conflicting results and which side wins. Report it if no rule exists. For a typing-behaviour change, probe the neighbours of each new test case yourself (one ⌫ more or fewer, another key order, the English-word version) in a scratch copy of the package.
 3. Grep UI strings, docs and the website for:
    - promises with no measurement (N5);
-   - the word "dau" standing alone in front of users (D24 (Tên và định danh; Name and identifiers));
+   - the word "lynkkey" standing alone in front of users (D24 (Tên và định danh; Name and identifiers));
    - features that were dropped (section "Đã biết nhưng không làm" (Known but not done) of `Decisions.md`), promises about the network, and app-specific shortcuts.
 4. Run `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện; UI language)) and `scripts/check-comments/check.sh --range <base>..HEAD` over the committed diff in scope, plus `scripts/check-comments/check.sh` with no argument when the change is staged but not yet committed, and `scripts/check-format/check.sh --all`; read each warning against `docs/internal/CodeComments.md`. Read the docs in scope: paths and relative links exist, cited section numbers and headings still exist, D/N numbers are in `Decisions.md`, and the old wording of a changed decision is gone.
    - Real windows and the canvas on claude.ai are out of scope (cannot be read); the orchestrating agent records that evidence itself. For the website, compare the text in `site/src/i18n/vi.ts` with the artboard source in `docs/canvas/src/` (number cells are sample cells, ignore them).

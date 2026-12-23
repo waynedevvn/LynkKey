@@ -1,0 +1,105 @@
+import LynkKeyShared
+import SwiftUI
+
+/// A small bar above the text while it is worked on and once it is replaced: what happened, and
+/// the one thing the user may want, the old text back. The new text already stands in the app and
+/// its changed words can be clicked, so nothing here has to be pressed.
+struct ResultBarView: View {
+    enum Stage: Equatable {
+        case working
+        /// The new text stands in the app, with `changes` words corrected; or the user's own does.
+        case shown(changes: Int, original: Bool)
+        case failed(RefineProblem)
+        /// The app gave no text, too much of it, or changed it meanwhile.
+        case notice(LocalizedStringResource)
+    }
+
+    let action: RefineAction?
+    let stage: Stage
+    let act: (Act) -> Void
+
+    enum Act { case swap, again, close }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            HStack(spacing: 6) {
+                icon.font(.system(size: 13, weight: .medium)).frame(width: 16)
+                title.font(.system(size: 13, weight: .medium)).lineLimit(1)
+            }
+            .padding(.leading, 11)
+            .padding(.trailing, 5)
+            if canAskAgain {
+                round(RewriteGlyph(), Text("Try Again"), .again)
+            }
+            if case .shown(let changes, let original) = stage, action != .correct || changes > 0 {
+                Button {
+                    act(.swap)
+                } label: {
+                    Text(original ? "Redo" : "Undo")
+                        .font(.system(size: 12, weight: .medium))
+                        .padding(.horizontal, 10)
+                        .frame(height: 22)
+                }
+                .buttonStyle(LitButtonStyle(corner: 11, resting: 0.09))
+            }
+            round(
+                Image(systemName: "xmark").font(.system(size: 9.5, weight: .bold)), Text("Close"),
+                .close
+            )
+            .opacity(0.65)
+        }
+        .padding(.trailing, 5)
+        .foregroundStyle(PanelInk.text)
+        .frame(height: 32)
+        .fixedSize()
+        .panelBackground(Capsule())
+        // Room for the shadow.
+        .padding(12)
+        .environment(\.controlActiveState, .key)
+    }
+
+    @ViewBuilder private var icon: some View {
+        switch stage {
+        case .working: ProgressView().controlSize(.small).scaleEffect(0.85)
+        case .shown(_, original: true): OriginalGlyph()
+        case .shown where action == .correct:
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+        case .shown: action?.glyph
+        case .failed, .notice:
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        }
+    }
+
+    private var title: Text {
+        switch stage {
+        case .working: Text("Working…")
+        case .shown(_, original: true): Text("Original")
+        case .shown(let changes, _) where action == .correct:
+            changes == 0 ? Text("No mistakes found") : Text("\(changes) fixed")
+        case .shown: action.map { Text($0.title) } ?? Text(verbatim: "")
+        case .failed(.noTool): Text("No AI tool found")
+        case .failed(.signedOut(let tool)): Text("Sign in to \(tool) first")
+        case .failed(.failed): Text("That didn’t work")
+        case .notice(let text): Text(text)
+        }
+    }
+
+    private var canAskAgain: Bool {
+        switch stage {
+        case .shown(_, original: false): action != .correct
+        case .failed(.failed): true
+        default: false
+        }
+    }
+
+    private func round(_ glyph: some View, _ name: Text, _ what: Act) -> some View {
+        Button {
+            act(what)
+        } label: {
+            glyph.frame(width: 22, height: 22)
+        }
+        .buttonStyle(LitButtonStyle(corner: 11))
+        .help(name)
+        .accessibilityLabel(name)
+    }
+}

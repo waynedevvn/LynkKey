@@ -138,7 +138,7 @@
     "Onboarding.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 3: chọn kiểu gõ",
+      "title": "Thiết lập Lynk Key – bước 3: chọn kiểu gõ",
       "w": 820,
       "x": 1800,
       "y": 0
@@ -146,7 +146,7 @@
     "OnboardingConflict.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 1: tắt bộ gõ cũ",
+      "title": "Thiết lập Lynk Key – bước 1: tắt bộ gõ cũ",
       "w": 820,
       "x": 0,
       "y": 0
@@ -154,7 +154,7 @@
     "OnboardingEnable.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 2: bật Dấu",
+      "title": "Thiết lập Lynk Key – bước 2: bật Lynk Key",
       "w": 820,
       "x": 900,
       "y": 0
@@ -162,7 +162,7 @@
     "OnboardingEnableDone.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 2: đã bật",
+      "title": "Thiết lập Lynk Key – bước 2: đã bật",
       "w": 820,
       "x": 900,
       "y": 3500
@@ -170,7 +170,7 @@
     "OnboardingEnableDoneNoShortcut.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 2: đã bật, chưa có phím tắt",
+      "title": "Thiết lập Lynk Key – bước 2: đã bật, chưa có phím tắt",
       "w": 820,
       "x": 900,
       "y": 4200
@@ -178,7 +178,7 @@
     "OnboardingEnableError.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 2: chưa cài được",
+      "title": "Thiết lập Lynk Key – bước 2: chưa cài được",
       "w": 820,
       "x": 900,
       "y": 1400
@@ -186,7 +186,7 @@
     "OnboardingEnableFailed.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 2: chưa bật được",
+      "title": "Thiết lập Lynk Key – bước 2: chưa bật được",
       "w": 820,
       "x": 900,
       "y": 2800
@@ -194,7 +194,7 @@
     "OnboardingEnableNotes.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 2: không đọc được phím tắt, có nguồn tiếng Việt khác",
+      "title": "Thiết lập Lynk Key – bước 2: không đọc được phím tắt, có nguồn tiếng Việt khác",
       "w": 820,
       "x": 900,
       "y": 700
@@ -202,7 +202,7 @@
     "OnboardingEnableWaiting.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 2: chờ bấm Allow",
+      "title": "Thiết lập Lynk Key – bước 2: chờ bấm Allow",
       "w": 820,
       "x": 900,
       "y": 2100
@@ -210,7 +210,7 @@
     "OnboardingMoveToApplications.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – trước bước 1: chuyển Dấu vào Applications (bản không phải bản chủ, bộ gõ chưa cài)",
+      "title": "Thiết lập Lynk Key – trước bước 1: chuyển Lynk Key vào Applications (bản không phải bản chủ, bộ gõ chưa cài)",
       "w": 820,
       "x": 0,
       "y": 1400
@@ -218,7 +218,7 @@
     "OnboardingNotSelected.dc.html": {
       "h": 580,
       "page": "onboarding",
-      "title": "Thiết lập Dấu – bước 3: Dấu chưa là nguồn đang dùng",
+      "title": "Thiết lập Lynk Key – bước 3: Lynk Key chưa là nguồn đang dùng",
       "w": 820,
       "x": 1800,
       "y": 700
@@ -364,7 +364,7 @@
     "SettingsBannerStates.dc.html": {
       "h": 560,
       "page": "settings",
-      "title": "Banner “Dấu chưa được bật” – sau khi bấm Bật lại",
+      "title": "Banner “Lynk Key chưa được bật” – sau khi bấm Bật lại",
       "w": 760,
       "x": 980,
       "y": 4580
@@ -380,7 +380,7 @@
     "SettingsNotEnabled.dc.html": {
       "h": 680,
       "page": "settings",
-      "title": "Trạng thái – Dấu chưa được bật",
+      "title": "Trạng thái – Lynk Key chưa được bật",
       "w": 900,
       "x": 0,
       "y": 4580
@@ -462,7 +462,7 @@
     "UninstallRemoveSource.dc.html": {
       "h": 560,
       "page": "settings",
-      "title": "Gỡ cài đặt – bỏ Dấu khỏi nguồn đầu vào",
+      "title": "Gỡ cài đặt – bỏ Lynk Key khỏi nguồn đầu vào",
       "w": 900,
       "x": 980,
       "y": 5640
@@ -471,7 +471,7 @@
       "expand": "fill",
       "h": 1304,
       "page": "website",
-      "title": "Ứng dụng Dấu",
+      "title": "Ứng dụng Lynk Key",
       "w": 1280,
       "x": 0,
       "y": 2873
@@ -480,7 +480,7 @@
       "expand": "fill",
       "h": 945,
       "page": "website",
-      "title": "Ứng dụng Dấu · điện thoại",
+      "title": "Ứng dụng Lynk Key · điện thoại",
       "w": 390,
       "x": 16800,
       "y": 4074
@@ -507,7 +507,7 @@
       "expand": "fill",
       "h": 1310,
       "page": "website",
-      "title": "Một ngày cùng Dấu",
+      "title": "Một ngày cùng Lynk Key",
       "w": 1280,
       "x": 0,
       "y": 1483
@@ -516,7 +516,7 @@
       "expand": "fill",
       "h": 2388,
       "page": "website",
-      "title": "Một ngày cùng Dấu · điện thoại",
+      "title": "Một ngày cùng Lynk Key · điện thoại",
       "w": 390,
       "x": 16800,
       "y": 1606
@@ -867,7 +867,7 @@
       "expand": "fill",
       "h": 1671,
       "page": "website",
-      "title": "Vì sao có Dấu",
+      "title": "Vì sao có Lynk Key",
       "w": 1280,
       "x": 0,
       "y": 9769
@@ -876,7 +876,7 @@
       "expand": "fill",
       "h": 3510,
       "page": "website",
-      "title": "Vì sao có Dấu · điện thoại",
+      "title": "Vì sao có Lynk Key · điện thoại",
       "w": 390,
       "x": 16800,
       "y": 12517
@@ -896,7 +896,7 @@
       "w": 520,
       "h": 340,
       "page": "settings",
-      "title": "Thanh menu – menu Dấu (bản phát hành)"
+      "title": "Thanh menu – menu Lynk Key (bản phát hành)"
     },
     "AppMenuHelp.dc.html": {
       "x": 600,
@@ -936,7 +936,7 @@
       "kind": "title1",
       "maxW": 2620,
       "page": "onboarding",
-      "text": "Thiết lập Dấu (onboarding)",
+      "text": "Thiết lập Lynk Key (onboarding)",
       "w": 240,
       "x": 0,
       "y": -260
@@ -1144,7 +1144,7 @@
   "pages": [
     {
       "id": "onboarding",
-      "name": "Thiết lập Dấu"
+      "name": "Thiết lập Lynk Key"
     },
     {
       "id": "settings",

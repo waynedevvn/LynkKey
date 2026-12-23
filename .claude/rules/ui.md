@@ -1,1 +1,1 @@
-../../Apps/Dau/CLAUDE.md
+../../Apps/LynkKey/CLAUDE.md

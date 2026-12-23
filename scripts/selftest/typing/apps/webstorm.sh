@@ -13,8 +13,8 @@ for _d in "$HOME/Applications/WebStorm.app" /Applications/WebStorm.app; do
 done
 unset _d
 WS_PROC=webstorm   # the executable's name, as for sublime_text; ws_proc_resolve asks System Events once it runs
-WS_EDITOR_FILE=dau-selftest-webstorm.txt
-WS_TERM_FILE=dau-selftest-webstormterm.txt
+WS_EDITOR_FILE=lynkkey-selftest-webstorm.txt
+WS_TERM_FILE=lynkkey-selftest-webstormterm.txt
 WS_LAUNCHED_FILE="$WORK/ws.launched"   # exists when this run launched the IDE
 WS_PROC_FILE="$WORK/ws.proc"           # the process name, for cleanup (a subshell ran the cell)
 WS_TITLES_FILE="$WORK/ws.titles"       # the window titles (file names) this run opened
@@ -136,8 +136,8 @@ ws_cleanup() {
   local still=0
   for t in ${(f)"$(<"$WS_TITLES_FILE")"}; do ws_title_present "$t" && still=1; done
   if (( ! still )); then
-    find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'dau-selftest-webstorm*' -newer "$WS_START_MARK" -exec rm -rf {} + 2>/dev/null
-    rm -f "$WORK"/dau-selftest-webstorm*.txt
+    find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'lynkkey-selftest-webstorm*' -newer "$WS_START_MARK" -exec rm -rf {} + 2>/dev/null
+    rm -f "$WORK"/lynkkey-selftest-webstorm*.txt
   fi
   [[ -s "$WS_BACKUP/dir" ]] || return 0
   dir="$(<"$WS_BACKUP/dir")"
@@ -158,7 +158,7 @@ run_webstorm() {
   # where the keys would go to its speed search; Esc gives the focus back to the editor.
   if ws_open_file "$title" && sleep 2 \
     && send_keys "$WS_PROC" "$title" '{esc}' >/dev/null \
-    && sleep 0.3 && select_dau; then
+    && sleep 0.3 && select_lynkkey; then
     if type_keys "$WS_PROC" "$title"; then
       shot_window "$WS_PROC" webstorm
       copy_all "$WS_PROC" "$title"
@@ -192,7 +192,7 @@ ws_terminal_part() {
     stop_run front "cell không chạy trong terminal của WebStorm (không có tệp báo đã chạy sau 20 giây): ⌥F12 không mở terminal, hoặc lệnh dán không tới terminal"
     return 1
   fi
-  select_dau || return 1
+  select_lynkkey || return 1
   if ! wait_until -i 0.2 5 test -e "$VSCODE_READY"; then
     log_error "Dừng: trình sửa dòng của cell chưa sẵn sàng sau 5 giây; không gõ gì thêm."
     stop_run front "trình sửa dòng của cell trong terminal WebStorm chưa sẵn sàng"

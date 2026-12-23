@@ -1,10 +1,10 @@
-# XcodeGen spec for Dấu. Generate the project with `xcodegen generate`.
-# Dau.xcodeproj is generated and git-ignored: edit this file, never the .xcodeproj.
+# XcodeGen spec for Lynk Key. Generate the project with `xcodegen generate`.
+# LynkKey.xcodeproj is generated and git-ignored: edit this file, never the .xcodeproj.
 #
-# BUNDLE_ID_PREFIX is settled in D24 (com.codefastlabs.dau, from the domain dau.codefastlabs.com);
+# BUNDLE_ID_PREFIX is settled in D24 (com.waynedevvn.lynkkey, from the domain lynkkey.codefastlabs.com);
 # ask the user before changing it. The input mode ID is hard-coded in
-# Apps/DauInputMethod/Info.plist and Resources/InfoPlist.xcstrings: update both with it.
-# DEVELOPMENT_TEAM lives in Config/Signing.xcconfig: the maintainer's team (M58DANM3ZP)
+# Apps/LynkKeyInputMethod/Info.plist and Resources/InfoPlist.xcstrings: update both with it.
+# DEVELOPMENT_TEAM lives in Config/Signing.xcconfig: the maintainer's team (5R3BP67QL8)
 # unless Config/Local.xcconfig (git-ignored) sets another one (CONTRIBUTING.md).
 # Development builds are signed "Apple Development" with automatic signing: the App Group needs
 # a real Team ID, macOS rejects it for ad-hoc signed builds (D24, Tên và định danh). No
@@ -13,10 +13,10 @@
 # manual signing with the Developer ID Application identity of the same team (D6).
 # Release has no com.apple.security.get-task-allow (see CODE_SIGN_INJECT_BASE_ENTITLEMENTS).
 
-name: Dau
+name: LynkKey
 
 options:
-  bundleIdPrefix: com.codefastlabs.dau
+  bundleIdPrefix: com.waynedevvn.lynkkey
   deploymentTarget:
     macOS: "14.0"
   developmentLanguage: en
@@ -28,14 +28,14 @@ options:
   preGenCommand: scripts/build/stamp-build-commit.sh
 
 packages:
-  DauEngine:
-    path: Packages/DauEngine
-  DauShared:
-    path: Packages/DauShared
-  DauInputMethodCore:
-    path: Packages/DauInputMethodCore
-  DauRefine:
-    path: Packages/DauRefine
+  LynkKeyEngine:
+    path: Packages/LynkKeyEngine
+  LynkKeyShared:
+    path: Packages/LynkKeyShared
+  LynkKeyInputMethodCore:
+    path: Packages/LynkKeyInputMethodCore
+  LynkKeyRefine:
+    path: Packages/LynkKeyRefine
   # Exact pin: Package.resolved is git-ignored, so project.yml is the only record of the
   # version (2.11.0); bump it on purpose, never by a floating range. Only the host app
   # links it (D7); the input method never does (N2: no network code in the input method).
@@ -49,7 +49,7 @@ configFiles:
 
 settings:
   base:
-    BUNDLE_ID_PREFIX: com.codefastlabs.dau
+    BUNDLE_ID_PREFIX: com.waynedevvn.lynkkey
     # App Group shared by the host app and the input method (settings, compatibility list).
     # TeamIdentifierPrefix is "<DEVELOPMENT_TEAM>." (empty only for ad-hoc builds).
     APP_GROUP_ID: $(TeamIdentifierPrefix)$(BUNDLE_ID_PREFIX).shared
@@ -70,23 +70,23 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     # D25: the standard icon only on the official build. Only the CI official build passes
-    # DAU_OFFICIAL=YES (xcodebuild DAU_OFFICIAL=YES); everything else (Debug, a local Release,
-    # someone else's build) gets the development icon and no DAU_OFFICIAL condition. Both
-    # targets share the Icon Composer documents, so both read DAU_APPICON.
-    DAU_OFFICIAL: NO
-    DAU_APPICON_NO: AppIconDev
-    DAU_APPICON_YES: AppIcon
-    DAU_APPICON: $(DAU_APPICON_$(DAU_OFFICIAL))
+    # LYNKKEY_OFFICIAL=YES (xcodebuild LYNKKEY_OFFICIAL=YES); everything else (Debug, a local Release,
+    # someone else's build) gets the development icon and no LYNKKEY_OFFICIAL condition. Both
+    # targets share the Icon Composer documents, so both read LYNKKEY_APPICON.
+    LYNKKEY_OFFICIAL: NO
+    LYNKKEY_APPICON_NO: AppIconDev
+    LYNKKEY_APPICON_YES: AppIcon
+    LYNKKEY_APPICON: $(LYNKKEY_APPICON_$(LYNKKEY_OFFICIAL))
     # A swiftc flag, not SWIFT_ACTIVE_COMPILATION_CONDITIONS: set here, that setting
     # replaces XcodeGen's per-config preset and Debug loses DEBUG.
-    DAU_SWIFT_FLAG_NO: ""
-    DAU_SWIFT_FLAG_YES: -DDAU_OFFICIAL
+    LYNKKEY_SWIFT_FLAG_NO: ""
+    LYNKKEY_SWIFT_FLAG_YES: -DLYNKKEY_OFFICIAL
     # D7: the Sparkle feed URL and public EdDSA key exist only on the official build. CI passes
-    # DAU_SPARKLE_PUBLIC_KEY (from the maintainer's key, never committed) with DAU_OFFICIAL=YES;
-    # the "Sparkle keys" phase of the Dau target fails the build when it is empty.
-    DAU_SPARKLE_FEED_URL: https://dau.codefastlabs.com/appcast.xml
-    DAU_SPARKLE_PUBLIC_KEY: ""
-    OTHER_SWIFT_FLAGS: $(inherited) $(DAU_SWIFT_FLAG_$(DAU_OFFICIAL))
+    # LYNKKEY_SPARKLE_PUBLIC_KEY (from the maintainer's key, never committed) with LYNKKEY_OFFICIAL=YES;
+    # the "Sparkle keys" phase of the LynkKey target fails the build when it is empty.
+    LYNKKEY_SPARKLE_FEED_URL: https://lynkkey.codefastlabs.com/appcast.xml
+    LYNKKEY_SPARKLE_PUBLIC_KEY: ""
+    OTHER_SWIFT_FLAGS: $(inherited) $(LYNKKEY_SWIFT_FLAG_$(LYNKKEY_OFFICIAL))
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     STRING_CATALOG_GENERATE_SYMBOLS: NO
@@ -108,39 +108,39 @@ settings:
       CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 
 targets:
-  Dau:
+  LynkKey:
     type: application
     platform: macOS
     sources:
-      - path: Apps/Dau/Sources
-      - path: Apps/Dau/Resources
+      - path: Apps/LynkKey/Sources
+      - path: Apps/LynkKey/Resources
       - path: build/generated/BuildCommit.txt
         optional: true
         buildPhase: resources
     settings:
       base:
-        PRODUCT_NAME: Dau
+        PRODUCT_NAME: LynkKey
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX)
-        INFOPLIST_FILE: Apps/Dau/Info.plist
+        INFOPLIST_FILE: Apps/LynkKey/Info.plist
         # D37: no App Sandbox for the host app (it installs, upgrades and removes the
         # input method); App Group + hardened runtime only. The input method keeps its
         # sandbox. Never set ENABLE_APP_SANDBOX here.
-        CODE_SIGN_ENTITLEMENTS: Apps/Dau/Dau.entitlements
-        # Icon Composer documents Apps/Dau/Resources/AppIcon.icon and AppIconDev.icon
+        CODE_SIGN_ENTITLEMENTS: Apps/LynkKey/LynkKey.entitlements
+        # Icon Composer documents Apps/LynkKey/Resources/AppIcon.icon and AppIconDev.icon
         # (scripts/assets/make-app-icon.sh, docs/internal/Brand.md); the one named here is compiled,
-        # chosen by DAU_OFFICIAL (D25). The input method shares them for its Finder icon.
-        ASSETCATALOG_COMPILER_APPICON_NAME: $(DAU_APPICON)
+        # chosen by LYNKKEY_OFFICIAL (D25). The input method shares them for its Finder icon.
+        ASSETCATALOG_COMPILER_APPICON_NAME: $(LYNKKEY_APPICON)
     # build/generated/BuildCommit.txt is written by the input method's "Stamp build
     # commit" phase; this target builds after it (dependency below).
     # D7: SUFeedURL and SUPublicEDKey are written into the built Info.plist only when
-    # DAU_OFFICIAL=YES, and removed otherwise (a stale key from an earlier official build in
+    # LYNKKEY_OFFICIAL=YES, and removed otherwise (a stale key from an earlier official build in
     # the same DerivedData must not survive). Why a phase and not Info.plist: Info.plist
     # cannot make a key conditional, and the C-preprocessor route (INFOPLIST_PREPROCESS) mangles
     # the "//" of a URL in traditional mode. The phase runs before code signing, so the
     # seal covers the result. It edits the built Info.plist in place, which Xcode's build
     # system rejects as a declared output ("mutable output"), so the phase declares the plist
-    # as input only (that orders it after the Info.plist task) and the Dau target turns the
+    # as input only (that orders it after the Info.plist task) and the LynkKey target turns the
     # user script sandbox off (the script runs only PlistBuddy).
     postBuildScripts:
       - name: Sparkle keys
@@ -154,12 +154,12 @@ targets:
           plist="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
           pb=/usr/libexec/PlistBuddy
           [ -f "$plist" ] || { echo "error: $plist not built yet" >&2; exit 1; }
-          if [ "$DAU_OFFICIAL" = "YES" ]; then
-            if [ -z "${DAU_SPARKLE_PUBLIC_KEY:-}" ]; then
-              echo "error: DAU_OFFICIAL=YES needs DAU_SPARKLE_PUBLIC_KEY (the public EdDSA key from Sparkle's generate_keys); see docs/internal/Releasing.md" >&2
+          if [ "$LYNKKEY_OFFICIAL" = "YES" ]; then
+            if [ -z "${LYNKKEY_SPARKLE_PUBLIC_KEY:-}" ]; then
+              echo "error: LYNKKEY_OFFICIAL=YES needs LYNKKEY_SPARKLE_PUBLIC_KEY (the public EdDSA key from Sparkle's generate_keys); see docs/internal/Releasing.md" >&2
               exit 1
             fi
-            for pair in "SUFeedURL:$DAU_SPARKLE_FEED_URL" "SUPublicEDKey:$DAU_SPARKLE_PUBLIC_KEY"; do
+            for pair in "SUFeedURL:$LYNKKEY_SPARKLE_FEED_URL" "SUPublicEDKey:$LYNKKEY_SPARKLE_PUBLIC_KEY"; do
               k="${pair%%:*}"; v="${pair#*:}"
               "$pb" -c "Delete :$k" "$plist" 2>/dev/null || true
               "$pb" -c "Add :$k string $v" "$plist"
@@ -169,62 +169,62 @@ targets:
             "$pb" -c "Delete :SUPublicEDKey" "$plist" 2>/dev/null || true
           fi
     dependencies:
-      - package: DauShared
+      - package: LynkKeyShared
       # The Settings page lists the AI tools on the Mac; it asks them nothing.
-      - package: DauRefine
+      - package: LynkKeyRefine
       - package: Sparkle
         product: Sparkle
       # The input method bundle ships inside the host app and is copied to
       # ~/Library/Input Methods by the host app at install time (D37).
       # Contents/Library/<subdir> is a standard location for nested code, so it is
       # signed and sealed as code (Contents/Resources is for non-code resources only).
-      - target: DauInputMethod
+      - target: LynkKeyInputMethod
         embed: true
         codeSign: true
         copy:
           destination: wrapper
           subpath: Contents/Library/Input Methods
       # The refine helper: started by the input method, never by the user.
-      - target: DauRefineHelper
+      - target: LynkKeyRefineHelper
         embed: true
         codeSign: true
         copy:
           destination: wrapper
           subpath: Contents/Library/Helpers
 
-  DauInputMethod:
+  LynkKeyInputMethod:
     type: application
     platform: macOS
     sources:
-      - path: Apps/DauInputMethod/Sources
-      - path: Apps/DauInputMethod/Resources
+      - path: Apps/LynkKeyInputMethod/Sources
+      - path: Apps/LynkKeyInputMethod/Resources
       # The host app's Icon Composer documents (AppIcon and AppIconDev), shared rather than
-      # copied: the bundle gets the same Finder icon as Dấu.app (CFBundleIconName,
+      # copied: the bundle gets the same Finder icon as LynkKey.app (CFBundleIconName,
       # Assets.car, AppIcon.icns).
       # The input source icons (menu bar V, ⌃Space indicator) are not app icons: they
       # stay the template TIFF named in Info.plist (tsInputMethodIconFileKey, mode keys,
       # TISIconIsTemplate; the reason is next to that key in Info.plist).
-      - path: Apps/Dau/Resources/AppIcon.icon
-      - path: Apps/Dau/Resources/AppIconDev.icon
+      - path: Apps/LynkKey/Resources/AppIcon.icon
+      - path: Apps/LynkKey/Resources/AppIconDev.icon
       - path: build/generated/BuildCommit.txt
         optional: true
         buildPhase: resources
     settings:
       base:
-        PRODUCT_NAME: DauInputMethod
-        ASSETCATALOG_COMPILER_APPICON_NAME: $(DAU_APPICON)
+        PRODUCT_NAME: LynkKeyInputMethod
+        ASSETCATALOG_COMPILER_APPICON_NAME: $(LYNKKEY_APPICON)
         # Input method bundle IDs conventionally contain ".inputmethod.".
-        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).inputmethod.Dau
-        INFOPLIST_FILE: Apps/DauInputMethod/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).inputmethod.LynkKey
+        INFOPLIST_FILE: Apps/LynkKeyInputMethod/Info.plist
         # N2: the input method has no network entitlement. Never add network.client here.
-        CODE_SIGN_ENTITLEMENTS: Apps/DauInputMethod/DauInputMethod.entitlements
+        CODE_SIGN_ENTITLEMENTS: Apps/LynkKeyInputMethod/LynkKeyInputMethod.entitlements
         ENABLE_USER_SCRIPT_SANDBOXING: NO
-        # Ships only inside Dau.app. A second app in the archive's Products makes Xcode treat
+        # Ships only inside LynkKey.app. A second app in the archive's Products makes Xcode treat
         # the archive as generic, and -exportArchive then offers no distribution method.
         SKIP_INSTALL: YES
     preBuildScripts:
       # build/generated/BuildCommit.txt (scripts/build/stamp-build-commit.sh), copied into
-      # Resources below (here and in Dau, which builds after this target): every build,
+      # Resources below (here and in LynkKey, which builds after this target): every build,
       # so the commit never goes stale. It reads .git, hence no user script sandbox.
       - name: Stamp build commit
         script: '"$SRCROOT/scripts/build/stamp-build-commit.sh"'
@@ -232,44 +232,44 @@ targets:
         outputFiles:
           - $(SRCROOT)/build/generated/BuildCommit.txt
     dependencies:
-      - package: DauEngine
-      - package: DauShared
-      - package: DauInputMethodCore
+      - package: LynkKeyEngine
+      - package: LynkKeyShared
+      - package: LynkKeyInputMethodCore
       - sdk: InputMethodKit.framework
 
-  DauRefineHelper:
+  LynkKeyRefineHelper:
     type: application
     platform: macOS
     sources:
-      - path: Apps/DauRefine/Sources
-      - path: Apps/DauRefine/Resources
+      - path: Apps/LynkKeyRefine/Sources
+      - path: Apps/LynkKeyRefine/Resources
     settings:
       base:
-        PRODUCT_NAME: DauRefine
-        PRODUCT_MODULE_NAME: DauRefineApp
+        PRODUCT_NAME: LynkKeyRefine
+        PRODUCT_MODULE_NAME: LynkKeyRefineApp
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).refine
-        INFOPLIST_FILE: Apps/DauRefine/Info.plist
+        INFOPLIST_FILE: Apps/LynkKeyRefine/Info.plist
         # No App Sandbox: it runs the AI tool the user installed. See the entitlements file.
-        CODE_SIGN_ENTITLEMENTS: Apps/DauRefine/DauRefine.entitlements
-        # Ships only inside Dau.app, as the input method does.
+        CODE_SIGN_ENTITLEMENTS: Apps/LynkKeyRefine/LynkKeyRefine.entitlements
+        # Ships only inside LynkKey.app, as the input method does.
         SKIP_INSTALL: YES
     dependencies:
-      - package: DauRefine
-      - package: DauShared
+      - package: LynkKeyRefine
+      - package: LynkKeyShared
 
 schemes:
-  Dau:
+  LynkKey:
     build:
       targets:
-        Dau: all
+        LynkKey: all
     run:
       config: Debug
     archive:
       config: Release
-  DauInputMethod:
+  LynkKeyInputMethod:
     build:
       targets:
-        DauInputMethod: all
+        LynkKeyInputMethod: all
     run:
       config: Debug
     archive:

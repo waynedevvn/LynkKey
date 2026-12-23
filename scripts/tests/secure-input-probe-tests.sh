@@ -11,9 +11,9 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/test.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-probe=$DAU_ROOT/scripts/research/secure-input/probe.sh
-dir=$DAU_ROOT/build/secure-input-probe-test
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+probe=$LYNKKEY_ROOT/scripts/research/secure-input/probe.sh
+dir=$LYNKKEY_ROOT/build/secure-input-probe-test
 trap 'command rm -rf "$dir"' EXIT
 rm -rf "$dir"; mkdir -p "$dir/Plain.app/Contents" "$dir/NotAnApp"
 /usr/libexec/PlistBuddy -c 'Add :CFBundleIdentifier string test.plain' "$dir/Plain.app/Contents/Info.plist" >/dev/null

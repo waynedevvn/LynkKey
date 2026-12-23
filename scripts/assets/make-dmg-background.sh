@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Regenerates the background of the Dấu disk image window (docs/internal/Brand.md "File cần xuất").
+# Regenerates the background of the Lynk Key disk image window (docs/internal/Brand.md "File cần xuất").
 # Side effects: builds, writes repo files
 #
 # Usage: scripts/assets/make-dmg-background.sh
@@ -15,7 +15,7 @@
 #   window content area  640 × 400 pt (below the title bar; the window bounds are 640 × 428)
 #   icon size            128 pt
 #   icon centres (pt, origin top left of the content area)
-#                        Dấu.app (160, 180), Applications (480, 180)
+#                        LynkKey.app (160, 180), Applications (480, 180)
 #   arrow                x 260–380, y 160–200
 # scripts/release/build-release.sh joins the two PNGs into one multi-resolution TIFF with
 # `tiffutil -cathidpicheck` (the 1x and 2x pictures; the 2x must be exactly twice the size,
@@ -33,7 +33,7 @@ while (( $# )); do
     *)         arg_unknown "$1" ;;
   esac
 done
-TOOL=$(dau_swift_tool make-dmg-background "$ROOT/scripts/assets/MakeDmgBackground.swift") || exit 1
+TOOL=$(lynkkey_swift_tool make-dmg-background "$ROOT/scripts/assets/MakeDmgBackground.swift") || exit 1
 
 log_step "Dựng nền cửa sổ DMG"
 TMP="$(mktemp -d)"

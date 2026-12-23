@@ -33,7 +33,7 @@ log_step "Xuất biểu tượng ra $OUT"
 for name in AppIcon AppIconDev; do
   for rendition in Default Dark TintedLight TintedDark ClearLight ClearDark; do
     for px in 16 32 128 512 1024; do
-      "$IC" "$ROOT/Apps/Dau/Resources/$name.icon" --export-image \
+      "$IC" "$ROOT/Apps/LynkKey/Resources/$name.icon" --export-image \
         --output-file "$OUT/$name-$rendition-$px.png" --platform macOS \
         --rendition $rendition --width $px --height $px --scale 1 >/dev/null \
         || log_die "ictool không xuất được $name $rendition $px"

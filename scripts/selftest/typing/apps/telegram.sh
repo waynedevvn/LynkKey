@@ -122,9 +122,9 @@ run_telegram() {
     tg_stop "ô soạn tin của \"$TG_QUERY\" đã có bản nháp (không đụng tới)" $launched
     return 0
   fi
-  select_dau
+  select_lynkkey
   if ! tg_focus_in_box; then
-    tg_stop "sau khi chọn Dấu, focus không còn trong ô soạn tin" $launched
+    tg_stop "sau khi chọn Lynk Key, focus không còn trong ô soạn tin" $launched
     return 0
   fi
   type_keys Telegram

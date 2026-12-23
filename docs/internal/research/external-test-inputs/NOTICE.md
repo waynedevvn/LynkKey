@@ -4,7 +4,7 @@ Các file `*.tsv` trong thư mục này chứa **chuỗi phím** lấy từ bộ
 
 Các file `word-lists/*.txt` chứa **danh sách âm tiết và từ** tiếng Việt chép từ hai dự án dưới đây (vi-rs, Gõ Nhanh), đã chuẩn hoá NFC và bỏ dòng trùng, không sửa nội dung. Script tạo lại các file: `scripts/research/external-tests/fetch-word-lists.sh`. Danh sách từ tiếng Anh của Gõ Nhanh (`english_100k.txt`) không nằm trong repo vì repo của họ không nêu nguồn của nó; script tải về `build/word-lists/` lúc chạy.
 
-Với nguồn MIT và BSD-3-Clause, thông báo bản quyền và toàn văn giấy phép được chép nguyên từ file giấy phép của họ ở đúng commit ghi dưới đây. Với nguồn GPL chỉ ghi tên giấy phép và đường dẫn, vì Dấu phát hành theo GPLv3 (văn bản ở file `LICENSE` của repo Dấu).
+Với nguồn MIT và BSD-3-Clause, thông báo bản quyền và toàn văn giấy phép được chép nguyên từ file giấy phép của họ ở đúng commit ghi dưới đây. Với nguồn GPL chỉ ghi tên giấy phép và đường dẫn, vì Lynk Key phát hành theo GPLv3 (văn bản ở file `LICENSE` của repo Lynk Key).
 
 ## bamboo-core
 
@@ -70,7 +70,7 @@ Giấy phép: GNU General Public License v3.0, https://www.gnu.org/licenses/gpl-
 SPDX-FileCopyrightText: 2021-2021 CSSlayer <wengxt@gmail.com>
 ```
 
-Giấy phép: GNU General Public License v2.0 or later, https://www.gnu.org/licenses/old-licenses/gpl-2.0.html; Dấu dùng theo nhánh "or later" (GPLv3).
+Giấy phép: GNU General Public License v2.0 or later, https://www.gnu.org/licenses/old-licenses/gpl-2.0.html; Lynk Key dùng theo nhánh "or later" (GPLv3).
 
 ## goxkey
 
@@ -162,7 +162,7 @@ Giấy phép: GNU General Public License v3.0 or later, https://www.gnu.org/lice
 
 - Repo: https://github.com/uvie-project/uvie-rs
 - Commit: `555ef9dd31b6bf208343a70484e84db79f1bddfe`
-- Giấy phép (SPDX): MIT OR Apache-2.0 (`Cargo.toml`); Dấu dùng theo nhánh MIT
+- Giấy phép (SPDX): MIT OR Apache-2.0 (`Cargo.toml`); Lynk Key dùng theo nhánh MIT
 - File TSV: `docs/internal/research/external-test-inputs/uvie-rs.tsv`
 - Dòng bản quyền, chép nguyên văn từ `LICENSE-MIT`:
 
@@ -170,7 +170,7 @@ Giấy phép: GNU General Public License v3.0 or later, https://www.gnu.org/lice
 Copyright (c) 2026 thuupx
 ```
 
-Nguồn cho chọn một trong hai giấy phép; Dấu chọn MIT nên chỉ chép văn bản MIT. Văn bản Apache-2.0 của họ: `LICENSE-APACHE` trong repo của họ, https://www.apache.org/licenses/LICENSE-2.0
+Nguồn cho chọn một trong hai giấy phép; Lynk Key chọn MIT nên chỉ chép văn bản MIT. Văn bản Apache-2.0 của họ: `LICENSE-APACHE` trong repo của họ, https://www.apache.org/licenses/LICENSE-2.0
 
 Toàn văn giấy phép (`LICENSE-MIT`):
 
@@ -270,7 +270,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Copyright (c) 2025 XKey
 ```
 
-Engine của XKey ghi trong mã là bản chuyển từ engine OpenKey (GPL-3.0). Dù phần đó thuộc MIT hay GPL-3.0, cả hai đều tương thích với GPLv3 của Dấu.
+Engine của XKey ghi trong mã là bản chuyển từ engine OpenKey (GPL-3.0). Dù phần đó thuộc MIT hay GPL-3.0, cả hai đều tương thích với GPLv3 của Lynk Key.
 
 Toàn văn giấy phép (`LICENSE`):
 

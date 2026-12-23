@@ -23,9 +23,9 @@ The type of work decides what to read and whom to hand it to. One request can be
 
 | Type of work | Read in addition | Agent that takes the work |
 |---|---|---|
-| Typing rules in the engine | `Packages/DauEngine/CLAUDE.md`, `docs/internal/research/OpenKeyNotes.md`, `docs/internal/Glossary.md` | main session, or `developer` for a parallel piece |
-| Typing bug in one app, IMK, in-place replacement | `Apps/DauInputMethod/CLAUDE.md`, `scripts/CLAUDE.md`, `docs/internal/Compatibility.md`, the research doc for that app (by the link of the open item in `Progress.md`; if there is none, grep the app name in `docs/internal/research/`) | main session, or `developer` for a parallel piece |
-| Host app UI | `Apps/Dau/CLAUDE.md`, `docs/internal/UI.md`, `docs/internal/UIChecks.md` | main session, or `developer` for a parallel piece |
+| Typing rules in the engine | `Packages/LynkKeyEngine/CLAUDE.md`, `docs/internal/research/OpenKeyNotes.md`, `docs/internal/Glossary.md` | main session, or `developer` for a parallel piece |
+| Typing bug in one app, IMK, in-place replacement | `Apps/LynkKeyInputMethod/CLAUDE.md`, `scripts/CLAUDE.md`, `docs/internal/Compatibility.md`, the research doc for that app (by the link of the open item in `Progress.md`; if there is none, grep the app name in `docs/internal/research/`) | main session, or `developer` for a parallel piece |
+| Host app UI | `Apps/LynkKey/CLAUDE.md`, `docs/internal/UI.md`, `docs/internal/UIChecks.md` | main session, or `developer` for a parallel piece |
 | Website | `docs/canvas/CLAUDE.md`, `docs/internal/Website.md`, `docs/internal/Brand.md` | main session, or `developer` for a parallel piece |
 | Release, CI, signing, updates | `docs/internal/Releasing.md`, `docs/internal/research/ReleaseSigning.md` | main session, or `developer` for a parallel piece |
 | Research on Apple, OpenKey, other apps | `docs/internal/research/` (the "Hiện trạng" (Current state) section of each file) | `researcher` |
@@ -40,7 +40,7 @@ Read lean: grep and read by section, do not print whole large files.
 2. The table of contents of `docs/Decisions.md`, then the body of the related N/D entries. Read the last three sections of the record in full ("Đã biết nhưng không làm", "Đã cân nhắc và loại bỏ", "Câu hỏi mở"), not by grep, because rejected options often share no keywords with the request.
 3. Grep the request's keywords (app name, feature, type name, script name) in `docs/`, `scripts/`, `Packages/`, `Apps/` and in `git log --oneline -n 40`. Do not grep the whole repo, because `.claude/worktrees/` holds old copies of every file. The goal is to know what has been measured, narrowed down, fixed and rejected.
 4. The files in the "Read in addition" column for the type of work, by the relevant section.
-5. For work that needs a real app run, note the installed Dấu build (`scripts/dev/dau-version.sh`) and the target app's version, because the "Tái hiện trên mã mới nhất" (Reproduce on the latest code) rule of `docs/internal/RealRuns.md` compares against them.
+5. For work that needs a real app run, note the installed Lynk Key build (`scripts/dev/lynkkey-version.sh`) and the target app's version, because the "Tái hiện trên mã mới nhất" (Reproduce on the latest code) rule of `docs/internal/RealRuns.md` compares against them.
 6. Read code only to learn the names of the types, functions, files and scripts this work touches. Do not design the fix at this step.
 
 When the request touches many areas and the reading is too broad, hand steps 3 and 5 to the `Explore` subagent (haiku model), telling it to return only paths, section names and one sentence per finding. Explore starts without `CLAUDE.md`, so the brief itself says to search with `git grep` and never inside `.claude/worktrees/`.

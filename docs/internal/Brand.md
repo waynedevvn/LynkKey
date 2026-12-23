@@ -4,11 +4,11 @@ Tài liệu này ghi biểu tượng, logo chữ, màu, phông và các file nh�
 
 ## Hiện trạng
 
-- Biểu tượng app và biểu tượng bản phát triển là hai file Icon Composer: `Apps/Dau/Resources/AppIcon.icon` và `AppIconDev.icon`. Cả hai target dùng chung hai file này. Nguồn của chúng là `scripts/assets/make-app-icon.sh`, script dựng file từ hình học của artboard. Muốn sửa biểu tượng thì sửa script rồi chạy lại, không sửa tay các file `.icon`. Khi build, Xcode (`actool`) biên dịch file mà `DAU_APPICON` chọn (D25) thành `Assets.car`, gồm các kiểu Mặc định, Tối, Trong suốt và Phủ màu, cùng `AppIcon.icns` hoặc `AppIconDev.icns` làm bản dự phòng cho macOS 14–15 (`actool` tự sinh). Để xem kết quả mà không mở Icon Composer, chạy `scripts/assets/preview-app-icon.sh`.
+- Biểu tượng app và biểu tượng bản phát triển là hai file Icon Composer: `Apps/LynkKey/Resources/AppIcon.icon` và `AppIconDev.icon`. Cả hai target dùng chung hai file này. Nguồn của chúng là `scripts/assets/make-app-icon.sh`, script dựng file từ hình học của artboard. Muốn sửa biểu tượng thì sửa script rồi chạy lại, không sửa tay các file `.icon`. Khi build, Xcode (`actool`) biên dịch file mà `LYNKKEY_APPICON` chọn (D25) thành `Assets.car`, gồm các kiểu Mặc định, Tối, Trong suốt và Phủ màu, cùng `AppIcon.icns` hoặc `AppIconDev.icns` làm bản dự phòng cho macOS 14–15 (`actool` tự sinh). Để xem kết quả mà không mở Icon Composer, chạy `scripts/assets/preview-app-icon.sh`.
 - Mỗi file `.icon` có bốn lớp: nền, chữ "a", dấu mũ và dấu sắc. Màu nền là màu nền của file. Kiểu Tối dùng màu thứ hai. Bản phát triển có thêm lớp dải Hổ phách, kiểu Tối cũng dùng màu thứ hai. Hai kiểu Trong suốt và Phủ màu do macOS dẫn ra từ các lớp. Chữ "a" là đường nét chuyển từ Be Vietnam Pro Bold (700), theo ghi chú ở đầu script; logo chữ thì dùng ExtraBold (mục "Logo chữ").
 - Bản sao phẳng cho README và web là `Resources/Brand/AppIcon.svg` và `AppIconDev.svg`, do cùng script sinh ra.
 - Ảnh xem trước GitHub là `Resources/Brand/github-preview.png`, cỡ 1280 × 640, xuất từ artboard bằng `scripts/assets/export-github-preview.sh`. Script không dùng bản chụp trong `docs/canvas/`, vì canvas đặt `@import` phông sau các luật CSS khác nên bản chụp dùng phông thay thế chứ không phải Be Vietnam Pro. Ảnh tải lên ở Settings › Social preview của repo.
-- Ảnh template thanh menu hiện là bản tạm `Apps/DauInputMethod/Resources/ModeVietnamese.tiff`, sinh bằng `scripts/assets/make-mode-icons.sh`.
+- Ảnh template thanh menu hiện là bản tạm `Apps/LynkKeyInputMethod/Resources/ModeVietnamese.tiff`, sinh bằng `scripts/assets/make-mode-icons.sh`.
 - Nền cửa sổ DMG gồm `Resources/Brand/dmg-background.png` (640 × 400) và `dmg-background@2x.png` (1280 × 800). `scripts/assets/make-dmg-background.sh` vẽ hai ảnh này theo artboard "Cửa sổ ảnh đĩa DMG". Ảnh chỉ có màu Giấy và một mũi tên Mực mờ, không có biểu tượng và không có chữ, vì Finder tự vẽ những thứ đó. Cỡ cửa sổ, cỡ biểu tượng và toạ độ hai biểu tượng ghi ở đầu script. `scripts/release/build-release.sh` ghép hai ảnh thành một file TIFF nhiều độ phân giải bằng `tiffutil -cathidpicheck`, nên repo không giữ file TIFF.
 - Favicon (`favicon.svg`, `favicon.ico`), `apple-touch-icon.png` và hai ảnh Open Graph nằm ở `site/public/`. `node site/tools/export-images.ts` xuất chúng: favicon lấy từ `Resources/Brand/AppIcon.svg`, bỏ lề và bóng để mặt biểu tượng phủ kín ô vuông; ảnh Open Graph chụp artboard `OgImage.dc.html` bằng Chrome headless với Be Vietnam Pro của Fontsource, nên không cần mạng. Artboard chỉ vẽ bản tiếng Việt; với `og-image-en.png`, script thay hai dòng chữ bằng `head.ogImageHeadline` và `head.ogImageTagline` của `en.ts`, và dừng khi artboard không còn hiện đúng hai chuỗi đó của `vi.ts`.
 
@@ -48,11 +48,11 @@ Các artboard "Nhận diện – …", "Ảnh chia sẻ Open Graph" và "Ảnh x
 - Ô chỉ báo vẽ chính ảnh này bằng màu trắng.
   - Chỉ nguồn của Apple mới hiện chữ trần như chữ "A" của U.S., vì macOS dùng bảng nhãn dựng sẵn cho nguồn của Apple và không đọc `TISIconLabels` của bộ gõ ngoài.
 - Biểu tượng không dùng màu thương hiệu (D9 (Giao diện)).
-- Dấu chỉ có một input mode (D2 (Chuyển Việt/Anh)). Khi người dùng gõ tiếng Anh bằng ABC hay U.S., biểu tượng trên thanh menu là của hệ thống.
+- Lynk Key chỉ có một input mode (D2 (Chuyển Việt/Anh)). Khi người dùng gõ tiếng Anh bằng ABC hay U.S., biểu tượng trên thanh menu là của hệ thống.
 
 ## Logo chữ
-- Logo chữ viết "Dấu" bằng Be Vietnam Pro ExtraBold, **một màu**. Logo không tách dấu sắc ra tô màu riêng, vì chỉ lệch một chút là đọc thành "Dâu".
-- Không bao giờ viết "Dau" hay "dau" trước người dùng (D24).
+- Logo chữ viết "Lynk Key" bằng Be Vietnam Pro ExtraBold, **một màu**. Logo không tách dấu sắc ra tô màu riêng, vì chỉ lệch một chút là đọc thành "Dâu".
+- Không bao giờ viết "LynkKey" hay "lynkkey" trước người dùng (D24).
 
 ## Màu
 | Tên | Mã | Dùng cho |
@@ -77,8 +77,8 @@ App dùng màu và phông của hệ thống (D9). Bảng màu này dành cho bi
 ## File cần xuất
 | File | Kích thước | Dùng ở |
 |---|---|---|
-| Biểu tượng app: `Apps/Dau/Resources/AppIcon.icon` (`.icns` do `actool` sinh khi build) | 16–1024 pt | Finder, Dock, Launchpad, Spotlight, onboarding, hộp thoại |
-| Biểu tượng bản phát triển: `Apps/Dau/Resources/AppIconDev.icon` (cũng sinh `.icns`) | 16–1024 pt | Như dòng trên, ở mọi bản không phải bản phát hành (D25) |
+| Biểu tượng app: `Apps/LynkKey/Resources/AppIcon.icon` (`.icns` do `actool` sinh khi build) | 16–1024 pt | Finder, Dock, Launchpad, Spotlight, onboarding, hộp thoại |
+| Biểu tượng bản phát triển: `Apps/LynkKey/Resources/AppIconDev.icon` (cũng sinh `.icns`) | 16–1024 pt | Như dòng trên, ở mọi bản không phải bản phát hành (D25) |
 | Ảnh template thanh menu V | 22×16 pt @1x/@2x (TIFF; PDF vector khi có bản phát hành) | Menu nguồn đầu vào |
 | `favicon.ico` + `favicon.svg` | 16, 32 | Tab trình duyệt, kết quả tìm kiếm |
 | `apple-touch-icon.png` | 180×180 | Ghim trang trên iPhone, iPad |
@@ -88,7 +88,7 @@ App dùng màu và phông của hệ thống (D9). Bảng màu này dành cho bi
 | Nền DMG: `Resources/Brand/dmg-background.png`, `dmg-background@2x.png` | 640×400 và 1280×800 | File DMG phát hành |
 
 ## Thẻ cho website
-Website dùng các thẻ `<title>Dấu – Bộ gõ tiếng Việt cho macOS</title>`, `meta description`, `og:title`, `og:description`, `og:image`, `og:locale=vi_VN` và `twitter:card=summary_large_image`. Mô tả và tiêu đề không chứa lời hứa chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)).
+Website dùng các thẻ `<title>Lynk Key – Bộ gõ tiếng Việt cho macOS</title>`, `meta description`, `og:title`, `og:description`, `og:image`, `og:locale=vi_VN` và `twitter:card=summary_large_image`. Mô tả và tiêu đề không chứa lời hứa chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)).
 
 ## Ảnh chụp cửa sổ app
 Ảnh chụp một cửa sổ có hay không có bóng đổ của macOS tuỳ nơi dùng ảnh. Bóng đổ là viền trong suốt mờ dần quanh cửa sổ. Ảnh có bóng khi chụp bằng ⌘⇧4 rồi Space hay bằng `screencapture -l`, và mất bóng khi thêm cờ `-o`.

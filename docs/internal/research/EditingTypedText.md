@@ -1,20 +1,20 @@
-# Sửa chữ khi gõ: người gõ sửa thế nào, Dấu hỏng ở đâu và vì sao
+# Sửa chữ khi gõ: người gõ sửa thế nào, Lynk Key hỏng ở đâu và vì sao
 
-Người gõ tiếng Việt sửa chữ theo nhiều cách: đổi dấu trong từ đang gõ, ⌫ về từ vừa gõ để thêm dấu, dùng mũi tên vào giữa một từ cũ hay xoá cả từ gõ lại. Tài liệu này lập ma trận các cách sửa đó thành chuỗi phím có đáp án, ghi Dấu hiện tại ra gì (mô phỏng offline), gom các chỗ hỏng theo nguyên nhân rồi đo các phương án sửa trong mô phỏng người gõ. Quyết định nằm ở [`docs/Decisions.md`](../../Decisions.md). Phương án d đã thành luật D26 (Gõ đúp phím dấu), còn các phương án khác ở mục 4.4 vẫn là đề xuất. Người góp mã đọc tài liệu này trước khi đổi cách Dấu xử lý ⌫, mũi tên và đổi dấu sau khi từ đã chốt.
+Người gõ tiếng Việt sửa chữ theo nhiều cách: đổi dấu trong từ đang gõ, ⌫ về từ vừa gõ để thêm dấu, dùng mũi tên vào giữa một từ cũ hay xoá cả từ gõ lại. Tài liệu này lập ma trận các cách sửa đó thành chuỗi phím có đáp án, ghi Lynk Key hiện tại ra gì (mô phỏng offline), gom các chỗ hỏng theo nguyên nhân rồi đo các phương án sửa trong mô phỏng người gõ. Quyết định nằm ở [`docs/Decisions.md`](../../Decisions.md). Phương án d đã thành luật D26 (Gõ đúp phím dấu), còn các phương án khác ở mục 4.4 vẫn là đề xuất. Người góp mã đọc tài liệu này trước khi đổi cách Lynk Key xử lý ⌫, mũi tên và đổi dấu sau khi từ đã chốt.
 
 ## Hiện trạng (20/12/2026)
 
 Trong file này, "engine để nguyên" một phím nghĩa là engine trả `.passThrough` cho phím đó. Bộ gõ tự chèn ký tự của phím như vậy bằng `insertText` (N3). Đường gửi đó không đổi các số đo và dự đoán dưới đây về lỗi của engine.
 
-- **Trong từ đang gõ, Dấu sửa tốt.** Dấu ra đúng ở 17/21 ca khi người gõ đổi dấu, xoá dấu, đặt dấu ở cuối hay giữa từ (D28 (Đặt dấu tự do)), gõ nhầm chữ rồi ⌫ hoặc gõ chữ thừa làm sai chính tả rồi ⌫ trước dấu cách. Bốn ca hỏng do hai luật. Theo D33 (Độ dài từ), từ đã quá 7 chữ không quay lại. Theo D32 (Backspace), ⌫ xoá chữ và mốc khôi phục sau ⌫ là chữ đang hiện.
+- **Trong từ đang gõ, Lynk Key sửa tốt.** Lynk Key ra đúng ở 17/21 ca khi người gõ đổi dấu, xoá dấu, đặt dấu ở cuối hay giữa từ (D28 (Đặt dấu tự do)), gõ nhầm chữ rồi ⌫ hoặc gõ chữ thừa làm sai chính tả rồi ⌫ trước dấu cách. Bốn ca hỏng do hai luật. Theo D33 (Độ dài từ), từ đã quá 7 chữ không quay lại. Theo D32 (Backspace), ⌫ xoá chữ và mốc khôi phục sau ⌫ là chữ đang hiện.
 - **⌫ xoá chữ của phím gõ đúp thì mở khoá (phương án d, luật D26 (Gõ đúp phím dấu)).** Người lỡ gõ đúp phím dấu ("carr" ra "car") xoá chữ thừa bằng ⌫ rồi gõ lại dấu thì ra "cả". Nếu khoá còn sau ⌫ (K4) thì K4 là nguyên nhân ngõ cụt lớn nhất trong mô phỏng. K4 chiếm 60% số ngõ cụt ở cấu hình gốc và đứng đầu ở 42/45 cấu hình (mục 4.3). Độ lớn này phụ thuộc tỉ lệ lỡ gõ đúp phím dấu, là một số giả định không có nguồn (mục 4.4).
-- **Từ đã bị khôi phục thì không sửa lại được (K1).** Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"). Mọi cách sửa sau đó đọc chữ này như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Ca hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"). D31 (Âm tiết tiếng Việt hợp lệ) cho các từ này là không hợp lệ, nên D4 khôi phục "đep" thành "ddep", rồi ⌫ thêm `j` ra "ddepj". K1 chiếm 21% số ngõ cụt khi đo với khoá gõ đúp còn sau ⌫ (mục 4.3). K1 đứng đầu khi mọi lỗi đều sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ, vì hệ thống sửa từ đã khôi phục thành từ đúng. Hệ thống cũng có ca sửa sai (Notes đổi "ddep" thành "đé"). Ở ứng dụng không có tự sửa thì K1 vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1). Khi người gõ ⌫ lùi vào từ đó rồi gõ lại đúng chữ vừa xoá, Dấu tính như gõ lại các phím từ đầu (D20, ý "Gõ lại chữ vừa xoá"), nên B31 và X4 ra "đúng". Các ca K1 khác vẫn hỏng.
+- **Từ đã bị khôi phục thì không sửa lại được (K1).** Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"). Mọi cách sửa sau đó đọc chữ này như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Ca hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"). D31 (Âm tiết tiếng Việt hợp lệ) cho các từ này là không hợp lệ, nên D4 khôi phục "đep" thành "ddep", rồi ⌫ thêm `j` ra "ddepj". K1 chiếm 21% số ngõ cụt khi đo với khoá gõ đúp còn sau ⌫ (mục 4.3). K1 đứng đầu khi mọi lỗi đều sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ, vì hệ thống sửa từ đã khôi phục thành từ đúng. Hệ thống cũng có ca sửa sai (Notes đổi "ddep" thành "đé"). Ở ứng dụng không có tự sửa thì K1 vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1). Khi người gõ ⌫ lùi vào từ đó rồi gõ lại đúng chữ vừa xoá, Lynk Key tính như gõ lại các phím từ đầu (D20, ý "Gõ lại chữ vừa xoá"), nên B31 và X4 ra "đúng". Các ca K1 khác vẫn hỏng.
   - Ma trận và mô phỏng không mâu thuẫn. Ở Telex, sửa sau dấu cách **theo chữ trên màn hình**, tức xoá tới chỗ còn đúng rồi gõ tiếp, đúng ngay lần đầu 1116/1117 lần. Sửa **theo phím đã nhớ** như trong ma trận, tức ⌫ qua dấu cách rồi gõ phím dấu còn thiếu, đúng 929/1086 lần. Mô phỏng chỉ có cách thứ nhất thì ra 99,4–100%, vì cách đó không chạm K1.
-- **Từ tiếng Anh gõ nhầm một chữ rồi ⌫ trong từ bị hỏng (K3).** D32 đặt mốc khôi phục là chữ đang hiện. Ở từ tiếng Anh, chữ đang hiện là chữ Telex dở ("ưindows"). Phép đo trên 380 từ tiếng Anh mà Dấu giữ nguyên khi gõ thẳng cho thấy: thêm một chữ thừa cuối từ rồi ⌫ thì 93 từ hỏng ("with" → "ưith", "deep" → "dêp", "server" → "sẻver"). Hệ quả này là câu hỏi mở trong sổ quyết định, chưa ghi ở D32. D4 không hứa giữ từ tiếng Anh vì tiếng Việt thắng. D26 cũng đã chấp nhận làm hỏng một số từ. Vì vậy đây là chỗ cần chọn, không phải lỗi so với sổ. Trong mô phỏng, K3 không quá 3% số ngõ cụt (mục 4.3).
+- **Từ tiếng Anh gõ nhầm một chữ rồi ⌫ trong từ bị hỏng (K3).** D32 đặt mốc khôi phục là chữ đang hiện. Ở từ tiếng Anh, chữ đang hiện là chữ Telex dở ("ưindows"). Phép đo trên 380 từ tiếng Anh mà Lynk Key giữ nguyên khi gõ thẳng cho thấy: thêm một chữ thừa cuối từ rồi ⌫ thì 93 từ hỏng ("with" → "ưith", "deep" → "dêp", "server" → "sẻver"). Hệ quả này là câu hỏi mở trong sổ quyết định, chưa ghi ở D32. D4 không hứa giữ từ tiếng Anh vì tiếng Việt thắng. D26 cũng đã chấp nhận làm hỏng một số từ. Vì vậy đây là chỗ cần chọn, không phải lỗi so với sổ. Trong mô phỏng, K3 không quá 3% số ngõ cụt (mục 4.3).
 - **Chế độ gạch chân không có cách sửa nào sau khi từ đã chốt (K7).** Trong từ, gạch chân sửa như thay tại chỗ (đặt dấu tự do vẫn chạy). Mọi cách sửa sau dấu cách hay sau mũi tên mà thay tại chỗ làm được (33 ca) đều hỏng ở gạch chân, vì D20 không chạy ở chế độ đó (D13 (Gạch chân là đường lui cuối cùng)). Telex của Apple cũng vậy (đã đo ở Sublime Text và Notes). Đây là điều người dùng chế độ gạch chân gặp khi họ nói "không đặt dấu tự do được".
 - **Phương án đo được** (số ngõ cụt mỗi 1000 từ ở bảng mục 4.2):
-  - (d) ⌫ xoá chữ của phím đúp thì mở khoá D26. Phương án này đã chọn và là luật của Dấu. Ngõ cụt giảm ở mọi hồ sơ. Phương án không thêm lời gọi vào app (test bộ gõ `InPlaceComposerTests.backspaceReleasesDoubleLock`).
-  - (b) Dấu nhớ phím của từ D4 vừa khôi phục và chỉ dùng chúng trong lần đọc D20 sẵn có. Phương án không thêm lời gọi nhưng phải đổi D20 ("không giữ lịch sử từ") và D4 (mốc khôi phục). Đánh đổi là 11/100 từ tiếng Anh vừa khôi phục, khi ⌫ rồi thêm s, ra chữ Việt ("boot␣⌫s" → "bốt").
+  - (d) ⌫ xoá chữ của phím đúp thì mở khoá D26. Phương án này đã chọn và là luật của Lynk Key. Ngõ cụt giảm ở mọi hồ sơ. Phương án không thêm lời gọi vào app (test bộ gõ `InPlaceComposerTests.backspaceReleasesDoubleLock`).
+  - (b) Lynk Key nhớ phím của từ D4 vừa khôi phục và chỉ dùng chúng trong lần đọc D20 sẵn có. Phương án không thêm lời gọi nhưng phải đổi D20 ("không giữ lịch sử từ") và D4 (mốc khôi phục). Đánh đổi là 11/100 từ tiếng Anh vừa khôi phục, khi ⌫ rồi thêm s, ra chữ Việt ("boot␣⌫s" → "bốt").
   - (c) Mốc sau ⌫ theo phím ở phần đuôi engine để nguyên chỉ sửa từ tiếng Anh (93 → 1 từ hỏng) và gần như không đổi số ngõ cụt.
 - **Cần đo thật:** có ba điều. Thứ nhất là chọn cả từ rồi gõ lại. Thứ hai là vị trí con trỏ sau khi thay cả từ quanh con trỏ (H7). Thứ ba, để biết mọi con số trên lớn cỡ nào, cần tỉ lệ lỡ gõ đúp phím dấu và tỉ lệ sửa theo phím (mục 5).
 
@@ -32,7 +32,7 @@ Bốn hồ sơ dưới đây dùng để gắn nhãn kịch bản và làm đầ
 - **Ngược với giả định ban đầu:** bài báo cho thấy người gõ nhanh có **ít** lỗi thừa và bỏ sót chữ hơn người gõ chậm, tính theo ký tự. Số lỗi mỗi phút không có trong bài.
 - **Không có trong bài:** bài báo không có tỉ lệ cặp phím cách nhau dưới 10 ms. Cách đo trong trình duyệt chỉ chính xác khoảng 10–15 ms ([`docs/internal/research/CompetitorComparison.md`](CompetitorComparison.md) mục 3). Khoảng cách từ ⌫ tới phím kế tiếp cũng không có. Hai số này là giả định.
 - **Phím xoá là phím thường dùng:** phím xoá chiếm 3–9% số phím tuỳ nhóm. Bài báo ghi thêm rằng người gõ có thể chọn bằng chuột hay mũi tên để xoá nhiều chữ một lần. Nhật ký không cho biết điều đó xảy ra bao nhiêu.
-- **Số trong mô phỏng (mục 4) đều là giả định:** tỉ lệ lỗi, loại lỗi, cách phản ứng và thói quen sửa của từng hồ sơ nằm ở `SimProfile` (`Packages/DauEngine/Tests/DauEngineTests/TypistSim/SimProfiles.swift`). Các số này không lấy từ bài báo, vì bài báo không đo Telex hay cách sửa. Mục 4.3 đo xem kết luận nào đứng vững khi các số đó đổi.
+- **Số trong mô phỏng (mục 4) đều là giả định:** tỉ lệ lỗi, loại lỗi, cách phản ứng và thói quen sửa của từng hồ sơ nằm ở `SimProfile` (`Packages/LynkKeyEngine/Tests/LynkKeyEngineTests/TypistSim/SimProfiles.swift`). Các số này không lấy từ bài báo, vì bài báo không đo Telex hay cách sửa. Mục 4.3 đo xem kết luận nào đứng vững khi các số đó đổi.
 
 ## 2. Ma trận kịch bản
 
@@ -43,11 +43,11 @@ Ký hiệu:
 - `‸` là vị trí con trỏ khi nó không ở cuối.
 - Cột "Gạch chân" là chữ sau khi chốt từ.
 - Cột "Hồ sơ" dùng M, T, Đ, N theo mục 1.
-- Cột "Nguyên nhân" dùng mã K ở mục 3. Dấu ✓ nghĩa là kết quả đúng mong muốn.
+- Cột "Nguyên nhân" dùng mã K ở mục 3. Lynk Key ✓ nghĩa là kết quả đúng mong muốn.
 
 ### A. Trong từ đang gõ
 
-| Mã | Phím | Mong muốn | Dấu hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
+| Mã | Phím | Mong muốn | Lynk Key hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
 |---|---|---|---|---|---|---|
 | A1 | `tooisf␣` | tồi | tồi | tồi | T Đ | ✓ đổi dấu |
 | A2 | `bansf␣` | bàn | bàn | bàn | T Đ | ✓ |
@@ -71,7 +71,7 @@ Ký hiệu:
 | A20 | `windoes⌫⌫ws␣` | windows | ưindows | ưindows | T N | K3 |
 | A21 | `Sunrisr⌫e␣` | Sunrise | Sủnise | Sủnise | T N | K3 |
 
-Phép đo thêm cho K3 dùng 380 từ tiếng Anh mà Dấu giữ nguyên khi gõ thẳng (danh sách ở phụ lục):
+Phép đo thêm cho K3 dùng 380 từ tiếng Anh mà Lynk Key giữ nguyên khi gõ thẳng (danh sách ở phụ lục):
 - Gõ thêm "q" cuối từ rồi ⌫ thì 93 từ hỏng. Gõ "q" giữa từ rồi ⌫ thì 36 từ hỏng.
 - Gõ sai chữ cuối, ⌫ rồi gõ lại chữ đúng thì 91 từ hỏng.
 - Ví dụ: "with" → "ưith", "good" → "gôd", "keep" → "kêp", "text" → "tẽt", "server" → "sẻver", "where" → "ưhere".
@@ -79,7 +79,7 @@ Phép đo thêm cho K3 dùng 380 từ tiếng Anh mà Dấu giữ nguyên khi g�
 
 ### B. Ngay sau khi kết thúc từ, ⌫ quay lại
 
-| Mã | Phím | Mong muốn | Dấu hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
+| Mã | Phím | Mong muốn | Lynk Key hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
 |---|---|---|---|---|---|---|
 | B1 | `ban␣⌫f␣` | bàn | bàn | banf | M T | ✓ / K7 |
 | B2 | `bans␣⌫f␣` | bàn | bàn | bánf | M T | ✓ / K7 |
@@ -122,7 +122,7 @@ Phép đo thêm cho K3 dùng 380 từ tiếng Anh mà Dấu giữ nguyên khi g�
 
 Click và mũi tên đi cùng một đường trong bộ gõ (reset, D4), nên một dòng mũi tên đại diện cho cả click ở cùng chỗ.
 
-| Mã | Phím | Mong muốn | Dấu hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
+| Mã | Phím | Mong muốn | Lynk Key hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
 |---|---|---|---|---|---|---|
 | C1 | `ban␣awn␣⌫⌫⌫⌫f␣awn␣` | bàn ăn | bàn ăn | banf ăn | M T | ✓ / K7 |
 | C2 | `ban␣awn←←←←f` | bàn ăn | bàn ăn | bafn ăn | M T | ✓ / K7 |
@@ -139,7 +139,7 @@ Click và mũi tên đi cùng một đường trong bộ gõ (reset, D4), nên m
 
 ### X. Xoá cả từ rồi gõ lại (mốc phải giữ đúng)
 
-| Mã | Phím | Mong muốn | Dấu hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
+| Mã | Phím | Mong muốn | Lynk Key hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
 |---|---|---|---|---|---|---|
 | X1 | `ddungsg␣⌥⌫ddungs␣` | đúng | đúng | đúng (theo mã) | mọi hồ sơ | ✓ |
 | X2 | `toi␣ddungsg⌥⌫ddungs␣` | toi đúng | toi đúng | toi đúng (theo mã) | mọi hồ sơ | ✓ |
@@ -154,15 +154,15 @@ X5: theo mã, D20 không gieo khi có vùng chọn và phím đầu bắt đầu
 - **Gạch chân (D13):**
   - Kết quả nằm ở cột "Gạch chân" của các bảng trên. Trong từ (nhóm A), kết quả trùng thay tại chỗ, vì `MarkedComposer` áp cùng `Action` của engine.
   - Sau khi từ đã chốt, mọi ca mà thay tại chỗ sửa được ở nhóm B và C đều hỏng (K7).
-  - Telex của Apple cũng hỏng ở đây. Khi gõ `tooisf ba ⌫j tooi←s`, Dấu thay tại chỗ ra "tồi bạ tối", còn Dấu gạch chân và Telex của Apple ra "tồi baj tôsi". Ở Notes, `tieeng←→s` ra "tiêngs" ([`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 3). Ca Notes đo ngày 11/11/2026 trên bản Release `30830f7`, ở cả Dấu gạch chân lẫn Telex của Apple.
+  - Telex của Apple cũng hỏng ở đây. Khi gõ `tooisf ba ⌫j tooi←s`, Lynk Key thay tại chỗ ra "tồi bạ tối", còn Lynk Key gạch chân và Telex của Apple ra "tồi baj tôsi". Ở Notes, `tieeng←→s` ra "tiêngs" ([`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 3). Ca Notes đo ngày 11/11/2026 trên bản Release `30830f7`, ở cả Lynk Key gạch chân lẫn Telex của Apple.
 - **Ô bỏ qua vùng thay chữ (D43 (Ô bỏ qua vùng thay chữ)):**
-  - Dấu không xử lý riêng các ô này mà thay tại chỗ như ở mọi ô. Ô lại bỏ qua vùng thay, nên mọi phím có thay chữ đều ra sai, kể cả ở nhóm A.
+  - Lynk Key không xử lý riêng các ô này mà thay tại chỗ như ở mọi ô. Ô lại bỏ qua vùng thay, nên mọi phím có thay chữ đều ra sai, kể cả ở nhóm A.
   - Khi người dùng bật gạch chân cho app (D13), kết quả như cột "Gạch chân": nhóm A đúng, còn nhóm B và C hỏng (K7).
   - Terminal của Apple không chuyển phím ⌫ cho bộ gõ, nên ⌫ trong từ không qua D32 ([`docs/internal/Architecture.md`](../Architecture.md) mục "Thêm dấu cho từ đã gõ").
 
 ### F. Từ tiếng Anh và mã (kiểm hướng sửa không làm hỏng)
 
-| Mã | Phím | Mong muốn | Dấu hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
+| Mã | Phím | Mong muốn | Lynk Key hiện tại | Gạch chân | Hồ sơ | Nguyên nhân |
 |---|---|---|---|---|---|---|
 | F1 | `test␣` | tét (D4: tiếng Việt thắng) | tét | tét | T | ✓ theo D4 |
 | F2 | `tesst␣` | test | test | test | T Đ | ✓ |
@@ -211,10 +211,10 @@ Không có ca nào hỏng vì reset khi dời con trỏ hay vì ⌫ qua nhiều 
 
 ### 4.2 Bảng phương án
 
-Các phương án b, b′ và c chỉ có trong test (`SimVariant`), không đổi mã của Dấu. Phương án d là luật D26, nên không còn là `SimVariant`.
+Các phương án b, b′ và c chỉ có trong test (`SimVariant`), không đổi mã của Lynk Key. Phương án d là luật D26, nên không còn là `SimVariant`.
 
 - **a** — khoá gõ đúp còn sau ⌫ (engine không có d).
-- **b** — nhớ phím của từ vừa khôi phục, bản hẹp. Khi một ký tự kết thúc từ làm D4 khôi phục từ, phương án nhớ chữ Dấu đã trả, chính là chuỗi phím. Phương án giữ chữ đã nhớ qua ký tự đó và tối đa một ký tự kết thúc nữa (". "), qua các ⌫ xoá chúng và qua ⌫ trong từ, trong đó mỗi ⌫ bỏ phím cuối. Chữ đã nhớ mất khi gặp mọi phím khác, mũi tên, click hay từ mới. Ở phím chữ cái hay phím dấu đầu tiên, trong lần đọc D20 sẵn có, nếu chữ đọc được đúng bằng chữ đã nhớ thì phương án gõ lại chuỗi phím đã nhớ cộng phím này vào một engine mới. Nếu kết quả là tiền tố hợp lệ (D30 (Kiểm tra chính tả)) khác chữ đang hiện thì phương án thay cả từ bằng kết quả đó qua lần `insertText` D20 vốn có, rồi engine đi tiếp từ chuỗi phím đó. Nếu không thì D20 chạy như hiện nay. Phương án không chạy ở gạch chân, ô D43 và phím dồn.
+- **b** — nhớ phím của từ vừa khôi phục, bản hẹp. Khi một ký tự kết thúc từ làm D4 khôi phục từ, phương án nhớ chữ Lynk Key đã trả, chính là chuỗi phím. Phương án giữ chữ đã nhớ qua ký tự đó và tối đa một ký tự kết thúc nữa (". "), qua các ⌫ xoá chúng và qua ⌫ trong từ, trong đó mỗi ⌫ bỏ phím cuối. Chữ đã nhớ mất khi gặp mọi phím khác, mũi tên, click hay từ mới. Ở phím chữ cái hay phím dấu đầu tiên, trong lần đọc D20 sẵn có, nếu chữ đọc được đúng bằng chữ đã nhớ thì phương án gõ lại chuỗi phím đã nhớ cộng phím này vào một engine mới. Nếu kết quả là tiền tố hợp lệ (D30 (Kiểm tra chính tả)) khác chữ đang hiện thì phương án thay cả từ bằng kết quả đó qua lần `insertText` D20 vốn có, rồi engine đi tiếp từ chuỗi phím đó. Nếu không thì D20 chạy như hiện nay. Phương án không chạy ở gạch chân, ô D43 và phím dồn.
 - **b′** — b cộng viết lại ngay ở ⌫ khi chuỗi phím còn lại là âm tiết đủ (D31). Ví dụ "ddungsg␣⌫⌫" hiện "đúng".
 - **c** — mốc khôi phục sau ⌫ theo phím, chỉ cho phần đuôi engine để nguyên. Khi ⌫ xoá một chữ mà engine đã để nguyên sau khi từ bị khoá chính tả, ⌫ chỉ bỏ phím cuối và engine về đúng trạng thái trước phím đó. Các ⌫ khác theo D32.
 - **d** — ⌫ xoá chữ do phím đúp thêm vào thì mở khoá D26. Ví dụ "carr⌫r" → "cả", còn "tesst⌫s" vẫn là "tess" vì ⌫ xoá "t". **Phương án này đã chọn và là luật D26.**
@@ -223,7 +223,7 @@ Bảng dưới ghi số ngõ cụt mỗi 1000 từ với luật hiện nay, theo
 
 | Phương án | Telex | VNI | Từ sai cuối cùng / 1000 từ (Telex; VNI) |
 |---|---|---|---|
-| Dấu hiện nay (d) | 1,94 / 1,69 / 0,74 / 2,21 | 2,15 / 1,20 / 0,55 / 1,88 | 20,56; 11,52 |
+| Lynk Key hiện nay (d) | 1,94 / 1,69 / 0,74 / 2,21 | 2,15 / 1,20 / 0,55 / 1,88 | 20,56; 11,52 |
 | b | 1,32 / 1,11 / 0,34 / 1,29 | 0,89 / 0,43 / 0,18 / 0,98 | 20,35; 11,37 |
 | b′ | 0,80 / 0,89 / 0,28 / 1,08 | 0,49 / 0,31 / 0,12 / 0,74 | 20,26; 11,31 |
 | c | 1,84 / 1,57 / 0,74 / 2,12 | 2,15 / 1,20 / 0,55 / 1,88 | 20,54; 11,52 |
@@ -243,11 +243,11 @@ Bảng thứ hai ghi vì sao chọn d và đánh đổi của b, b′, c. Bảng
 - Cột "Từ được sửa / mới hỏng" đếm trên khoảng 260.000 từ (hai kiểu gõ, bốn hồ sơ) những từ cuối cùng sai ở a mà đúng với phương án và chiều ngược lại. Từ Việt mới hỏng ở b′ là "Owng␣⌫⌫…" (muốn "Ông"), vì ⌫ thứ hai viết lại thành "Ơn" ngay dưới tay người gõ. Từ Anh mới hỏng ở d là một lần "office", từ mà D26 vốn làm mất một chữ "f". Người gõ rất nhanh đảo hai chữ khi gõ `ofif`, bấm ⌫⌫ rồi gõ `ffice.`. Ở a, `ofif` hiện "oif" và khoá. Sau ⌫⌫, màn hình còn "o" mà khoá vẫn còn, nên engine để nguyên `ffice` và tình cờ ra "office". Ở d, ⌫ đầu xoá chữ của phím đúp và mở khoá. `ff` sau đó là gõ đúp như khi gõ "office" liền một lần, nên ra "ofice". Đây đúng là hệ quả D26 đã chấp nhận ("coffee" → "cofee"). D4 cũng không hứa giữ từ tiếng Anh. Kết quả này chấp nhận được.
 - Cột "Test engine đỏ" chạy mọi `Case` và `expectTyped` có ⌫ trong test engine (54 ca) qua engine có phương án. Về test bộ gõ, theo grep thì không test nào gõ từ D4 vừa khôi phục rồi ⌫ rồi phím, nên b không làm đỏ test nào. b cần test mới.
 
-Bảng dưới ghi số từ ra đúng trên các danh sách từ (Telex; [`TypistSimOptionsTests`](../../../Packages/DauEngine/Tests/DauEngineTests/TypistSimOptionsTests.swift) `wordLists`), cùng lượt với bảng trên. Cột d là luật hiện nay.
+Bảng dưới ghi số từ ra đúng trên các danh sách từ (Telex; [`TypistSimOptionsTests`](../../../Packages/LynkKeyEngine/Tests/LynkKeyEngineTests/TypistSimOptionsTests.swift) `wordLists`), cùng lượt với bảng trên. Cột d là luật hiện nay.
 
 | Dạng | Số từ | a | b | c | d | b+d | b+c+d |
 |---|---|---|---|---|---|---|---|
-| Từ Anh Dấu giữ nguyên, thêm "q" cuối từ rồi ⌫ | 380 | 287 | 287 | 379 | 287 | 287 | 379 |
+| Từ Anh Lynk Key giữ nguyên, thêm "q" cuối từ rồi ⌫ | 380 | 287 | 287 | 379 | 287 | 287 | 379 |
 | Như trên, "q" giữa từ | 380 | 344 | 344 | 378 | 344 | 344 | 378 |
 | Từ Anh, sai chữ cuối, ⌫, gõ lại | 380 | 289 | 289 | 378 | 289 | 289 | 378 |
 | Từ Anh D4 khôi phục, ⌫ qua dấu cách, thêm "s" (muốn số nhiều) | 100 | 100 | 89 | 100 | 100 | 89 | 89 |
@@ -316,12 +316,12 @@ Tự phản biện:
 - Cả hai phần lợi đều dựa vào hai số không có nguồn: tỉ lệ lỡ gõ đúp (cho d) và tỉ lệ sửa theo phím (cho b). Nếu cả hai gần 0 thì d và b gần như không đổi gì. Khi đó hai phương án cũng không làm hỏng gì ngoài các ca ở bảng kiểm chéo.
 - d đảo một câu D26 viết có chủ ý. Câu đó không ghi lý do riêng cho ⌫. Lý do của D26 là giữ được chữ gốc. Phương án d vẫn giữ chữ gốc khi ⌫ không xoá chữ của phím đúp. Nếu có người gõ "aaa⌫a" để được "aa" thì d làm hỏng chữ của họ.
 - Mô phỏng dùng ô đồng bộ. b thay chữ ở đúng lần đọc của D20 và đi qua phép kiểm D11, nên rủi ro khi app trả lời chậm cũng như D20 hiện nay. Rủi ro này chưa đo trên app thật.
-- Đề xuất sai nếu nhật ký phím cho thấy sau một phím đúp rồi ⌫, phím kế tiếp hiếm khi là chính phím đó. Đề xuất cũng sai nếu ⌫ qua dấu cách rồi "s" trên từ vừa khôi phục chủ yếu là số nhiều tiếng Anh. Nhật ký phím chỉ có ở bản Debug với khoá `DauPerfLog`, do người dùng tự bật (D8 (Không telemetry)).
+- Đề xuất sai nếu nhật ký phím cho thấy sau một phím đúp rồi ⌫, phím kế tiếp hiếm khi là chính phím đó. Đề xuất cũng sai nếu ⌫ qua dấu cách rồi "s" trên từ vừa khôi phục chủ yếu là số nhiều tiếng Anh. Nhật ký phím chỉ có ở bản Debug với khoá `LynkKeyPerfLog`, do người dùng tự bật (D8 (Không telemetry)).
 
 ### 4.5 Hướng chưa đo trong mô phỏng
 
 - **H2**, không khôi phục từ vần tắc chỉ thiếu dấu thanh. Hướng này sửa B24–B27 nhưng làm 13 từ Anh đang giữ nguyên ra chữ Việt dở ("boot" → "bôt"). Hướng này cũng phải đổi D4 và D31. b sửa các ca đó mà không làm hỏng từ nào.
-- **H3**, D20 đọc chữ như chuỗi phím khi đọc như chữ cái thì không hợp lệ. Hướng này sửa được cả sau click, nhưng đổi 90 cặp từ Anh và phá ví dụ "carr → car, rồi s → cars" của D20. Nếu giới hạn vào từ Dấu vừa khôi phục thì hướng này thành b.
+- **H3**, D20 đọc chữ như chuỗi phím khi đọc như chữ cái thì không hợp lệ. Hướng này sửa được cả sau click, nhưng đổi 90 cặp từ Anh và phá ví dụ "carr → car, rồi s → cars" của D20. Nếu giới hạn vào từ Lynk Key vừa khôi phục thì hướng này thành b.
 - **H6**, ⌫ về 7 chữ thì trở lại biến đổi (K5). Hướng này sửa A18 và B32 (B32 cần thêm b) nhưng phải đổi D33.
 - **H7**, D20 xét cả từ quanh con trỏ (K11). Hướng này sửa C8 và C9, nhưng cần đo con trỏ về đâu sau khi thay (mục 5) và phải đổi D20.
 - **H8**, sửa sau khi chốt ở gạch chân (K7). Hướng này cần hỏi `selectedRange` ở chế độ không được phép hỏi (D13, N3). Theo D13, hướng đúng là làm thay tại chỗ chạy được ở app người dùng đang bật gạch chân.
@@ -329,9 +329,9 @@ Tự phản biện:
 ## 5. Giới hạn và phần cần đo thật
 
 - **Mô phỏng:**
-  - Mọi cột "Dấu hiện tại" và "Gạch chân" ở mục 2 chạy bằng `InPlaceComposer` và `MarkedComposer` thật, với ô nhập giả đồng bộ (vị trí và chữ luôn mới, áp phím ngay). Mô phỏng người gõ ở mục 4 dùng bản chép `ImkField`. Các phần còn gần đúng ghi ở mục 4.1.
+  - Mọi cột "Lynk Key hiện tại" và "Gạch chân" ở mục 2 chạy bằng `InPlaceComposer` và `MarkedComposer` thật, với ô nhập giả đồng bộ (vị trí và chữ luôn mới, áp phím ngay). Mô phỏng người gõ ở mục 4 dùng bản chép `ImkField`. Các phần còn gần đúng ghi ở mục 4.1.
   - Mô phỏng không phủ app trả lời chậm, tự sửa chính tả (trừ B35, B36, mô phỏng bằng hàm sửa từ) và gợi ý tự hoàn thành.
-  - Click mô phỏng bằng sự kiện reset như mũi tên, đúng đường mã của `DauInputController`.
+  - Click mô phỏng bằng sự kiện reset như mũi tên, đúng đường mã của `LynkKeyInputController`.
 - **Danh sách từ tiếng Anh** (phụ lục) gồm 507 từ thường gặp và từ khoá lập trình. Danh sách tự lập, không phải mẫu đại diện. Số ở mục 2–4 chỉ nói "có loại hỏng này và nhiều cỡ nào trên danh sách đó".
 - **Hồ sơ người gõ:** số đo lấy từ một nghiên cứu gõ tiếng Anh, còn gắn hồ sơ cho từng kịch bản là giả định. Mọi tỉ lệ của mô phỏng là giả định. Hai số quyết định độ lớn của mục 4 là tỉ lệ lỡ gõ đúp phím dấu và tỉ lệ sửa theo phím.
 - **Kho câu của mô phỏng** (`SimCorpus`) gồm câu tiếng Việt có nghĩa, một phần lẫn từ Anh và mã. Kho câu không phải mẫu đại diện cho văn bản người dùng.
@@ -339,18 +339,18 @@ Tự phản biện:
   - X5: bấm đúp chọn từ rồi gõ lại, ở Notes và Chrome.
   - H7: khi thay một vùng có cả phần sau con trỏ thì con trỏ về đâu, ở Notes, Chrome và VS Code. Phép đo này chỉ cần nếu chọn H7.
   - Telex của Apple ở các ca chữ thừa (B29–B31, `ddungsg␣⌫⌫`), để có đối chứng cho nhóm K1. Telex của Apple không khôi phục từ, nên dự đoán nó giữ "đúngg". Dự đoán này chưa đo.
-- **Không đo được bằng lượt chạy ngắn:** tỉ lệ lỡ gõ đúp phím dấu và người gõ sửa theo phím hay theo màn hình (mục 4.4). Hai số này cần nhật ký phím của người gõ thật. D8 (Không telemetry) chỉ cho ghi nhật ký đó ở bản Debug với khoá `DauPerfLog`, trên máy người dùng tự bật.
-- **Ngoài phạm vi:** phím dấu không ăn khi gõ nhanh trong trình soạn thảo web. Lượt đo riêng trên TipTap/ProseMirror trong Chrome ngày 12/11/2026 dùng Dấu Release, câu mẫu 41 phím, khoảng cách phím 5/10/20 ms, 3 lượt mỗi mức và đối chứng Telex của Apple. Lượt đo không tái hiện lỗi, Dấu đúng 9/9. Mọi ca nhóm A ở đây đúng cả khi phím cách nhau 8 ms trong ô giả.
+- **Không đo được bằng lượt chạy ngắn:** tỉ lệ lỡ gõ đúp phím dấu và người gõ sửa theo phím hay theo màn hình (mục 4.4). Hai số này cần nhật ký phím của người gõ thật. D8 (Không telemetry) chỉ cho ghi nhật ký đó ở bản Debug với khoá `LynkKeyPerfLog`, trên máy người dùng tự bật.
+- **Ngoài phạm vi:** phím dấu không ăn khi gõ nhanh trong trình soạn thảo web. Lượt đo riêng trên TipTap/ProseMirror trong Chrome ngày 12/11/2026 dùng Lynk Key Release, câu mẫu 41 phím, khoảng cách phím 5/10/20 ms, 3 lượt mỗi mức và đối chứng Telex của Apple. Lượt đo không tái hiện lỗi, Lynk Key đúng 9/9. Mọi ca nhóm A ở đây đúng cả khi phím cách nhau 8 ms trong ô giả.
 
 ## 6. Phương pháp
 
 - **Cách chạy, mục 2:** mục 2 dùng hai file test tạm, không nằm trong repo.
-  - Một file trong `Packages/DauInputMethodCore/Tests` dựng lại ô nhập giả theo kiểu `InPlaceComposerTests` và `MarkedComposerTests`, thêm mũi tên dời con trỏ, ⌥⌫ xoá từ và sửa từ kiểu tự sửa chính tả. File này chạy bằng `swift test --package-path Packages/DauInputMethodCore --filter …`.
-  - Một file trong `Packages/DauEngine/Tests` dùng `typed` của `Typist` cho các số đo trên danh sách từ tiếng Anh. File này chạy bằng `swift test --package-path Packages/DauEngine --filter …`.
+  - Một file trong `Packages/LynkKeyInputMethodCore/Tests` dựng lại ô nhập giả theo kiểu `InPlaceComposerTests` và `MarkedComposerTests`, thêm mũi tên dời con trỏ, ⌥⌫ xoá từ và sửa từ kiểu tự sửa chính tả. File này chạy bằng `swift test --package-path Packages/LynkKeyInputMethodCore --filter …`.
+  - Một file trong `Packages/LynkKeyEngine/Tests` dùng `typed` của `Typist` cho các số đo trên danh sách từ tiếng Anh. File này chạy bằng `swift test --package-path Packages/LynkKeyEngine --filter …`.
 - **Cách chạy, mục 4** (Swift Testing; in bảng ra stdout):
-  - `DAU_SIM=1 swift test --package-path Packages/DauEngine --filter TypistSimOptions`: `matrixRows` (cũng chạy trong mọi `swift test`), `wordLists`, `existingCases` và `optionsRun`.
-  - `DAU_SIM_SENS=1 swift test --package-path Packages/DauEngine --filter TypistSimOptionsTests/sensitivity`: mục 4.3.
-  - `DAU_SIM_SENTENCES` và `DAU_SIM_SEED` đổi số câu và seed. Phương án nằm ở `SimVariant`, còn hồ sơ nằm ở `SimProfile`.
+  - `LYNKKEY_SIM=1 swift test --package-path Packages/LynkKeyEngine --filter TypistSimOptions`: `matrixRows` (cũng chạy trong mọi `swift test`), `wordLists`, `existingCases` và `optionsRun`.
+  - `LYNKKEY_SIM_SENS=1 swift test --package-path Packages/LynkKeyEngine --filter TypistSimOptionsTests/sensitivity`: mục 4.3.
+  - `LYNKKEY_SIM_SENTENCES` và `LYNKKEY_SIM_SEED` đổi số câu và seed. Phương án nằm ở `SimVariant`, còn hồ sơ nằm ở `SimProfile`.
 - **Mã nguồn đã đọc:** `VietEngine` (`backspace`, `seed(displayed:)`, `finishWord`, `startOverflow`), `InPlaceComposer` (`handleKey`, `addMarks`, `seedWord`, `checkLockedWord`, `continueForeignWord`), `MarkedComposer.handle`.
 - **Mỗi số ở mục 2–4 lấy lại được** bằng chuỗi phím trong bảng, cấu hình D15 (Cài đặt mặc định), danh sách ở phụ lục và các lệnh trên với seed 20261111.
 - **Các phép đo trên danh sách:**

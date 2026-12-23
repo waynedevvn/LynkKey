@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Xcode build phase (project.yml, Dau and DauInputMethod, before the other phases).
+# Xcode build phase (project.yml, LynkKey and LynkKeyInputMethod, before the other phases).
 # Side effects: builds
 #
 # Usage: scripts/build/stamp-build-commit.sh
@@ -11,7 +11,7 @@
 # copy the file into their Resources, so a new commit is copied and the bundle signed
 # again like any changed resource (stamping the built Info.plist after the fact broke
 # the signature of builds that had nothing else to re-sign). The app shows the commit
-# next to the version; scripts/dev/dau-version.sh reads it from the installed bundles.
+# next to the version; scripts/dev/lynkkey-version.sh reads it from the installed bundles.
 #
 # The file is rewritten only when the commit changes, so it costs no rebuild otherwise.
 # Without git (or outside a checkout) it holds an empty string and the version shows alone.

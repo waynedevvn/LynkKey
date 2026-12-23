@@ -11,7 +11,7 @@ root=${0:A:h:h:h}
 source "$root/scripts/lib/log.sh"
 source "$root/scripts/lib/test.sh"
 script=$root/scripts/build/install-xcodegen.sh
-work=$(mktemp -d "${${TMPDIR:-/tmp}%/}/dau-xcodegen-test.XXXXXX")
+work=$(mktemp -d "${${TMPDIR:-/tmp}%/}/lynkkey-xcodegen-test.XXXXXX")
 trap 'command rm -rf "$work"' EXIT
 print -r -- "not XcodeGen" > "$work/other.zip"
 

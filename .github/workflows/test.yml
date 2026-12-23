@@ -61,26 +61,26 @@ jobs:
           exit $failed
 
       - name: Engine tests (with PerformanceTests)
-        run: swift test --package-path Packages/DauEngine
+        run: swift test --package-path Packages/LynkKeyEngine
 
       - name: Shared package tests
-        run: swift test --package-path Packages/DauShared
+        run: swift test --package-path Packages/LynkKeyShared
 
       - name: Refine tests
-        run: swift test --package-path Packages/DauRefine
+        run: swift test --package-path Packages/LynkKeyRefine
 
       - name: Refine helper tests
-        run: swift test --package-path Apps/DauRefine/Tests
+        run: swift test --package-path Apps/LynkKeyRefine/Tests
 
       - name: Input method tests
-        run: swift test --package-path Packages/DauInputMethodCore
+        run: swift test --package-path Packages/LynkKeyInputMethodCore
 
       - name: Host app tests
-        run: swift test --package-path Apps/Dau/Tests
+        run: swift test --package-path Apps/LynkKey/Tests
 
   # The Xcode project, unsigned: the only build before a release tag of the input method's
-  # InputMethodKit layer (Apps/DauInputMethod), of the app's entry point and Sparkle code, and of
-  # the DAU_OFFICIAL code paths (D7, D25). The release tag's gate requires this workflow to pass
+  # InputMethodKit layer (Apps/LynkKeyInputMethod), of the app's entry point and Sparkle code, and of
+  # the LYNKKEY_OFFICIAL code paths (D7, D25). The release tag's gate requires this workflow to pass
   # (scripts/release/check-release-gate.sh).
   build:
     runs-on: xcode-27
@@ -107,16 +107,16 @@ jobs:
 
       - name: Build Debug
         run: |
-          xcodebuild build -project Dau.xcodeproj -scheme Dau -configuration Debug \
+          xcodebuild build -project LynkKey.xcodeproj -scheme LynkKey -configuration Debug \
             -destination 'platform=macOS' -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO -quiet
 
-      # The official build's settings without its signing. With DAU_OFFICIAL=YES the "Sparkle keys"
+      # The official build's settings without its signing. With LYNKKEY_OFFICIAL=YES the "Sparkle keys"
       # phase of project.yml requires a public key: any non-empty value serves a build that is
       # thrown away.
       - name: Build Release as the official build, universal
         run: |
-          xcodebuild build -project Dau.xcodeproj -scheme Dau -configuration Release \
+          xcodebuild build -project LynkKey.xcodeproj -scheme LynkKey -configuration Release \
             -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData \
-            DAU_OFFICIAL=YES DAU_SPARKLE_PUBLIC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            LYNKKEY_OFFICIAL=YES LYNKKEY_SPARKLE_PUBLIC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
             CODE_SIGNING_ALLOWED=NO -quiet

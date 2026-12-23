@@ -1,20 +1,20 @@
 # Cài, bật, nâng cấp, gỡ bộ gõ; phát hiện bộ gõ cũ
 
-Tài liệu này là nghiên cứu cho M5 (Onboarding, cài, gỡ) và D37 (Cài bộ gõ). Câu hỏi là macOS làm gì khi một app cài, bật, thay và gỡ một bộ gõ InputMethodKit bên thứ ba. Hai phần mã làm theo kết luận ở đây là `SystemInputMethodInstaller` (`Apps/Dau/Sources/InputMethodInstaller.swift`) và `InputMethodLifecycle` (`Packages/DauShared`). Người góp mã đọc tài liệu này trước khi đổi luồng cài, bật hoặc gỡ.
+Tài liệu này là nghiên cứu cho M5 (Onboarding, cài, gỡ) và D37 (Cài bộ gõ). Câu hỏi là macOS làm gì khi một app cài, bật, thay và gỡ một bộ gõ InputMethodKit bên thứ ba. Hai phần mã làm theo kết luận ở đây là `SystemInputMethodInstaller` (`Apps/LynkKey/Sources/InputMethodInstaller.swift`) và `InputMethodLifecycle` (`Packages/LynkKeyShared`). Người góp mã đọc tài liệu này trước khi đổi luồng cài, bật hoặc gỡ.
 
 ## Hiện trạng (20/12/2026, macOS 27.2 và macOS 15.8.1)
 
-Apple không có tài liệu công khai cho các hành vi dưới đây, nên mọi kết luận có thể đổi theo bản macOS. Các phép đo chạy trên máy phát triển với macOS 27.2 (26B123), trên tài khoản đã từng cài Dấu. Riêng bước bật lần đầu còn thử thêm trên một máy Intel chạy macOS 15.8.1 (24H32), máy này chưa từng cài Dấu (mục 1.2). Chưa đo macOS 14, macOS 26, bản ký Developer ID và tài khoản macOS mới.
+Apple không có tài liệu công khai cho các hành vi dưới đây, nên mọi kết luận có thể đổi theo bản macOS. Các phép đo chạy trên máy phát triển với macOS 27.2 (26B123), trên tài khoản đã từng cài Lynk Key. Riêng bước bật lần đầu còn thử thêm trên một máy Intel chạy macOS 15.8.1 (24H32), máy này chưa từng cài Lynk Key (mục 1.2). Chưa đo macOS 14, macOS 26, bản ký Developer ID và tài khoản macOS mới.
 
-- **Bật lần đầu không cần đăng xuất** nếu làm theo D37 (Dấu thật, 04/11/2026; mục 1). Luồng D37 xoá bộ đệm danh sách nguồn của mọi app ngay trước khi đăng ký, thoát System Settings, bật mục cha, rồi người dùng bấm "Allow". Apple DTS (06/2026) nói không tránh được đăng xuất. Lời đó đúng khi không xoá bộ đệm.
-- **Hộp thoại `Allow “Dấu” to enable “Dấu”?`** hiện khi System Settings phải dựng mới trang Keyboard và đọc được Dấu trong bộ đệm của nó. Nếu trang Keyboard đang mở sẵn thì System Settings lặng lẽ bỏ qua yêu cầu, còn `TISEnableInputSource` vẫn trả 0 (mục 2).
-- **Mỗi app có sandbox giữ bộ đệm danh sách nguồn riêng** và dùng mãi, kể cả khi mở lại app. Bộ đệm dựng trước khi có Dấu làm app đó không chọn được Dấu, như ở Telegram. Xoá bộ đệm trước khi đăng ký sửa được lỗi này khi app đang chạy. Đăng xuất rồi đăng nhập cũng sửa được (mục 3).
+- **Bật lần đầu không cần đăng xuất** nếu làm theo D37 (Lynk Key thật, 04/11/2026; mục 1). Luồng D37 xoá bộ đệm danh sách nguồn của mọi app ngay trước khi đăng ký, thoát System Settings, bật mục cha, rồi người dùng bấm "Allow". Apple DTS (06/2026) nói không tránh được đăng xuất. Lời đó đúng khi không xoá bộ đệm.
+- **Hộp thoại `Allow “Lynk Key” to enable “Lynk Key”?`** hiện khi System Settings phải dựng mới trang Keyboard và đọc được Lynk Key trong bộ đệm của nó. Nếu trang Keyboard đang mở sẵn thì System Settings lặng lẽ bỏ qua yêu cầu, còn `TISEnableInputSource` vẫn trả 0 (mục 2).
+- **Mỗi app có sandbox giữ bộ đệm danh sách nguồn riêng** và dùng mãi, kể cả khi mở lại app. Bộ đệm dựng trước khi có Lynk Key làm app đó không chọn được Lynk Key, như ở Telegram. Xoá bộ đệm trước khi đăng ký sửa được lỗi này khi app đang chạy. Đăng xuất rồi đăng nhập cũng sửa được (mục 3).
 - **"Đã bật" nghĩa là có mục trong `com.apple.inputsources` › `AppleEnabledThirdPartyInputSources`.** Cờ enabled của TIS không đáng tin (mục 4).
-- **App không tự tắt được Dấu khi gỡ**, vì macOS chặn ghi `com.apple.inputsources` với mọi tiến trình trừ System Settings. Chỉ nút "–" của System Settings gỡ được. Nút này bấm được cả khi Dấu đang được chọn. macOS tự chuyển sang U.S. Xoá bộ gõ trước khi bấm "–" thì để lại mục ẩn. Cài lại cùng ID rồi bấm "–" thì dọn được mục đó (bản thử; mục 5).
+- **App không tự tắt được Lynk Key khi gỡ**, vì macOS chặn ghi `com.apple.inputsources` với mọi tiến trình trừ System Settings. Chỉ nút "–" của System Settings gỡ được. Nút này bấm được cả khi Lynk Key đang được chọn. macOS tự chuyển sang U.S. Xoá bộ gõ trước khi bấm "–" thì để lại mục ẩn. Cài lại cùng ID rồi bấm "–" thì dọn được mục đó (bản thử; mục 5).
 - **Khi nâng cấp, app chủ thay bộ gõ cùng ID bằng một lần đổi chỗ**, nhờ bộ gõ cũ tự thoát. Bước này không đụng tiến trình hay bộ đệm hệ thống. App chủ chạy bộ gõ mới bằng `/usr/bin/open`, vì trên macOS 27, bộ gõ do app chủ mở qua `NSWorkspace` thành việc chạy nền của app chủ (01/12/2026, mục 6).
 - **App chủ không sandbox** (D37), vì app có sandbox không gỡ được quarantine khỏi file nó chép và không dừng được app khác (mục 7).
 - Mục 8 liệt kê bộ gõ tiếng Việt cũ cần phát hiện ở bước 1 của onboarding. Mục 9 tả cách bộ gõ khác cài và bật.
-- **Khi một app giữ Secure Input, macOS chỉ cho chọn lại bộ gõ bên thứ ba nằm ở `/Library/Input Methods` do root sở hữu.** Dấu cài ở `~/Library`, nên không chọn lại được cho tới khi app đó nhả Secure Input (16/12/2026, mục 10.9).
+- **Khi một app giữ Secure Input, macOS chỉ cho chọn lại bộ gõ bên thứ ba nằm ở `/Library/Input Methods` do root sở hữu.** Lynk Key cài ở `~/Library`, nên không chọn lại được cho tới khi app đó nhả Secure Input (16/12/2026, mục 10.9).
 - **Các câu hỏi còn mở nằm ở mục 10.** Đó là các bản macOS khác và bản Developer ID, vì sao System Settings có lúc không dựng lại được nguồn, luật `.inputmethod.` trong bundle ID, bộ gõ notarize mang quarantine, mục ẩn sau đăng xuất và vì sao một dự án khác ghi được `com.apple.inputsources`. Mục 10 còn hỏi về bộ đệm riêng của app sau khởi động lại máy, trong thư mục được bảo vệ và sau khi gỡ.
 
 ### Nhãn nguồn
@@ -26,8 +26,8 @@ Mỗi khẳng định ở thân bài mang một nhãn. Chỗ không có nguồn 
 | **[Apple]** | tài liệu, header SDK, ghi chú phát hành, diễn đàn Apple (kể cả DTS) |
 | **[Ngoài]** | dự án hoặc diễn đàn khác: báo cáo, PR, README, mã nguồn |
 | **[Máy/hệ thống]** | đọc file hệ thống hoặc nhật ký trên máy phát triển |
-| **[Máy/Dấu]** | đo bằng Dấu thật |
-| **[Máy/bản thử]** | Đo bằng bản thử, **không phải Dấu**. Bản thử là bản sao bộ gõ của Dấu đổi bundle ID, tên `DauProbe…`. Nhãn này chỉ dùng khi chưa có phép đo bằng Dấu và không rút kết luận riêng về Dấu. |
+| **[Máy/Lynk Key]** | đo bằng Lynk Key thật |
+| **[Máy/bản thử]** | Đo bằng bản thử, **không phải Lynk Key**. Bản thử là bản sao bộ gõ của Lynk Key đổi bundle ID, tên `LynkKeyProbe…`. Nhãn này chỉ dùng khi chưa có phép đo bằng Lynk Key và không rút kết luận riêng về Lynk Key. |
 | **[Diễn giải mã máy]** | Người nghiên cứu đọc mã máy và tự diễn giải. Không có tài liệu Apple xác nhận. |
 | **[Suy luận, cần kiểm chứng]** | chưa ai đo |
 
@@ -37,28 +37,28 @@ Mọi lần tra hệ thống ở đây chỉ đọc (`strings`, `nm`, `otool`, `
 
 ### 1.1 Kết quả
 
-Trên macOS 27.2, nút "Bật Dấu" làm "+" của System Settings, menu nhập liệu và các app thấy Dấu mà không cần đăng xuất. [Máy/Dấu, 04/11/2026]
+Trên macOS 27.2, nút "Bật Lynk Key" làm "+" của System Settings, menu nhập liệu và các app thấy Lynk Key mà không cần đăng xuất. [Máy/Lynk Key, 04/11/2026]
 
 App làm theo các bước sau (`SystemInputMethodInstaller.enable()`, theo D37):
 1. App xoá `com.apple.IntlDataCache.le*` trong mọi thư mục con của `$(getconf DARWIN_USER_CACHE_DIR)`, ngay trước khi đăng ký. Đây là bộ đệm của System Settings và của từng app (mục 3). Thư mục nào hệ thống không cho đọc thì app bỏ qua.
 2. App gọi `TISRegisterInputSource` cho bộ gõ đã chép. Lời gọi này luôn chạy và vô hại.
-3. Nếu `com.apple.inputsources` đã có Dấu thì xong. Nếu chưa, app yêu cầu System Settings thoát (không ép), rồi gọi `TISEnableInputSource` cho **mục cha** `com.codefastlabs.dau.inputmethod.Dau`. App chỉ bật mục cha, còn macOS ghi cả mục cha lẫn mode `….Dau.vi`.
-4. App chờ mục của Dấu xuất hiện trong `com.apple.inputsources`. Người dùng cần thời gian đọc hộp thoại và bấm "Allow". Mã trả về của `TISEnableInputSource` không chứng minh gì (N5 (Chỉ hứa điều đã kiểm chứng)).
-5. Khi Dấu đã bật, app quét lại một lượt. Bộ đệm nào vẫn không có `DauInputMethod.app` thì app xoá rồi đăng ký lại một lần, vì app sở hữu bộ đệm đó đã dựng lại nó trong khoảng giữa lúc xoá và lúc đăng ký.
+3. Nếu `com.apple.inputsources` đã có Lynk Key thì xong. Nếu chưa, app yêu cầu System Settings thoát (không ép), rồi gọi `TISEnableInputSource` cho **mục cha** `com.waynedevvn.lynkkey.inputmethod.LynkKey`. App chỉ bật mục cha, còn macOS ghi cả mục cha lẫn mode `….LynkKey.vi`.
+4. App chờ mục của Lynk Key xuất hiện trong `com.apple.inputsources`. Người dùng cần thời gian đọc hộp thoại và bấm "Allow". Mã trả về của `TISEnableInputSource` không chứng minh gì (N5 (Chỉ hứa điều đã kiểm chứng)).
+5. Khi Lynk Key đã bật, app quét lại một lượt. Bộ đệm nào vẫn không có `LynkKeyInputMethod.app` thì app xoá rồi đăng ký lại một lần, vì app sở hữu bộ đệm đó đã dựng lại nó trong khoảng giữa lúc xoá và lúc đăng ký.
 
-App không chọn Dấu làm nguồn hiện hành. Người dùng tự chuyển bằng phím tắt của hệ thống. Bước bật không có Hoàn tác, vì app không tự tắt được Dấu (mục 5).
+App không chọn Lynk Key làm nguồn hiện hành. Người dùng tự chuyển bằng phím tắt của hệ thống. Bước bật không có Hoàn tác, vì app không tự tắt được Lynk Key (mục 5).
 
 ### 1.2 Giới hạn
 
-- Các bước trên đo trên macOS 27.2 với bản Debug, trên tài khoản đã từng cài Dấu.
-- Trên một máy Intel chạy macOS 15.8.1 (23/11/2026), bản Release ký Apple Development cài lần đầu từ DMG cũng cho kết quả như vậy. Onboarding hiện hộp thoại xin phép, Dấu bật không cần đăng xuất và gõ được ngay. File DMG trên máy đó không mang quarantine, nên lần thử này không cho biết gì về Gatekeeper.
+- Các bước trên đo trên macOS 27.2 với bản Debug, trên tài khoản đã từng cài Lynk Key.
+- Trên một máy Intel chạy macOS 15.8.1 (23/11/2026), bản Release ký Apple Development cài lần đầu từ DMG cũng cho kết quả như vậy. Onboarding hiện hộp thoại xin phép, Lynk Key bật không cần đăng xuất và gõ được ngay. File DMG trên máy đó không mang quarantine, nên lần thử này không cho biết gì về Gatekeeper.
 - Chưa đo macOS 14, macOS 26 và bản ký Developer ID đã notarize.
-- Hành vi bộ đệm không có tài liệu Apple. Theo đường lui của D37, khi đọc lại mà không thấy Dấu, app hướng dẫn người dùng tự thêm bằng "+". Nếu "+" không có Dấu thì người dùng đăng xuất một lần.
+- Hành vi bộ đệm không có tài liệu Apple. Theo đường lui của D37, khi đọc lại mà không thấy Lynk Key, app hướng dẫn người dùng tự thêm bằng "+". Nếu "+" không có Lynk Key thì người dùng đăng xuất một lần.
 
-### 1.3 Bằng chứng bằng Dấu thật [Máy/Dấu]
+### 1.3 Bằng chứng bằng Lynk Key thật [Máy/Lynk Key]
 
-- **04/11/2026, luồng D37.** Luồng này xoá bộ đệm của mọi app trước khi đăng ký và quét lại sau khi bật. Ca Telegram nằm ở mục 3. Hộp thoại `Allow “Dấu” to enable “Dấu”?` hiện và người dùng bấm "Allow". macOS ghi mục cha và mode sau 3 s. Lượt quét lại không thấy bộ đệm nào thiếu Dấu. Máy không đăng xuất.
-- **02/11/2026, không xoá bộ đệm** (Release `22948d9`). Nút "Bật Dấu" chép, đăng ký (trả 0) và bật mục cha (trả 0). "+" và menu không có Dấu. System Settings ghi "Invalid value on inputSourceToBeEnabled" 0,8 s sau lệnh bật (mục 2.2). Sau một lần đăng xuất, Dấu có sẵn. Máy lúc đó còn hai mục Dấu từ 30/10 trong `com.apple.inputsources`, nên lần này chỉ phù hợp với "phải đăng xuất khi không xoá bộ đệm", không phải phép đo trên máy sạch.
+- **04/11/2026, luồng D37.** Luồng này xoá bộ đệm của mọi app trước khi đăng ký và quét lại sau khi bật. Ca Telegram nằm ở mục 3. Hộp thoại `Allow “Lynk Key” to enable “Lynk Key”?` hiện và người dùng bấm "Allow". macOS ghi mục cha và mode sau 3 s. Lượt quét lại không thấy bộ đệm nào thiếu Lynk Key. Máy không đăng xuất.
+- **02/11/2026, không xoá bộ đệm** (Release `22948d9`). Nút "Bật Lynk Key" chép, đăng ký (trả 0) và bật mục cha (trả 0). "+" và menu không có Lynk Key. System Settings ghi "Invalid value on inputSourceToBeEnabled" 0,8 s sau lệnh bật (mục 2.2). Sau một lần đăng xuất, Lynk Key có sẵn. Máy lúc đó còn hai mục Lynk Key từ 30/10 trong `com.apple.inputsources`, nên lần này chỉ phù hợp với "phải đăng xuất khi không xoá bộ đệm", không phải phép đo trên máy sạch.
 
 ### 1.4 Bằng chứng bằng bản thử [Máy/bản thử, 04/11/2026]
 
@@ -98,14 +98,14 @@ Apple không có trang web cho họ hàm TIS (các URL đoán trả 404 ngày 03
 - Danh sách nguồn là "a snapshot ... at the time the call was made". Bật hay tắt nguồn phát thông báo `kTISNotifyEnabledKeyboardInputSourcesChanged`.
 - Header không có API làm mới giao diện hay báo hệ thống quét lại thư mục. `HIToolbox.tbd` xuất `_TISEnableInputSourceWithOptions`, hàm này không có trong header.
 
-Tra ngày 03/11/2026, các nguồn sau không có gì về cài, bật hay gỡ bộ gõ: ghi chú phát hành macOS 26, 26.1–26.6, 27 và 27.2, trang InputMethodKit và WWDC 2025–2026. Ghi chú phát hành macOS 27.1 chưa đọc được. QA1810 chỉ nói về bộ gõ kiểu palette, không áp cho Dấu. Hướng dẫn người dùng macOS 26 "Add or remove input sources" mới đọc qua tóm tắt tìm kiếm.
+Tra ngày 03/11/2026, các nguồn sau không có gì về cài, bật hay gỡ bộ gõ: ghi chú phát hành macOS 26, 26.1–26.6, 27 và 27.2, trang InputMethodKit và WWDC 2025–2026. Ghi chú phát hành macOS 27.1 chưa đọc được. QA1810 chỉ nói về bộ gõ kiểu palette, không áp cho Lynk Key. Hướng dẫn người dùng macOS 26 "Add or remove input sources" mới đọc qua tóm tắt tìm kiếm.
 
 ## 2. Hộp thoại "Allow … to enable …?"
 
 ### 2.1 Kết quả
 
 - Với nguồn không thuộc hệ thống, `TISEnableInputSource` không bật trực tiếp. Hàm gửi Apple event mở System Settings kèm yêu cầu, rồi trả 0. [Diễn giải mã máy]
-- System Settings hiện hộp thoại `Allow “%1$@” to enable “%2$@”?`, bản tiếng Việt là "Cho phép “%1$@” bật “%2$@”?". %1 là tên app gọi, còn %2 là tên mục cha ("Dấu", không phải "Dấu – Tiếng Việt"). Thân hộp thoại viết "The developer of the input source will be able to access anything you type with this input source…". Hai nút là "Don’t Allow" và "Allow". Bản tiếng Việt của thân và hai nút nằm trong chính macOS, ở `KeyboardSettings.appex/Contents/Resources/Localizable.loctable`, đọc bằng `plutil -convert json` trên macOS 27.2.1 ngày 14/12/2026. Thân là "Nhà phát triển của nguồn đầu vào sẽ có thể truy cập mọi thứ bạn nhập với nguồn đầu vào này. Dữ liệu này có thể bao gồm thông tin nhạy cảm như số thẻ tín dụng hoặc địa chỉ nhà của bạn.", còn hai nút là "Không cho phép" và "Cho phép". [Máy/hệ thống; Máy/Dấu]
+- System Settings hiện hộp thoại `Allow “%1$@” to enable “%2$@”?`, bản tiếng Việt là "Cho phép “%1$@” bật “%2$@”?". %1 là tên app gọi, còn %2 là tên mục cha ("Lynk Key", không phải "Lynk – Tiếng Việt"). Thân hộp thoại viết "The developer of the input source will be able to access anything you type with this input source…". Hai nút là "Don’t Allow" và "Allow". Bản tiếng Việt của thân và hai nút nằm trong chính macOS, ở `KeyboardSettings.appex/Contents/Resources/Localizable.loctable`, đọc bằng `plutil -convert json` trên macOS 27.2.1 ngày 14/12/2026. Thân là "Nhà phát triển của nguồn đầu vào sẽ có thể truy cập mọi thứ bạn nhập với nguồn đầu vào này. Dữ liệu này có thể bao gồm thông tin nhạy cảm như số thẻ tín dụng hoặc địa chỉ nhà của bạn.", còn hai nút là "Không cho phép" và "Cho phép". [Máy/hệ thống; Máy/Lynk Key]
 - System Settings chỉ xử lý yêu cầu khi dựng mới extension Keyboard. Khi trang Keyboard đang mở sẵn, yêu cầu không để lại dòng nhật ký nào và không có hộp thoại. Vì vậy D37 thoát System Settings trước khi bật. [Máy/bản thử, 04/11/2026] Bốn lần thành công đều đi cùng một tiến trình extension mới. Ba lần bị bỏ qua đều rơi vào lúc trang Keyboard đang mở.
 - Bấm "Don’t Allow" không để lại dấu vết nào, app chỉ thấy "chưa bật". Gửi lại yêu cầu sau khi thoát System Settings thì hộp thoại hiện lại. macOS không nhớ lần từ chối. [Máy/bản thử, 04/11/2026]
 - `NSRunningApplication.terminate()` thoát được System Settings cả khi sheet Input Sources đang mở. [Máy/bản thử]
@@ -139,16 +139,16 @@ Lệnh đọc nhật ký là `/usr/bin/log show --predicate 'process == "Keyboar
 ### 3.1 Kết quả
 
 - Mỗi app có sandbox (kể cả extension Keyboard của System Settings) giữ `com.apple.IntlDataCache.le*` trong `$(getconf DARWIN_USER_CACHE_DIR)<bundle ID>/` và dùng nguyên bộ đệm có sẵn, không kiểm lại. Mở lại app hay thông báo đổi nguồn đều không làm app dựng lại bộ đệm. Tiến trình không sandbox dùng bộ đệm chung ở gốc thư mục đó. Bộ đệm chung tự dựng lại. [Máy/bản thử, 04/11/2026]
-- Bộ đệm bị xoá thì app dựng lại. App đã thoát dựng lại ở lần mở sau, còn app đang chạy dựng lại ở lần `TISRegisterInputSource` kế tiếp. Vì vậy thứ tự "xoá bộ đệm của mọi app → đăng ký → bật" làm app đang chạy dùng được nguồn mới mà không cần mở lại. [Máy/bản thử; Máy/Dấu]
-- Sau một lần đăng nhập mới, mỗi app có sandbox dựng lại bộ đệm ở lần đầu đọc nguồn đầu vào, kể cả khi bộ đệm cũ không có Dấu. Đăng xuất không xoá các file đó. [Máy/Dấu, 05/11/2026]
+- Bộ đệm bị xoá thì app dựng lại. App đã thoát dựng lại ở lần mở sau, còn app đang chạy dựng lại ở lần `TISRegisterInputSource` kế tiếp. Vì vậy thứ tự "xoá bộ đệm của mọi app → đăng ký → bật" làm app đang chạy dùng được nguồn mới mà không cần mở lại. [Máy/bản thử; Máy/Lynk Key]
+- Sau một lần đăng nhập mới, mỗi app có sandbox dựng lại bộ đệm ở lần đầu đọc nguồn đầu vào, kể cả khi bộ đệm cũ không có Lynk Key. Đăng xuất không xoá các file đó. [Máy/Lynk Key, 05/11/2026]
 - D37 dựa vào hai điều này. Xoá bộ đệm trước khi đăng ký là đường chính, còn đăng xuất là đường lui cho app còn lại.
-- Đổi chỗ bộ gõ (giữa `~/Library/Input Methods` và `/Library/Input Methods`) cũng làm bộ đệm của app đang chạy lỗi thời như khi cài mới. Nếu chưa xoá bộ đệm thì app đang chạy không dùng được Dấu tới khi đăng xuất. [Máy/Dấu, 16/12/2026] Khi đăng ký bằng tay, dùng `scripts/research/secure-input/probe.sh --register`. Công cụ này xoá bộ đệm như D37 trước khi đăng ký.
+- Đổi chỗ bộ gõ (giữa `~/Library/Input Methods` và `/Library/Input Methods`) cũng làm bộ đệm của app đang chạy lỗi thời như khi cài mới. Nếu chưa xoá bộ đệm thì app đang chạy không dùng được Lynk Key tới khi đăng xuất. [Máy/Lynk Key, 16/12/2026] Khi đăng ký bằng tay, dùng `scripts/research/secure-input/probe.sh --register`. Công cụ này xoá bộ đệm như D37 trước khi đăng ký.
 
-### 3.2 Bằng chứng bằng Dấu thật [Máy/Dấu]
+### 3.2 Bằng chứng bằng Lynk Key thật [Máy/Lynk Key]
 
-- **Triệu chứng (04/11/2026).** Telegram 13.1 (sandbox) không chọn được "Dấu – Tiếng Việt" từ menu nhập liệu. Vòng ⌃⌥Space cũng bỏ qua Dấu. Thoát rồi mở lại Telegram không đổi gì. Bộ đệm riêng của Telegram dựng lúc `~/Library/Input Methods` chỉ có bản thử, không có `DauInputMethod.app`. Chuyển hai file đó đi rồi mở lại Telegram thì Dấu chạy. Các nguyên nhân đã loại là sandbox nói chung, Secure Event Input và `allowedInputSourceLocales`.
-- **Luồng D37 (04/11/2026).** Lượt thử đặt lại bộ đệm cũ cho Telegram, để Telegram chạy suốt rồi bấm "Bật Dấu". App xoá 107 file bộ đệm. Năm thư mục không liệt kê được, gồm ba của WebKit và hai của Shortcuts. Nhật ký kernel ghi `System Policy: Dau deny file-read-metadata`, không có yêu cầu TCC hay hộp thoại. Bộ đệm của Telegram dựng lại có Dấu. Chọn Dấu từ menu được và gõ ra "việt".
-- **Đăng xuất (05/11/2026).** Một app thử có sandbox dùng bộ đệm cũ không có Dấu. Sau khi đăng xuất và đăng nhập, bộ đệm chung và bộ đệm của 12 tiến trình chạy lúc đăng nhập được ghi mới. Bộ đệm của app thử và của Telegram (chưa chạy) còn nguyên. Khi mở lên, cả hai app dựng lại bộ đệm ngay và thấy Dấu. Máy chưa khởi động lại từ 29/10.
+- **Triệu chứng (04/11/2026).** Telegram 13.1 (sandbox) không chọn được "Lynk – Tiếng Việt" từ menu nhập liệu. Vòng ⌃⌥Space cũng bỏ qua Lynk Key. Thoát rồi mở lại Telegram không đổi gì. Bộ đệm riêng của Telegram dựng lúc `~/Library/Input Methods` chỉ có bản thử, không có `LynkKeyInputMethod.app`. Chuyển hai file đó đi rồi mở lại Telegram thì Lynk Key chạy. Các nguyên nhân đã loại là sandbox nói chung, Secure Event Input và `allowedInputSourceLocales`.
+- **Luồng D37 (04/11/2026).** Lượt thử đặt lại bộ đệm cũ cho Telegram, để Telegram chạy suốt rồi bấm "Bật Lynk Key". App xoá 107 file bộ đệm. Năm thư mục không liệt kê được, gồm ba của WebKit và hai của Shortcuts. Nhật ký kernel ghi `System Policy: LynkKey deny file-read-metadata`, không có yêu cầu TCC hay hộp thoại. Bộ đệm của Telegram dựng lại có Lynk Key. Chọn Lynk Key từ menu được và gõ ra "việt".
+- **Đăng xuất (05/11/2026).** Một app thử có sandbox dùng bộ đệm cũ không có Lynk Key. Sau khi đăng xuất và đăng nhập, bộ đệm chung và bộ đệm của 12 tiến trình chạy lúc đăng nhập được ghi mới. Bộ đệm của app thử và của Telegram (chưa chạy) còn nguyên. Khi mở lên, cả hai app dựng lại bộ đệm ngay và thấy Lynk Key. Máy chưa khởi động lại từ 29/10.
 
 ### 3.3 Bằng chứng bằng bản thử [Máy/bản thử, 04/11/2026]
 
@@ -165,11 +165,11 @@ Ngoài ra, một app gọi TIS lúc bất kỳ có thể dựng lại bộ đệ
 
 ## 4. Trạng thái "đã bật"
 
-- Nguồn bên thứ ba đã bật nằm ở `com.apple.inputsources` › `AppleEnabledThirdPartyInputSources`. Dấu có hai mục ở đó là mục cha và mode `….Dau.vi`. `com.apple.HIToolbox` › `AppleEnabledInputSources` chỉ có nguồn của Apple. [Máy/hệ thống, 02/11/2026]
+- Nguồn bên thứ ba đã bật nằm ở `com.apple.inputsources` › `AppleEnabledThirdPartyInputSources`. Lynk Key có hai mục ở đó là mục cha và mode `….LynkKey.vi`. `com.apple.HIToolbox` › `AppleEnabledInputSources` chỉ có nguồn của Apple. [Máy/hệ thống, 02/11/2026]
 - Mọi tiến trình đọc được miền này. Chỉ System Settings ghi được (mục 5.2).
 - Cờ `kTISPropertyInputSourceIsEnabled` không đáng tin:
   - ngay sau `TISRegisterInputSource`, TIS báo mode đã bật trong khi danh sách lưu còn rỗng [Máy/bản thử];
-  - sau khi System Settings gỡ Dấu bằng "–", TIS trong tiến trình mới vẫn báo `enabled=true` [Máy/Dấu, 02/11/2026];
+  - sau khi System Settings gỡ Lynk Key bằng "–", TIS trong tiến trình mới vẫn báo `enabled=true` [Máy/Lynk Key, 02/11/2026];
   - mode Telex của Apple báo enabled=1 trong khi mục cha báo 0 [Máy/hệ thống, 30/10/2026];
   - McBopomofo, vChewing (từ macOS 12) và marinaMoji ghi cờ này có thể báo sai. msime thấy danh sách TIS không ổn định vài phút sau khi thay bundle. [Ngoài]
 - Vì vậy app tính "đã bật" bằng mục lưu trong `com.apple.inputsources` (D37), còn "đang chọn" tính bằng nguồn hiện hành của TIS. `scripts/lib/InputSource.swift` của các script thử cũng đọc theo cách này.
@@ -180,21 +180,21 @@ Ngoài ra, một app gọi TIS lúc bất kỳ có thể dựng lại bộ đệ
 
 Theo D16 (Bảo trì và gỡ cài đặt), `SystemInputMethodInstaller` gỡ theo các bước sau:
 1. Sau khi người dùng xác nhận, app mở thẳng danh sách Input Sources của System Settings (`prepareUninstall()`). App không tự chuyển bàn phím và không gọi `TISDisableInputSource`.
-2. App chờ tới khi `com.apple.inputsources` không còn mục nào của Dấu (`waitUntilRemovedFromInputSources()`), tức là khi người dùng đã bỏ "Dấu – Tiếng Việt" bằng "–".
-3. Sau đó `finishUninstall` chuyển `~/Library/Input Methods/DauInputMethod.app` vào Thùng rác và yêu cầu bộ gõ thoát. Bộ gõ chỉ thoát khi bundle của nó đã rời chỗ cũ (`InputMethodLifecycle`). Bước này cũng xoá bộ đệm `IntlDataCache.le*` của System Settings để "+" không còn dòng không tên. Nếu người dùng chọn, bước này xoá cả dữ liệu App Group.
-4. Nếu Dấu đã cài mà không có trong nguồn đầu vào thì app gỡ luôn, không mở System Settings.
+2. App chờ tới khi `com.apple.inputsources` không còn mục nào của Lynk Key (`waitUntilRemovedFromInputSources()`), tức là khi người dùng đã bỏ "Lynk – Tiếng Việt" bằng "–".
+3. Sau đó `finishUninstall` chuyển `~/Library/Input Methods/LynkKeyInputMethod.app` vào Thùng rác và yêu cầu bộ gõ thoát. Bộ gõ chỉ thoát khi bundle của nó đã rời chỗ cũ (`InputMethodLifecycle`). Bước này cũng xoá bộ đệm `IntlDataCache.le*` của System Settings để "+" không còn dòng không tên. Nếu người dùng chọn, bước này xoá cả dữ liệu App Group.
+4. Nếu Lynk Key đã cài mà không có trong nguồn đầu vào thì app gỡ luôn, không mở System Settings.
 
 Các bước trên dựa vào những điều sau:
-- Nút "–" bấm được cả khi Dấu đang được chọn. Sau khi bỏ, macOS tự chuyển sang U.S. [Máy/Dấu, 04/11/2026, qua trợ năng] Vì vậy app không chọn trước một bàn phím khác. Sheet chỉ nhắc chọn bàn phím khác khi nút "–" bị mờ, để phòng bản macOS chưa đo (D16).
+- Nút "–" bấm được cả khi Lynk Key đang được chọn. Sau khi bỏ, macOS tự chuyển sang U.S. [Máy/Lynk Key, 04/11/2026, qua trợ năng] Vì vậy app không chọn trước một bàn phím khác. Sheet chỉ nhắc chọn bàn phím khác khi nút "–" bị mờ, để phòng bản macOS chưa đo (D16).
 - Bundle phải còn tới khi mục cha hết khỏi `com.apple.inputsources`. Nếu xoá bundle trước thì mục thành ẩn. Mục ẩn không hiện ở menu, "+", danh sách bên trái hay ⌃Space, nên người dùng không bỏ được. [Máy/bản thử, 04/11/2026]
 - Mục ẩn dọn được. Cài lại đúng bundle ID thì nguồn bật ngay, không hỏi. Bấm "–" khi đó thì cả mục cha và mode biến mất, không cần tiến trình bộ gõ đang chạy. [Máy/bản thử, 04/11/2026] msime thấy "–" không có tác dụng khi tiến trình bộ gõ bị chặn khởi động (PR #3775). [Ngoài]
-- Bỏ bundle rồi xoá bộ đệm của System Settings thì TIS thôi liệt kê và "+" sạch. Chỉ bỏ bundle thì "+" còn một dòng không tên. [Máy/bản thử, 04/11/2026] Gỡ bằng Dấu thật mà không xoá bộ đệm (02/11/2026) thì "+" còn một dòng trống tới lần đăng xuất. [Máy/Dấu]
+- Bỏ bundle rồi xoá bộ đệm của System Settings thì TIS thôi liệt kê và "+" sạch. Chỉ bỏ bundle thì "+" còn một dòng không tên. [Máy/bản thử, 04/11/2026] Gỡ bằng Lynk Key thật mà không xoá bộ đệm (02/11/2026) thì "+" còn một dòng trống tới lần đăng xuất. [Máy/Lynk Key]
 - Bộ đệm riêng của các app khác vẫn nhớ bộ gõ đã gỡ; hậu quả chưa đo (mục 10.7).
-- Cách gỡ tự động không cần "–" đã cân nhắc và bị loại. Với cách đó, mọi chỗ người dùng thấy đều sạch nhưng mục "đã bật" còn ẩn. Cài lại thì macOS bật Dấu ngay không hỏi (D16).
+- Cách gỡ tự động không cần "–" đã cân nhắc và bị loại. Với cách đó, mọi chỗ người dùng thấy đều sạch nhưng mục "đã bật" còn ẩn. Cài lại thì macOS bật Lynk Key ngay không hỏi (D16).
 
 ### 5.2 Vì sao app không tự bỏ được mục
 
-- `TISDisableInputSource` từ Dấu trả 0 cho mode và mục cha, nhưng nhật ký ghi `System Policy: Dau deny(1) user-preference-write com.apple.inputsources`. cfprefsd từ chối ghi, nên hai mục còn nguyên. [Máy/Dấu, 02/11/2026] `defaults import` từ một script cũng bị từ chối dù trả 0.
+- `TISDisableInputSource` từ Lynk Key trả 0 cho mode và mục cha, nhưng nhật ký ghi `System Policy: LynkKey deny(1) user-preference-write com.apple.inputsources`. cfprefsd từ chối ghi, nên hai mục còn nguyên. [Máy/Lynk Key, 02/11/2026] `defaults import` từ một script cũng bị từ chối dù trả 0.
 - Câu nhật ký của cfprefsd nói ghi miền này cần "user-preference-write or file-write-data sandbox access". Chính sách sandbox nền tảng chặn cả tiến trình không sandbox. Quyền Unix của file cho người dùng ghi. Chỗ chặn là chính sách, không phải quyền file. [Máy/hệ thống]
 - Trên máy phát triển, chỉ `KeyboardSettings.appex` có entitlement `com.apple.private.security.storage.inputsources` (quét `/System`, `/usr`, cryptex OS, 04/11/2026). Luật của System Policy biên dịch trong kernel, nên không loại trừ được tiến trình hệ thống khác. Bên thứ ba không xin được entitlement `com.apple.private.*` (Quinn, DTS, thread 756747; TN3125). [Máy/hệ thống; Apple]
 - `TISDisableInputSource` và `TSMDisableInputSource` là một đường và ghi thẳng qua CFPreferences trong tiến trình. Đường này không có nhánh nhờ System Settings như Enable. [Diễn giải mã máy]
@@ -204,13 +204,13 @@ Các hướng đã xét (04/11/2026, chỉ đọc):
 
 | Hướng | Trên 27.2 | Vì sao không dùng |
 |---|---|---|
-| `TISDisableInputSource`/`TSMDisableInputSource` từ app, tiến trình con hay chính bộ gõ | không có tác dụng | Hàm trả 0 mà không làm gì (Dấu; Arion; msime). |
-| `defaults`/CFPreferences, kể cả chạy root | Bị từ chối với tài khoản người dùng. Root chưa đo. | N4 (Không tự đổi cài đặt hệ thống). Dấu không xin quyền quản trị (D6 (Phát hành), D37). |
+| `TISDisableInputSource`/`TSMDisableInputSource` từ app, tiến trình con hay chính bộ gõ | không có tác dụng | Hàm trả 0 mà không làm gì (Lynk Key; Arion; msime). |
+| `defaults`/CFPreferences, kể cả chạy root | Bị từ chối với tài khoản người dùng. Root chưa đo. | N4 (Không tự đổi cài đặt hệ thống). Lynk Key không xin quyền quản trị (D6 (Phát hành), D37). |
 | Sửa thẳng file plist | nhiều khả năng bị chặn | cfprefsd có thể ghi đè. Hỏng file là mất cả danh sách nguồn. |
 | Nhờ System Settings (Apple event, URL, AppleScript, App Intents) | không có | Chỉ có đường xin **bật**. |
 | Dịch vụ XPC `com.apple.hiservices-xpcservice` | không thử | Đây là API riêng không tài liệu và vượt một lớp bảo vệ. |
 | Hồ sơ cấu hình | không | Hồ sơ phải cài trong System Settings, nhiều bước hơn "–". Hồ sơ cũng không có khoá nguồn đầu vào. |
-| Tự động bấm "–" bằng trợ năng | làm được | Cách này cần quyền Accessibility (Dấu không xin, N4) và vỡ theo bản macOS. |
+| Tự động bấm "–" bằng trợ năng | làm được | Cách này cần quyền Accessibility (Lynk Key không xin, N4) và vỡ theo bản macOS. |
 | Full Disk Access | chưa biết | Quyền này quá tay khi chỉ dọn một mục (mục 10.6). |
 | **Người dùng bấm "–"** rồi app mới xoá bundle | **có** | Đây là đường hiện hành (D16). |
 | Mục đã ẩn: cài lại cùng ID, bấm "–", rồi xoá | **có** (bản thử) | Đây là đường cứu khi bundle đã bị xoá trước. |
@@ -220,19 +220,19 @@ Các hướng đã xét (04/11/2026, chỉ đọc):
 App nâng cấp bộ gõ như sau (D7 (Cập nhật và loại bản dựng), D37; `SystemInputMethodInstaller.reconcile()`):
 - Mỗi lần mở, bản chủ so mã băm chữ ký của bộ gõ đã cài với bản nhúng. Khác nhau thì bản chủ thay. Bản chủ không so số phiên bản.
 - Bản chủ chép bản mới vào chỗ tạm trong cùng thư mục, gỡ quarantine, kiểm chữ ký, rồi đổi chỗ bằng một lần đổi tên. Bản chủ không ghi đè từng file lên bundle đang chạy, vì tiến trình cũ còn ánh xạ mã của nó. [Suy luận, cần kiểm chứng; vChewing cũng chép tạm rồi đổi chỗ]
-- Bộ gõ cũ nhận yêu cầu thoát qua thông báo Darwin (`InputMethodLifecycle`). Quá hạn thì app dừng tiến trình bộ gõ của chính Dấu, không đụng tiến trình nào khác. Khi bộ gõ cũ đang chạy lúc thay, app chạy bản mới ngay sau khi bản cũ thoát. Cách chạy nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Khởi chạy bộ gõ", còn lý do nằm ở [`IMKCapabilities.md`](IMKCapabilities.md) mục 4.5.
-- **App chủ chạy bộ gõ mới bằng `/usr/bin/open -g -j`, không bằng `NSWorkspace.openApplication`.** Trên macOS 27, một app nền do một app khác mở qua LaunchServices bị tính là việc chạy nền của app đã mở nó. Apple không có tài liệu về luật gán này. Diễn đàn nhà phát triển chỉ có báo cáo của người dùng và lời khuyên dùng `SMAppService` cho helper ([thread 835214](https://developer.apple.com/forums/thread/835214), [thread 848726](https://developer.apple.com/forums/thread/848726)). [Máy/Dấu]
-  - Đo ngày 01/12/2026, máy M1 Pro, macOS 27.2.1, bản Debug của Dấu, 3 lượt mỗi cách. Sau mỗi lần thay, Dau.app mở 3 giây rồi thoát.
-  - Với `NSWorkspace`, `backgroundtaskmanagementd` ghi `itemWithAppURL: …/Dau.app/, type=background tasks`. Login Items & Extensions có mục "Dấu - background tasks" (`sfltool dumpbtm`). macOS cũng hiện thông báo chạy nền một lần. Sau khi Dau.app thoát, LaunchServices giữ mục của nó ở trạng thái `exited-with-subordinates` với bộ gõ là app con (`lsappinfo`). Dock vì thế vẫn hiện Dấu với mục "Stop Running in Background" (3/3 lượt).
-  - Với `open`, macOS không ghi mục chạy nền nào và không giữ mục của Dau.app (0/3 lượt). Thời gian từ lúc bộ gõ cũ thoát tới lúc bộ gõ mới sẵn sàng là 0,74–0,98 giây, so với 0,72–0,94 giây với `NSWorkspace`.
+- Bộ gõ cũ nhận yêu cầu thoát qua thông báo Darwin (`InputMethodLifecycle`). Quá hạn thì app dừng tiến trình bộ gõ của chính Lynk Key, không đụng tiến trình nào khác. Khi bộ gõ cũ đang chạy lúc thay, app chạy bản mới ngay sau khi bản cũ thoát. Cách chạy nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Khởi chạy bộ gõ", còn lý do nằm ở [`IMKCapabilities.md`](IMKCapabilities.md) mục 4.5.
+- **App chủ chạy bộ gõ mới bằng `/usr/bin/open -g -j`, không bằng `NSWorkspace.openApplication`.** Trên macOS 27, một app nền do một app khác mở qua LaunchServices bị tính là việc chạy nền của app đã mở nó. Apple không có tài liệu về luật gán này. Diễn đàn nhà phát triển chỉ có báo cáo của người dùng và lời khuyên dùng `SMAppService` cho helper ([thread 835214](https://developer.apple.com/forums/thread/835214), [thread 848726](https://developer.apple.com/forums/thread/848726)). [Máy/Lynk Key]
+  - Đo ngày 01/12/2026, máy M1 Pro, macOS 27.2.1, bản Debug của Lynk Key, 3 lượt mỗi cách. Sau mỗi lần thay, LynkKey.app mở 3 giây rồi thoát.
+  - Với `NSWorkspace`, `backgroundtaskmanagementd` ghi `itemWithAppURL: …/LynkKey.app/, type=background tasks`. Login Items & Extensions có mục "Lynk Key - background tasks" (`sfltool dumpbtm`). macOS cũng hiện thông báo chạy nền một lần. Sau khi LynkKey.app thoát, LaunchServices giữ mục của nó ở trạng thái `exited-with-subordinates` với bộ gõ là app con (`lsappinfo`). Dock vì thế vẫn hiện Lynk Key với mục "Stop Running in Background" (3/3 lượt).
+  - Với `open`, macOS không ghi mục chạy nền nào và không giữ mục của LynkKey.app (0/3 lượt). Thời gian từ lúc bộ gõ cũ thoát tới lúc bộ gõ mới sẵn sàng là 0,74–0,98 giây, so với 0,72–0,94 giây với `NSWorkspace`.
   - Một app thử có bundle ID riêng mở bộ gõ đã cài theo ba cách và cho cùng kết quả. `NSWorkspace` tạo mục chạy nền cho app thử, `open` không tạo mục nào, còn chạy thẳng file thực thi thì macOS ghi mục chạy nền cho chính bộ gõ. Ở cả ba cách, bộ gõ ghi `origin=system` và không mở app chủ.
   - `open` thoát ngay khi LaunchServices nhận yêu cầu, trước khi tiến trình bộ gõ chạy (0,39–0,66 giây trước, khi bundle vừa được thay). Vì vậy app chủ chờ tới khi bộ gõ có trong `NSWorkspace.runningApplications` rồi mới báo đã chạy.
 - Bản chủ gọi lại `TISRegisterInputSource`, lời gọi này vô hại. Bản chủ không đổi trạng thái bật hay chọn. ID giữ nguyên thì lựa chọn của người dùng còn nguyên.
-- Theo D37, các định danh không được đổi giữa các bản. Đổi bundle ID tại chỗ (30/10/2026, Dấu thật) làm bộ đệm TIS lệch. ID nguồn mới nhưng `kTISPropertyBundleID` vẫn cũ. Thêm nguồn thì nguồn không kích hoạt được tới khi đăng xuất. [Máy/Dấu]
+- Theo D37, các định danh không được đổi giữa các bản. Đổi bundle ID tại chỗ (30/10/2026, Lynk Key thật) làm bộ đệm TIS lệch. ID nguồn mới nhưng `kTISPropertyBundleID` vẫn cũ. Thêm nguồn thì nguồn không kích hoạt được tới khi đăng xuất. [Máy/Lynk Key]
 
 App không làm hai việc sau:
 - App không dừng `imklaunchagent`, vì dừng tiến trình này làm app đang gõ mất kết nối với mọi bộ gõ tới khi mở lại app (ghi chú trong mã vChewing). [Ngoài]
-- App không dừng `TextInputMenuAgent`, `CursorUIViewService` và `TextInputSwitcher`, dù msime và vChewing có dừng. Hai tiến trình đầu giữ ảnh biểu tượng cũ tới khi khởi động lại hoặc đăng xuất [Máy/Dấu, 30/10/2026], nên biểu tượng và tên giữ nguyên giữa các bản. Bản nào đổi thì ghi chú phát hành nói "đăng xuất để thấy biểu tượng mới".
+- App không dừng `TextInputMenuAgent`, `CursorUIViewService` và `TextInputSwitcher`, dù msime và vChewing có dừng. Hai tiến trình đầu giữ ảnh biểu tượng cũ tới khi khởi động lại hoặc đăng xuất [Máy/Lynk Key, 30/10/2026], nên biểu tượng và tên giữ nguyên giữa các bản. Bản nào đổi thì ghi chú phát hành nói "đăng xuất để thấy biểu tượng mới".
 
 ## 7. Vì sao app chủ không sandbox
 
@@ -241,7 +241,7 @@ D37 chọn app chủ không sandbox. Bộ gõ vẫn sandbox và không có mạn
 - **Quarantine.** Sandbox luôn gắn quarantine lên file app tạo ra (kể cả `move`). App có sandbox không gỡ được quarantine. Theo Quinn (DTS, thread 811450, 701687), một tiến trình sandbox "không thể tạo file thực thi không bị quarantine". Bộ gõ chép vào sẽ mang quarantine và có thể bị App Translocation. Trình cài McBopomofo có mã chờ hết translocation, còn vChewing gỡ quarantine sau khi chép. [Apple; Ngoài]
 - **Dừng app khác.** Tài liệu của `NSRunningApplication.terminate()` và `forceTerminate()` ghi: "Sandboxed applications can't use this method to terminate other applications". [Apple]
 - Ngoại lệ thư mục `com.apple.security.temporary-exception.files.home-relative-path.read-write` cho `/Library/Input Methods/` vẫn để lại hai vướng trên. Notarize không phải App Review. Notarize yêu cầu Developer ID, Hardened Runtime, secure timestamp và không có `get-task-allow`. [Apple]
-- Bộ gõ có sandbox gọi `TISSelectInputSource` thì TIS báo nguồn đã đổi. Nhật ký sandbox có `deny mach-lookup com.apple.tsm.portname`, nhưng lượt đó không kiểm ô gõ có đổi bộ gõ hay không. Khi gọi từ tiến trình khác, ô gõ giữ bộ gõ cũ (`0bf8d3f`), nên chưa chứng minh được lời từ chối đó là nguyên nhân. [Máy/Dấu, 30/10/2026; 10/11/2026]
+- Bộ gõ có sandbox gọi `TISSelectInputSource` thì TIS báo nguồn đã đổi. Nhật ký sandbox có `deny mach-lookup com.apple.tsm.portname`, nhưng lượt đó không kiểm ô gõ có đổi bộ gõ hay không. Khi gọi từ tiến trình khác, ô gõ giữ bộ gõ cũ (`0bf8d3f`), nên chưa chứng minh được lời từ chối đó là nguyên nhân. [Máy/Lynk Key, 30/10/2026; 10/11/2026]
 
 | Phương án | Vướng |
 |---|---|
@@ -250,7 +250,7 @@ D37 chọn app chủ không sandbox. Bộ gõ vẫn sandbox và không có mạn
 | App chủ sandbox + XPC service không sandbox lo cài (như Sparkle) | Phải thêm tiến trình, giao thức và ký riêng. Đây là phương án dự phòng nếu sau này muốn app chủ sandbox. |
 | **App chủ không sandbox** (D37) | App có mạng (Sparkle, danh sách tương thích) mất lớp sandbox. |
 | `.pkg` (Squirrel, macSKK, Gureum, fcitx5) | Cách này cần mật khẩu quản trị, trái D6 và D16. |
-| Cask `input_method` | Bộ gõ nằm trong `Dấu.app`, nên rút ra làm hỏng chữ ký app chủ [Suy luận]. Cách này cũng trùng việc với Sparkle. |
+| Cask `input_method` | Bộ gõ nằm trong `LynkKey.app`, nên rút ra làm hỏng chữ ký app chủ [Suy luận]. Cách này cũng trùng việc với Sparkle. |
 
 XKey, McBopomofo và vChewing đều có trình cài không sandbox. Không thấy dự án nào dùng app chủ sandbox kèm ngoại lệ thư mục. [Ngoài]
 
@@ -272,8 +272,8 @@ Mục này phục vụ bước 1 của D14 (Onboarding). Bundle ID lấy từ `I
 | Bộ gõ tiếng Việt của Apple | `com.apple.inputmethod.VietnameseIM`; mode `….VietnameseTelex`, `….VietnameseSimpleTelex`, `….VietnameseVNI`, `….VietnameseVIQR`; bàn phím `com.apple.keylayout.Vietnamese` | nguồn đầu vào, không chạy nền | — | — | — |
 
 - UniKey không có app macOS (engine của UniKey nằm trong bộ gõ tiếng Việt của macOS, unikey.org). VietKey không có bản macOS. Laban Key chỉ có bản Android, iOS và ChromeOS. Cask `openkey` và `evkey` đã disabled trên Homebrew nhưng người dùng cũ còn cài.
-- Bộ gõ chặn phím bằng event tap (mọi bộ gõ trong bảng trừ của Apple) biến đổi phím bất kể nguồn nào đang chọn, nên gõ chồng với Dấu. App tìm các bộ gõ này bằng `NSWorkspace.shared.runningApplications` và so `bundleIdentifier` chứ không so tên tiến trình. App chỉ xét tiến trình của người dùng hiện tại.
-- Bộ gõ IMK khác (Telex của Apple, `XKeyIM`) chỉ xử lý phím khi chính nó được chọn, nên không gõ chồng. App tìm chúng bằng TIS, tức nguồn đang bật có ngôn ngữ `vi` khác Dấu. Với loại này, app chỉ nhắc nhẹ.
+- Bộ gõ chặn phím bằng event tap (mọi bộ gõ trong bảng trừ của Apple) biến đổi phím bất kể nguồn nào đang chọn, nên gõ chồng với Lynk Key. App tìm các bộ gõ này bằng `NSWorkspace.shared.runningApplications` và so `bundleIdentifier` chứ không so tên tiến trình. App chỉ xét tiến trình của người dùng hiện tại.
+- Bộ gõ IMK khác (Telex của Apple, `XKeyIM`) chỉ xử lý phím khi chính nó được chọn, nên không gõ chồng. App tìm chúng bằng TIS, tức nguồn đang bật có ngôn ngữ `vi` khác Lynk Key. Với loại này, app chỉ nhắc nhẹ.
 - Mục đăng nhập của app khác không có API công khai để đọc. Hướng dẫn tắt theo N4 như sau. Người dùng tắt "Khởi động cùng macOS" trong app đó trước, vì helper sẽ mở lại app, rồi mới bấm "Thoát". Nếu app còn tự chạy thì tắt trong General › Login Items & Extensions. App không tự thoát app khác.
 
 ## 9. Bộ gõ khác làm gì [Ngoài, mã nguồn]
@@ -287,10 +287,10 @@ Mục này phục vụ bước 1 của D14 (Onboarding). Bundle ID lấy từ `I
 | macSKK, Gureum, fcitx5-macos | Trình cài cài bộ gõ nhưng không gọi TIS lúc cài. Người dùng tự thêm. |
 | msime | Dự án không có nút "Bật", vì nút đó không có tác dụng trên macOS 27. Thay vào đó, msime hướng dẫn người dùng, mở System Settings và kiểm lại định kỳ. |
 | marinaMoji (Mozc) | Cài `.pkg` vào `/Library/Input Methods`. `postinstall` chạy dưới tên người dùng (mục 1.5). |
-| tabulador | Đăng ký rồi tra `TISCreateInputSourceList` ngay trong tiến trình chạy lâu thì nhận NULL. Dự án sửa bằng cách thử lại. Khoá `ComponentInvisibleInSystemUI = true` làm nguồn biến khỏi "+". Dấu không đặt khoá này. |
+| tabulador | Đăng ký rồi tra `TISCreateInputSourceList` ngay trong tiến trình chạy lâu thì nhận NULL. Dự án sửa bằng cách thử lại. Khoá `ComponentInvisibleInSystemUI = true` làm nguồn biến khỏi "+". Lynk Key không đặt khoá này. |
 
 - Không dự án nào chờ `kTISNotifyEnabledKeyboardInputSourcesChanged` khi cài hay dừng `imklaunchagent`.
-- Dấu chỉ bật khi người dùng bấm "Bật Dấu" (N4) và không chọn Dấu sau khi bật. Cách này thận trọng hơn Squirrel, McBopomofo và vChewing, ngang với XKey và msime.
+- Lynk Key chỉ bật khi người dùng bấm "Bật Lynk Key" (N4) và không chọn Lynk Key sau khi bật. Cách này thận trọng hơn Squirrel, McBopomofo và vChewing, ngang với XKey và msime.
 
 **Mở đúng màn hình System Settings.** Hai URL là `x-apple.systempreferences:com.apple.Keyboard-Settings.extension` (thêm `?InputSources` để mở thẳng danh sách) và `…:com.apple.LoginItems-Settings.extension`. `KeyboardSettings.appex` trên 27.2 khai báo `allowsXAppleSystemPreferencesURLScheme = true`. Apple không công bố danh sách URL, nên phải thử lại trên từng bản macOS. [Máy/hệ thống; Suy luận]
 
@@ -300,13 +300,13 @@ Mục này phục vụ bước 1 của D14 (Onboarding). Bundle ID lấy từ `I
 Bật không đăng xuất và hộp thoại "Allow" mới đo trên macOS 27.2 với bản Debug và trên macOS 15.8.1 (máy Intel) với bản Release ký Apple Development (mục 1.2). Cần đo macOS 14, macOS 26 và bản ký Developer ID đã notarize (`docs/internal/Roadmap.md`, mục M12).
 
 ### 10.2 Vì sao System Settings không dựng lại được nguồn
-Nhật ký "Invalid value on inputSourceToBeEnabled" xuất hiện ở Dấu ngày 02/11/2026 khi không xoá bộ đệm và ở bản thử ngày 03/11/2026. Nhật ký này phù hợp với giả thuyết bộ đệm của System Settings chưa có nguồn (mục 1.6). Không tìm thấy nguồn Apple.
+Nhật ký "Invalid value on inputSourceToBeEnabled" xuất hiện ở Lynk Key ngày 02/11/2026 khi không xoá bộ đệm và ở bản thử ngày 03/11/2026. Nhật ký này phù hợp với giả thuyết bộ đệm của System Settings chưa có nguồn (mục 1.6). Không tìm thấy nguồn Apple.
 
 ### 10.3 Luật `.inputmethod.` trong bundle ID
-TIS không liệt kê bản thử có ID không chứa `.inputmethod.`, cả trước lẫn sau một lần đăng nhập. ID có chuỗi đó thì TIS liệt kê ngay. [Máy/bản thử, 03/11/2026] Chuỗi có trong `HIToolbox` cạnh nhật ký `TISFileInterrogator`, nhưng không xác định được chỗ dùng. Mẫu IMKit của ensan-hcl dặn đặt ID có `.inputmethod.`. Mọi ID IMK đã gặp đều có chuỗi này. Không tìm thấy nguồn Apple. Dấu giữ `com.codefastlabs.dau.inputmethod.Dau` (D24 (Tên và định danh)).
+TIS không liệt kê bản thử có ID không chứa `.inputmethod.`, cả trước lẫn sau một lần đăng nhập. ID có chuỗi đó thì TIS liệt kê ngay. [Máy/bản thử, 03/11/2026] Chuỗi có trong `HIToolbox` cạnh nhật ký `TISFileInterrogator`, nhưng không xác định được chỗ dùng. Mẫu IMKit của ensan-hcl dặn đặt ID có `.inputmethod.`. Mọi ID IMK đã gặp đều có chuỗi này. Không tìm thấy nguồn Apple. Lynk Key giữ `com.waynedevvn.lynkkey.inputmethod.LynkKey` (D24 (Tên và định danh)).
 
 ### 10.4 Bộ gõ notarize mang quarantine
-Chưa rõ bộ gõ đã notarize mà mang quarantine có chạy không và có bị translocate không. Câu hỏi này chỉ liên quan tới phương án app chủ sandbox (mục 7). App chủ của Dấu gỡ quarantine trước khi đặt bộ gõ vào chỗ.
+Chưa rõ bộ gõ đã notarize mà mang quarantine có chạy không và có bị translocate không. Câu hỏi này chỉ liên quan tới phương án app chủ sandbox (mục 7). App chủ của Lynk Key gỡ quarantine trước khi đặt bộ gõ vào chỗ.
 
 ### 10.5 Mục ẩn sau đăng xuất
 Chưa rõ mục ẩn (bundle đã xoá, mục còn trong `com.apple.inputsources`) có hiện lại ở đâu sau một lần đăng nhập không. msime và Shanjie cho thấy mục không tự mất. Muốn đo thì cần tạo một mục ẩn mới.
@@ -317,16 +317,16 @@ ml-ime (macOS 26.5.2, 26.6.2) ghi miền này bằng `defaults write` trong khi 
 ### 10.7 Bộ đệm riêng của từng app: phần chưa đo
 - Khởi động lại máy có làm như đăng xuất không.
 - Tiến trình dùng năm thư mục được bảo vệ (WebKit, Shortcuts) có giữ bộ đệm cũ không, có ô nhập chữ nào bị ảnh hưởng không.
-- Sau khi gỡ, bộ đệm của các app còn nhắc `DauInputMethod.app` có hậu quả gì.
+- Sau khi gỡ, bộ đệm của các app còn nhắc `LynkKeyInputMethod.app` có hậu quả gì.
 
 ### 10.8 Ghi chú phát hành và tracker chưa đọc được
 Chưa đọc được ghi chú phát hành macOS 27.1 và ghi chú bản beta. Tracker của fcitx5-macos và AquaSKK cũng chưa đọc được.
 
 ### 10.9 Secure Input và chỗ cài bộ gõ
 
-Khi một app giữ Secure Input, macOS chỉ cho chọn nguồn của Apple, bàn phím (keyboard layout) và bộ gõ nằm ở `/Library/Input Methods` do root sở hữu. Dấu cài ở `~/Library/Input Methods` theo D37 (Cài bộ gõ), nên xám trong menu nguồn ở mọi app. Dấu đang được chọn sẵn vẫn gõ được. Thao tác bị chặn là chọn lại Dấu. Ca hay gặp là ô mật khẩu chuyển nguồn về U.S., rồi người dùng không chọn lại được Dấu cho tới khi app nhả Secure Input ([`Troubleshooting.md`](../Troubleshooting.md) mục "Dấu – Tiếng Việt" bị xám). D37 chấp nhận hệ quả này, vì cài cho cả máy cần quyền quản trị mỗi lần cài, cập nhật và gỡ.
+Khi một app giữ Secure Input, macOS chỉ cho chọn nguồn của Apple, bàn phím (keyboard layout) và bộ gõ nằm ở `/Library/Input Methods` do root sở hữu. Lynk Key cài ở `~/Library/Input Methods` theo D37 (Cài bộ gõ), nên xám trong menu nguồn ở mọi app. Lynk Key đang được chọn sẵn vẫn gõ được. Thao tác bị chặn là chọn lại Lynk Key. Ca hay gặp là ô mật khẩu chuyển nguồn về U.S., rồi người dùng không chọn lại được Lynk Key cho tới khi app nhả Secure Input ([`Troubleshooting.md`](../Troubleshooting.md) mục "Lynk – Tiếng Việt" bị xám). D37 chấp nhận hệ quả này, vì cài cho cả máy cần quyền quản trị mỗi lần cài, cập nhật và gỡ.
 
-**Đo trên Dấu thật** (16/12/2026, máy M3 Max, macOS 27.2, bản Release `a8f9234`, TextEdit). [Máy/Dấu] Câu thử là "Daaus gox tieengs Vieetj raats toots " → "Dấu gõ tiếng Việt rất tốt ". Lượt đo gõ câu này sau khi chuyển sang U.S. rồi chọn lại nguồn bằng phím tắt "Select next source in Input menu", trong lúc `scripts/research/secure-input/probe.sh --hold` giữ Secure Input. Cột thứ hai là danh sách nguồn mà HIToolbox cho chọn khi Secure Input bật (`probe.sh --list`).
+**Đo trên Lynk Key thật** (16/12/2026, máy M3 Max, macOS 27.2, bản Release `a8f9234`, TextEdit). [Máy/Lynk Key] Câu thử là "Daaus gox tieengs Vieetj raats toots " → "Lynk Key gõ tiếng Việt rất tốt ". Lượt đo gõ câu này sau khi chuyển sang U.S. rồi chọn lại nguồn bằng phím tắt "Select next source in Input menu", trong lúc `scripts/research/secure-input/probe.sh --hold` giữ Secure Input. Cột thứ hai là danh sách nguồn mà HIToolbox cho chọn khi Secure Input bật (`probe.sh --list`).
 
 | Chỗ cài | Có trong `--list` | Menu cho chọn khi Secure Input bật | Chọn lại rồi gõ khi Secure Input bật |
 |---|---|---|---|
@@ -339,13 +339,13 @@ Khi một app giữ Secure Input, macOS chỉ cho chọn nguồn của Apple, b�
 - Theo dự án Yahoo KeyKey 2, hàm quyết định là `_islGetInputSourceIsSecureCandidate` (macOS 27.0). Cũng theo dự án đó, chữ ký, entitlement, khoá Info.plist và mode ASCII không đổi kết quả. Dự án đó chỉ nói tới đường dẫn, còn phép đo ở trên cho thấy chủ sở hữu root cũng cần. [Ngoài] Info.plist và entitlement của Telex Apple (`VIM_Extension.appex`) không có khoá nào về Secure Input. [Máy/hệ thống]
 
 Lệnh để đo lại:
-- Để chuyển bộ gõ sang chỗ mới, chạy AppleScript với quyền quản trị: `do shell script "/bin/mv '<~/Library/Input Methods/DauInputMethod.app>' '/Library/Input Methods/' && /usr/sbin/chown -R root:wheel '/Library/Input Methods/DauInputMethod.app'" with administrator privileges`. Sau đó chạy `notifyutil -p com.codefastlabs.dau.inputmethod.Dau.quitRequested`, `probe.sh --register '/Library/Input Methods/DauInputMethod.app'` và `open '/Library/Input Methods/DauInputMethod.app'`, vì macOS không tự chạy bản ở chỗ mới. Không mở Dấu.app trong lúc đo, vì bản chủ chép lại bộ gõ vào `~/Library`.
-- Để gõ thử, chạy `probe.sh --hold 150 &` và chờ dòng "Đang giữ Secure Input", rồi chạy `scripts/selftest/typing/run.sh --apps textedit --input-method '/Library/Input Methods/DauInputMethod.app' --keys "{source:us}Good {source:dau}Daaus gox tieengs Vieetj raats toots " --expect "Good Dấu gõ tiếng Việt rất tốt " --delay 80`. Xong thì dừng `--hold` bằng `kill` lên pid của script.
+- Để chuyển bộ gõ sang chỗ mới, chạy AppleScript với quyền quản trị: `do shell script "/bin/mv '<~/Library/Input Methods/LynkKeyInputMethod.app>' '/Library/Input Methods/' && /usr/sbin/chown -R root:wheel '/Library/Input Methods/LynkKeyInputMethod.app'" with administrator privileges`. Sau đó chạy `notifyutil -p com.waynedevvn.lynkkey.inputmethod.LynkKey.quitRequested`, `probe.sh --register '/Library/Input Methods/LynkKeyInputMethod.app'` và `open '/Library/Input Methods/LynkKeyInputMethod.app'`, vì macOS không tự chạy bản ở chỗ mới. Không mở LynkKey.app trong lúc đo, vì bản chủ chép lại bộ gõ vào `~/Library`.
+- Để gõ thử, chạy `probe.sh --hold 150 &` và chờ dòng "Đang giữ Secure Input", rồi chạy `scripts/selftest/typing/run.sh --apps textedit --input-method '/Library/Input Methods/LynkKeyInputMethod.app' --keys "{source:us}Good {source:lynkkey}Daaus gox tieengs Vieetj raats toots " --expect "Good Lynk Key gõ tiếng Việt rất tốt " --delay 80`. Xong thì dừng `--hold` bằng `kill` lên pid của script.
 - Để trả bộ gõ về chỗ cũ, chạy `chown -R <uid>:<gid>` và `mv` về `~/Library/Input Methods` với quyền quản trị, gửi lại thông báo thoát, rồi chạy `probe.sh --register` và `open` với đường dẫn cũ. Kiểm bằng một app đang chạy từ trước, không chỉ app vừa mở.
 
 ## Nguồn
 
-Mã nguồn tham khảo đọc ngoài repo. Dấu không chép mã nào từ đó. Các commit đọc ngày 02/11/2026 là Squirrel d220b92, McBopomofo 257da53, vChewing-macOS 8c1bb72, macSKK c812585, Gureum 46c62e5, fcitx5-macos 3466612 và XKey 398e78e. goxkey b197c57 và OpenKey 89c2fd3 đọc ngày 30/10/2026.
+Mã nguồn tham khảo đọc ngoài repo. Lynk Key không chép mã nào từ đó. Các commit đọc ngày 02/11/2026 là Squirrel d220b92, McBopomofo 257da53, vChewing-macOS 8c1bb72, macSKK c812585, Gureum 46c62e5, fcitx5-macos 3466612 và XKey 398e78e. goxkey b197c57 và OpenKey 89c2fd3 đọc ngày 30/10/2026.
 
 **Apple**
 - Header SDK: `/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/Headers/TextInputSources.h` và `HIToolbox.tbd` cùng SDK.

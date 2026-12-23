@@ -12,8 +12,8 @@ set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
 source "${${(%):-%x}:A:h:h}/lib/test.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-dir=$DAU_ROOT/build/checksums-test
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+dir=$LYNKKEY_ROOT/build/checksums-test
 trap 'command rm -rf "$dir"' EXIT
 rm -rf "$dir"; mkdir -p "$dir"
 
@@ -39,7 +39,7 @@ expect_status "merge cùng số build, SHA-256 khác thì lỗi" 1 checksums_mer
 
 log_step "Đọc theo git ref"
 expect_eq "ref không tồn tại thì ra {}" "$(checksums_from_ref no-such-ref)" '{}'
-expect_status "ref có thật mà thiếu file thì lỗi" 1 checksums_from_ref "$(git -C $DAU_ROOT rev-list --max-parents=0 HEAD | head -1)"
+expect_status "ref có thật mà thiếu file thì lỗi" 1 checksums_from_ref "$(git -C $LYNKKEY_ROOT rev-list --max-parents=0 HEAD | head -1)"
 expect_eq "ref có file thì đọc được" "$(checksums_from_ref HEAD | jq -r 'type')" object
 
 test_done

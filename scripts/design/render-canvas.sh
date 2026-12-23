@@ -12,7 +12,7 @@
 #   --out DIR    write the snapshot to <folder> instead of docs/canvas/ (to try a render without
 #                touching the repo). The folder must be missing, empty or an earlier snapshot.
 #   -h, --help   print this text
-#   Environment: DAU_CANVAS_TRACE=1 prints every DevTools step with its board and time to stderr,
+#   Environment: LYNKKEY_CANVAS_TRACE=1 prints every DevTools step with its board and time to stderr,
 #                to see where a run hangs.
 #
 # Renders every artboard on every canvas page except "archive" with one
@@ -92,8 +92,8 @@ if [[ -d $SRC/_blob ]]; then
 fi
 cp "$SRC/artifact-type/dc-runtime.js" "$WORK/project/support.js"
 
-INDEX=$(dau_swift_tool canvas-index "${0:A:h}/CanvasIndex.swift") || exit 1
-RENDER=$(dau_swift_tool canvas-render "${0:A:h}/CanvasRender.swift") || exit 1
+INDEX=$(lynkkey_swift_tool canvas-index "${0:A:h}/CanvasIndex.swift") || exit 1
+RENDER=$(lynkkey_swift_tool canvas-render "${0:A:h}/CanvasRender.swift") || exit 1
 
 # name<TAB>width<TAB>height<TAB>kind for the boards outside the "archive" page, in canvas order.
 "$INDEX" boards "$WORK/project/canvas.json" > "$WORK/boards.tsv"

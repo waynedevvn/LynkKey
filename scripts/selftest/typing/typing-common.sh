@@ -1,11 +1,11 @@
 #!/bin/zsh
 # What the scripts of this folder share (sourced, not run): the apps run.sh types into,
-# the typing method Dấu is set to and how to read the input method's log.
+# the typing method Lynk Key is set to and how to read the input method's log.
 # Side effects: none
 #
 #   TYPING_APPS            every app name run.sh takes after --apps
 #   TYPING_APPS_ALL        the apps --all stands for in run.sh
-#   typing_method          prints the typing method saved in Dấu's settings (telex, vni or
+#   typing_method          prints the typing method saved in Lynk Key's settings (telex, vni or
 #                          simpleTelex), read from the App Group plist the input method reads
 #                          (D15: telex when nothing is saved or the value is not one of the three)
 #   typing_method_mtime    prints when that plist was last written, or "không có file"
@@ -15,7 +15,7 @@
 
 TYPING_APPS=(safari chrome vscode terminal edge firefox brave vivaldi zen notes mail cursor cursoragents cursorchat vscodefile sublime zed xcode xcodeswift antigravity obsidian notion ghostty ghosttyvim xterm tiptap vscodeterm vscodeswitch webstorm webstormterm telegram focused gdocs gdocssafari wordweb textedit pages warp)
 TYPING_APPS_ALL=(safari chrome vscode terminal)
-TYPING_SETTINGS_PLIST="$HOME/Library/Group Containers/M58DANM3ZP.com.codefastlabs.dau.shared/Library/Preferences/M58DANM3ZP.com.codefastlabs.dau.shared.plist"
+TYPING_SETTINGS_PLIST="$HOME/Library/Group Containers/5R3BP67QL8.com.waynedevvn.lynkkey.shared/Library/Preferences/5R3BP67QL8.com.waynedevvn.lynkkey.shared.plist"
 
 WS_BUNDLE_ID=com.jetbrains.WebStorm
 
@@ -39,7 +39,7 @@ typing_method_mtime() {
 # a `logger` line of its own is in FILE (at most 5 s); status 1 when it did not attach. A run keeps
 # one stream, because each `log show` scans the whole log store (about 0.7 s a call).
 typing_log_stream_start() { # file id
-  local file=$1 id=$2 token="dau-typing-log-ready-$$-$RANDOM" i
+  local file=$1 id=$2 token="lynkkey-typing-log-ready-$$-$RANDOM" i
   TYPING_LOG_STREAM_PID=""
   /usr/bin/log stream --style compact \
     --predicate "subsystem == \"$id\" OR (process == \"logger\" AND eventMessage CONTAINS \"$token\")" \

@@ -1,33 +1,33 @@
 # Part of typing/run.sh, sourced by it, never run alone: selecting the input source, the frontmost-app guard, sending keys, reading text back.
 # Side effects: as typing/run.sh, which sources it
 
-# Selects Dấu and checks it is the current source; stops the run (status 4) if not. Prints nothing
+# Selects Lynk Key and checks it is the current source; stops the run (status 4) if not. Prints nothing
 # on stdout: it runs inside the command substitution that collects an app's text.
-select_dau() {
+select_lynkkey() {
   stopped && return 1
   # --underline: the input method reads $FORCE_KEY when it is activated. A field already in front
-  # with Dấu (an online document's tab opened before the run) gets no activation, and the run
-  # types in place: leave Dấu for U.S., then come back, both with the system's shortcut. Leaving
+  # with Lynk Key (an online document's tab opened before the run) gets no activation, and the run
+  # types in place: leave Lynk Key for U.S., then come back, both with the system's shortcut. Leaving
   # through the API is not enough: Chrome sent no activation on the way back in.
-  if [[ $UNDERLINE == 1 && -z "$SOURCE_ID" ]] && is_current_source "$DAU_SOURCE"; then
+  if [[ $UNDERLINE == 1 && -z "$SOURCE_ID" ]] && is_current_source "$LYNKKEY_SOURCE"; then
     cycle_to_source "$US_SOURCE"
     wait_until 3 is_current_source "$US_SOURCE"
   fi
   # Already the current source: nothing to switch. The script never selects a source
   # through the API on this path, so what macOS reports is what the system switched to.
-  if ! is_current_source "$DAU_SOURCE"; then
-    cycle_to_source "$DAU_SOURCE"
+  if ! is_current_source "$LYNKKEY_SOURCE"; then
+    cycle_to_source "$LYNKKEY_SOURCE"
   fi
-  if wait_until 3 is_current_source "$DAU_SOURCE"; then
+  if wait_until 3 is_current_source "$LYNKKEY_SOURCE"; then
     # Fixed: the input method is activated for the focused app after the switch, and
     # nothing outside it shows when that is done.
     sleep 0.3
     return 0
   fi
   local now="$("$INPUT_SOURCE" current 2>/dev/null)"
-  log_error "Dừng: sau khi chọn $DAU_SOURCE, nguồn đầu vào hiện tại là \"${now:-không đọc được}\". nguồn đó chưa được chọn nên không gõ gì."
-  log_hint "Kiểm tra Dấu có trong System Settings › Keyboard › \"All Input Sources\"."
-  stop_run source "nguồn đầu vào hiện tại là \"${now:-không đọc được}\", không phải $DAU_SOURCE (sau khi chọn, đợi 3 giây)"
+  log_error "Dừng: sau khi chọn $LYNKKEY_SOURCE, nguồn đầu vào hiện tại là \"${now:-không đọc được}\". nguồn đó chưa được chọn nên không gõ gì."
+  log_hint "Kiểm tra Lynk Key có trong System Settings › Keyboard › \"All Input Sources\"."
+  stop_run source "nguồn đầu vào hiện tại là \"${now:-không đọc được}\", không phải $LYNKKEY_SOURCE (sau khi chọn, đợi 3 giây)"
   return 1
 }
 
@@ -181,11 +181,11 @@ send_keys() { # process title keys [delay-ms]
 }
 
 
-# Switches to the {source:…} token's source ("us" or "dau") with the system shortcut while the
+# Switches to the {source:…} token's source ("us" or "lynkkey") with the system shortcut while the
 # field has focus; waits (3 s at most) for macOS to report it as current, and stops the run (4)
-# when it never does. "dau" is the source under test.
-switch_source_like_user() { # us|dau
-  local target="$DAU_SOURCE"
+# when it never does. "lynkkey" is the source under test.
+switch_source_like_user() { # us|lynkkey
+  local target="$LYNKKEY_SOURCE"
   [[ "$1" == us ]] && target="$US_SOURCE"
   is_current_source "$target" || cycle_to_source "$target"
   if wait_until 3 is_current_source "$target"; then
@@ -227,13 +227,13 @@ type_keys() { # process [window-title-substring]
     (( posted )) && [[ -n "$trace_file" && -e "$part" ]] && cat "$part" >> "$trace_file"
     posted=1
   done
-  # The source in effect right after the last key; select_dau checked it before the keys, and with
+  # The source in effect right after the last key; select_lynkkey checked it before the keys, and with
   # macOS's "Automatically switch to a document's input source" on the focused document may have
   # its own. Another source means the keys may have been typed by it and the text read back is
   # that source's, printed as the wanted one's: no verdict for this app (status 4).
   local after="$("$INPUT_SOURCE" current 2>/dev/null)"
-  if [[ "$after" != "$DAU_SOURCE" ]]; then
-    log_error "Dừng: nguồn đầu vào ngay sau khi gõ là \"$after\", không phải $DAU_SOURCE; chữ đọc lại không phải của nguồn cần đo."
+  if [[ "$after" != "$LYNKKEY_SOURCE" ]]; then
+    log_error "Dừng: nguồn đầu vào ngay sau khi gõ là \"$after\", không phải $LYNKKEY_SOURCE; chữ đọc lại không phải của nguồn cần đo."
     stop_run source "nguồn đầu vào sau khi gõ là \"$after\", không phải nguồn cần đo"
     return 1
   fi

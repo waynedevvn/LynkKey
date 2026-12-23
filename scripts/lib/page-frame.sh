@@ -1,5 +1,5 @@
 #!/bin/zsh
-# The look of every local page a script opens to type into (sourced, not run): the Dấu icon, a
+# The look of every local page a script opens to type into (sourced, not run): the Lynk Key icon, a
 # reminder to leave the keyboard alone, one field, and the text that should come out.
 # Side effects: none
 #
@@ -54,7 +54,7 @@ footer b { max-height: 4.8em; overflow: hidden; font-size: 20px; line-height: 1.
 </style>
 <header>
 $(sed -n '/<svg/,$p' "$_page_icon")
-<div><h1>Dấu đang gõ thử</h1><p>Đừng chạm bàn phím hay chuột. Trang tự đóng khi xong.</p></div>
+<div><h1>Lynk Key đang gõ thử</h1><p>Đừng chạm bàn phím hay chuột. Trang tự đóng khi xong.</p></div>
 <p class="kind"><b>$(html_text "$2")</b>$(html_text "${3:-}")</p>
 </header>
 HTML

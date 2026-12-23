@@ -1,6 +1,6 @@
 # Phát hành
 
-Tài liệu này cho người phát hành. Nó tả cách một bản Dấu ra đời, từ tag git tới DMG, bản cập nhật Sparkle và Homebrew. Các quyết định liên quan là D6 (Phát hành), D7 (Cập nhật và loại bản dựng) và D25 (Nhận diện).
+Tài liệu này cho người phát hành. Nó tả cách một bản Lynk Key ra đời, từ tag git tới DMG, bản cập nhật Sparkle và Homebrew. Các quyết định liên quan là D6 (Phát hành), D7 (Cập nhật và loại bản dựng) và D25 (Nhận diện).
 
 Bản phát hành ký Developer ID và notarize (D6). Script `build-release.sh` có đúng hai chế độ, chọn theo secret có mặt: ký Developer ID và notarize khi đủ sáu biến, không ký khi không có biến nào (mục "Chế độ ký"). Hai chế độ dùng chung script và workflow.
 
@@ -13,18 +13,18 @@ flowchart TD
   promote --> draft
   draft -- "Publish" --> pub["Bản đã công bố,<br>DMG trên GitHub"]
   pub -. "chép appcast.xml<br>và checksums.json" .-> site["site/ trên main:<br>appcast.xml, checksums.json"]
-  site -- "Vercel dựng và xuất bản" --> feed["dau.codefastlabs.com<br>/appcast.xml"]
+  site -- "Vercel dựng và xuất bản" --> feed["lynkkey.codefastlabs.com<br>/appcast.xml"]
   feed -. "check-site-appcast.sh:<br>so byte với main" .-> site
-  feed --> sparkle["Sparkle trong<br>Dấu đã cài"]
+  feed --> sparkle["Sparkle trong<br>Lynk Key đã cài"]
   sparkle -. "tải DMG" .-> pub
-  pub -. "D6" .-> cask["Cask dau ở<br>codefastlabs/homebrew-tap"]
+  pub -. "D6" .-> cask["Cask lynkkey ở<br>codefastlabs/homebrew-tap"]
 ```
 
 Không có khoá nào nằm trong repo. Chứng chỉ, khoá App Store Connect và khoá EdDSA chỉ nằm ở máy người phát hành và trong secret của GitHub. Mọi thứ trong repo chỉ là mã, mẫu cấu hình và tên secret.
 
 ## Kịch bản phát hành
 
-Dấu đi theo một vòng: phát nhiều bản beta để người dùng thử sớm và góp ý, rồi chốt beta cuối thành bản chính thức, rồi lại phát beta cho phiên bản sau. Beta ra theo các điều kiện ở mục "Khi nào phát beta", không chờ một tính năng xong. Kênh và từ ngữ theo D7 (Cập nhật và loại bản dựng) và [`docs/internal/Glossary.md`](Glossary.md).
+Lynk Key đi theo một vòng: phát nhiều bản beta để người dùng thử sớm và góp ý, rồi chốt beta cuối thành bản chính thức, rồi lại phát beta cho phiên bản sau. Beta ra theo các điều kiện ở mục "Khi nào phát beta", không chờ một tính năng xong. Kênh và từ ngữ theo D7 (Cập nhật và loại bản dựng) và [`docs/internal/Glossary.md`](Glossary.md).
 
 | Giai đoạn | Tag | Ai nhận |
 |---|---|---|
@@ -41,7 +41,7 @@ Các kịch bản sau có thể chen vào vòng đó:
 | Bản cập nhật không cài được | Gỡ mục của bản đó khỏi appcast trước, rồi mới đụng tới GitHub (mục "Thứ tự công bố và gỡ"). |
 | Bản chính thức bị lỗi khi `main` đã có việc dở cho phiên bản sau | Sửa trên một nhánh tách từ commit của bản chính thức, phát beta `0.1.1-beta.1` trên nhánh đó, rồi quảng bá thành `0.1.1`. Số build lấy trong khoảng trống sau bản chính thức (đoạn "Số build"). Bản sửa cũng được đưa vào `main`. Hiện chưa làm được việc này, vì `check-release-gate.sh` chỉ nhận commit nằm trong `origin/main` và workflow Test chỉ chạy trên `main` (kế hoạch nằm ở [`docs/internal/Roadmap.md`](Roadmap.md)). |
 | Người dùng đổi kênh | Người chuyển sang Beta nhận beta mới nhất ở lần kiểm tra sau. Người chuyển sang Chính thức giữ bản đang chạy cho tới khi có bản chính thức có số build cao hơn (D7). |
-| Bản macOS mới | Thử Dấu trên bản beta của macOS, phát beta sửa và chốt bản chính thức trước ngày macOS ra bản chính thức. Chỉ ghi đã kiểm trên bản macOS nào sau khi đã đo (D1 (Nền tảng)). |
+| Bản macOS mới | Thử Lynk Key trên bản beta của macOS, phát beta sửa và chốt bản chính thức trước ngày macOS ra bản chính thức. Chỉ ghi đã kiểm trên bản macOS nào sau khi đã đo (D1 (Nền tảng)). |
 | Nâng bản macOS tối thiểu | Mục appcast phải mang `sparkle:minimumSystemVersion`, để máy chạy macOS cũ dừng ở bản cuối còn chạy được. Chưa kiểm xem `generate_appcast` có tự ghi khoá này không ([`docs/internal/Roadmap.md`](Roadmap.md)). |
 | Thêm app vào danh sách tương thích | Danh sách đi kèm app (D7), nên thay đổi này đi qua beta rồi bản chính thức như mọi thay đổi khác. |
 | Quay về bản trước | Việc này theo D19 (Quay về bản trước) và làm sau bản chính thức đầu tiên. |
@@ -66,7 +66,7 @@ Hạn không lùi khi một điều kiện của đường beta chưa đạt, nh
 | Thành phần | Ở đâu |
 |---|---|
 | Script dựng một bản beta (archive, xuất Developer ID, notarize, staple, DMG, appcast, ghi chú bản phát hành) | `scripts/release/build-release.sh` |
-| Mẫu ghi chú của bản nháp, song ngữ Anh và Việt: phần giới thiệu, phần "Dấu làm được gì", chỗ cho ghi chú của bản | `scripts/release/release-notes-template.md` |
+| Mẫu ghi chú của bản nháp, song ngữ Anh và Việt: phần giới thiệu, phần "Lynk Key làm được gì", chỗ cho ghi chú của bản | `scripts/release/release-notes-template.md` |
 | Ghi chú của từng bản, người phát hành viết tay, một file cho mỗi phiên bản (tên tag bỏ chữ `v`), mỗi thứ tiếng một mục toàn dòng `- ` | `scripts/release/notes/<phiên bản>.md` |
 | Ghép ghi chú: kiểm file ghi chú có đủ hai thứ tiếng, cả ở phần giới hạn đã biết; in nội dung bản nháp GitHub (Markdown) và văn bản của hộp thoại cập nhật Sparkle (HTML) | `scripts/release/compose-notes.sh` |
 | Script công bố: bản nháp thành công khai, chép appcast và `checksums.json` vào `site/`, commit, đẩy, chờ Vercel, kiểm trang, cập nhật cask | `scripts/release/publish.sh` |
@@ -82,7 +82,7 @@ Hạn không lùi khi một điều kiện của đường beta chưa đạt, nh
 | Tag `v*`: beta dựng bản nháp, bản chính thức quảng bá beta cuối, trên GitHub Releases | `.github/workflows/release.yml` |
 | Thư mục gốc của project Vercel: trang web, `appcast.xml` và `src/data/checksums.json` (SHA-256 của từng DMG đã công bố) | `site/` |
 | Hợp nhất SHA-256 của DMG vào `checksums.json` (thư viện dùng chung của hai script phát hành) | `scripts/lib/checksums.sh` |
-| So appcast trên `dau.codefastlabs.com` với `site/appcast.xml` của một commit rồi kiểm header `Cache-Control` (tác dụng phụ mạng) | `scripts/release/check-site-appcast.sh` |
+| So appcast trên `lynkkey.codefastlabs.com` với `site/appcast.xml` của một commit rồi kiểm header `Cache-Control` (tác dụng phụ mạng) | `scripts/release/check-site-appcast.sh` |
 | Build trang trước khi đẩy một commit có chạm `site/` | `.githooks/pre-push` |
 
 Cách gọi và tuỳ chọn của từng script nằm ở đầu script đó.
@@ -91,48 +91,48 @@ Cách gọi và tuỳ chọn của từng script nằm ở đầu script đó.
 
 Các bước dưới đây làm một lần cho đường ký Developer ID. Cách có chứng chỉ, khoá notarize và nạp secret notarize nằm ở mục "Chuyển sang Developer ID".
 
-1. **Chứng chỉ Developer ID Application.** Chứng chỉ và khoá riêng nằm trong keychain đăng nhập của người bảo trì (mục "Chuyển sang Developer ID", bước 2). Lệnh `security find-identity -v -p codesigning` in dòng "Developer ID Application: …"; trường Organizational Unit của chứng chỉ là Team ID `M58DANM3ZP`. Xuất riêng danh tính Developer ID ra `.p12` ngoài repo bằng Keychain Access (login › My Certificates › Export). Không dùng `security export -t identities`, vì lệnh đó gom mọi danh tính trong keychain, kể cả chứng chỉ Apple Development của bản phát triển. macOS hỏi mật khẩu đặt cho file `.p12` và hỏi quyền dùng khoá riêng.
+1. **Chứng chỉ Developer ID Application.** Chứng chỉ và khoá riêng nằm trong keychain đăng nhập của người bảo trì (mục "Chuyển sang Developer ID", bước 2). Lệnh `security find-identity -v -p codesigning` in dòng "Developer ID Application: …"; trường Organizational Unit của chứng chỉ là Team ID `5R3BP67QL8`. Xuất riêng danh tính Developer ID ra `.p12` ngoài repo bằng Keychain Access (login › My Certificates › Export). Không dùng `security export -t identities`, vì lệnh đó gom mọi danh tính trong keychain, kể cả chứng chỉ Apple Development của bản phát triển. macOS hỏi mật khẩu đặt cho file `.p12` và hỏi quyền dùng khoá riêng.
 2. **Khoá EdDSA của Sparkle.** Công cụ tạo khoá nằm trong gói Sparkle mà Xcode đã tải. Chạy các lệnh sau từ gốc repo:
 
    ```sh
    xcodegen generate
-   xcodebuild -resolvePackageDependencies -project Dau.xcodeproj -scheme Dau -derivedDataPath build/DerivedData-keys
+   xcodebuild -resolvePackageDependencies -project LynkKey.xcodeproj -scheme LynkKey -derivedDataPath build/DerivedData-keys
    B=build/DerivedData-keys/SourcePackages/artifacts/sparkle/Sparkle/bin
    $B/generate_keys                      # tạo khoá, cất khoá riêng vào Keychain đăng nhập, in KHOÁ CÔNG KHAI
-   $B/generate_keys -x ~/dau-sparkle.key # xuất khoá riêng ra file (ngoài repo)
+   $B/generate_keys -x ~/lynkkey-sparkle.key # xuất khoá riêng ra file (ngoài repo)
    ```
 
-   Khoá công khai được in ra (một chuỗi base64 ngắn) là `DAU_SPARKLE_PUBLIC_KEY`. Nội dung file xuất ra là `DAU_SPARKLE_PRIVATE_KEY`. Xong việc, hãy cất một bản sao ở nơi an toàn (trình quản lý mật khẩu), rồi xoá file xuất. Nếu mất khoá riêng, mọi bản đã cài sẽ không cập nhật được nữa, vì chúng chỉ tin chữ ký của đúng khoá này. Sau đó dọn `build/DerivedData-keys`.
+   Khoá công khai được in ra (một chuỗi base64 ngắn) là `LYNKKEY_SPARKLE_PUBLIC_KEY`. Nội dung file xuất ra là `LYNKKEY_SPARKLE_PRIVATE_KEY`. Xong việc, hãy cất một bản sao ở nơi an toàn (trình quản lý mật khẩu), rồi xoá file xuất. Nếu mất khoá riêng, mọi bản đã cài sẽ không cập nhật được nữa, vì chúng chỉ tin chữ ký của đúng khoá này. Sau đó dọn `build/DerivedData-keys`.
 3. **Nạp secret vào môi trường `release` của GitHub** bằng `gh secret set TÊN --env release` (lệnh đọc giá trị từ stdin hoặc hỏi khi không có stdin). Secret nằm ở môi trường, không ở mức repo, vì lý do ghi ở mục "Bảo vệ khoá ký" bên dưới. Bảng dưới ghi tên chính xác mà workflow dùng:
 
    | Secret | Giá trị | Lệnh |
    |---|---|---|
-   | `DAU_TEAM_ID` | `M58DANM3ZP` | `gh secret set DAU_TEAM_ID --env release --body M58DANM3ZP` |
-   | `DAU_SIGNING_P12` | file `.p12` mã base64 | `base64 -i ~/dau-signing.p12 \| gh secret set DAU_SIGNING_P12 --env release` |
-   | `DAU_SIGNING_P12_PASSWORD` | mật khẩu của `.p12` | `gh secret set DAU_SIGNING_P12_PASSWORD --env release` |
-   | `DAU_SPARKLE_PUBLIC_KEY` | khoá công khai (bước 2) | `$B/generate_keys -p \| gh secret set DAU_SPARKLE_PUBLIC_KEY --env release` |
-   | `DAU_SPARKLE_PRIVATE_KEY` | khoá riêng (bước 2) | `gh secret set DAU_SPARKLE_PRIVATE_KEY --env release < ~/dau-sparkle.key` |
-   | `DAU_NOTARY_KEY` | nội dung file `.p8` (mục "Chuyển sang Developer ID", bước 3) | `gh secret set DAU_NOTARY_KEY --env release < AuthKey_XXXX.p8` |
-   | `DAU_NOTARY_KEY_ID` | Key ID của khoá đó | `gh secret set DAU_NOTARY_KEY_ID --env release` |
-   | `DAU_NOTARY_ISSUER_ID` | Issuer ID | `gh secret set DAU_NOTARY_ISSUER_ID --env release` |
+   | `LYNKKEY_TEAM_ID` | `5R3BP67QL8` | `gh secret set LYNKKEY_TEAM_ID --env release --body 5R3BP67QL8` |
+   | `LYNKKEY_SIGNING_P12` | file `.p12` mã base64 | `base64 -i ~/lynkkey-signing.p12 \| gh secret set LYNKKEY_SIGNING_P12 --env release` |
+   | `LYNKKEY_SIGNING_P12_PASSWORD` | mật khẩu của `.p12` | `gh secret set LYNKKEY_SIGNING_P12_PASSWORD --env release` |
+   | `LYNKKEY_SPARKLE_PUBLIC_KEY` | khoá công khai (bước 2) | `$B/generate_keys -p \| gh secret set LYNKKEY_SPARKLE_PUBLIC_KEY --env release` |
+   | `LYNKKEY_SPARKLE_PRIVATE_KEY` | khoá riêng (bước 2) | `gh secret set LYNKKEY_SPARKLE_PRIVATE_KEY --env release < ~/lynkkey-sparkle.key` |
+   | `LYNKKEY_NOTARY_KEY` | nội dung file `.p8` (mục "Chuyển sang Developer ID", bước 3) | `gh secret set LYNKKEY_NOTARY_KEY --env release < AuthKey_XXXX.p8` |
+   | `LYNKKEY_NOTARY_KEY_ID` | Key ID của khoá đó | `gh secret set LYNKKEY_NOTARY_KEY_ID --env release` |
+   | `LYNKKEY_NOTARY_ISSUER_ID` | Issuer ID | `gh secret set LYNKKEY_NOTARY_ISSUER_ID --env release` |
 
-   Nạp xong thì xoá `~/dau-signing.p12` và `~/dau-sparkle.key` sau khi đã cất bản sao. Nếu cấu hình còn dở dang (chỉ có một phần trong sáu biến), script dừng trước khi dựng và báo tên các secret còn thiếu, thay vì âm thầm ra một bản ký khác kế hoạch. Nếu chưa có secret nào, script chạy ở chế độ không ký (xem bên dưới).
-4. **Vercel.** Nối repo `codefastlabs/dau` với project của `dau.codefastlabs.com`. Thư mục `site/` là trang web TanStack Start dựng thành HTML tĩnh ([`docs/internal/research/WebsiteStack.md`](research/WebsiteStack.md), mục 3), nên project cần build. Cấu hình build (`framework`, lệnh build, lệnh bỏ qua bản dựng khi đầu vào của trang không đổi, thư mục đầu ra, header) nằm trong `site/vercel.json`; trong bảng điều khiển cần sáu việc sau:
+   Nạp xong thì xoá `~/lynkkey-signing.p12` và `~/lynkkey-sparkle.key` sau khi đã cất bản sao. Nếu cấu hình còn dở dang (chỉ có một phần trong sáu biến), script dừng trước khi dựng và báo tên các secret còn thiếu, thay vì âm thầm ra một bản ký khác kế hoạch. Nếu chưa có secret nào, script chạy ở chế độ không ký (xem bên dưới).
+4. **Vercel.** Nối repo `waynedevvn/LynkKey` với project của `lynkkey.codefastlabs.com`. Thư mục `site/` là trang web TanStack Start dựng thành HTML tĩnh ([`docs/internal/research/WebsiteStack.md`](research/WebsiteStack.md), mục 3), nên project cần build. Cấu hình build (`framework`, lệnh build, lệnh bỏ qua bản dựng khi đầu vào của trang không đổi, thư mục đầu ra, header) nằm trong `site/vercel.json`; trong bảng điều khiển cần sáu việc sau:
    1. Đặt Root Directory là `site` và giữ bật "Include files outside the root directory in the Build Step" (mặc định bật).
    2. Không cần biến môi trường để chọn pnpm: `installCommand` trong `site/vercel.json` chạy đúng bản pnpm ghi trong `packageManager` của `site/package.json` bằng `npx`, không qua Corepack (lý do ở [`docs/internal/research/WebsiteStack.md`](research/WebsiteStack.md), mục "Ghim Node và pnpm"). Project không đặt `ENABLE_EXPERIMENTAL_COREPACK`; nếu biến này còn trong Settings › Environment Variables thì xoá đi.
    3. Xem gói tài khoản có Deployment Checks không. Nếu có, chọn job của `site.yml` làm check bắt buộc.
    4. Bật Web Analytics cho project trong mục Analytics (D45). Script và điểm nhận số liệu chỉ có sau lần triển khai kế tiếp. Sự kiện tuỳ chỉnh chỉ ghi được ở gói Pro trở lên; ở gói Hobby chỉ có số lượt xem.
-   5. Thêm tên miền `dau.codefastlabs.com` trong Settings › Domains của project, rồi tạo bản ghi DNS mà trang đó yêu cầu ở nhà cung cấp DNS của `codefastlabs.com` (nhãn và giá trị bản ghi do Vercel hiện cho từng project, chưa kiểm trên máy).
-   6. Bật việc tạo GitHub Deployment cho mỗi lần triển khai (`gitProviderOptions.createDeployments`, bật bằng `vercel api /v9/projects/dau -X PATCH`). Không có nó thì job `deployment_status` của `site.yml` không bao giờ chạy. Project tạo qua API có tuỳ chọn này tắt sẵn.
+   5. Thêm tên miền `lynkkey.codefastlabs.com` trong Settings › Domains của project, rồi tạo bản ghi DNS mà trang đó yêu cầu ở nhà cung cấp DNS của `codefastlabs.com` (nhãn và giá trị bản ghi do Vercel hiện cho từng project, chưa kiểm trên máy).
+   6. Bật việc tạo GitHub Deployment cho mỗi lần triển khai (`gitProviderOptions.createDeployments`, bật bằng `vercel api /v9/projects/lynkkey -X PATCH`). Không có nó thì job `deployment_status` của `site.yml` không bao giờ chạy. Project tạo qua API có tuỳ chọn này tắt sẵn.
 
-   Sau lần triển khai đầu, kiểm bằng `scripts/release/check-site-appcast.sh` rằng `https://dau.codefastlabs.com/appcast.xml` trả về đúng file `site/appcast.xml` của `origin/main` với header `Cache-Control` không cache lâu. Workflow `site.yml` cũng chạy script này sau mỗi lần triển khai production (bước 7 của đường beta nói thêm).
+   Sau lần triển khai đầu, kiểm bằng `scripts/release/check-site-appcast.sh` rằng `https://lynkkey.codefastlabs.com/appcast.xml` trả về đúng file `site/appcast.xml` của `origin/main` với header `Cache-Control` không cache lâu. Workflow `site.yml` cũng chạy script này sau mỗi lần triển khai production (bước 7 của đường beta nói thêm).
 
    Bật hook build trang ở mỗi bản clone bằng `git config core.hooksPath .githooks` (`scripts/dev/doctor.sh` kiểm). Hook `.githooks/pre-push` build `site/` trước khi đẩy một commit có chạm thư mục này và chặn lần đẩy khi build hỏng. Ruleset của `main` chỉ cấm force-push và xoá nhánh, không đòi CI xanh, còn bước "Công bố" đẩy thẳng lên `main`.
 5. **Nền DMG.** Ảnh nền là `Resources/Brand/dmg-background.png` (640×400 pt, theo artboard "Cửa sổ ảnh đĩa DMG" trong `docs/canvas/src/DmgWindow.dc.html`) và có thể thêm `dmg-background@2x.png` (1280×800, cho màn hình Retina). Script ghép hai file thành một TIFF. Nếu thiếu `dmg-background.png` thì DMG không có nền.
 
 ## Bảo vệ khoá ký
 
-Ai có khoá riêng của Sparkle và đẩy được `appcast.xml` lên `main` thì phát được một bản cập nhật mà mọi bản Dấu đã cài đều tin. Vì vậy repo giữ bốn lớp bảo vệ dưới đây trên GitHub. Lệnh `gh api repos/codefastlabs/dau/rulesets` và `gh api repos/codefastlabs/dau/environments/release` in cấu hình đang có.
+Ai có khoá riêng của Sparkle và đẩy được `appcast.xml` lên `main` thì phát được một bản cập nhật mà mọi bản Lynk Key đã cài đều tin. Vì vậy repo giữ bốn lớp bảo vệ dưới đây trên GitHub. Lệnh `gh api repos/waynedevvn/LynkKey/rulesets` và `gh api repos/waynedevvn/LynkKey/environments/release` in cấu hình đang có.
 
 - **Môi trường `release`.** Các secret ký nằm trong môi trường này. Chỉ job `release` của `release.yml` khai báo môi trường đó, nên một workflow khác, kể cả workflow mới trên một nhánh bất kỳ, không đọc được khoá. Môi trường chỉ nhận tag `v*` và chờ người bảo trì duyệt mỗi lần chạy trên trang của lần chạy đó. Job khai `deployment: false`, nên GitHub không tạo Deployment cho mỗi lần chạy; khoá và bước duyệt vẫn giữ nguyên, còn `site.yml` không bị gọi theo `deployment_status` của môi trường này.
 - **Ruleset "Release tags: admins only".** Chỉ người có vai trò admin của repo tạo, đổi hay xoá được tag `v*`. Người bảo trì vẫn xoá và tag lại được khi điều kiện chung ở mục dưới chưa đạt.
@@ -188,7 +188,7 @@ flowchart TD
   fmt -- có --> sec{"Secret?"}
   sec -- "không có cái nào" --> uns["Bản không ký, là bản phát triển:<br>DMG chỉ là artifact của lần chạy, 7 ngày"]
   sec -- "thiếu một phần" --> stop2["Dừng, báo secret còn thiếu"]
-  sec -- đủ --> key{"DAU_SPARKLE_PUBLIC_KEY<br>là khoá Ed25519<br>32 byte?"}
+  sec -- đủ --> key{"LYNKKEY_SPARKLE_PUBLIC_KEY<br>là khoá Ed25519<br>32 byte?"}
   key -- không --> stopk["Dừng: nạp lại secret"]
   key -- có --> nt{"compose-notes.sh --check:<br>có notes/<phiên bản>.md,<br>đủ hai thứ tiếng?"}
   nt -- không --> stopn["Dừng: viết ghi chú, tag lại"]
@@ -209,10 +209,10 @@ flowchart TD
 ```
 
 1. Bảo đảm `main` đang xanh (workflow Test) và mọi thứ của bản này đã được commit.
-2. Viết ghi chú của bản trong `scripts/release/notes/<phiên bản>.md` (phiên bản là tên tag bỏ chữ `v`), từ các commit sản phẩm mà `scripts/release/pending.sh` liệt kê. Mỗi thay đổi mà người dùng nhận ra được là một dòng `- ` bằng lời của người dùng, viết thành một câu và có đủ hai thứ tiếng, tiếng Việt dưới `## Tiếng Việt` trước rồi tiếng Anh dưới `## English` (D41). Sau hai mục đó là giới hạn đã biết của bản, tiếng Việt dưới `## Giới hạn đã biết` và tiếng Anh dưới `## Known limits`. Nguồn của chúng là `Apps/Dau/Resources/CompatibilityList.json` ở commit sẽ được tag: mỗi ứng dụng chưa thay tại chỗ đúng và mỗi lỗi của Dấu mà `note` ghi là một dòng, viết theo điều mà người dùng gặp, kèm cách tránh khi có. Dòng chỉ là chữ thường, không dùng định dạng Markdown, vì cùng nội dung này vào cả ghi chú GitHub và hộp thoại cập nhật của Sparkle. `scripts/release/compose-notes.sh --tag <tag> --check` kiểm file có, cả hai thứ tiếng có dòng và giới hạn đã biết có ở cả hai thứ tiếng hoặc không có ở thứ tiếng nào; `build-release.sh` chạy lại kiểm này ngay đầu, nên thiếu file thì lần dựng dừng trong vài giây. Commit file này cùng các thay đổi của bản.
+2. Viết ghi chú của bản trong `scripts/release/notes/<phiên bản>.md` (phiên bản là tên tag bỏ chữ `v`), từ các commit sản phẩm mà `scripts/release/pending.sh` liệt kê. Mỗi thay đổi mà người dùng nhận ra được là một dòng `- ` bằng lời của người dùng, viết thành một câu và có đủ hai thứ tiếng, tiếng Việt dưới `## Tiếng Việt` trước rồi tiếng Anh dưới `## English` (D41). Sau hai mục đó là giới hạn đã biết của bản, tiếng Việt dưới `## Giới hạn đã biết` và tiếng Anh dưới `## Known limits`. Nguồn của chúng là `Apps/LynkKey/Resources/CompatibilityList.json` ở commit sẽ được tag: mỗi ứng dụng chưa thay tại chỗ đúng và mỗi lỗi của Lynk Key mà `note` ghi là một dòng, viết theo điều mà người dùng gặp, kèm cách tránh khi có. Dòng chỉ là chữ thường, không dùng định dạng Markdown, vì cùng nội dung này vào cả ghi chú GitHub và hộp thoại cập nhật của Sparkle. `scripts/release/compose-notes.sh --tag <tag> --check` kiểm file có, cả hai thứ tiếng có dòng và giới hạn đã biết có ở cả hai thứ tiếng hoặc không có ở thứ tiếng nào; `build-release.sh` chạy lại kiểm này ngay đầu, nên thiếu file thì lần dựng dừng trong vài giây. Commit file này cùng các thay đổi của bản.
 3. Đo trên mã sẽ được tag và kiểm số đo trước khi commit.
    - Cài bộ gõ bản Debug của HEAD (`scripts/dev/install-app.sh --debug`, khi các đường dẫn sản phẩm trong cây làm việc không có thay đổi chưa commit), rồi chạy bài tải nặng của D42 (Ngưỡng hiệu năng): `scripts/selftest/load/heavy.sh --record --tag <tag>`. Đây là lần chạy chiếm màn hình (`CLAUDE.md`, mục "Điều phối"). Khi chữ đúng ở mọi ô và p50, p99 cùng bộ nhớ nằm trong ngưỡng D42, script tự ghi trường `heavyLoad` của `site/src/data/measurements.json` từ đầu ra của lượt chạy (`scripts/release/record-measurements.sh`). Trường đó gồm tag, p99 gộp mọi phím có thay chữ của các ô dưới tải cùng số phím đó, RSS, bản dựng, máy, phiên bản macOS, ngày, commit của bộ gõ đã đo và tên ngắn của các ứng dụng đã gõ thử. Lượt chạy không đạt thì script không ghi gì, và bản này không tag cho tới khi rõ nguyên nhân.
-   - Số ca test engine (`swift test --package-path Packages/DauEngine`) ghi vào trường `engineTests`, kèm commit đã chạy test. Số ca là tổng các ca của test có tham số (dòng `with N test cases`) cộng số test không tham số đã chạy và đạt; test bị bỏ qua không tính.
+   - Số ca test engine (`swift test --package-path Packages/LynkKeyEngine`) ghi vào trường `engineTests`, kèm commit đã chạy test. Số ca là tổng các ca của test có tham số (dòng `with N test cases`) cộng số test không tham số đã chạy và đạt; test bị bỏ qua không tính.
    - Trước khi commit, chạy `scripts/release/check-measurements.sh --tag <tag>`. Script đọc file trong cây làm việc và kiểm ba điều: `heavyLoad.tag` là tag sắp đặt, từ commit đã đo (của `heavyLoad` và của `engineTests`) tới HEAD không có thay đổi sản phẩm nào, và cây làm việc không có thay đổi sản phẩm chưa commit. Thay đổi sản phẩm theo nghĩa ở mục "Khi nào phát beta". Commit ghi chú và số đo trong một commit.
    - Sau khi commit và trước khi đẩy, chạy lại `check-measurements.sh --tag <tag> --commit HEAD` thành một lệnh riêng, không nối với lệnh đẩy. Lúc này commit chưa lên `main`, nên sửa được bằng `git commit --amend`; sau khi đẩy thì phải thêm commit sửa.
    - Đẩy lên `main` và đợi workflow Test đạt trên đúng SHA đó (`gh run list --workflow test.yml --commit <SHA đầy đủ>`, mỗi lần chờ có thời hạn và số lần hỏi tối đa).
@@ -230,15 +230,15 @@ flowchart TD
    Mỗi beta cần một commit mới. Script từ chối tag beta đặt lên commit đã có tag beta khác, vì cùng commit thì cùng số build.
 
    **Tag đã công bố không bao giờ được dựng lại:** bản ký từ chối một tag đã có bản phát hành không phải bản nháp. Nếu CI hỏng trước khi công bố, hãy xoá bản nháp (và tag) trên GitHub rồi tag lên một commit mới. Tag còn bản nháp cũng bị từ chối, để không dựng đè lên bản nháp đó.
-5. Workflow Release dựng bản ký, rồi tạo một **bản nháp** pre-release trên GitHub Releases (tiêu đề "Dấu 0.1.0 beta 1") kèm DMG, dSYM, `checksums.json` và `appcast.xml`, với ghi chú song ngữ do `compose-notes.sh` ghép từ `notes/<phiên bản>.md` và mẫu `release-notes-template.md`. Cùng ghi chú đó nằm trong mục mới của appcast, làm văn bản của hộp thoại cập nhật Sparkle. `checksums.json` là file `site/src/data/checksums.json` của `origin/main` cộng một dòng `"<sparkle:version>": "<SHA-256 của DMG>"` cho bản mới; trang web đọc file này để hiện SHA-256 của DMG, vì appcast chỉ có chữ ký EdDSA. Appcast là appcast của `origin/main` cộng mục của bản mới; nó không lấy file ở commit có tag, vì mục của bản trước chỉ đưa vào file trên `main` ở bước Công bố. `generate_appcast` chạy với `--maximum-versions 3`: mỗi nhánh (cùng kênh, cùng macOS tối thiểu và các yêu cầu cập nhật khác) chỉ giữ ba mục mới nhất, nên appcast mà mọi bản Dấu tải ở mỗi lần kiểm bản mới không dài thêm theo số bản đã phát hành. Mục bị gỡ chỉ mất khỏi appcast; DMG và ghi chú của nó vẫn ở GitHub Releases. Bản ký từ chối dựng nếu appcast đó thiếu beta mới nhất đã công bố trên GitHub (`check-appcast.sh`), nên phải công bố xong bản trước (bước 7) rồi mới tag bản sau. Ở bước này chưa công bố gì, nên người dùng chưa thấy gì. Nếu thiếu secret, workflow dựng bản không ký (xem bên dưới) và chỉ lưu DMG cùng `checksums.json` thành artifact của lần chạy (7 ngày), không tạo bản nháp.
+5. Workflow Release dựng bản ký, rồi tạo một **bản nháp** pre-release trên GitHub Releases (tiêu đề "Lynk Key 0.1.0 beta 1") kèm DMG, dSYM, `checksums.json` và `appcast.xml`, với ghi chú song ngữ do `compose-notes.sh` ghép từ `notes/<phiên bản>.md` và mẫu `release-notes-template.md`. Cùng ghi chú đó nằm trong mục mới của appcast, làm văn bản của hộp thoại cập nhật Sparkle. `checksums.json` là file `site/src/data/checksums.json` của `origin/main` cộng một dòng `"<sparkle:version>": "<SHA-256 của DMG>"` cho bản mới; trang web đọc file này để hiện SHA-256 của DMG, vì appcast chỉ có chữ ký EdDSA. Appcast là appcast của `origin/main` cộng mục của bản mới; nó không lấy file ở commit có tag, vì mục của bản trước chỉ đưa vào file trên `main` ở bước Công bố. `generate_appcast` chạy với `--maximum-versions 3`: mỗi nhánh (cùng kênh, cùng macOS tối thiểu và các yêu cầu cập nhật khác) chỉ giữ ba mục mới nhất, nên appcast mà mọi bản Lynk Key tải ở mỗi lần kiểm bản mới không dài thêm theo số bản đã phát hành. Mục bị gỡ chỉ mất khỏi appcast; DMG và ghi chú của nó vẫn ở GitHub Releases. Bản ký từ chối dựng nếu appcast đó thiếu beta mới nhất đã công bố trên GitHub (`check-appcast.sh`), nên phải công bố xong bản trước (bước 7) rồi mới tag bản sau. Ở bước này chưa công bố gì, nên người dùng chưa thấy gì. Nếu thiếu secret, workflow dựng bản không ký (xem bên dưới) và chỉ lưu DMG cùng `checksums.json` thành artifact của lần chạy (7 ngày), không tạo bản nháp.
 6. Kiểm bản nháp. Log của workflow in từng bước đã làm hay bị bỏ qua, kèm `summary.txt`. Hãy thử mở DMG đã tải về.
 7. **Công bố.** Chạy `scripts/release/publish.sh --tag v0.1.0-beta.1`; chạy với `--dry-run` trước thì script chỉ nói mỗi bước sẽ làm gì. Chạy script không kèm `--dry-run` là người phát hành đồng ý công bố. Script công bố bản nháp (giữ cờ pre-release), chép `appcast.xml` và `checksums.json` của bản đó vào `site/appcast.xml` và `site/src/data/checksums.json`, đổi tag và ngày ở dòng đầu mục "Đang ở đâu" của `docs/Overview.md`, commit ba file đó và đẩy lên `main` để Vercel dựng và xuất bản (hook `pre-push` build trang trước khi lần đẩy đi). Thứ tự này không đổi, vì nếu appcast lên trước thì Sparkle sẽ trỏ vào một địa chỉ DMG chưa có. Script kiểm trước khi đổi gì: đang ở `main`, cây sạch, HEAD bằng `origin/main`, `gh` đã đăng nhập, bản phát hành có đủ `appcast.xml`, `checksums.json` và DMG. Dòng "Đang ở đâu" phải đúng dạng "Bản beta mới nhất là `vX.Y.Z-beta.N`, ra ngày dd/mm/yyyy trên GitHub Releases;" hoặc đã nêu sẵn tag của mục mới nhất; dòng khác dạng đó (bản chính thức chẳng hạn) thì script dừng trước khi commit và nói cần sửa tay gì, người phát hành sửa rồi chạy lại. Mỗi bước tự kiểm đã xong chưa và bỏ qua nếu rồi, nên chạy lại sau một lỗi thì tiếp tục từ chỗ dừng, còn chạy trên bản đã công bố đủ thì không đổi gì. Cask Homebrew là bước cuối của cùng script (mục "Cask Homebrew").
-8. **Kiểm trang đã phát appcast.** Là bước thứ ba của `publish.sh`: sau khi đẩy, script đợi triển khai Production của commit vừa đẩy trên Vercel (GitHub deployments API, tối đa 15 phút) báo xong, rồi chạy `scripts/release/check-site-appcast.sh` và dừng nếu nó không đạt. Script đó tải `https://dau.codefastlabs.com/appcast.xml`, so từng byte với `site/appcast.xml`, kiểm header `Cache-Control` có `max-age=0` và `must-revalidate`, và kiểm `docs/Overview.md` ở cùng commit nêu, trong dấu huyền, tag của mục mới nhất trong appcast. Script lỗi thì Sparkle chưa thấy bản mới hoặc bản dựng đã đổi appcast: xem log triển khai trên Vercel, đừng báo bản đã ra. Lệnh `gh` hỏi trạng thái triển khai mà lỗi thì `publish.sh` dừng ngay và in lỗi đó, không coi là triển khai còn đang chạy. Sau appcast, script kiểm trang chủ có mục "Đo được" (`id="measured"`); thiếu mục đó nghĩa là `heavyLoad.tag` trên `main` không trùng tag vừa công bố. Job `deployment_status` của `site.yml` chạy cùng script này sau mỗi lần triển khai production, kể cả những lần không do bước Công bố, nên một commit làm trang lệch appcast cũng bị báo.
+8. **Kiểm trang đã phát appcast.** Là bước thứ ba của `publish.sh`: sau khi đẩy, script đợi triển khai Production của commit vừa đẩy trên Vercel (GitHub deployments API, tối đa 15 phút) báo xong, rồi chạy `scripts/release/check-site-appcast.sh` và dừng nếu nó không đạt. Script đó tải `https://lynkkey.codefastlabs.com/appcast.xml`, so từng byte với `site/appcast.xml`, kiểm header `Cache-Control` có `max-age=0` và `must-revalidate`, và kiểm `docs/Overview.md` ở cùng commit nêu, trong dấu huyền, tag của mục mới nhất trong appcast. Script lỗi thì Sparkle chưa thấy bản mới hoặc bản dựng đã đổi appcast: xem log triển khai trên Vercel, đừng báo bản đã ra. Lệnh `gh` hỏi trạng thái triển khai mà lỗi thì `publish.sh` dừng ngay và in lỗi đó, không coi là triển khai còn đang chạy. Sau appcast, script kiểm trang chủ có mục "Đo được" (`id="measured"`); thiếu mục đó nghĩa là `heavyLoad.tag` trên `main` không trùng tag vừa công bố. Job `deployment_status` của `site.yml` chạy cùng script này sau mỗi lần triển khai production, kể cả những lần không do bước Công bố, nên một commit làm trang lệch appcast cũng bị báo.
 9. **Ghi lại bản đã phát.** Commit `chore(release): publish …` mà `publish.sh` tạo ở bước 7 đã ghi bản vừa phát: dòng đầu mục "Đang ở đâu" của `docs/Overview.md` nêu tag và ngày ra bản, còn commit message nêu bản mà Sparkle và trang tải về đang đưa, kèm bằng chứng SHA-256 của DMG. Số đo của bản nằm ở `site/src/data/measurements.json` từ bước 3. Kết quả của lượt phát không ghi thêm vào tài liệu nào khác. Sau đó một commit sửa `docs/internal/Progress.md`: bỏ dòng phát beta khỏi mục "Việc tiếp theo" (mục "Khi nào phát beta") và, chỉ khi lượt phát còn để lại việc chưa xong, thêm việc đó vào mục "Việc mở". Một beta vì vậy có ba commit: commit chuẩn bị ở bước 3, commit mà `publish.sh` tạo ở bước 7 và commit sửa `Progress.md`.
 
 ### Đường chính thức (quảng bá beta cuối)
 
-Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên và không dựng lại (như bản ứng viên của Apple): cùng DMG, cùng chữ ký, cùng vé notarize và cùng `CFBundleVersion`. Nếu muốn sửa gì sau beta cuối, hãy phát thêm một beta, chứ không sửa rồi tag bản chính thức. Chỉ beta ký Developer ID và đã notarize mới quảng bá được (D6): `promote-release.sh` từ chối beta mà Dau.app không ký bằng Developer ID, kể cả khi chạy `--dry-run`.
+Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên và không dựng lại (như bản ứng viên của Apple): cùng DMG, cùng chữ ký, cùng vé notarize và cùng `CFBundleVersion`. Nếu muốn sửa gì sau beta cuối, hãy phát thêm một beta, chứ không sửa rồi tag bản chính thức. Chỉ beta ký Developer ID và đã notarize mới quảng bá được (D6): `promote-release.sh` từ chối beta mà LynkKey.app không ký bằng Developer ID, kể cả khi chạy `--dry-run`.
 
 Đường này hiện giữ nguyên URL, ghi chú và ngày của beta trong mục appcast. Vì vậy Sparkle và nút "Tải về" đưa file tên beta, trang hiện nhãn beta cho bản chính thức và hộp thoại cập nhật hiện ghi chú của beta cuối. Phân tích và kế hoạch sửa trước bản chính thức đầu tiên nằm ở [`research/StablePromotion.md`](research/StablePromotion.md).
 
@@ -251,7 +251,7 @@ Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên
    ```
 
    Workflow Release chạy `scripts/release/promote-release.sh`. Script làm các việc sau:
-   - Script này tìm tag `v0.1.0-beta.N` cùng commit (lấy N lớn nhất), tải DMG và dSYM của bản phát hành đó và đổi tên chúng thành `dau-0.1.0.dmg` và `dau-0.1.0.dSYMs.zip`. Đổi tên không làm đổi chữ ký hay vé notarize, vì cả hai nằm trên nội dung DMG; script kiểm lại bằng `codesign`, `stapler validate`, `spctl` và số hiển thị của Dau.app trong DMG.
+   - Script này tìm tag `v0.1.0-beta.N` cùng commit (lấy N lớn nhất), tải DMG và dSYM của bản phát hành đó và đổi tên chúng thành `lynkkey-0.1.0.dmg` và `lynkkey-0.1.0.dSYMs.zip`. Đổi tên không làm đổi chữ ký hay vé notarize, vì cả hai nằm trên nội dung DMG; script kiểm lại bằng `codesign`, `stapler validate`, `spctl` và số hiển thị của LynkKey.app trong DMG.
    - Script này lấy `site/appcast.xml` của `origin/main`, bỏ đúng thẻ `beta` khỏi item của beta cuối (không đổi byte nào khác và không thêm item), rồi kiểm bằng `check-appcast.sh --promoted`.
    - Script này kiểm `checksums.json` của `origin/main` ghi đúng SHA-256 của DMG đã đổi tên cho `sparkle:version` của beta (thiếu dòng thì thêm từ DMG đã tải).
    - Script này tạo một **bản nháp** không pre-release kèm DMG, dSYM, `checksums.json` và `appcast.xml` đã quảng bá, như đường beta.
@@ -272,7 +272,7 @@ sequenceDiagram
   participant GH as GitHub Releases
   participant M as main, site/appcast.xml
   participant V as Vercel
-  participant S as Sparkle trong Dấu đã cài
+  participant S as Sparkle trong Lynk Key đã cài
   Note over R,S: Công bố một beta
   R->>GH: publish.sh công bố bản nháp, DMG có địa chỉ công khai
   R->>M: publish.sh chép appcast.xml và checksums.json của bản đó, commit, đẩy
@@ -287,13 +287,13 @@ sequenceDiagram
 
 ### Cask Homebrew
 
-Cask `dau` nằm ở repo công khai [`codefastlabs/homebrew-tap`](https://github.com/codefastlabs/homebrew-tap), file `Casks/dau.rb`. `scripts/release/publish.sh` cập nhật nó ở bước cuối, sau khi trang đã phát appcast, vì cask tải DMG từ GitHub Releases. Cask không có CI và không tự cập nhật; `brew livecheck --cask codefastlabs/tap/dau` cho biết bản công bố mới nhất.
+Cask `lynkkey` nằm ở repo công khai [`codefastlabs/homebrew-tap`](https://github.com/codefastlabs/homebrew-tap), file `Casks/lynkkey.rb`. `scripts/release/publish.sh` cập nhật nó ở bước cuối, sau khi trang đã phát appcast, vì cask tải DMG từ GitHub Releases. Cask không có CI và không tự cập nhật; `brew livecheck --cask codefastlabs/tap/lynkkey` cho biết bản công bố mới nhất.
 
 - **Trỏ vào bản nào (D6):** khi chưa có bản chính thức, vào beta mới nhất đã công bố. Khi đã có, chỉ vào bản chính thức; vì vậy khi đã có bản chính thức, script bỏ qua bước cask cho tag beta và ghi lý do. Cask chỉ quyết định bản cài lần đầu, vì `auto_updates true` làm `brew upgrade` không nâng bản; Sparkle nâng.
-- **Script làm gì:** clone tap vào thư mục tạm, đặt `version` (tên tag bỏ chữ `v`; `url` dựng từ `version`) và `sha256`, rồi commit `feat(dau): update to <phiên bản>` và đẩy. `sha256` là dòng của mục mới nhất trong `checksums.json` (khoá là số build), và script đòi nó bằng `shasum -a 256` của DMG tải từ bản phát hành. Mọi trường khác giữ nguyên; `url` có dạng `…/dau-#{version}.dmg` (D24). Cask đã ở đúng phiên bản thì bước này bỏ qua.
+- **Script làm gì:** clone tap vào thư mục tạm, đặt `version` (tên tag bỏ chữ `v`; `url` dựng từ `version`) và `sha256`, rồi commit `feat(lynkkey): update to <phiên bản>` và đẩy. `sha256` là dòng của mục mới nhất trong `checksums.json` (khoá là số build), và script đòi nó bằng `shasum -a 256` của DMG tải từ bản phát hành. Mọi trường khác giữ nguyên; `url` có dạng `…/lynkkey-#{version}.dmg` (D24). Cask đã ở đúng phiên bản thì bước này bỏ qua.
 - **Kiểm trước khi đẩy:** `brew style` và `brew audit --cask` trên một tap tạm dựng từ bản clone (`brew tap codefastlabs/tap <thư mục clone>` rồi `brew trust --cask`). Script trả lại `brew untrust`, `brew untap` và `~/.homebrew/trust.json` (hay `$XDG_CONFIG_HOME/homebrew/trust.json`) đúng từng byte, kể cả khi dừng giữa chừng. Nếu máy đã tap `codefastlabs/tap`, script không tap lại: nó cảnh báo, chỉ chạy `brew style` và bỏ `brew audit --cask`. Không dùng `--new`: nó đòi ngưỡng nổi bật và bản không phải pre-release của `homebrew/cask`, không áp cho tap riêng.
 - **`caveats`:** chỉ có dòng về gỡ cài đặt (bên dưới). Cask không cần hướng dẫn Gatekeeper, vì bản phát hành đã notarize.
-- **Gỡ:** cask chỉ khai `app` (D37), nên `brew uninstall` không gỡ bộ gõ ở `~/Library/Input Methods`; `caveats` bảo người dùng chọn "Uninstall…" trong Dấu trước. Cask không có `zap`, vì cài đặt của người dùng thuộc luồng gỡ của app (D16).
+- **Gỡ:** cask chỉ khai `app` (D37), nên `brew uninstall` không gỡ bộ gõ ở `~/Library/Input Methods`; `caveats` bảo người dùng chọn "Uninstall…" trong Lynk Key trước. Cask không có `zap`, vì cài đặt của người dùng thuộc luồng gỡ của app (D16).
 
 ## Khi một bản bị hỏng
 
@@ -306,12 +306,12 @@ Có hai kênh (D7): beta chỉ tới kênh Beta, còn bản chính thức tới 
 
 ## Chuyển sang Developer ID
 
-Dấu ký Developer ID và notarize từ `v0.1.0-beta.4` (D6 (Phát hành)). Mục này ghi cách có tài khoản, chứng chỉ, khoá notarize và secret của đường ký Developer ID; làm lại các bước này khi đổi chứng chỉ hay khoá. Khoá EdDSA của Sparkle không đổi theo chứng chỉ ký.
+Lynk Key ký Developer ID và notarize từ `v0.1.0-beta.4` (D6 (Phát hành)). Mục này ghi cách có tài khoản, chứng chỉ, khoá notarize và secret của đường ký Developer ID; làm lại các bước này khi đổi chứng chỉ hay khoá. Khoá EdDSA của Sparkle không đổi theo chứng chỉ ký.
 
-1. **Apple Developer Program** (99 USD/năm). Người bảo trì đăng ký dưới dạng cá nhân (D6), nên chữ ký mang họ tên người bảo trì, không mang tên codefastlabs, và không cần mã D-U-N-S. Tài khoản mang Team ID `M58DANM3ZP` (developer.apple.com › Account › Membership details), trùng Personal Team, nên App Group, `DEVELOPMENT_TEAM` của bản phát triển và secret `DAU_TEAM_ID` giữ nguyên (D24).
+1. **Apple Developer Program** (99 USD/năm). Người bảo trì đăng ký dưới dạng cá nhân (D6), nên chữ ký mang họ tên người bảo trì, không mang tên codefastlabs, và không cần mã D-U-N-S. Tài khoản mang Team ID `5R3BP67QL8` (developer.apple.com › Account › Membership details), trùng Personal Team, nên App Group, `DEVELOPMENT_TEAM` của bản phát triển và secret `LYNKKEY_TEAM_ID` giữ nguyên (D24).
 2. **Chứng chỉ Developer ID Application.** Chứng chỉ tạo ở trang Certificates của developer.apple.com: chọn Developer ID Application, gửi một CSR tạo bằng `openssl req` từ một khoá RSA 2048 bit, tải file `.cer` về rồi nạp cả khoá riêng lẫn chứng chỉ vào keychain đăng nhập bằng `security import`. Xcode (Settings › Accounts › Manage Certificates) cũng tạo được chứng chỉ này. Chứng chỉ Apple Development của bản phát triển nằm cùng keychain: không thu hồi nó (`docs/internal/Troubleshooting.md`, mục "Chữ ký bị thu hồi khi dùng một Apple ID trên hai máy Mac").
 3. **Khoá App Store Connect API cho notarize.** Trong App Store Connect, vào Users and Access › Integrations › App Store Connect API › Team Keys và tạo một khoá (vai trò Developer là đủ). Tải file `.p8` về. File này chỉ tải được một lần. Sau đó ghi lại **Key ID** và **Issuer ID** (hiện ở đầu trang).
-4. **Secret của môi trường `release`:** `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` mang `.p12` của danh tính Developer ID và mật khẩu của nó. `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID` mang khoá notarize ở bước 3. Có đủ sáu biến thì script đi đường Developer ID; thiếu một biến thì script dừng. `gh secret list --env release` in tên các secret đã có để kiểm.
+4. **Secret của môi trường `release`:** `LYNKKEY_SIGNING_P12` và `LYNKKEY_SIGNING_P12_PASSWORD` mang `.p12` của danh tính Developer ID và mật khẩu của nó. `LYNKKEY_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `LYNKKEY_NOTARY_KEY_ID` và `LYNKKEY_NOTARY_ISSUER_ID` mang khoá notarize ở bước 3. Có đủ sáu biến thì script đi đường Developer ID; thiếu một biến thì script dừng. `gh secret list --env release` in tên các secret đã có để kiểm.
 
 Archive của đường này ký bằng chứng chỉ Developer ID, rồi `-exportArchive` ký lại mọi mã lồng mà không đòi provisioning profile, kể cả `Autoupdate` mang entitlement `com.apple.application-identifier` ([`ReleaseSigning.md`](research/ReleaseSigning.md) mục 5). Đo ngày 10/12/2026 với Xcode 27B52: bản xuất giữ entitlement của app và bộ gõ. `-exportArchive` chỉ nhận archive có đúng một app trong `Products`, nên bộ gõ mang `SKIP_INSTALL: YES` trong `project.yml`. Mục "Kiểm bản build" ghi phần kiểm `spctl` và `stapler validate` của đường này.
 
@@ -319,17 +319,17 @@ Máy đã cài bản ký Personal Team nhận bản ký Developer ID qua Sparkle
 
 ## Hết hạn và gia hạn
 
-Dấu đã cài chạy không cần mạng (N2, D8) và không có bản quyền hay tài khoản (D6), nên không có hạn nào làm bộ gõ ngừng chạy. Những thứ hết hạn chỉ chặn việc phát bản mới hay việc nhận cập nhật. Riêng một chứng chỉ bị **thu hồi** thì làm bản đã cài không mở được nữa.
+Lynk Key đã cài chạy không cần mạng (N2, D8) và không có bản quyền hay tài khoản (D6), nên không có hạn nào làm bộ gõ ngừng chạy. Những thứ hết hạn chỉ chặn việc phát bản mới hay việc nhận cập nhật. Riêng một chứng chỉ bị **thu hồi** thì làm bản đã cài không mở được nữa.
 
 | Thứ có hạn | Hết hạn hay mất thì | Bản đã cài | Cách tránh, cách cứu |
 |---|---|---|---|
 | Tên miền `codefastlabs.com` | Sparkle không đọc được appcast (`SUFeedURL` cố định trong app). | Bản đã cài vẫn chạy nhưng không nhận cập nhật. | Bật tự gia hạn ở nhà đăng ký. Nếu đã mất tên miền thì không có đường nào báo bản mới cho máy đã cài: phải phát bản mới với địa chỉ appcast mới qua GitHub Releases và Homebrew. Người dùng cài tay một lần. |
-| Chứng chỉ HTTPS của `dau.codefastlabs.com` | Hậu quả như dòng trên. | Bản đã cài vẫn chạy nhưng không nhận cập nhật. | Vercel tự cấp và gia hạn chứng chỉ khi tên miền còn trỏ đúng. Kiểm bằng `curl -sI https://dau.codefastlabs.com/appcast.xml`. |
+| Chứng chỉ HTTPS của `lynkkey.codefastlabs.com` | Hậu quả như dòng trên. | Bản đã cài vẫn chạy nhưng không nhận cập nhật. | Vercel tự cấp và gia hạn chứng chỉ khi tên miền còn trỏ đúng. Kiểm bằng `curl -sI https://lynkkey.codefastlabs.com/appcast.xml`. |
 | Apple Developer Program (gia hạn hằng năm) | Không lấy được chứng chỉ Developer ID mới, nên không ký hay notarize được bản mới. | Theo Apple, bản đã cài vẫn chạy[^devid]. | Gia hạn trước hạn. Nếu đã quá hạn thì gia hạn lại, rồi ký bản sau như thường. |
-| Chứng chỉ Developer ID Application (hạn ghi trên chứng chỉ; chứng chỉ đang dùng hết hạn ngày 09/01/2028) | Không ký được bản mới. | Bản đã cài vẫn chạy, vì Gatekeeper xét chứng chỉ còn hạn vào lúc ký[^devid]. Bản ký có dấu thời gian (`--timestamp` trong `build-release.sh`) và không dùng provisioning profile (`project.yml`), nên không có profile nào hết hạn mỗi lần mở. | Tạo chứng chỉ mới, rồi thay secret `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD`. |
+| Chứng chỉ Developer ID Application (hạn ghi trên chứng chỉ; chứng chỉ đang dùng hết hạn ngày 09/01/2028) | Không ký được bản mới. | Bản đã cài vẫn chạy, vì Gatekeeper xét chứng chỉ còn hạn vào lúc ký[^devid]. Bản ký có dấu thời gian (`--timestamp` trong `build-release.sh`) và không dùng provisioning profile (`project.yml`), nên không có profile nào hết hạn mỗi lần mở. | Tạo chứng chỉ mới, rồi thay secret `LYNKKEY_SIGNING_P12` và `LYNKKEY_SIGNING_P12_PASSWORD`. |
 | Chứng chỉ Developer ID **bị thu hồi** (khoá lộ, Apple thu hồi) | Mọi bản ký bằng chứng chỉ đó không cài được và không mở được nữa[^devid]. | Bản đã cài **không mở được**. | Giữ `.p12` ngoài repo, chỉ trong secret của GitHub và trình quản lý mật khẩu. Nếu đã bị thu hồi thì tạo chứng chỉ mới và phát ngay một bản mới; người dùng tải lại DMG hay chạy `brew reinstall`, vì bản cũ không tự cập nhật được nữa. |
 | Khoá EdDSA của Sparkle (không có hạn) | Nếu mất khoá riêng, bản đã cài vẫn chỉ tin chữ ký của đúng khoá này. | Bản đã cài vẫn chạy nhưng kẹt ở bản đó. | Cất bản sao trong trình quản lý mật khẩu ("Việc của người phát hành", bước 2). Nếu đã mất thì xử lý như mất tên miền: người dùng cài tay bản mới một lần. |
-| Khoá App Store Connect API (notarize), bị thu hồi hay mất | Không notarize được. | Bản đã cài không bị ảnh hưởng. | Tạo khoá mới, rồi thay `DAU_NOTARY_KEY`, `DAU_NOTARY_KEY_ID`, `DAU_NOTARY_ISSUER_ID`. |
+| Khoá App Store Connect API (notarize), bị thu hồi hay mất | Không notarize được. | Bản đã cài không bị ảnh hưởng. | Tạo khoá mới, rồi thay `LYNKKEY_NOTARY_KEY`, `LYNKKEY_NOTARY_KEY_ID`, `LYNKKEY_NOTARY_ISSUER_ID`. |
 
 [^devid]: Apple, Developer ID: https://developer.apple.com/support/developer-id/
 
@@ -340,17 +340,17 @@ Dấu đã cài chạy không cần mạng (N2, D8) và không có bản quyền
 | Chế độ | Biến cần có | Việc làm khác nhau |
 |---|---|---|
 | Không ký | không biến nào, hoặc `--unsigned` | Bản phát triển (mục dưới). |
-| Ký Developer ID | `DAU_TEAM_ID`, `DAU_SPARKLE_PUBLIC_KEY`, `DAU_SPARKLE_PRIVATE_KEY`, `DAU_NOTARY_KEY`, `DAU_NOTARY_KEY_ID`, `DAU_NOTARY_ISSUER_ID` | Archive ký thủ công bằng chứng chỉ Developer ID Application của Team (script tìm danh tính theo SHA-1, khớp Team ID, bỏ chứng chỉ đã thu hồi). Xuất archive bằng `-exportArchive` phương thức `developer-id`, notarize và staple app, ký, notarize và staple DMG, kiểm thêm `spctl` và `stapler validate`. |
+| Ký Developer ID | `LYNKKEY_TEAM_ID`, `LYNKKEY_SPARKLE_PUBLIC_KEY`, `LYNKKEY_SPARKLE_PRIVATE_KEY`, `LYNKKEY_NOTARY_KEY`, `LYNKKEY_NOTARY_KEY_ID`, `LYNKKEY_NOTARY_ISSUER_ID` | Archive ký thủ công bằng chứng chỉ Developer ID Application của Team (script tìm danh tính theo SHA-1, khớp Team ID, bỏ chứng chỉ đã thu hồi). Xuất archive bằng `-exportArchive` phương thức `developer-id`, notarize và staple app, ký, notarize và staple DMG, kiểm thêm `spctl` và `stapler validate`. |
 
-Chế độ ký đặt `DAU_OFFICIAL=YES`, `SUFeedURL` và `SUPublicEDKey`, chạy các điều kiện trước khi dựng, ký appcast bằng EdDSA và ghi `checksums.json`. Chỉ có hai chế độ: có một phần của sáu biến (ví dụ chỉ `DAU_TEAM_ID`) thì script dừng trước khi dựng và nêu biến còn thiếu. Bản nháp trên GitHub có ghi chú song ngữ làm từ `notes/<phiên bản>.md` và `release-notes-template.md`, không có đoạn hướng dẫn mở qua Gatekeeper vì bản đã notarize.
+Chế độ ký đặt `LYNKKEY_OFFICIAL=YES`, `SUFeedURL` và `SUPublicEDKey`, chạy các điều kiện trước khi dựng, ký appcast bằng EdDSA và ghi `checksums.json`. Chỉ có hai chế độ: có một phần của sáu biến (ví dụ chỉ `LYNKKEY_TEAM_ID`) thì script dừng trước khi dựng và nêu biến còn thiếu. Bản nháp trên GitHub có ghi chú song ngữ làm từ `notes/<phiên bản>.md` và `release-notes-template.md`, không có đoạn hướng dẫn mở qua Gatekeeper vì bản đã notarize.
 
 ## Chế độ không ký
 
 Khi không có secret nào (hoặc khi dùng `--unsigned`), script vẫn chạy trọn từ archive tới DMG và báo bước nào bị bỏ qua: ký app, xuất Developer ID, notarize, staple, ký DMG, ký bản cập nhật và appcast. Bản này dựng như bản phát triển (D7, D25) và dùng để kiểm quy trình, không phát cho người dùng:
 
-- `DAU_OFFICIAL=NO`, nên bản này dùng biểu tượng bản phát triển và không có `SUFeedURL`, `SUPublicEDKey`; vì vậy Sparkle không khởi động.
+- `LYNKKEY_OFFICIAL=NO`, nên bản này dùng biểu tượng bản phát triển và không có `SUFeedURL`, `SUPublicEDKey`; vì vậy Sparkle không khởi động.
 - App ký tạm (ad hoc) và không có Team ID, nên App Group bị từ chối (D24).
-- DMG có tên `dau-<phiên bản>-dev-unsigned.dmg` (nếu không có tag thì là `dau-dev-unsigned.dmg`) và không có appcast. Script vẫn ra `checksums.json` (khoá là số build, giá trị là SHA-256 của DMG không ký) để kiểm phần hợp nhất; đừng chép file này vào `site/`.
+- DMG có tên `lynkkey-<phiên bản>-dev-unsigned.dmg` (nếu không có tag thì là `lynkkey-dev-unsigned.dmg`) và không có appcast. Script vẫn ra `checksums.json` (khoá là số build, giá trị là SHA-256 của DMG không ký) để kiểm phần hợp nhất; đừng chép file này vào `site/`.
 
 Lệnh dưới chạy trên máy phát triển và không cần chứng chỉ; nó mất khoảng một phút và ghi vào `build/release/`:
 
@@ -358,7 +358,7 @@ Lệnh dưới chạy trên máy phát triển và không cần chứng chỉ; n
 scripts/release/build-release.sh --tag v0.1.0-beta.1 --unsigned
 ```
 
-Nếu không có cờ `--layout` thì script không mở Finder. Khi đó DMG có Dau.app và liên kết Applications, nhưng cửa sổ dùng bố cục mặc định và không có nền.
+Nếu không có cờ `--layout` thì script không mở Finder. Khi đó DMG có LynkKey.app và liên kết Applications, nhưng cửa sổ dùng bố cục mặc định và không có nền.
 
 ## Bố cục cửa sổ DMG
 
@@ -367,21 +367,21 @@ Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm t
 ## Kiểm bản build
 
 `scripts/release/check-build.sh` chạy trong script phát hành, trên cả bản trong archive lẫn bản trong DMG đã mở.
-- Với bản chính thức (`--signed`, tức Developer ID và notarize), `CFBundleIconName` của Dấu.app và của bộ gõ phải là `AppIcon` (D25). App chủ phải có `SUFeedURL` cùng `SUPublicEDKey`, và `SUPublicEDKey` phải là base64 của đúng 32 byte (khoá công khai Ed25519): `generate_appcast` không ký mục mới, cũng không báo lỗi, khi khoá sai dạng.
+- Với bản chính thức (`--signed`, tức Developer ID và notarize), `CFBundleIconName` của LynkKey.app và của bộ gõ phải là `AppIcon` (D25). App chủ phải có `SUFeedURL` cùng `SUPublicEDKey`, và `SUPublicEDKey` phải là base64 của đúng 32 byte (khoá công khai Ed25519): `generate_appcast` không ký mục mới, cũng không báo lỗi, khi khoá sai dạng.
 - Với bản không ký, biểu tượng phải là `AppIconDev`. App không có hai khoá đó.
 - Ở cả hai loại, hai binary phải là universal và đã lược ký hiệu cục bộ (`nm`), dSYM của cả hai phải có trong archive, bộ gõ không có khoá `SU…`, `SUEnableSystemProfiling` là false (D8) và bộ gõ không link Sparkle và không có quyền mạng (N2).
-- Bản ký (`--signed --team <Team ID>`) còn kiểm bằng `codesign` trên Dau.app, bộ gõ và mọi mã lồng trong Sparkle.framework (Updater.app, Downloader.xpc, Installer.xpc, Autoupdate): chữ ký hợp lệ ở từng kiến trúc (`--deep --strict`), chứng chỉ lá thuộc Team ID đã cho, hardened runtime bật, có dấu thời gian bảo mật và không có `get-task-allow` (D8). Chữ ký của app phải là Developer ID Application.
-- Bản ký kiểm thêm bằng `spctl` và `stapler validate` trên app. `build-release.sh` kiểm riêng chữ ký, `spctl` và vé notarize của DMG. Script quảng bá đọc chữ ký từ Dau.app trong DMG và từ chối beta không ký Developer ID (mục "Đường chính thức").
-- Xcode không đưa `get-task-allow` vào archive Release của Dấu khi ký bằng chứng chỉ, nhờ `CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO` trong `project.yml` (đã đo trên archive của Dau.app và bộ gõ). Nếu có lần nào nó quay lại, `check-build.sh` báo lỗi.
+- Bản ký (`--signed --team <Team ID>`) còn kiểm bằng `codesign` trên LynkKey.app, bộ gõ và mọi mã lồng trong Sparkle.framework (Updater.app, Downloader.xpc, Installer.xpc, Autoupdate): chữ ký hợp lệ ở từng kiến trúc (`--deep --strict`), chứng chỉ lá thuộc Team ID đã cho, hardened runtime bật, có dấu thời gian bảo mật và không có `get-task-allow` (D8). Chữ ký của app phải là Developer ID Application.
+- Bản ký kiểm thêm bằng `spctl` và `stapler validate` trên app. `build-release.sh` kiểm riêng chữ ký, `spctl` và vé notarize của DMG. Script quảng bá đọc chữ ký từ LynkKey.app trong DMG và từ chối beta không ký Developer ID (mục "Đường chính thức").
+- Xcode không đưa `get-task-allow` vào archive Release của Lynk Key khi ký bằng chứng chỉ, nhờ `CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO` trong `project.yml` (đã đo trên archive của LynkKey.app và bộ gõ). Nếu có lần nào nó quay lại, `check-build.sh` báo lỗi.
 
 ## Còn phải thấy chạy thật
 
 Đã chạy thật:
 - Đường Developer ID trên CI, lần gần nhất ở `v0.1.0-beta.6` (build 12260, 21/12/2026): nhập `.p12` vào keychain tạm của runner, `build-release.sh --layout` ở chế độ ký cùng các điều kiện (`check-release-gate.sh`, `check-appcast.sh`, kiểm tag đã có bản phát hành), `layout-dmg.sh`, xuất bằng `-exportArchive`, notarize và staple app rồi DMG (`spctl` báo `Notarized Developer ID`), `generate_appcast` ký bằng khoá thật với ghi chú của bản, `checksums.json`, bản nháp kèm ghi chú song ngữ có phần giới hạn đã biết.
-- Sparkle trong bản phát hành đọc appcast, ghi kênh Beta, cập nhật và mã Sparkle đã ký lại chạy được; bản chủ thay bộ gõ sau khi Sparkle mở lại Dấu (28/11/2026, hai bản thử `v0.0.1-beta.1` và `v0.0.1-beta.2`, máy M3 Max, macOS 27.2.1). Sparkle cập nhật `v0.1.0-beta.3` ký Personal Team lên `v0.1.0-beta.4` ký Developer ID (10/12/2026, máy M3 Max, macOS 27.2.1; mục "Chuyển sang Developer ID").
-- `check-site-appcast.sh` với trang thật trên `dau.codefastlabs.com`.
+- Sparkle trong bản phát hành đọc appcast, ghi kênh Beta, cập nhật và mã Sparkle đã ký lại chạy được; bản chủ thay bộ gõ sau khi Sparkle mở lại Lynk Key (28/11/2026, hai bản thử `v0.0.1-beta.1` và `v0.0.1-beta.2`, máy M3 Max, macOS 27.2.1). Sparkle cập nhật `v0.1.0-beta.3` ký Personal Team lên `v0.1.0-beta.4` ký Developer ID (10/12/2026, máy M3 Max, macOS 27.2.1; mục "Chuyển sang Developer ID").
+- `check-site-appcast.sh` với trang thật trên `lynkkey.codefastlabs.com`.
 - Đường DMG không ký trên CI, chạy ở `v0.1.0-beta.1` (build 7610).
-- Đường quảng bá ở chế độ `--dry-run`, chạy trên máy với tag `v0.1.0` chỉ có ở máy, đặt lên commit của `v0.1.0-beta.5` (build 10150), cùng một file ghi chú tạm (17/12/2026, máy M1 Pro, macOS 27.2.1). Script đạt mọi bước: `check-release-gate.sh`, tải và đổi tên DMG cùng dSYM. Sau khi đổi tên, `codesign`, `stapler` và `spctl` vẫn nhận DMG là bản Developer ID đã notarize, và Dau.app bên trong hiện số 0.1.0. Appcast quảng bá chỉ khác bản trước ở thẻ kênh của `beta.5`, còn `checksums.json` khớp DMG đã đổi tên.
+- Đường quảng bá ở chế độ `--dry-run`, chạy trên máy với tag `v0.1.0` chỉ có ở máy, đặt lên commit của `v0.1.0-beta.5` (build 10150), cùng một file ghi chú tạm (17/12/2026, máy M1 Pro, macOS 27.2.1). Script đạt mọi bước: `check-release-gate.sh`, tải và đổi tên DMG cùng dSYM. Sau khi đổi tên, `codesign`, `stapler` và `spctl` vẫn nhận DMG là bản Developer ID đã notarize, và LynkKey.app bên trong hiện số 0.1.0. Appcast quảng bá chỉ khác bản trước ở thẻ kênh của `beta.5`, còn `checksums.json` khớp DMG đã đổi tên.
 
 Chưa chạy thật:
 - Phần tạo bản nháp của đường quảng bá (`promote-release.sh` không có `--dry-run`) và ghi chú của bản nháp chính thức (`--notes-file` do `compose-notes.sh` ghép từ `notes/<phiên bản chính thức>.md`). Lần đầu thấy chúng chạy sẽ là lúc quảng bá beta cuối. Script dừng trước khi tải gì nếu thiếu file ghi chú đó, nên file này phải viết và commit trước khi tag bản chính thức.

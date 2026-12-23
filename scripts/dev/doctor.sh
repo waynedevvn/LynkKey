@@ -1,9 +1,9 @@
 #!/bin/zsh
-# What is missing on this Mac to build, test and run Dấu, with the fix for each item.
+# What is missing on this Mac to build, test and run Lynk Key, with the fix for each item.
 # Side effects: builds, network
 #
 # Usage: scripts/dev/doctor.sh [--tests]
-#   --tests     also run the DauEngine test suite (otherwise only checks the package resolves)
+#   --tests     also run the LynkKeyEngine test suite (otherwise only checks the package resolves)
 #   -h, --help  print this text
 #
 # Read-only on the system: installs nothing, writes no defaults, enables no input source,
@@ -50,7 +50,7 @@ area() { # name [what it checks]
 area_end() {
   [[ -n $area_name ]] || return 0
   area_result[$area_name]=$area_state
-  if (( ! DAU_LOG_LIVE && ! DAU_LOG_AGENT )); then
+  if (( ! LYNKKEY_LOG_LIVE && ! LYNKKEY_LOG_AGENT )); then
     log_phase_ok ""   # plain output already has a line per check
   elif [[ $area_state == ok ]]; then
     log_phase_ok "${(j: · :)area_parts}"
@@ -62,11 +62,11 @@ area_end() {
 
 ok() { # short [long]
   [[ -n $1 ]] && area_parts+=("$1")
-  (( DAU_LOG_LIVE )) || log_ok "${2:-$1}"
+  (( LYNKKEY_LOG_LIVE )) || log_ok "${2:-$1}"
 }
 
 note() { # text: plain output only
-  (( DAU_LOG_LIVE )) || log_detail "$@"
+  (( LYNKKEY_LOG_LIVE )) || log_detail "$@"
 }
 
 _problem() { # warn|fail short long fix [hint...]
@@ -76,10 +76,10 @@ _problem() { # warn|fail short long fix [hint...]
   todos+=("$short|$fix")
   if [[ $kind == fail ]]; then
     area_state=fail blocked=1
-    (( DAU_LOG_LIVE )) || { log_error "$long"; log_hint "${@:-$fix}"; }
+    (( LYNKKEY_LOG_LIVE )) || { log_error "$long"; log_hint "${@:-$fix}"; }
   else
     [[ $area_state == fail ]] || area_state=warn
-    (( DAU_LOG_LIVE )) || { log_warn "$long"; log_hint "${@:-$fix}"; }
+    (( LYNKKEY_LOG_LIVE )) || { log_warn "$long"; log_hint "${@:-$fix}"; }
   fi
 }
 warn() { _problem warn "$@"; }
@@ -164,36 +164,36 @@ if command -v xcodegen >/dev/null; then
 else
   fail "chưa có xcodegen" "Chưa có xcodegen." "brew install xcodegen"
 fi
-if [[ ! -d $root/Dau.xcodeproj ]]; then
-  warn "chưa có Dau.xcodeproj" "Chưa có Dau.xcodeproj (chỉ cần để build app và bộ gõ)." \
+if [[ ! -d $root/LynkKey.xcodeproj ]]; then
+  warn "chưa có LynkKey.xcodeproj" "Chưa có LynkKey.xcodeproj (chỉ cần để build app và bộ gõ)." \
     "cd $root && xcodegen generate"
-elif [[ $root/project.yml -nt $root/Dau.xcodeproj/project.pbxproj ]]; then
-  warn "Dau.xcodeproj cũ hơn project.yml" "Dau.xcodeproj cũ hơn project.yml." "cd $root && xcodegen generate"
+elif [[ $root/project.yml -nt $root/LynkKey.xcodeproj/project.pbxproj ]]; then
+  warn "LynkKey.xcodeproj cũ hơn project.yml" "LynkKey.xcodeproj cũ hơn project.yml." "cd $root && xcodegen generate"
 else
-  ok "" "Dau.xcodeproj có và không cũ hơn project.yml"
+  ok "" "LynkKey.xcodeproj có và không cũ hơn project.yml"
 fi
 
 # --- Engine ----------------------------------------------------------------------------
 if (( run_tests )); then
-  area Engine "swift test DauEngine"
-  if out=$(swift test --package-path "$root/Packages/DauEngine" 2>&1); then
+  area Engine "swift test LynkKeyEngine"
+  if out=$(swift test --package-path "$root/Packages/LynkKeyEngine" 2>&1); then
     ran=$(print -r -- "$out" | grep -E 'Test run with|Executed' | tail -1)
     n_tests=${(M)ran%%<-> tests*}
-    ok "swift test đạt${n_tests:+ · ${n_tests%% *} test}" "swift test DauEngine: đạt  ($ran)"
+    ok "swift test đạt${n_tests:+ · ${n_tests%% *} test}" "swift test LynkKeyEngine: đạt  ($ran)"
   else
-    fail "swift test không đạt" "swift test DauEngine không đạt." \
-      "swift test --package-path Packages/DauEngine" \
-      "swift test --package-path Packages/DauEngine   (xem lỗi đầy đủ)"
+    fail "swift test không đạt" "swift test LynkKeyEngine không đạt." \
+      "swift test --package-path Packages/LynkKeyEngine" \
+      "swift test --package-path Packages/LynkKeyEngine   (xem lỗi đầy đủ)"
   fi
 else
   area Engine "swift package describe"
-  if swift package --package-path "$root/Packages/DauEngine" describe >/dev/null 2>&1; then
-    ok "Packages/DauEngine đọc được · test: thêm --tests" \
-      "Packages/DauEngine đọc được (chưa chạy test; thêm --tests để chạy)"
+  if swift package --package-path "$root/Packages/LynkKeyEngine" describe >/dev/null 2>&1; then
+    ok "Packages/LynkKeyEngine đọc được · test: thêm --tests" \
+      "Packages/LynkKeyEngine đọc được (chưa chạy test; thêm --tests để chạy)"
   else
-    fail "Packages/DauEngine không đọc được" "Packages/DauEngine không đọc được." \
-      "swift package --package-path Packages/DauEngine describe" \
-      "swift package --package-path Packages/DauEngine describe   (xem lỗi)"
+    fail "Packages/LynkKeyEngine không đọc được" "Packages/LynkKeyEngine không đọc được." \
+      "swift package --package-path Packages/LynkKeyEngine describe" \
+      "swift package --package-path Packages/LynkKeyEngine describe   (xem lỗi)"
   fi
 fi
 
@@ -232,21 +232,21 @@ else
 fi
 
 # --- Installed build ---------------------------------------------------------------------
-area "Bản đã cài" "scripts/dev/dau-version.sh"
-im="$HOME/Library/Input Methods/DauInputMethod.app"
-if [[ ! -d /Applications/Dau.app ]]; then
-  warn "chưa có Dấu.app trong /Applications" "Chưa có Dấu.app trong /Applications." \
+area "Bản đã cài" "scripts/dev/lynkkey-version.sh"
+im="$HOME/Library/Input Methods/LynkKeyInputMethod.app"
+if [[ ! -d /Applications/LynkKey.app ]]; then
+  warn "chưa có LynkKey.app trong /Applications" "Chưa có LynkKey.app trong /Applications." \
     "scripts/dev/install-app.sh" \
-    "scripts/dev/install-app.sh   (bản Release; rồi mở Dấu và bấm \"Bật Dấu\" để cài bộ gõ lần đầu)"
+    "scripts/dev/install-app.sh   (bản Release; rồi mở Lynk Key và bấm \"Bật Lynk Key\" để cài bộ gõ lần đầu)"
 elif [[ ! -d $im ]]; then
   warn "bộ gõ chưa cài" "Bộ gõ chưa cài trong ~/Library/Input Methods." \
-    "Mở Dấu trong /Applications, bấm \"Bật Dấu\"" \
-    "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (lần cài đầu do bạn bấm, N4)."
+    "Mở Lynk Key trong /Applications, bấm \"Bật Lynk Key\"" \
+    "Mở Lynk Key trong /Applications rồi bấm \"Bật Lynk Key\" (lần cài đầu do bạn bấm, N4)."
 else
   ok "$(bundle_commit "$im") · $(bundle_config "$im")" ""
-  # The findings of dau-version.sh --summary: "ok|…", "warn|…", "info|…", and "todo|WHY|COMMAND"
+  # The findings of lynkkey-version.sh --summary: "ok|…", "warn|…", "info|…", and "todo|WHY|COMMAND"
   # for the install command that fits this checkout.
-  findings=("${(@f)$("$root/scripts/dev/dau-version.sh" --summary 2>/dev/null)}")
+  findings=("${(@f)$("$root/scripts/dev/lynkkey-version.sh" --summary 2>/dev/null)}")
   install_cmd=${${(M)findings:#todo\|*}##*|}
   for line in $findings; do
     case ${line%%|*} in
@@ -254,11 +254,11 @@ else
         text=${line#ok|}
         [[ $text == "mới nhất:"* ]] && area_parts+=("mới nhất của main")
         [[ $text == "Tiến trình bộ gõ pid "* ]] && area_parts+=("tiến trình chạy bản đã cài")
-        (( DAU_LOG_LIVE )) || log_ok "$text"
+        (( LYNKKEY_LOG_LIVE )) || log_ok "$text"
         ;;
       warn)
         text=${line#warn|}
-        fix="scripts/dev/dau-version.sh (chi tiết)"
+        fix="scripts/dev/lynkkey-version.sh (chi tiết)"
         [[ $text == ("cần cài lại"|"nên cài lại khi tiện"):* && -n $install_cmd ]] && fix=$install_cmd
         warn "$text" "$text" "$fix"
         ;;
@@ -275,7 +275,7 @@ elif (( ! have_xcode )); then
   skip "cần Xcode để biên dịch công cụ đọc nguồn đầu vào"
 else
   source "$root/scripts/lib/swift-tool.sh"
-  if ! helper=$(dau_swift_tool input-source "$root/scripts/lib/InputSource.swift" 2>/dev/null); then
+  if ! helper=$(lynkkey_swift_tool input-source "$root/scripts/lib/InputSource.swift" 2>/dev/null); then
     warn "không biên dịch được InputSource.swift" \
       "Không biên dịch được scripts/lib/InputSource.swift, bỏ qua kiểm tra này." \
       "xcrun swiftc scripts/lib/InputSource.swift (xem lỗi)"
@@ -283,16 +283,16 @@ else
     im_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$im/Contents/Info.plist" 2>/dev/null)
     src_out=$("$helper" enabled "$im_id" 2>&1); rc=$?
     if (( rc == 0 )) && [[ -n $src_out ]]; then
-      ok "Dấu đã bật" "Đã bật: ${src_out//$'\n'/, }"
+      ok "Lynk Key đã bật" "Đã bật: ${src_out//$'\n'/, }"
     elif (( rc == 4 )); then
       warn "TIS và com.apple.inputsources không khớp" \
         "TIS và com.apple.inputsources không khớp: ${src_out%%$'\n'*}" \
-        "Mở Dấu trong /Applications, bấm \"Bật Dấu\"" \
-        "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (D14, D37); hoặc kiểm tra Dấu có trong System Settings › Keyboard › \"All Input Sources\"."
+        "Mở Lynk Key trong /Applications, bấm \"Bật Lynk Key\"" \
+        "Mở Lynk Key trong /Applications rồi bấm \"Bật Lynk Key\" (D14, D37); hoặc kiểm tra Lynk Key có trong System Settings › Keyboard › \"All Input Sources\"."
     else
-      warn "Dấu chưa được bật" "Nguồn đầu vào Dấu chưa được bật." \
-        "Mở Dấu trong /Applications, bấm \"Bật Dấu\"" \
-        "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (D14, D37); nếu không được: System Settings › Keyboard › \"All Input Sources\" › \"+\" › Vietnamese › Dấu." \
+      warn "Lynk Key chưa được bật" "Nguồn đầu vào Lynk Key chưa được bật." \
+        "Mở Lynk Key trong /Applications, bấm \"Bật Lynk Key\"" \
+        "Mở Lynk Key trong /Applications rồi bấm \"Bật Lynk Key\" (D14, D37); nếu không được: System Settings › Keyboard › \"All Input Sources\" › \"+\" › Vietnamese › Lynk Key." \
         "(Script không tự bật: việc này do bạn làm.)"
     fi
   fi
@@ -306,7 +306,7 @@ if [[ -z $spid ]]; then
 else
   pname=$(ps -o comm= -p "$spid" 2>/dev/null)
   warn "pid $spid (${pname:t}) đang giữ secure input" \
-    "Secure input đang bật, do pid $spid (${pname:-không rõ}) giữ: Dấu có thể hiện mờ và gõ không được." \
+    "Secure input đang bật, do pid $spid (${pname:-không rõ}) giữ: Lynk Key có thể hiện mờ và gõ không được." \
     "Rời ô mật khẩu đang chọn, hoặc đóng ${pname:t}" \
     "Thường là một ô mật khẩu đang được chọn (trình duyệt, Terminal có Secure Keyboard Entry). Rời ô đó hoặc đóng tiến trình đó."
 fi
@@ -408,12 +408,12 @@ can="build $(mark "Công cụ build") · test $(mark "Công cụ build" Engine) 
 can_kind=ok
 [[ $can == *'!'* || $can == *✗* ]] && can_kind=warn
 items=("$can_kind|Máy này: $can")
-(( DAU_LOG_LIVE )) && [[ ${area_result[Nghiên cứu]} == skip ]] && items+=("info|Tuỳ chọn: $research_fix (cần mạng)")
+(( LYNKKEY_LOG_LIVE )) && [[ ${area_result[Nghiên cứu]} == skip ]] && items+=("info|Tuỳ chọn: $research_fix (cần mạng)")
 title="Không có gì cần làm"
 (( ${#todos} )) && title="Cần làm · ${#todos} việc, liệt kê bên dưới"
 log_receipt "$title" "${items[@]}"
 # Plain output already has each fix under its check.
-(( DAU_LOG_LIVE )) && log_todo "Cần làm · ${#todos} việc" $todos
+(( LYNKKEY_LOG_LIVE )) && log_todo "Cần làm · ${#todos} việc" $todos
 
 log_facts "can: $can" "todo: ${#todos} việc"
 if (( blocked )); then

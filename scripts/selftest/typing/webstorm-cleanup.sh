@@ -52,7 +52,7 @@ PLAN_ONLY=0
 
 STATE="$ROOT/build/webstorm-selftest"
 LEDGER="$STATE/ledger.tsv"
-TOOL="$(dau_swift_tool webstorm-settings "$HERE/WebStormSettings.swift")" || exit 2
+TOOL="$(lynkkey_swift_tool webstorm-settings "$HERE/WebStormSettings.swift")" || exit 2
 
 if [[ -z "$SETTINGS" ]]; then
   app=""

@@ -2,7 +2,7 @@
 # Builds a small Swift command-line tool for a script, once (sourced, not run).
 # Side effects: builds
 #
-#   dau_swift_tool NAME SOURCE...   compile SOURCE... with `xcrun swiftc -O` into
+#   lynkkey_swift_tool NAME SOURCE...   compile SOURCE... with `xcrun swiftc -O` into
 #                                   build/tools/NAME when that binary is missing or older
 #                                   than one of the sources, then print its path; on a
 #                                   compile error print it and return 1.
@@ -14,7 +14,7 @@
 #
 # Needs scripts/lib/log.sh sourced first.
 
-dau_swift_tool() {
+lynkkey_swift_tool() {
   local name=$1; shift
   local root=${${(%):-%x}:A:h:h:h}
   local bin=$root/build/tools/$name src stale=0

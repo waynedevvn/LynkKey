@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds a beta of the official Dấu release: archive, Developer ID export, notarize, staple, DMG, appcast (D6, D7).
+# Builds a beta of the official Lynk Key release: archive, Developer ID export, notarize, staple, DMG, appcast (D6, D7).
 # Side effects: builds; with --layout: takes the screen; in signed mode also: network (notarytool sends the app and the DMG to Apple, gh reads GitHub releases and the Test result)
 # One path from source to DMG, the same on CI and on a development Mac. Without the signing
 # secrets it still runs to the DMG ("unsigned" build) and says which steps it skipped.
@@ -42,27 +42,27 @@
 #   unsigned    none is set (or --unsigned).
 #   signed      all six are set: exported with Developer ID, notarized and stapled.
 # Any other set is an error, so a mistyped secret never ships a build signed differently from the plan.
-#   DAU_TEAM_ID                 Team ID of the signing certificate
-#   DAU_SPARKLE_PUBLIC_KEY      public EdDSA key (from Sparkle's generate_keys), goes into Info.plist
-#   DAU_SPARKLE_PRIVATE_KEY     private EdDSA key, base64 as exported by `generate_keys -x`; read from the
+#   LYNKKEY_TEAM_ID                 Team ID of the signing certificate
+#   LYNKKEY_SPARKLE_PUBLIC_KEY      public EdDSA key (from Sparkle's generate_keys), goes into Info.plist
+#   LYNKKEY_SPARKLE_PRIVATE_KEY     private EdDSA key, base64 as exported by `generate_keys -x`; read from the
 #                               environment and passed to generate_appcast on stdin: never written to disk or logged
-#   DAU_NOTARY_KEY              App Store Connect API key (the .p8 text)
-#   DAU_NOTARY_KEY_ID           its key ID
-#   DAU_NOTARY_ISSUER_ID        its issuer ID
+#   LYNKKEY_NOTARY_KEY              App Store Connect API key (the .p8 text)
+#   LYNKKEY_NOTARY_KEY_ID           its key ID
+#   LYNKKEY_NOTARY_ISSUER_ID        its issuer ID
 # The Developer ID Application certificate with its private key must be in a keychain on the
-# search list (the CI workflow imports it from DAU_SIGNING_P12); it is matched on the Team ID.
+# search list (the CI workflow imports it from LYNKKEY_SIGNING_P12); it is matched on the Team ID.
 # The notary key is written to a 0600 file in $TMPDIR for notarytool, which only takes a path,
 # and deleted when the script ends.
 #
-# Unsigned mode builds the app AS A DEVELOPMENT BUILD (D7, D25, D24): DAU_OFFICIAL=NO, so the
+# Unsigned mode builds the app AS A DEVELOPMENT BUILD (D7, D25, D24): LYNKKEY_OFFICIAL=NO, so the
 # development icon, no SUFeedURL and no SUPublicEDKey (Sparkle does not start), and ad hoc signing.
 # It is for checking the pipeline, not for giving to users: with no Team ID the App Group is
 # refused, so the input method and the app cannot share settings. The DMG is named
 # *-dev-unsigned.dmg and no appcast is made. Skipped there: signature, notarize, staple, DMG
 # signature, appcast.
 #
-# Output in --out: dau-<version>.dmg (signed) or dau-<version>-dev-unsigned.dmg,
-# dau-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without
+# Output in --out: lynkkey-<version>.dmg (signed) or lynkkey-<version>-dev-unsigned.dmg,
+# lynkkey-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without
 # origin/main, plus "<sparkle:version>": "<SHA-256 of the DMG>"; both modes, published like the
 # appcast), appcast/appcast.xml (signed only: origin/main's site/appcast.xml with this release
 # added as a NEW item tagged <sparkle:channel>beta</sparkle:channel>, D7: an item without the tag
@@ -92,7 +92,7 @@ hdiutil() { command hdiutil "$@" 2> >(grep -v 'is deprecated' >&2); }
 # A command whose output the live view and agent output show only when it fails; plain output
 # (CI, pipes) streams it.
 live_quiet() { # command...
-  (( DAU_LOG_LIVE || DAU_LOG_AGENT )) || { "$@"; return; }
+  (( LYNKKEY_LOG_LIVE || LYNKKEY_LOG_AGENT )) || { "$@"; return; }
   local out st=0
   out=$("$@" 2>&1) || st=$?
   out=${(F)${${(f)out}:#*is deprecated*}}
@@ -100,10 +100,10 @@ live_quiet() { # command...
   return $st
 }
 
-official_feed="https://dau.codefastlabs.com/appcast.xml"
-download_base="https://github.com/codefastlabs/dau/releases/download"
+official_feed="https://lynkkey.codefastlabs.com/appcast.xml"
+download_base="https://github.com/waynedevvn/LynkKey/releases/download"
 
-tag="" build_number="" force_unsigned=0 layout=0 out=$DAU_ROOT/build/release
+tag="" build_number="" force_unsigned=0 layout=0 out=$LYNKKEY_ROOT/build/release
 while (( $# )); do
   case $1 in
     --tag)          arg_value "$@"; tag=$2; shift 2 ;;
@@ -117,7 +117,7 @@ while (( $# )); do
 done
 # The output directory is wiped: only a folder under build/ of this repo is allowed.
 out=${out:A}
-[[ $out == $DAU_ROOT/build/?* ]] || log_die 2 "--out phải nằm trong build/ của repo (thư mục này bị xoá trước khi build)."
+[[ $out == $LYNKKEY_ROOT/build/?* ]] || log_die 2 "--out phải nằm trong build/ của repo (thư mục này bị xoá trước khi build)."
 
 # --- version -----------------------------------------------------------------
 display="" label="" file_version="dev"
@@ -126,23 +126,23 @@ if [[ $tag == v<->.<->.<->-beta.<-> ]]; then
   label="$display beta ${tag##*.}"        # for the GitHub release title, never in the binary
   file_version=${tag#v}
   # One number per build: a second beta on the same commit would get the same CFBundleVersion.
-  tag_commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null || git -C "$DAU_ROOT" rev-parse HEAD)
-  others=(${(f)"$(git -C "$DAU_ROOT" tag --points-at "$tag_commit" -l 'v*-beta.*' | grep -vx -- "$tag" || true)"})
+  tag_commit=$(git -C "$LYNKKEY_ROOT" rev-list -n1 "$tag" 2>/dev/null || git -C "$LYNKKEY_ROOT" rev-parse HEAD)
+  others=(${(f)"$(git -C "$LYNKKEY_ROOT" tag --points-at "$tag_commit" -l 'v*-beta.*' | grep -vx -- "$tag" || true)"})
   (( ${#others} == 0 )) || log_die "Commit ${tag_commit[1,9]} đã có tag beta khác (${(j:, :)others}): mỗi beta cần một commit mới để có số build riêng (D7)."
 elif [[ $tag == v<->.<->.<-> ]]; then
   log_die 2 "Tag $tag là bản chính thức: bản chính thức là tệp nhị phân của beta cuối, giữ nguyên, không dựng lại (D7). Dùng scripts/release/promote-release.sh --tag $tag. Cần sửa gì thì phát thêm một beta."
 elif [[ -n $tag ]]; then
   log_die 2 "--tag '$tag' không đúng dạng vX.Y.Z-beta.N (D7)."
 fi
-[[ -n $build_number ]] || build_number=$(( $(git -C "$DAU_ROOT" rev-list --count HEAD) * 10 ))
+[[ -n $build_number ]] || build_number=$(( $(git -C "$LYNKKEY_ROOT" rev-list --count HEAD) * 10 ))
 version_args=(CURRENT_PROJECT_VERSION=$build_number)
 [[ -n $display ]] && version_args+=("MARKETING_VERSION=$display")
 
 # --- mode --------------------------------------------------------------------
-core_vars=(DAU_TEAM_ID DAU_SPARKLE_PUBLIC_KEY DAU_SPARKLE_PRIVATE_KEY)
-notary_vars=(DAU_NOTARY_KEY DAU_NOTARY_KEY_ID DAU_NOTARY_ISSUER_ID)
+core_vars=(LYNKKEY_TEAM_ID LYNKKEY_SPARKLE_PUBLIC_KEY LYNKKEY_SPARKLE_PRIVATE_KEY)
+notary_vars=(LYNKKEY_NOTARY_KEY LYNKKEY_NOTARY_KEY_ID LYNKKEY_NOTARY_ISSUER_ID)
 # Kept in this shell only: XcodeGen, xcodebuild and Sparkle's tools do not inherit the private keys.
-typeset +x DAU_SPARKLE_PRIVATE_KEY DAU_NOTARY_KEY DAU_NOTARY_KEY_ID DAU_NOTARY_ISSUER_ID
+typeset +x LYNKKEY_SPARKLE_PRIVATE_KEY LYNKKEY_NOTARY_KEY LYNKKEY_NOTARY_KEY_ID LYNKKEY_NOTARY_ISSUER_ID
 set_core=() missing_core=() set_notary=() missing_notary=()
 for v in $core_vars; do if [[ -n ${(P)v-} ]]; then set_core+=$v; else missing_core+=$v; fi; done
 for v in $notary_vars; do if [[ -n ${(P)v-} ]]; then set_notary+=$v; else missing_notary+=$v; fi; done
@@ -158,17 +158,17 @@ if (( signed )) && [[ -z $display ]]; then
 fi
 # generate_appcast skips signing without an error when the key is not a valid Ed25519 one, and the
 # app would then carry a SUPublicEDKey no signature can match: refuse before the long build.
-if (( signed )) && ! appcast_is_ed25519_public_key "$DAU_SPARKLE_PUBLIC_KEY"; then
-  log_die "DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (base64 của 32 byte). Nạp lại bằng \$B/generate_keys -p (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+if (( signed )) && ! appcast_is_ed25519_public_key "$LYNKKEY_SPARKLE_PUBLIC_KEY"; then
+  log_die "LYNKKEY_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (base64 của 32 byte). Nạp lại bằng \$B/generate_keys -p (docs/internal/Releasing.md, \"Việc của người phát hành\")."
 fi
-if (( signed )); then mode="ký Developer ID (Team $DAU_TEAM_ID), notarize, appcast"
+if (( signed )); then mode="ký Developer ID (Team $LYNKKEY_TEAM_ID), notarize, appcast"
 else mode="KHÔNG KÝ: bản phát triển (D7), chỉ để kiểm quy trình"; fi
 log_plan Cổng Archive Xuất Notarize "Kiểm app" DMG "Ký DMG" "Kiểm DMG" dSYM Appcast "Ghi chú" Checksum
-log_title "phát hành ${label:-${display:-dev}}" "build $build_number · $(git -C "$DAU_ROOT" rev-parse --short=7 HEAD) · $mode"
+log_title "phát hành ${label:-${display:-dev}}" "build $build_number · $(git -C "$LYNKKEY_ROOT" rev-parse --short=7 HEAD) · $mode"
 skipped=()
 # The live view has the mode in its title.
-if (( ! DAU_LOG_LIVE )); then
-  log_step "Phát hành Dấu ${display:-(phiên bản trong project.yml)}, số build $build_number"
+if (( ! LYNKKEY_LOG_LIVE )); then
+  log_step "Phát hành Lynk Key ${display:-(phiên bản trong project.yml)}, số build $build_number"
   if (( signed )); then log_detail "chế độ: $mode"
   else log_warn "Chế độ KHÔNG KÝ: dựng như bản phát triển (D7), để kiểm quy trình; không phát cho người dùng, không lên appcast."; fi
 fi
@@ -185,11 +185,11 @@ log_phase Cổng "điều kiện phát hành"
 if (( ! signed )); then
   log_phase_skip "bản không ký không qua cổng phát hành"
 else
-  [[ $tag_commit == $(git -C "$DAU_ROOT" rev-parse HEAD) ]] \
+  [[ $tag_commit == $(git -C "$LYNKKEY_ROOT" rev-parse HEAD) ]] \
     || log_die "Tag $tag không trỏ vào HEAD (${tag_commit[1,9]}): bản ký chỉ dựng đúng commit được tag."
-  live_quiet "$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --check || exit 1
-  live_quiet "$DAU_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
-  live_quiet "$DAU_ROOT/scripts/release/check-measurements.sh" --tag "$tag" --commit "$tag_commit" || exit 1
+  live_quiet "$LYNKKEY_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --check || exit 1
+  live_quiet "$LYNKKEY_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
+  live_quiet "$LYNKKEY_ROOT/scripts/release/check-measurements.sh" --tag "$tag" --commit "$tag_commit" || exit 1
   command -v gh >/dev/null || log_die "Cần GitHub CLI để kiểm bản phát hành đã có: brew install gh"
   existing=$(gh release view "$tag" --json isDraft --jq .isDraft 2>&1) || existing=${existing:-error}
   case $existing in
@@ -198,9 +198,9 @@ else
     *"release not found"*) ;;
     *)     log_die "Không đọc được bản phát hành $tag bằng gh: $existing" ;;
   esac
-  live_quiet "$DAU_ROOT/scripts/release/check-appcast.sh" || exit 1
-  base_appcast=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-appcast.XXXXXX")
-  git -C "$DAU_ROOT" show origin/main:site/appcast.xml > "$base_appcast"
+  live_quiet "$LYNKKEY_ROOT/scripts/release/check-appcast.sh" || exit 1
+  base_appcast=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-appcast.XXXXXX")
+  git -C "$LYNKKEY_ROOT" show origin/main:site/appcast.xml > "$base_appcast"
   # A build number already published would make Sparkle treat two builds as one (a hotfix from an
   # older branch has a default number equal to a beta already out; docs/internal/Releasing.md,
   # "Số build"). The appcast keeps only the newest items, checksums.json every published build.
@@ -216,22 +216,22 @@ fi
 signing_id=""
 if (( signed )); then
   # find-identity lists a revoked certificate too (CSSMERR_*): drop those, match the Team ID.
-  signing_id=$(security find-identity -v -p codesigning | grep "Developer ID Application" | grep "($DAU_TEAM_ID)" | grep -v CSSMERR | head -1 | awk '{print $2}') || true
-  [[ -n $signing_id ]] || log_die "Không thấy chứng chỉ \"Developer ID Application\" của Team $DAU_TEAM_ID (còn hạn) trong keychain."
+  signing_id=$(security find-identity -v -p codesigning | grep "Developer ID Application" | grep "($LYNKKEY_TEAM_ID)" | grep -v CSSMERR | head -1 | awk '{print $2}') || true
+  [[ -n $signing_id ]] || log_die "Không thấy chứng chỉ \"Developer ID Application\" của Team $LYNKKEY_TEAM_ID (còn hạn) trong keychain."
 fi
 
 # --- archive -----------------------------------------------------------------
 rm -rf "$out"; mkdir -p "$out"
-derived=$out/DerivedData archive=$out/Dau.xcarchive
+derived=$out/DerivedData archive=$out/LynkKey.xcarchive
 command -v xcodegen >/dev/null || log_die "Cần XcodeGen: brew install xcodegen"
 log_phase Archive "xcodegen generate"
-(cd "$DAU_ROOT" && live_quiet xcodegen generate --quiet)
+(cd "$LYNKKEY_ROOT" && live_quiet xcodegen generate --quiet)
 
 if (( signed )); then
   official=YES
   # The archive is signed with the exact identity (SHA-1): two certificates can share a name.
-  sign_args=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=$signing_id" DEVELOPMENT_TEAM=$DAU_TEAM_ID OTHER_CODE_SIGN_FLAGS=--timestamp)
-  sparkle_args=(DAU_SPARKLE_PUBLIC_KEY=$DAU_SPARKLE_PUBLIC_KEY DAU_SPARKLE_FEED_URL=$official_feed)
+  sign_args=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=$signing_id" DEVELOPMENT_TEAM=$LYNKKEY_TEAM_ID OTHER_CODE_SIGN_FLAGS=--timestamp)
+  sparkle_args=(LYNKKEY_SPARKLE_PUBLIC_KEY=$LYNKKEY_SPARKLE_PUBLIC_KEY LYNKKEY_SPARKLE_FEED_URL=$official_feed)
 else
   # A development build (D7): no feed and no key, so project.yml leaves them out of Info.plist.
   official=NO
@@ -239,27 +239,27 @@ else
   sparkle_args=()
 fi
 archive_cmd=(xcodebuild archive
-  -project "$DAU_ROOT/Dau.xcodeproj" -scheme Dau -configuration Release
+  -project "$LYNKKEY_ROOT/LynkKey.xcodeproj" -scheme LynkKey -configuration Release
   -destination 'generic/platform=macOS' -archivePath "$archive" -derivedDataPath "$derived"
-  DAU_OFFICIAL=$official $sparkle_args $version_args $sign_args)
-if (( DAU_LOG_LIVE )); then
+  LYNKKEY_OFFICIAL=$official $sparkle_args $version_args $sign_args)
+if (( LYNKKEY_LOG_LIVE )); then
   # The row names the target xcodebuild is building; its log stays in build/logs/.
-  archive_log=$DAU_ROOT/build/logs/xcodebuild-archive.log
+  archive_log=$LYNKKEY_ROOT/build/logs/xcodebuild-archive.log
   mkdir -p "${archive_log:h}"
   log_phase_status "xcodebuild archive Release universal"
-  _dau_xcodebuild_live "$archive_log" "${archive_cmd[@]}" || { _dau_build_errors "$archive_log" $?; log_die "Archive lỗi."; }
-elif (( DAU_LOG_AGENT )); then
-  archive_log=$DAU_ROOT/build/logs/xcodebuild-archive.log
+  _lynkkey_xcodebuild_live "$archive_log" "${archive_cmd[@]}" || { _lynkkey_build_errors "$archive_log" $?; log_die "Archive lỗi."; }
+elif (( LYNKKEY_LOG_AGENT )); then
+  archive_log=$LYNKKEY_ROOT/build/logs/xcodebuild-archive.log
   mkdir -p "${archive_log:h}"
-  "${archive_cmd[@]}" >| "$archive_log" 2>&1 || { _dau_build_errors "$archive_log" $?; log_die "Archive lỗi."; }
+  "${archive_cmd[@]}" >| "$archive_log" 2>&1 || { _lynkkey_build_errors "$archive_log" $?; log_die "Archive lỗi."; }
 else
-  log_detail "xcodebuild archive Release universal (DAU_OFFICIAL=$official)"
+  log_detail "xcodebuild archive Release universal (LYNKKEY_OFFICIAL=$official)"
   "${archive_cmd[@]}" -quiet
 fi
 
-app=$archive/Products/Applications/Dau.app
-[[ -d $app ]] || log_die "Archive không có Dau.app."
-log_phase_ok "Release universal · DAU_OFFICIAL=$official"
+app=$archive/Products/Applications/LynkKey.app
+[[ -d $app ]] || log_die "Archive không có LynkKey.app."
+log_phase_ok "Release universal · LYNKKEY_OFFICIAL=$official"
 
 # --- export (Developer ID) ---------------------------------------------------
 log_phase Xuất "Developer ID"
@@ -269,16 +269,16 @@ if (( signed )); then
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>method</key><string>developer-id</string>
-<key>teamID</key><string>$DAU_TEAM_ID</string>
+<key>teamID</key><string>$LYNKKEY_TEAM_ID</string>
 <key>signingStyle</key><string>manual</string>
 <key>signingCertificate</key><string>Developer ID Application</string>
 </dict></plist>
 PLIST
   live_quiet xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out/export" \
     -exportOptionsPlist "$out/ExportOptions.plist" -quiet
-  app=$out/export/Dau.app
-  [[ -d $app ]] || log_die "Xuất archive không ra Dau.app."
-  log_phase_ok "Dau.app ký Developer ID"
+  app=$out/export/LynkKey.app
+  [[ -d $app ]] || log_die "Xuất archive không ra LynkKey.app."
+  log_phase_ok "LynkKey.app ký Developer ID"
 else
   skipped+=("xuất và ký Developer ID (app ký tạm ad hoc)")
   log_phase_skip "bản không ký: app ký tạm ad hoc"
@@ -294,54 +294,54 @@ cleanup() {
 trap cleanup EXIT
 notarize() { # file: submit, wait, fail unless Accepted (the log of a rejection is printed)
   local file=$1 result id nstatus
-  result=$(xcrun notarytool submit "$file" --key "$notary_key_file" --key-id "$DAU_NOTARY_KEY_ID" \
-    --issuer "$DAU_NOTARY_ISSUER_ID" --wait --output-format plist) || true
+  result=$(xcrun notarytool submit "$file" --key "$notary_key_file" --key-id "$LYNKKEY_NOTARY_KEY_ID" \
+    --issuer "$LYNKKEY_NOTARY_ISSUER_ID" --wait --output-format plist) || true
   id=$(print -r -- "$result" | /usr/libexec/PlistBuddy -c "Print :id" /dev/stdin 2>/dev/null) || id=""
   nstatus=$(print -r -- "$result" | /usr/libexec/PlistBuddy -c "Print :status" /dev/stdin 2>/dev/null) || nstatus=""
   if [[ $nstatus != Accepted ]]; then
-    [[ -z $id ]] || log_detail "${(@f)$(xcrun notarytool log "$id" --key "$notary_key_file" --key-id "$DAU_NOTARY_KEY_ID" --issuer "$DAU_NOTARY_ISSUER_ID" 2>&1)}"
+    [[ -z $id ]] || log_detail "${(@f)$(xcrun notarytool log "$id" --key "$notary_key_file" --key-id "$LYNKKEY_NOTARY_KEY_ID" --issuer "$LYNKKEY_NOTARY_ISSUER_ID" 2>&1)}"
     log_die "Apple không chấp nhận ${file:t} (notarize, trạng thái '${nstatus}')."
   fi
 }
 if (( signed )); then
-  notary_key_file=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-notary.XXXXXX")
+  notary_key_file=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-notary.XXXXXX")
   chmod 600 "$notary_key_file"
-  print -r -- "$DAU_NOTARY_KEY" > "$notary_key_file"
-  log_phase Notarize "Dau.app, notarytool --wait"
-  ditto -c -k --keepParent "$app" "$out/dau-notarize.zip"
-  notarize "$out/dau-notarize.zip"
-  command rm -f "$out/dau-notarize.zip"
+  print -r -- "$LYNKKEY_NOTARY_KEY" > "$notary_key_file"
+  log_phase Notarize "LynkKey.app, notarytool --wait"
+  ditto -c -k --keepParent "$app" "$out/lynkkey-notarize.zip"
+  notarize "$out/lynkkey-notarize.zip"
+  command rm -f "$out/lynkkey-notarize.zip"
   live_quiet xcrun stapler staple "$app" >/dev/null
-  log_phase_ok "Dau.app đã notarize và staple"
+  log_phase_ok "LynkKey.app đã notarize và staple"
 else
-  skipped+=("notarize và staple Dau.app")
+  skipped+=("notarize và staple LynkKey.app")
   log_phase Notarize
   log_phase_skip "bản không ký"
 fi
 
 # --- check the app -----------------------------------------------------------
-check=("$DAU_ROOT/scripts/release/check-build.sh" --app "$app" --archive "$archive")
-(( signed )) && check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
+check=("$LYNKKEY_ROOT/scripts/release/check-build.sh" --app "$app" --archive "$archive")
+(( signed )) && check+=(--feed "$official_feed" --signed --team "$LYNKKEY_TEAM_ID")
 log_phase "Kiểm app" "check-build.sh"
 # check-build.sh reads the public key from the environment (empty for an unsigned build).
-export DAU_SPARKLE_PUBLIC_KEY=${DAU_SPARKLE_PUBLIC_KEY-}
+export LYNKKEY_SPARKLE_PUBLIC_KEY=${LYNKKEY_SPARKLE_PUBLIC_KEY-}
 live_quiet "${check[@]}" || log_die "Bản build không đạt kiểm tra."
 log_phase_ok "icon, ký hiệu, khoá Sparkle, bộ gõ, chữ ký (check-build.sh)"
 
 # --- DMG ---------------------------------------------------------------------
 dmg_suffix=""
 if (( ! signed )); then
-  # Without a tag file_version is already "dev": dau-dev-unsigned, not dau-dev-dev-unsigned.
+  # Without a tag file_version is already "dev": lynkkey-dev-unsigned, not lynkkey-dev-dev-unsigned.
   [[ $file_version == dev ]] && dmg_suffix=-unsigned || dmg_suffix=-dev-unsigned
 fi
-dmg_name=dau-$file_version$dmg_suffix.dmg
+dmg_name=lynkkey-$file_version$dmg_suffix.dmg
 dmg=$out/$dmg_name
 log_phase DMG "$dmg_name"
 staging=$out/dmg-root
 mkdir -p "$staging"
-ditto "$app" "$staging/Dau.app"
+ditto "$app" "$staging/LynkKey.app"
 ln -s /Applications "$staging/Applications"
-bg_dir=$DAU_ROOT/Resources/Brand
+bg_dir=$LYNKKEY_ROOT/Resources/Brand
 if (( layout )); then
   if [[ -f $bg_dir/dmg-background.png ]]; then
     mkdir -p "$staging/.background"
@@ -356,11 +356,11 @@ if (( layout )); then
   fi
 fi
 rw=$out/rw.dmg
-live_quiet hdiutil create -srcfolder "$staging" -volname "Dấu" -fs APFS -format UDRW -ov "$rw" >/dev/null
+live_quiet hdiutil create -srcfolder "$staging" -volname "Lynk Key" -fs APFS -format UDRW -ov "$rw" >/dev/null
 laid_out=no
 if (( layout )); then
   log_phase_status "bố cục cửa sổ (layout-dmg.sh)"
-  if live_quiet "$DAU_ROOT/scripts/release/layout-dmg.sh" --input "$rw"; then laid_out=yes
+  if live_quiet "$LYNKKEY_ROOT/scripts/release/layout-dmg.sh" --input "$rw"; then laid_out=yes
   else log_warn "Bố cục cửa sổ DMG không đạt: DMG vẫn dùng được nhưng mở ra không có bố cục thiết kế."; fi
 else
   skipped+=("bố cục cửa sổ DMG (không có --layout: Finder mặc định, không nền)")
@@ -368,7 +368,7 @@ fi
 # ULFO: lzfse, the compression Sparkle's documentation recommends for APFS images.
 live_quiet hdiutil convert "$rw" -format ULFO -o "$dmg" >/dev/null
 command rm -rf "$rw" "$staging"
-dmg_parts=("Dau.app + Applications" "$(du -h "$dmg" | cut -f1 | tr -d ' ')")
+dmg_parts=("LynkKey.app + Applications" "$(du -h "$dmg" | cut -f1 | tr -d ' ')")
 [[ $laid_out == yes ]] && dmg_parts+=("có bố cục")
 log_phase_ok "$dmg_name · ${(j: · :)dmg_parts}"
 
@@ -386,26 +386,26 @@ fi
 # --- check the DMG -----------------------------------------------------------
 log_phase "Kiểm DMG" "mở DMG, không hiện Finder"
 dmg_checks=()
-mnt=$(mktemp -d "${${TMPDIR:-/tmp}%/}/dau-mnt.XXXXXX")
+mnt=$(mktemp -d "${${TMPDIR:-/tmp}%/}/lynkkey-mnt.XXXXXX")
 live_quiet hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" >/dev/null
 trap 'dmg_detach "$mnt"; cleanup' EXIT
-[[ -d $mnt/Dau.app ]] || log_die "DMG không có Dau.app."
+[[ -d $mnt/LynkKey.app ]] || log_die "DMG không có LynkKey.app."
 [[ $(readlink "$mnt/Applications") == /Applications ]] || log_die "DMG không có liên kết Applications."
 # diskutil prints the name decomposed (NFD): convert to NFC before comparing.
 vol=$(diskutil info "$mnt" | awk -F': +' '/Volume Name/ {print $2}' | iconv -f UTF-8-MAC -t UTF-8)
-[[ $vol == "Dấu" ]] || log_die "Tên ổ là '$vol', cần 'Dấu'."
-dmg_checks+=("Dau.app, Applications, ổ tên Dấu")
+[[ $vol == "Lynk Key" ]] || log_die "Tên ổ là '$vol', cần 'Lynk Key'."
+dmg_checks+=("LynkKey.app, Applications, ổ tên Lynk Key")
 if [[ $laid_out == yes ]]; then
   [[ -f $mnt/.DS_Store ]] && dmg_checks+=("bố cục (.DS_Store)") || log_die "DMG thiếu .DS_Store dù đã sắp xếp."
 fi
-dmg_check=("$DAU_ROOT/scripts/release/check-build.sh" --app "$mnt/Dau.app")
-(( signed )) && dmg_check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
+dmg_check=("$LYNKKEY_ROOT/scripts/release/check-build.sh" --app "$mnt/LynkKey.app")
+(( signed )) && dmg_check+=(--feed "$official_feed" --signed --team "$LYNKKEY_TEAM_ID")
 live_quiet "${dmg_check[@]}" || log_die "App trong DMG không đạt kiểm tra."
 dmg_checks+=("app đạt check-build.sh")
 if (( signed )); then
   codesign --verify --strict "$dmg" || log_die "Chữ ký DMG không hợp lệ."
-  [[ $(codesign -dvv "$dmg" 2>&1) == *"TeamIdentifier=$DAU_TEAM_ID"$'\n'* ]] || log_die "DMG không ký bằng Team $DAU_TEAM_ID."
-  dmg_checks+=("chữ ký hợp lệ, Team $DAU_TEAM_ID")
+  [[ $(codesign -dvv "$dmg" 2>&1) == *"TeamIdentifier=$LYNKKEY_TEAM_ID"$'\n'* ]] || log_die "DMG không ký bằng Team $LYNKKEY_TEAM_ID."
+  dmg_checks+=("chữ ký hợp lệ, Team $LYNKKEY_TEAM_ID")
   live_quiet spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" \
     || log_die "spctl từ chối DMG."
   xcrun stapler validate "$dmg" >/dev/null || log_die "DMG chưa có vé notarize."
@@ -417,7 +417,7 @@ log_phase_ok "${(j: · :)dmg_checks}"
 
 # --- dSYM --------------------------------------------------------------------
 log_phase dSYM
-dsyms=$out/dau-$file_version.dSYMs.zip
+dsyms=$out/lynkkey-$file_version.dSYMs.zip
 ditto -c -k --keepParent "$archive/dSYMs" "$dsyms"
 log_phase_ok "${dsyms:t}"
 
@@ -427,10 +427,10 @@ log_phase_ok "${dsyms:t}"
 verify_appcast_signature() { # appcast tag dmg
   local signature tool
   signature=$(appcast_item_signature "$1" "$2")
-  [[ -n $signature ]] || log_die "Mục của $2 trong appcast không có chữ ký EdDSA: DAU_SPARKLE_PUBLIC_KEY hoặc DAU_SPARKLE_PRIVATE_KEY sai (docs/internal/Releasing.md, \"Việc của người phát hành\")."
-  tool=$(dau_swift_tool ed-signature "$DAU_ROOT/scripts/lib/EdSignature.swift") || exit 1
-  "$tool" verify "$DAU_SPARKLE_PUBLIC_KEY" "$signature" "$3" \
-    || log_die "Chữ ký EdDSA của $2 không khớp DMG theo DAU_SPARKLE_PUBLIC_KEY: hai secret DAU_SPARKLE_PUBLIC_KEY và DAU_SPARKLE_PRIVATE_KEY không phải một cặp, hoặc khoá sai (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+  [[ -n $signature ]] || log_die "Mục của $2 trong appcast không có chữ ký EdDSA: LYNKKEY_SPARKLE_PUBLIC_KEY hoặc LYNKKEY_SPARKLE_PRIVATE_KEY sai (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+  tool=$(lynkkey_swift_tool ed-signature "$LYNKKEY_ROOT/scripts/lib/EdSignature.swift") || exit 1
+  "$tool" verify "$LYNKKEY_SPARKLE_PUBLIC_KEY" "$signature" "$3" \
+    || log_die "Chữ ký EdDSA của $2 không khớp DMG theo LYNKKEY_SPARKLE_PUBLIC_KEY: hai secret LYNKKEY_SPARKLE_PUBLIC_KEY và LYNKKEY_SPARKLE_PRIVATE_KEY không phải một cặp, hoặc khoá sai (docs/internal/Releasing.md, \"Việc của người phát hành\")."
 }
 
 appcast=""
@@ -445,7 +445,7 @@ if (( signed )); then
   # generate_appcast embeds a .html file named like the archive as the <description> of the new item
   # (the text of the update dialog); it is deleted with the DMG copy below.
   notes_html=$work/${dmg_name%.dmg}.html
-  "$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --html > "$notes_html"
+  "$LYNKKEY_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --html > "$notes_html"
   # -o: generate_appcast otherwise names the file after SUFeedURL. It keeps the items already in
   # the file and puts the new one first; --maximum-versions keeps the newest 3 of each branch
   # (channel, minimum macOS…) and drops older ones, so the feed every update check downloads stays
@@ -454,7 +454,7 @@ if (( signed )); then
   # this script builds is a beta, D7); promote-release.sh makes the stable release by removing the
   # tag from the item of the last beta.
   gen_appcast() {
-    print -rn -- "$DAU_SPARKLE_PRIVATE_KEY" | "$gen" --ed-key-file - -o "$work/appcast.xml" --channel beta --maximum-versions 3 \
+    print -rn -- "$LYNKKEY_SPARKLE_PRIVATE_KEY" | "$gen" --ed-key-file - -o "$work/appcast.xml" --channel beta --maximum-versions 3 \
       --download-url-prefix "$download_base/$tag/" "$work"
   }
   live_quiet gen_appcast
@@ -464,8 +464,8 @@ if (( signed )); then
   if appcast_is_feed_signed "$appcast"; then
     log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): promote-release.sh sửa appcast sẽ làm chữ ký đó hỏng. Cần cập nhật cách quảng bá trước (docs/internal/Releasing.md)."
   fi
-  live_quiet "$DAU_ROOT/scripts/release/check-appcast.sh" --beta --tag "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
-  log_phase_ok "chữ ký EdDSA khớp DMG: ${appcast#$DAU_ROOT/}"
+  live_quiet "$LYNKKEY_ROOT/scripts/release/check-appcast.sh" --beta --tag "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
+  log_phase_ok "chữ ký EdDSA khớp DMG: ${appcast#$LYNKKEY_ROOT/}"
 else
   skipped+=("ký bản cập nhật và sinh appcast")
   log_phase_skip "bản không ký không lên appcast"
@@ -476,8 +476,8 @@ notes=""
 log_phase "Ghi chú" "release-notes.md"
 if (( signed )); then
   notes=$out/release-notes.md
-  "$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --markdown > "$notes"
-  log_phase_ok "${notes#$DAU_ROOT/}"
+  "$LYNKKEY_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --markdown > "$notes"
+  log_phase_ok "${notes#$LYNKKEY_ROOT/}"
 else
   log_phase_skip "bản không ký không có ghi chú phát hành"
 fi
@@ -487,7 +487,7 @@ fi
 # can lack the previous release), add this build. The key is sparkle:version, the build number.
 log_phase Checksum "SHA-256 của DMG vào checksums.json"
 checksums=$out/checksums.json
-base_checksums=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-checksums.XXXXXX")
+base_checksums=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-checksums.XXXXXX")
 checksums_from_ref origin/main > "$base_checksums" \
   || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
 dmg_sha256=$(checksums_sha256 "$dmg")
@@ -499,7 +499,7 @@ log_phase_ok "checksums.json: build $build_number = ${dmg_sha256[1,16]}…"
 
 # --- summary -----------------------------------------------------------------
 {
-  print -r -- "Dấu ${label:-${display:-dev}} (hiển thị ${display:-dev}, build $build_number), chế độ: $( (( signed )) && print "ký Developer ID, notarize" || print "không ký" )"
+  print -r -- "Lynk Key ${label:-${display:-dev}} (hiển thị ${display:-dev}, build $build_number), chế độ: $( (( signed )) && print "ký Developer ID, notarize" || print "không ký" )"
   print -r -- "DMG: $dmg_name"
   print -r -- "SHA-256 của DMG: $dmg_sha256"
   print -r -- "Bố cục cửa sổ DMG: $laid_out"
@@ -514,7 +514,7 @@ fi
 if [[ -n ${GITHUB_STEP_SUMMARY-} ]]; then
   # The page of the run on GitHub shows this under the jobs.
   {
-    print -r -- "### Dấu ${label:-${display:-dev}}, build $build_number"
+    print -r -- "### Lynk Key ${label:-${display:-dev}}, build $build_number"
     print -r -- ""
     print -r -- "Chế độ: $mode"
     print -r -- ""
@@ -530,10 +530,10 @@ if [[ -n ${GITHUB_STEP_SUMMARY-} ]]; then
   } >> "$GITHUB_STEP_SUMMARY"
 fi
 command rm -rf "$derived"
-log_facts "mode: $mode" "out: ${out#$DAU_ROOT/}" "dmg: ${dmg#$DAU_ROOT/} · $(du -h "$dmg" | cut -f1 | tr -d ' ') · sha256 $dmg_sha256" \
-  ${appcast:+"appcast: ${appcast#$DAU_ROOT/}"} ${notes:+"notes: ${notes#$DAU_ROOT/}"} \
+log_facts "mode: $mode" "out: ${out#$LYNKKEY_ROOT/}" "dmg: ${dmg#$LYNKKEY_ROOT/} · $(du -h "$dmg" | cut -f1 | tr -d ' ') · sha256 $dmg_sha256" \
+  ${appcast:+"appcast: ${appcast#$LYNKKEY_ROOT/}"} ${notes:+"notes: ${notes#$LYNKKEY_ROOT/}"} \
   "skipped: ${(j:; :)skipped}"
-if (( DAU_LOG_LIVE )); then
+if (( LYNKKEY_LOG_LIVE )); then
   products=("ok|$dmg_name · $(du -h "$dmg" | cut -f1 | tr -d ' ') · sha256 ${dmg_sha256[1,16]}…")
   extras=(${dsyms:t} checksums.json)
   [[ -n $appcast ]] && extras+=(appcast.xml)
@@ -545,9 +545,9 @@ if (( DAU_LOG_LIVE )); then
   else
     products+=("info|Bản không ký chỉ để kiểm quy trình: không phát cho người dùng")
   fi
-  log_receipt "Sản phẩm · ${out#$DAU_ROOT/}" $products
-elif (( ! DAU_LOG_AGENT )); then
-  log_step "Kết quả trong ${out#$DAU_ROOT/}"
+  log_receipt "Sản phẩm · ${out#$LYNKKEY_ROOT/}" $products
+elif (( ! LYNKKEY_LOG_AGENT )); then
+  log_step "Kết quả trong ${out#$LYNKKEY_ROOT/}"
   cat "$out/summary.txt"
   (( ${#skipped} )) && log_warn "Đã bỏ qua ${#skipped} bước (liệt kê ở trên)."
 fi

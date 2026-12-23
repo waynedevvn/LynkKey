@@ -4,8 +4,8 @@
 # JetBrains IDEs (WebStorm)
 .idea/
 
-# Xcode — Dau.xcodeproj is generated from project.yml by XcodeGen
-Dau.xcodeproj/
+# Xcode — LynkKey.xcodeproj is generated from project.yml by XcodeGen
+LynkKey.xcodeproj/
 *.xcworkspace/
 !Packages/**/*.xcworkspace/
 xcuserdata/

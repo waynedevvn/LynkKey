@@ -42,8 +42,8 @@ if (( ! YES )); then
   arg_missing "Cần --yes để chạy"
 fi
 
-RECORDER="$(dau_swift_tool key-event-recorder "$HERE/KeyEventRecorder.swift")" || exit 2
-SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
+RECORDER="$(lynkkey_swift_tool key-event-recorder "$HERE/KeyEventRecorder.swift")" || exit 2
+SENDER="$(lynkkey_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
 OUT="$ROOT/build/keyboard-compare/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 # The burst of check-key-sender.sh: A b ⌘Z c ⌥⌫ ⌘⇧Z Esc Home ← e.

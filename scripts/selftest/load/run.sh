@@ -20,7 +20,7 @@
 # A call with neither --all nor --apps prints the matrix like --dry-run and exits 2: the run takes
 # the screen and changes the input source, so it only starts when told which apps.
 #
-# The question: at a human pace (--delay 100 --jitter 30), does a busy app make Dấu's
+# The question: at a human pace (--delay 100 --jitter 30), does a busy app make Lynk Key's
 # in-place replacement (D11, D13) go wrong, and why. Three hypotheses, told apart by the
 # per-key log of the Debug input method (scripts/perf/perf-report.sh):
 #   H1  the busy app lets queued keys go in a burst: keys reach the input method < 10 ms
@@ -48,12 +48,12 @@
 # scripts/research/compare-ims/*.txt: those are 100+ sentences, too long to type 60 times, and
 # their scoring accepts both tone placements while typing/run.sh compares exactly. Words that are
 # also valid Vietnamese ("reset" → "rết", "password" → "pasword" by D26) are left out, so a wrong
-# text means the replacement went wrong. macOS autocorrect may still change a word after Dấu typed
+# text means the replacement went wrong. macOS autocorrect may still change a word after Lynk Key typed
 # it right (D4, known limit): the idle cells are the control.
 #
-# Needs: the Debug input method built from a commit that logs t_ns (DauPerfLog lines; a
+# Needs: the Debug input method built from a commit that logs t_ns (LynkKeyPerfLog lines; a
 # Release build or an older Debug build logs no arrival times, and the run stops after
-# the first cell), the Dấu input source enabled, the four apps installed, the
+# the first cell), the Lynk Key input source enabled, the four apps installed, the
 # Accessibility permission for the terminal running it. Takes the screen for the whole
 # run; the estimate is printed before the first cell.
 #
@@ -72,14 +72,14 @@
 # summary is printed at the end, also after ⌃C (cells done so far).
 #
 # Cleanup: each typing/run.sh call cleans up after itself, also on ⌃C. As a second line this script
-# saves at start and puts back at exit the selected input source, the clipboard and DauPerfLog, so
+# saves at start and puts back at exit the selected input source, the clipboard and LynkKeyPerfLog, so
 # a call that died without its cleanup cannot make the next call take a test value for the user's.
-# It refuses to start while DauDebugForceUnderline is set (typing/run.sh --underline deletes it at
+# It refuses to start while LynkKeyDebugForceUnderline is set (typing/run.sh --underline deletes it at
 # exit).
 #
 # Exit status, one meaning per code as in typing/run.sh: 0 every cell has the expected text; 1 some
 # cell has another text (read back; the summary names it); 2 a bad call, a preparation that failed
-# (an input source or tool that did not build, DauDebugForceUnderline set) or the typing run's own 2
+# (an input source or tool that did not build, LynkKeyDebugForceUnderline set) or the typing run's own 2
 # (input method not installed, screen locked, …), which stops the matrix; 3/4 as the typing run
 # (3: failed front/focus/window check; 4: input source), which stops the matrix; 5 the matrix ran,
 # no cell has another text, but some cell has no result (its row says none); 6 something the run
@@ -132,10 +132,10 @@ fi
 DELAY_MS=100
 JITTER_MS=30
 BUSY=300:1000
-# Checked with DauEngine (default options, D15): these keys give exactly TEXT_EXPECT.
+# Checked with LynkKeyEngine (default options, D15): these keys give exactly TEXT_EXPECT.
 TEXT_KEYS='Chieeuf nay anh cos ranhr khoong, minhf ddi uoongs caf phee nhes. Deadline cuar project nayf laf thuws saus tuaanf sau. Seeps vuwaf guwir email veef buooir meeting toois qua. Toois nay xem phim treen Netflix hay YouTube ddaay? '
 TEXT_EXPECT='Chiều nay anh có rảnh không, mình đi uống cà phê nhé. Deadline của project này là thứ sáu tuần sau. Sếp vừa gửi email về buổi meeting tối qua. Tối nay xem phim trên Netflix hay YouTube đây? '
-# --text edit: checked with DauEngine the same way (ExternalCasesTests's
+# --text edit: checked with LynkKeyEngine the same way (ExternalCasesTests's
 # replay, which also plays ⌫ and D20): these keys give exactly EDIT_EXPECT. Chaofzf puts a
 # tone, removes it (z) and puts it back: "Chào".
 EDIT_KEYS='Sasng nay mojot nguoiwf banj guiwr email hoir veef deadline cuar project. Minhf phari vieetjs laji kees hoajch truwocs meeting chieeuf nay. Hoc ⌫j tieesng Anh khoong⌫g khos, chir caanf dduwowjc luyeenj ddeeuf mooix ngayf. Chaofzf banj, xem video treen YouTube huowsng daanx nhes. '
@@ -182,7 +182,7 @@ for app in $APPS; do
 done
 
 # Estimate: each key costs the pause plus up to ~15 ms of sending and handling; each cell
-# ~12 s more (start the script, open the app or page, select Dấu, read the text back,
+# ~12 s more (start the script, open the app or page, select Lynk Key, read the text back,
 # close, read the log).
 KEY_COUNT=${#TEXT_KEYS}   # ASCII keys: characters = bytes, whatever the locale
 CELL_S=$(( KEY_COUNT * (DELAY_MS + 15) / 1000 + 12 ))
@@ -198,16 +198,16 @@ if (( DRY_RUN || ! (ALL || ${#ONLY_APPS}) )); then
   arg_missing "Chưa chọn app: thêm --all hoặc --apps A,B (hoặc --dry-run để chỉ xem kế hoạch)"
 fi
 
-PERF_KEY=DauPerfLog
-FORCE_KEY=DauDebugForceUnderline
+PERF_KEY=LynkKeyPerfLog
+FORCE_KEY=LynkKeyDebugForceUnderline
 if defaults read -g "$FORCE_KEY" >/dev/null 2>&1; then
   log_error "$FORCE_KEY đang được đặt; typing/run.sh --underline sẽ xoá nó khi xong."
   log_hint "Xoá trước nếu không cần (defaults delete -g $FORCE_KEY) rồi chạy lại."
   exit 2
 fi
 
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
-CLIPBOARD="$(dau_swift_tool clipboard "$ROOT/scripts/lib/Clipboard.swift")" || exit 2
+INPUT_SOURCE="$(lynkkey_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+CLIPBOARD="$(lynkkey_swift_tool clipboard "$ROOT/scripts/lib/Clipboard.swift")" || exit 2
 
 OUT="$ROOT/build/load/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"

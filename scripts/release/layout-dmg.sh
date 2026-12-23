@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Lays out the window of a read-write Dấu disk image with Finder: size, icon positions, background.
+# Lays out the window of a read-write Lynk Key disk image with Finder: size, icon positions, background.
 # Side effects: takes the screen
 # The only script of the release that opens a Finder window: it mounts the image visibly and
 # drives Finder with AppleScript for a few seconds (macOS has no public API for the layout:
@@ -8,10 +8,10 @@
 # agreed on the time. It needs the Automation permission of the caller to control Finder.
 #
 # Usage: scripts/release/layout-dmg.sh --input FILE
-#   --input FILE  a UDRW image made by build-release.sh: volume "Dấu" holding Dau.app, the
+#   --input FILE  a UDRW image made by build-release.sh: volume "Lynk Key" holding LynkKey.app, the
 #                 Applications link and .background/ with the background image.
 # Geometry (docs/canvas/src/DmgWindow.dc.html): content 640×400 pt, so the window bounds are
-# 640×428 with the title bar; Dấu icon at (160, 180), Applications at (480, 180), icons 128 pt.
+# 640×428 with the title bar; Lynk Key icon at (160, 180), Applications at (480, 180), icons 128 pt.
 # Without --input it does nothing and exits 2. A relative path is read from the current directory.
 # Exit status: 0 laid out and detached; 1 failed (the image is detached anyway); 2 bad usage (a file that
 # does not exist included).
@@ -30,7 +30,7 @@ while (( $# )); do
 done
 [[ -n $dmg ]] || arg_missing "Cần --input FILE (ảnh đĩa UDRW do build-release.sh dựng)"
 [[ -f $dmg ]] || log_die 2 "Không thấy $dmg (--input)."
-volume="Dấu"
+volume="Lynk Key"
 
 log_step "Gắn ảnh đĩa để Finder sắp xếp cửa sổ"
 # Mounted under /Volumes by name: Finder addresses a disk by its name.
@@ -55,7 +55,7 @@ tell application "Finder"
     set icon size of viewOptions to 128
     set text size of viewOptions to 13
     $bg_line
-    set position of item "Dau.app" of container window to {160, 180}
+    set position of item "LynkKey.app" of container window to {160, 180}
     set position of item "Applications" of container window to {480, 180}
     update without registering applications
     delay 2

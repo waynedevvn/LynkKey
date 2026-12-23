@@ -16,9 +16,9 @@ source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
 source "${${(%):-%x}:A:h:h}/lib/test.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-check=$DAU_ROOT/scripts/release/check-appcast.sh
-dir=$DAU_ROOT/build/appcast-test
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+check=$LYNKKEY_ROOT/scripts/release/check-appcast.sh
+dir=$LYNKKEY_ROOT/build/appcast-test
 trap 'command rm -rf "$dir"' EXIT
 rm -rf "$dir"; mkdir -p "$dir"
 
@@ -31,7 +31,7 @@ item() { # version tag [channel] [description: any value adds one]; MINOS sets t
   print -r -- "            <sparkle:version>$1</sparkle:version>
             <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>${MINOS:-12.0}</sparkle:minimumSystemVersion>
-            <enclosure url=\"https://github.com/codefastlabs/dau/releases/download/$2/dau-${2#v}.dmg\" length=\"100\" type=\"application/octet-stream\" sparkle:edSignature=\"SIG$1==\"/>
+            <enclosure url=\"https://github.com/waynedevvn/LynkKey/releases/download/$2/lynkkey-${2#v}.dmg\" length=\"100\" type=\"application/octet-stream\" sparkle:edSignature=\"SIG$1==\"/>
         </item>"
 }
 wrap() { # items on stdin; no final newline, like generate_appcast
@@ -39,7 +39,7 @@ wrap() { # items on stdin; no final newline, like generate_appcast
   print -rn -- "<?xml version=\"1.0\" standalone=\"yes\"?>
 <rss xmlns:sparkle=\"http://www.andymatuschak.org/xml-namespaces/sparkle\" version=\"2.0\">
     <channel>
-        <title>Dấu</title>
+        <title>Lynk Key</title>
 $body
     </channel>
 </rss>"
@@ -124,7 +124,7 @@ expect_eq "beta.1 không lẫn với beta.11" "$(appcast_item_signature $dir/new
 expect_eq "mục không ký thì không in gì" "$(appcast_item_signature $dir/new-unsigned.xml v0.1.0-beta.11)" ""
 
 log_step "Khoá công khai và chữ ký Ed25519"
-ed=$(dau_swift_tool ed-signature "$DAU_ROOT/scripts/lib/EdSignature.swift") || { log_error "Không dựng được ed-signature."; exit 2; }
+ed=$(lynkkey_swift_tool ed-signature "$LYNKKEY_ROOT/scripts/lib/EdSignature.swift") || { log_error "Không dựng được ed-signature."; exit 2; }
 keys=(${(f)"$($ed keygen)"}); pub=$keys[1] priv=$keys[2]
 other=(${(f)"$($ed keygen)"})
 expect_status "khoá công khai thật được nhận" 0 appcast_is_ed25519_public_key $pub

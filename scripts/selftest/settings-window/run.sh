@@ -6,13 +6,13 @@
 # Usage: scripts/selftest/settings-window/run.sh --out DIR --yes [--app PATH] [--focus]
 #        scripts/selftest/settings-window/run.sh --out DIR --dry-run [--app PATH] [--focus]
 #   --out DIR    where the results go (required; not inside an .app bundle)
-#   --app PATH   check this Dau.app as it is (default: build the Debug Dau.app of this checkout)
+#   --app PATH   check this LynkKey.app as it is (default: build the Debug LynkKey.app of this checkout)
 #   --focus      the two focus launches only (below)
 #   --yes        run it: the run takes the screen and opens the app eight times
 #   --dry-run    print what the run would do, change nothing (exit 0)
 # A call without --yes prints the plan like --dry-run and exits 2.
 #
-# Without --app: builds the Debug Dau.app of this checkout first (scripts/lib/build.sh,
+# Without --app: builds the Debug LynkKey.app of this checkout first (scripts/lib/build.sh,
 # a few seconds when nothing changed), before any window shows, and stops if the build fails.
 # With --app: checks that bundle as it is. Either way the commit the bundle was built from
 # (BuildCommit.txt) is printed at the start and in the summary.
@@ -25,12 +25,12 @@
 # (do not click while it runs). Needs the Accessibility and Screen Recording permissions
 # of the terminal. Changes no system setting: the scroll bar style and the appearance
 # are arguments of that one launch (`-AppleShowScrollBars` lands in the app's argument
-# domain; `--appearance` is a Debug flag of Dấu), never the global defaults. Every launch
+# domain; `--appearance` is a Debug flag of Lynk Key), never the global defaults. Every launch
 # passes `-AppleLanguages (vi)`: the expected texts are the Vietnamese ones, whatever the
 # Mac's language (the app follows macOS's language list, D41), and
 # `-ApplePersistenceIgnoreState YES`: a capture ends with exit(), so macOS keeps its open
 # windows as state to restore, and the next launch of the ad hoc copy would reopen the
-# onboarding window in front of Settings. The installed Dấu opens Settings as usual.
+# onboarding window in front of Settings. The installed Lynk Key opens Settings as usual.
 #
 # In-app captures, on a copy of the Debug app re-signed ad hoc without entitlements (so
 # the copy has no App Group and its fake services cannot touch the user's settings):
@@ -48,7 +48,7 @@
 #   6. When scrolling scroll bars              real/                  ax-check --geometry
 #   7. Always scroll bars                      always/                ax-check --pixels
 #   8. the other appearance, Always bars       always-<light|dark>/   ax-check --focus --pixels --sheet-shots
-# The "Dấu chưa được bật" banner is `swift test` "Not-enabled banner" (Apps/Dau/Tests).
+# The "Lynk Key chưa được bật" banner is `swift test` "Not-enabled banner" (Apps/LynkKey/Tests).
 # Then Check.swift checks the screenshots' pixels and the in-app captures.
 # What each real-window launch covers (the rows each item of docs/internal/UIChecks.md reads):
 #   6. the focus at launch (launch-focus), the page at launch; on every display (one
@@ -66,7 +66,7 @@
 #   8. the focus at launch, Tab and ⌘F into the search field, the sidebar search, then as
 #      launch 7 plus the add-rule sheet shots (the sheet is not checked again).
 # The screens of the onboarding captures and their fake services: DebugCapture.swift
-# (Apps/Dau/Sources). No launch uses `Automatic` scroll bars: the system turns it into
+# (Apps/LynkKey/Sources). No launch uses `Automatic` scroll bars: the system turns it into
 # When scrolling or Always, both run. Waits, retries, FAIL and HARNESS rows and the letter
 # checks (a)–(i): the headers of AXCheck.swift and Check.swift.
 # Tables: <dir>.txt per launch, check.txt (rows ok / FAIL / HARNESS, and skip for the rule
@@ -76,7 +76,7 @@
 # scripts/lib/log.sh; the rows shown under each step are the tail of those tables.
 #
 # ax-check moves and resizes the window, and the app saves its frame: both saved window
-# frames of com.codefastlabs.dau, and the sidebar's saved split (AppKit's autosave), are put
+# frames of com.waynedevvn.lynkkey, and the sidebar's saved split (AppKit's autosave), are put
 # back as they were at the end. Every pass sets the window to the default size itself.
 set -euo pipefail
 here=${0:A:h}
@@ -86,8 +86,8 @@ source "${here:h:h}/lib/bundle-info.sh"
 source "${here:h:h}/lib/args.sh"
 focus_only=0 out="" app_arg="" yes=0 dry=0
 plan() {
-  if (( focus_only )); then log_step "Kiểm cửa sổ thật của Dấu (chỉ hai lần mở kiểm focus)"
-  else log_step "Kiểm cửa sổ thật của Dấu"; fi
+  if (( focus_only )); then log_step "Kiểm cửa sổ thật của Lynk Key (chỉ hai lần mở kiểm focus)"
+  else log_step "Kiểm cửa sổ thật của Lynk Key"; fi
   log_detail "app: ${app_arg:-build bản Debug của cây làm việc này trước khi hiện cửa sổ nào}"
   if (( focus_only )); then
     log_detail "mở app 2 lần, mỗi lần một giao diện sáng hoặc tối, và hiện cửa sổ Cài đặt trên màn hình"
@@ -126,29 +126,29 @@ fi
 out=${out:A}
 # Absolute: the copy is made from it and pgrep matches its full path.
 # Without --app, the Debug app of this checkout is built first: a build left from
-# an older commit would pass these checks for code it does not contain. A given Dau.app is
+# an older commit would pass these checks for code it does not contain. A given LynkKey.app is
 # checked as it is.
 if [[ -n $app_arg ]]; then
   app=${app_arg:A}
 else
   source "${here:h:h}/lib/build.sh"
-  app=$DAU_DERIVED/Build/Products/Debug/Dau.app
-  if pgrep -f "$app/Contents/MacOS/Dau" >/dev/null; then
-    log_warn "Một Dấu bản Debug từ $app đang chạy; bản build mới thay app đó trên đĩa."
+  app=$LYNKKEY_DERIVED/Build/Products/Debug/LynkKey.app
+  if pgrep -f "$app/Contents/MacOS/LynkKey" >/dev/null; then
+    log_warn "Một Lynk Key bản Debug từ $app đang chạy; bản build mới thay app đó trên đĩa."
   fi
-  log_step "Build Dau Debug"
-  dau_build Dau Debug || log_die "Không build được Dau.app Debug, nên không kiểm (không kiểm trên bản cũ)."
+  log_step "Build LynkKey Debug"
+  lynkkey_build LynkKey Debug || log_die "Không build được LynkKey.app Debug, nên không kiểm (không kiểm trên bản cũ)."
 fi
 app_commit=$(bundle_commit "$app") || app_commit="không có mã commit"
-log_detail "Kiểm Dau.app của commit $app_commit: $app"
+log_detail "Kiểm LynkKey.app của commit $app_commit: $app"
 work=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 # Running the copy registers it with LaunchServices; unregister it before deleting it, or
-# Spotlight and "Open With" keep listing a second Dấu.app with a blank icon. The copy and the
-# real app share Dấu's bundle ID, so AppKit saves the frames of the windows they show and the
-# checker moves into Dấu's own preferences: keep the saved frames as they were before the run
+# Spotlight and "Open With" keep listing a second LynkKey.app with a blank icon. The copy and the
+# real app share Lynk Key's bundle ID, so AppKit saves the frames of the windows they show and the
+# checker moves into Lynk Key's own preferences: keep the saved frames as they were before the run
 # and put them back at the end.
-frames_domain=com.codefastlabs.dau
+frames_domain=com.waynedevvn.lynkkey
 frame_keys=("NSWindow Frame onboarding" "NSWindow Frame settings"
   "NSSplitView Subview Frames settings, SidebarNavigationSplitView")
 # The whole domain is exported once; each key goes back with its exact value and type:
@@ -175,7 +175,7 @@ restore_frames() {
   done
 }
 cleanup() {
-  [[ -d "$work/Dau.app" ]] && { "$lsregister" -u "$work/Dau.app" >/dev/null 2>&1 || true; }
+  [[ -d "$work/LynkKey.app" ]] && { "$lsregister" -u "$work/LynkKey.app" >/dev/null 2>&1 || true; }
   # Before $work goes: the saved copy of the domain is in it.
   restore_frames
   rm -rf "$work"
@@ -209,22 +209,22 @@ build Check.swift check
 # --- Launches 1–5: in-app captures ----------------------------------------------------
 
 if (( ! focus_only )); then
-cp -R "$app" "$work/Dau.app"
+cp -R "$app" "$work/LynkKey.app"
 cat > "$work/ent.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>com.apple.security.get-task-allow</key><true/></dict></plist>
 PLIST
-codesign --force --sign - --entitlements "$work/ent.plist" "$work/Dau.app" >/dev/null 2>&1
+codesign --force --sign - --entitlements "$work/ent.plist" "$work/LynkKey.app" >/dev/null 2>&1
 
 # Runs the copy with the given arguments; a failure names the step and shows the end of
 # the app's output instead of ending the script silently.
-capture() {   # <step name> <Dau arguments…>
+capture() {   # <step name> <LynkKey arguments…>
   local step=$1 rc=0
   shift
-  "$work/Dau.app/Contents/MacOS/Dau" -AppleLanguages '(vi)' -ApplePersistenceIgnoreState YES "$@" >"$work/capture.log" 2>&1 || rc=$?
+  "$work/LynkKey.app/Contents/MacOS/LynkKey" -AppleLanguages '(vi)' -ApplePersistenceIgnoreState YES "$@" >"$work/capture.log" 2>&1 || rc=$?
   if (( rc != 0 )); then
-    log_error "Chụp trong app ($step) lỗi: Dau $* — mã thoát $rc"
+    log_error "Chụp trong app ($step) lỗi: LynkKey $* — mã thoát $rc"
     log_hint "${(@f)$(tail -5 "$work/capture.log")}"
     result=1
   fi
@@ -235,7 +235,7 @@ capture() {   # <step name> <Dau arguments…>
 capture "onboarding" --capture-onboarding "$out/onboarding"
 capture "onboarding without shortcut" --capture-onboarding "$out/onboarding-no-shortcut" \
   --shortcut none
-# The uninstall alerts and the "Bỏ Dấu khỏi nguồn đầu vào" sheet (D16, mockup
+# The uninstall alerts and the "Bỏ Lynk Key khỏi nguồn đầu vào" sheet (D16, mockup
 # "ConfirmDialogs", "UninstallRemoveSource"): laid out, captured, dismissed;
 # nothing is uninstalled.
 capture "uninstall alerts" --capture-uninstall "$out/uninstall"
@@ -257,9 +257,9 @@ else
   current=light other=dark
 fi
 
-# Sets $pid to a Dấu process from $app that is not in $1 (the pids before the launch).
+# Sets $pid to a Lynk Key process from $app that is not in $1 (the pids before the launch).
 new_app_pid() {
-  pid=$(comm -13 <(echo "$1") <(pgrep -f "$app/Contents/MacOS/Dau" | sort) | tail -1)
+  pid=$(comm -13 <(echo "$1") <(pgrep -f "$app/Contents/MacOS/LynkKey" | sort) | tail -1)
   [[ -n $pid ]]
 }
 
@@ -271,7 +271,7 @@ real_window() {   # <dir name> <appearance> <ax-check modes…> -- <app argument
   shift
   local dir="$out/$name"
   mkdir -p "$dir"
-  local before=$(pgrep -f "$app/Contents/MacOS/Dau" | sort)
+  local before=$(pgrep -f "$app/Contents/MacOS/LynkKey" | sort)
   # --settings-window goes last: launched as `--settings-window --appearance light` (or any
   # flag-value pair after it) the app opened no window at all. AppKit pairs each dash argument
   # with the next one, so `--settings-window` takes `--appearance` and `light` is left alone; a
@@ -291,8 +291,8 @@ real_window() {   # <dir name> <appearance> <ax-check modes…> -- <app argument
   log_step "$name"
   log_detail "${(@f)$(tail -3 "$dir.txt")}"
   # Quit that one process normally (NSRunningApplication.terminate, by pid: an installed
-  # Dấu.app may run with the same bundle ID). Not `kill`: an app that did not quit normally
-  # has its window restored at the next launch of the bundle ID, the user's Dấu.app included.
+  # LynkKey.app may run with the same bundle ID). Not `kill`: an app that did not quit normally
+  # has its window restored at the next launch of the bundle ID, the user's LynkKey.app included.
   osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSRunningApplication.runningApplicationWithProcessIdentifier($pid).terminate" >/dev/null 2>&1 || true
   # Let it quit before the next launch: the next pid lookup must not find it, and the
   # frames put back at the end must not be written over by it.

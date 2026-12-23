@@ -2,7 +2,7 @@
 
 Trang này ghi những gì macOS cho một app đọc và ghi khi chẩn đoán lỗi ngay trên máy người dùng, không gửi gì đi (D8 (Không telemetry), N2 (Bộ gõ không có quyền mạng)). Trang trả lời bốn câu hỏi: dữ liệu riêng tư trong unified log lộ ra với ai, log giữ bao lâu, app chủ đọc được log của bộ gõ không và MetricKit cùng báo cáo crash có dùng được cho bộ gõ không. Người góp mã đọc trang này trước khi thêm dòng log, đổi mức riêng tư hay xây tính năng đọc log trong app chủ.
 
-Trang ghi loại của mỗi điều như sau. "Đo" là điều đã chạy trên máy ghi ở mục Hiện trạng. "Tài liệu" là điều Apple ghi, kèm liên kết ở mục Nguồn. "Bên thứ ba" là điều nguồn ngoài Apple ghi, chưa kiểm lại. "Suy luận, cần kiểm chứng" là ý của trang này. Phần lớn phép đo dùng chương trình thử viết riêng. Mục 3 đo trên Dấu.app, còn mục 4.2 đo trên tiến trình bộ gõ của Dấu. Phép đo không đổi cấu hình log của hệ thống và không dùng `sudo`.
+Trang ghi loại của mỗi điều như sau. "Đo" là điều đã chạy trên máy ghi ở mục Hiện trạng. "Tài liệu" là điều Apple ghi, kèm liên kết ở mục Nguồn. "Bên thứ ba" là điều nguồn ngoài Apple ghi, chưa kiểm lại. "Suy luận, cần kiểm chứng" là ý của trang này. Phần lớn phép đo dùng chương trình thử viết riêng. Mục 3 đo trên LynkKey.app, còn mục 4.2 đo trên tiến trình bộ gõ của Lynk Key. Phép đo không đổi cấu hình log của hệ thống và không dùng `sudo`.
 
 ## Hiện trạng (11/12/2026)
 
@@ -15,9 +15,9 @@ Mọi phép đo chạy trên máy M1 Pro, macOS 27.2.1 (26B131), SDK macOS 27.2,
 | Lộ được giá trị riêng tư mà không cần quyền admin không? | Không có đường nào Apple ghi là không cần admin. `log config` cần root. Hồ sơ `SystemLogging` phải cài qua System Settings. Cài hồ sơ có cần mật khẩu admin không thì chưa rõ. | Tài liệu; chưa rõ một phần | 1.2 |
 | Dòng notice, error, fault giữ bao lâu? | Apple không ghi số ngày, chỉ ghi giữ tới khi kho vượt dung lượng. Trên máy đo, dòng mức default còn khoảng 21 giờ, dòng error và fault còn khoảng 11 ngày. | Tài liệu và đo | 2 |
 | Dòng info có được ghi xuống đĩa khi có fault không? | Apple ghi là có. Trên máy đo, dòng info ghi ngay trước một error và một fault trong cùng tiến trình đã mất sau 13 phút. | Tài liệu nói khác quan sát | 2 |
-| App chủ đọc được log của bộ gõ qua `OSLogStore` không? | Được, qua `OSLogStore.local()`, khi chạy dưới tài khoản admin. Bản Debug của Dấu.app mở bằng LaunchServices, không có entitlement về log, đọc được dòng của bộ gõ. `.currentProcessIdentifier` chỉ trả dòng của chính tiến trình đọc. | Đo trên Dấu.app; tài liệu | 3 |
+| App chủ đọc được log của bộ gõ qua `OSLogStore` không? | Được, qua `OSLogStore.local()`, khi chạy dưới tài khoản admin. Bản Debug của LynkKey.app mở bằng LaunchServices, không có entitlement về log, đọc được dòng của bộ gõ. `.currentProcessIdentifier` chỉ trả dòng của chính tiến trình đọc. | Đo trên LynkKey.app; tài liệu | 3 |
 | MetricKit có giao chẩn đoán hang, crash, CPU trên macOS không? | Có, từ macOS 12. Chạy được trong tiến trình bộ gõ (IMK, `LSBackgroundOnly`) không thì Apple không ghi. | Tài liệu; chưa rõ | 4.1 |
-| Báo cáo crash của bộ gõ nằm ở đâu, app chủ đọc được không? | Crash của bộ gõ ghi thành `~/Library/Logs/DiagnosticReports/DauInputMethod-<ngày giờ>.ips`, quyền `600`, chủ là tài khoản người dùng, có bundle ID, số build và loại lỗi. Đường dẫn trong file thay tên tài khoản bằng `USER`. Tiến trình không sandbox chạy dưới tài khoản đó đọc được. | Đo | 4.2 |
+| Báo cáo crash của bộ gõ nằm ở đâu, app chủ đọc được không? | Crash của bộ gõ ghi thành `~/Library/Logs/DiagnosticReports/LynkKeyInputMethod-<ngày giờ>.ips`, quyền `600`, chủ là tài khoản người dùng, có bundle ID, số build và loại lỗi. Đường dẫn trong file thay tên tài khoản bằng `USER`. Tiến trình không sandbox chạy dưới tài khoản đó đọc được. | Đo | 4.2 |
 
 ## 1. Mức riêng tư của unified log
 
@@ -42,7 +42,7 @@ Tài khoản đo thuộc nhóm admin. Với tài khoản thường, phép đo ch
 - **`log config` cần root.** Trang log(1) ghi lệnh `config` "Requires root access". Tài liệu Apple cũng ghi lệnh chạy "while logged in as root"[^custom]. Danh sách chế độ của `log config --mode` trong log(1) trên macOS 27.2.1 không còn `private_data`. Bên thứ ba ghi chế độ này bị bỏ từ macOS 10.15[^forum-private-data].
 - **Hồ sơ cấu hình `SystemLogging`** (payload `com.apple.system.logging`) có khoá `Enable-Private-Data`. Đặt khoá này là true thì bật ghi dữ liệu riêng tư cho toàn hệ thống. Apple ghi payload cài được qua kênh thiết bị lẫn kênh người dùng trên macOS và cho phép cài tay[^systemlogging]. Từ macOS 11, công cụ `profiles` không cài được hồ sơ cấu hình nữa. Hồ sơ phải thêm trong System Settings (trang profiles(1) trên máy đo)[^man]. Kỹ sư hỗ trợ của Apple khuyên chỉ bật trên máy thử có thể xoá trắng, vì dữ liệu gắn nhãn riêng tư là có lý do[^dts-private].
 - **Thư mục cấu hình** `/Library/Preferences/Logging/Subsystems/` nhận hồ sơ cho từng subsystem[^custom]. Đây là thư mục hệ thống, nên ghi vào cần quyền admin (suy luận, cần kiểm chứng).
-- **`OSLogPreferences` trong `Info.plist`** của chính app có thể chỉnh mức của subsystem của app đó (os_log(5))[^man]. Nếu người ngoài sửa `Info.plist` của Dấu thì chữ ký của Dấu hỏng. Đây là suy luận. Cần kiểm chứng app có còn chạy không và khoá `Enable-Private-Data` có được nhận ở đây không.
+- **`OSLogPreferences` trong `Info.plist`** của chính app có thể chỉnh mức của subsystem của app đó (os_log(5))[^man]. Nếu người ngoài sửa `Info.plist` của Lynk Key thì chữ ký của Lynk Key hỏng. Đây là suy luận. Cần kiểm chứng app có còn chạy không và khoá `Enable-Private-Data` có được nhận ở đây không.
 - os_log(5) gọi `Enable-Private-Data` là bật "capturing of private arguments", tức thu lúc ghi. Vì vậy bật về sau không làm lộ các dòng đã ghi trước đó. Đây là suy luận từ cách Apple dùng chữ, cần kiểm chứng bằng một lần bật hồ sơ trên máy thử.
 
 **Chưa rõ hai điều.** Điều thứ nhất là tài khoản thường có tự cài được hồ sơ `SystemLogging` qua System Settings không. Điều thứ hai là hồ sơ cài ở kênh người dùng có bật dữ liệu riêng tư cho toàn hệ thống không. Cách rẻ nhất để biết là thử trên một máy ảo có một tài khoản thường, vì lời khuyên của Apple là không bật trên máy đang dùng.
@@ -74,11 +74,11 @@ Phần này chỉ nêu sự kiện để đối chiếu với lý do của D8. �
 /usr/bin/log show --last 14d --style compact --predicate 'messageType == default' | sed -n 2p | cut -c1-23
 ```
 
-Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng gặp lỗi rồi một hai ngày sau mới báo, dòng notice của Dấu có thể đã bị xoá, còn dòng error và fault giữ lâu hơn.
+Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng gặp lỗi rồi một hai ngày sau mới báo, dòng notice của Lynk Key có thể đã bị xoá, còn dòng error và fault giữ lâu hơn.
 
 ## 3. App chủ đọc log của bộ gõ qua OSLogStore
 
-**Bối cảnh của Dấu.** App chủ Dấu.app không có sandbox (D37), còn bộ gõ DauInputMethod có sandbox. Hai tiến trình có bundle ID khác nhau.
+**Bối cảnh của Lynk Key.** App chủ LynkKey.app không có sandbox (D37), còn bộ gõ LynkKeyInputMethod có sandbox. Hai tiến trình có bundle ID khác nhau.
 
 **Tài liệu.**
 
@@ -91,9 +91,9 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 - `OSLogStore(scope: .currentProcessIdentifier)` chỉ trả dòng chính chương trình đọc đã ghi, không trả dòng của tiến trình khác.
 - Entitlement `com.apple.logging.local-store` không cần cho chương trình này, khác với điều tài liệu ghi. Trang ghi cả tài liệu lẫn quan sát, vì chưa đo với tài khoản thường. App mở qua LaunchServices đo ở đoạn dưới.
 
-**Đo trên Dấu.app** (11/12/2026, máy M1 Pro, macOS 27.2.1, tài khoản admin). Bản Debug của Dấu.app ký Apple Development của team `M58DANM3ZP`, không có entitlement nào về log, mở bằng `open -n` (LaunchServices, không qua shell) với cờ `--write-fault-log` (`FaultLogReader`). `OSLogStore.local()` mở được và trả về 12 dòng notice của bộ gõ `com.codefastlabs.dau.inputmethod.Dau`, cùng 18 dòng notice và 5 dòng error của app chủ trong 7 ngày. Vì vậy app chủ mở từ LaunchServices đọc được log của tiến trình bộ gõ mà không cần entitlement.
+**Đo trên LynkKey.app** (11/12/2026, máy M1 Pro, macOS 27.2.1, tài khoản admin). Bản Debug của LynkKey.app ký Apple Development của team `5R3BP67QL8`, không có entitlement nào về log, mở bằng `open -n` (LaunchServices, không qua shell) với cờ `--write-fault-log` (`FaultLogReader`). `OSLogStore.local()` mở được và trả về 12 dòng notice của bộ gõ `com.waynedevvn.lynkkey.inputmethod.LynkKey`, cùng 18 dòng notice và 5 dòng error của app chủ trong 7 ngày. Vì vậy app chủ mở từ LaunchServices đọc được log của tiến trình bộ gõ mà không cần entitlement.
 
-**Trả lời.** App chủ của Dấu có thể đọc log của bộ gõ bằng `.local()` hay `.system` khi người dùng là admin. Với tài khoản thường, theo tài liệu, lời gọi thất bại. `.currentProcessIdentifier` không dùng được cho mục đích này, vì app chủ và bộ gõ là hai tiến trình.
+**Trả lời.** App chủ của Lynk Key có thể đọc log của bộ gõ bằng `.local()` hay `.system` khi người dùng là admin. Với tài khoản thường, theo tài liệu, lời gọi thất bại. `.currentProcessIdentifier` không dùng được cho mục đích này, vì app chủ và bộ gõ là hai tiến trình.
 
 **Chưa rõ** hai trường hợp: bản ký Developer ID và tài khoản không phải admin. Bản phát hành chạy cùng mã đọc (`FaultLogReader`), nên lần đo đầu trên một beta sẽ trả lời câu thứ nhất. Với tài khoản thường, theo tài liệu, lời gọi thất bại, nên tính năng đọc log phải có đường lui khi không mở được kho log.
 
@@ -106,8 +106,8 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 - `MXMetricManager` có trên macOS 12 trở lên. Báo cáo chẩn đoán (`MXDiagnosticPayload`) tới ngay khi có trên macOS 12 trở lên. Báo cáo chỉ số hằng ngày chỉ có trên macOS 26 trở lên[^mxmanager].
 - `MXHangDiagnostic` (app quá bận, không đáp lại người dùng kịp), `MXCrashDiagnostic` và `MXCPUExceptionDiagnostic` (dùng quá nhiều thời gian CPU trong thời gian ngắn) đều có từ macOS 12[^mxhang][^mxcrash][^mxcpu].
 - Từ macOS 27 có API mới `MetricManager`, giao báo cáo qua chuỗi bất đồng bộ. `HangDiagnostic` và `CrashDiagnostic` của API này chỉ có từ macOS 27[^metricmanager][^monitoring].
-- Báo cáo chỉ giao cho chính app trên máy. App tự quyết lưu hay gửi đi[^monitoring]. Dấu đọc báo cáo trên máy thì không trái D8, miễn không gửi đi (suy luận theo chữ của D8).
-- Dấu hỗ trợ từ macOS 14 (D1 (Nền tảng)), nên `MXMetricManager` phủ hết các bản Dấu chạy, còn `MetricManager` thì chỉ phủ macOS 27.
+- Báo cáo chỉ giao cho chính app trên máy. App tự quyết lưu hay gửi đi[^monitoring]. Lynk Key đọc báo cáo trên máy thì không trái D8, miễn không gửi đi (suy luận theo chữ của D8).
+- Lynk Key hỗ trợ từ macOS 14 (D1 (Nền tảng)), nên `MXMetricManager` phủ hết các bản Lynk Key chạy, còn `MetricManager` thì chỉ phủ macOS 27.
 
 **Chưa rõ** MetricKit có giao chẩn đoán cho tiến trình bộ gõ không. Bộ gõ là app IMK do hệ thống mở, có `LSBackgroundOnly`, không có cửa sổ. Tài liệu Apple viết cho "app" và không nhắc tiến trình nền hay bộ gõ. "Hang" của MetricKit đo luồng chính không đáp lại người dùng. Luồng chính của bộ gõ xử lý phím, nhưng hệ thống có tính bộ gõ là app có tương tác hay không thì chưa rõ. Cách rẻ nhất để biết là cho bản Debug của bộ gõ đăng ký `MXMetricManager`, cố ý gây một lần crash bằng một khoá Debug, rồi xem `pastDiagnosticPayloads` ở lần chạy sau.
 
@@ -120,21 +120,21 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 - Hai thư mục báo cáo là `~/Library/Logs/DiagnosticReports` (chủ là người dùng, nhóm `_analyticsusers`, quyền `drwxrwx---`) và `/Library/Logs/DiagnosticReports` (chủ `root`, nhóm `_analyticsusers`, quyền `drwxrwx---`). Tài khoản đo thuộc cả nhóm `admin` lẫn `_analyticsusers`.
 - Khi một chương trình thử chạy dưới tài khoản người dùng bị crash, báo cáo `.ips` của nó nằm trong `~/Library/Logs/DiagnosticReports`, với tên bắt đầu bằng tên tiến trình.
 - Báo cáo cũ nhất trong cả hai thư mục là của ngày 04/12/2026, tức khoảng 7 ngày, trừ một file ngày 18/11 ở thư mục hệ thống. Apple không ghi thời hạn giữ báo cáo trong các nguồn đã đọc.
-- Gửi `SIGSEGV` cho tiến trình bộ gõ đang chạy (11/12/2026, bản `0.1.0 (9800)`) tạo ngay file `~/Library/Logs/DiagnosticReports/DauInputMethod-<ngày giờ>.ips`, quyền `600`, chủ là tài khoản người dùng. Dòng đầu của file có `bundleID`, `app_version`, `build_version`, `os_version`. Khối `exception` ghi `EXC_CRASH` và `SIGSEGV`. Đường dẫn tới bộ gõ trong file là `/Users/USER/Library/Input Methods/…`. Tên tài khoản không xuất hiện lần nào trong file.
+- Gửi `SIGSEGV` cho tiến trình bộ gõ đang chạy (11/12/2026, bản `0.1.0 (9800)`) tạo ngay file `~/Library/Logs/DiagnosticReports/LynkKeyInputMethod-<ngày giờ>.ips`, quyền `600`, chủ là tài khoản người dùng. Dòng đầu của file có `bundleID`, `app_version`, `build_version`, `os_version`. Khối `exception` ghi `EXC_CRASH` và `SIGSEGV`. Đường dẫn tới bộ gõ trong file là `/Users/USER/Library/Input Methods/…`. Tên tài khoản không xuất hiện lần nào trong file.
 - Một chương trình không sandbox chạy dưới tài khoản người dùng liệt kê được cả hai thư mục.
 
-**Trả lời.** App chủ của Dấu không có sandbox (D37), nên app chủ đọc được báo cáo `.ips` của bộ gõ trong `~/Library/Logs/DiagnosticReports`. Với thư mục hệ thống, đọc được hay không tuỳ tài khoản có thuộc nhóm `_analyticsusers` không. Tài khoản thường có thuộc nhóm này không thì chưa rõ.
+**Trả lời.** App chủ của Lynk Key không có sandbox (D37), nên app chủ đọc được báo cáo `.ips` của bộ gõ trong `~/Library/Logs/DiagnosticReports`. Với thư mục hệ thống, đọc được hay không tuỳ tài khoản có thuộc nhóm `_analyticsusers` không. Tài khoản thường có thuộc nhóm này không thì chưa rõ.
 
 **Chưa rõ** khi bộ gõ treo thì macOS ghi báo cáo gì (`.spin`, `.hang` hay không ghi gì) và ghi vào thư mục nào. Cách rẻ nhất để biết là gây một lần treo có chủ đích ở bản Debug của bộ gõ, rồi liệt kê hai thư mục. Báo cáo crash của bộ gõ nằm ở thư mục người dùng (đo ở trên).
 
 ## 5. Quan sát trên chương trình thử có sandbox
 
-Mục này ghi quan sát trên chương trình dòng lệnh thử, ký ad hoc với entitlement `com.apple.security.app-sandbox` và một bundle ID nhúng. Chương trình đó không phải Dấu, nên mục này không rút kết luận cho Dấu.
+Mục này ghi quan sát trên chương trình dòng lệnh thử, ký ad hoc với entitlement `com.apple.security.app-sandbox` và một bundle ID nhúng. Chương trình đó không phải Lynk Key, nên mục này không rút kết luận cho Lynk Key.
 
 - `OSLogStore.local()` và `OSLogStore(scope: .system)` báo lỗi "Connection to logd failed".
 - `OSLogStore(scope: .currentProcessIdentifier)` vẫn trả dòng do chính chương trình ghi.
 - Đọc `~/Library/Logs/DiagnosticReports` và `/Library/Logs/DiagnosticReports` đều báo lỗi không có quyền đọc (mã 257).
-- Bộ gõ của Dấu có sandbox, nên nếu quan sát này đúng với Dấu thì bộ gõ chỉ đọc được log của chính nó và không đọc được báo cáo crash (suy luận, cần kiểm chứng trên bản Debug của bộ gõ).
+- Bộ gõ của Lynk Key có sandbox, nên nếu quan sát này đúng với Lynk Key thì bộ gõ chỉ đọc được log của chính nó và không đọc được báo cáo crash (suy luận, cần kiểm chứng trên bản Debug của bộ gõ).
 
 ## Nguồn
 

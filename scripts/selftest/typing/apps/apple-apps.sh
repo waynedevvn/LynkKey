@@ -22,7 +22,7 @@ run_notes() {
   else
     log_warn "Không đọc được ghi chú mới (quyền Automation cho Notes?): sẽ không xoá được nó"
   fi
-  select_dau; type_keys Notes
+  select_lynkkey; type_keys Notes
   shot_window Notes notes
   copy_all Notes
   # The {wait:MS} between shortcuts are fixed: nothing is read in between.
@@ -134,7 +134,7 @@ OSA
   fi
   local text=""
   if ! stopped; then
-    select_dau && type_keys TextEdit "$name"
+    select_lynkkey && type_keys TextEdit "$name"
     shot_window TextEdit textedit
   fi
   if ! stopped; then
@@ -166,7 +166,7 @@ run_mail() {
     set value of attribute \"AXFocused\" of $MAIL_BODY to true
   end tell" >/dev/null || return 0
   wait_until 3 mail_body_focused
-  select_dau; type_keys Mail "$MAIL_COMPOSE"
+  select_lynkkey; type_keys Mail "$MAIL_COMPOSE"
   shot_window Mail mail
   copy_all Mail "$MAIL_COMPOSE"
   discard_front_document Mail "$MAIL_COMPOSE"
@@ -241,7 +241,7 @@ run_pages() {
     no_result "Pages: cửa sổ trước không phải tài liệu của lượt chạy (\"$title\")"
     return 0
   fi
-  select_dau; type_keys Pages "$title"
+  select_lynkkey; type_keys Pages "$title"
   shot_window Pages pages
   copy_all Pages "$title"
   local saved=""

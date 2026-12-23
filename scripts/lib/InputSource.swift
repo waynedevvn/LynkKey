@@ -1,6 +1,6 @@
 // Small helper for scripts/selftest/app-group.sh, scripts/selftest/typing/run.sh,
 // scripts/selftest/load/run.sh, scripts/selftest/load/heavy.sh, scripts/dev/doctor.sh and
-// scripts/dev/clean-dau.sh.
+// scripts/dev/clean-lynkkey.sh.
 //
 //   input-source current             prints the ID of the selected keyboard input source
 //   input-source select <ID>         selects an input source that is ALREADY enabled
@@ -14,19 +14,19 @@
 //                                    those entries left out of array <key>
 //
 // Trust: the TIS "enabled" flag read from a fresh process can be wrong (it said enabled
-// after System Settings had removed Dấu; docs/internal/research/InputMethodInstall.md section 4). TIS is
+// after System Settings had removed Lynk Key; docs/internal/research/InputMethodInstall.md section 4). TIS is
 // only trusted for the CURRENT source (`current`). For every third-party source (ID not
 // starting with com.apple.) `enabled` and `select` also require an entry in
 // com.apple.inputsources › AppleEnabledThirdPartyInputSources, the record System Settings
-// keeps (the same one scripts/dev/clean-dau.sh reads). When the two disagree the command
+// keeps (the same one scripts/dev/clean-lynkkey.sh reads). When the two disagree the command
 // prints a message on stderr, prints no source and exits with status 4.
 //
 // It never enables, disables, adds or removes an input source (N4): `select` refuses a
 // source that is not enabled and select-capable. typing/run.sh switches sources with
-// the system shortcut and uses `select` only as a fallback (to reselect Dấu, so macOS
+// the system shortcut and uses `select` only as a fallback (to reselect Lynk Key, so macOS
 // launches the input method, and to give back the source that was selected before);
 // heavy.sh uses `enabled`. `count` and `drop` are stdin-to-stdout filters that read and write no
-// preferences: clean-dau.sh itself runs `defaults export`/`defaults import` and reads the
+// preferences: clean-lynkkey.sh itself runs `defaults export`/`defaults import` and reads the
 // domain back.
 import Carbon
 import Foundation
@@ -57,7 +57,7 @@ func enabledSources() -> [TISInputSource] {
 /// that has one, else its "Bundle ID" (the same IDs TIS uses for those sources). An input
 /// method that has modes is recorded twice, the method itself ("Keyboard Input Method",
 /// not select-capable) and each mode; only the modes are selectable, so the method entry
-/// is left out then (Dấu added with "+" records both; docs/internal/research/InputMethodInstall.md section 4).
+/// is left out then (Lynk Key added with "+" records both; docs/internal/research/InputMethodInstall.md section 4).
 func recordedSourceIDs() -> Set<String> {
     let value = CFPreferencesCopyAppValue(
         "AppleEnabledThirdPartyInputSources" as CFString,

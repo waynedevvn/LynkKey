@@ -13,14 +13,14 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/test.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
-source "$DAU_ROOT/scripts/lib/release-worktree.sh"
-export DAU_OUTPUT=plain
-dir=$DAU_ROOT/build/install-app-test
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
+source "$LYNKKEY_ROOT/scripts/lib/release-worktree.sh"
+export LYNKKEY_OUTPUT=plain
+dir=$LYNKKEY_ROOT/build/install-app-test
 trap 'command rm -rf "$dir"' EXIT
 rm -rf "$dir"; mkdir -p "$dir"
 
-install=$DAU_ROOT/scripts/dev/install-app.sh
+install=$LYNKKEY_ROOT/scripts/dev/install-app.sh
 
 log_step "Trợ giúp và gọi sai"
 expect_status "--help thoát 0" 0 $install --help
@@ -53,7 +53,7 @@ c1=$(g rev-parse HEAD~1); c2=$(g rev-parse HEAD)
 print "DEVELOPMENT_TEAM = TESTTEAM" > $repo/Config/Local.xcconfig
 exclude=$repo/.git/info/exclude
 
-expect_status "tạo worktree ở commit cũ" 0 dau_worktree_prepare $repo $wt $c1
+expect_status "tạo worktree ở commit cũ" 0 lynkkey_worktree_prepare $repo $wt $c1
 expect_eq "worktree đang ở commit cũ" "$(git -C $wt rev-parse HEAD)" $c1
 expect_status "HEAD của worktree không gắn với nhánh nào" 1 git -C $wt symbolic-ref -q HEAD
 expect_eq "nội dung file ở commit cũ" "$(cat $wt/file.txt)" one
@@ -61,32 +61,32 @@ expect_eq "Config/Local.xcconfig được chép vào worktree" "$(cat $wt/Config
 expect_eq "dòng exclude được ghi một lần" "$(grep -c 'claude/worktrees' $exclude)" 1
 expect_eq "cây chính không thấy worktree là file chưa theo dõi" "$(g status --porcelain | grep -c worktrees)" 0
 
-expect_status "chuyển worktree sang commit khác" 0 dau_worktree_prepare $repo $wt $c2
+expect_status "chuyển worktree sang commit khác" 0 lynkkey_worktree_prepare $repo $wt $c2
 expect_eq "worktree đang ở commit mới" "$(git -C $wt rev-parse HEAD)" $c2
 expect_eq "ghi lại dòng exclude không thêm dòng" "$(grep -c 'claude/worktrees' $exclude)" 1
 
 print untracked > $wt/scratch.txt
-expect_status "file chưa theo dõi không chặn" 0 dau_worktree_prepare $repo $wt $c1
+expect_status "file chưa theo dõi không chặn" 0 lynkkey_worktree_prepare $repo $wt $c1
 rm -f $wt/scratch.txt
 
 print edited > $wt/file.txt
-expect_status "worktree có thay đổi chưa commit thì dừng" 1 dau_worktree_prepare $repo $wt $c2
+expect_status "worktree có thay đổi chưa commit thì dừng" 1 lynkkey_worktree_prepare $repo $wt $c2
 expect_eq "worktree vẫn ở commit cũ khi dừng" "$(git -C $wt rev-parse HEAD)" $c1
 expect_eq "thay đổi của người dùng còn nguyên" "$(cat $wt/file.txt)" edited
-dirty_out=$(dau_worktree_prepare $repo $wt $c2 2>&1)
+dirty_out=$(lynkkey_worktree_prepare $repo $wt $c2 2>&1)
 expect_eq "câu báo lỗi nêu đường dẫn worktree" "$([[ $dirty_out == *"$wt"* ]] && print yes)" yes
 git -C $wt checkout -q -- file.txt
 
 rm -rf $wt
-expect_status "tạo lại worktree sau khi xoá thư mục" 0 dau_worktree_prepare $repo $wt $c2
+expect_status "tạo lại worktree sau khi xoá thư mục" 0 lynkkey_worktree_prepare $repo $wt $c2
 expect_eq "worktree tạo lại ở đúng commit" "$(git -C $wt rev-parse HEAD)" $c2
 expect_eq "dòng exclude vẫn chỉ một" "$(grep -c 'claude/worktrees' $exclude)" 1
 
-expect_status "commit không có trong repo" 1 dau_worktree_prepare $repo $wt no-such-commit
+expect_status "commit không có trong repo" 1 lynkkey_worktree_prepare $repo $wt no-such-commit
 rm -rf $wt; mkdir -p $wt
-expect_status "thư mục có sẵn không phải worktree" 1 dau_worktree_prepare $repo $wt $c1
+expect_status "thư mục có sẵn không phải worktree" 1 lynkkey_worktree_prepare $repo $wt $c1
 expect_eq "thư mục có sẵn không bị đụng tới" "$(ls -A $wt | wc -l | tr -d ' ')" 0
 
 # The errors the helper printed above were the cases' expected answers, not this run's.
-rm -f -- $_dau_worst_file
+rm -f -- $_lynkkey_worst_file
 test_done

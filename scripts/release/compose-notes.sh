@@ -27,7 +27,7 @@
 set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
-DAU_ROOT=${${(%):-%x}:A:h:h:h}
+LYNKKEY_ROOT=${${(%):-%x}:A:h:h:h}
 
 tag="" mode=""
 while (( $# )); do
@@ -44,8 +44,8 @@ done
 [[ $tag == v<->.<->.<->(|-beta.<->) ]] || log_die 2 "--tag cần dạng vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '${tag}'."
 [[ -n $mode ]] || arg_missing "Cần một trong --check, --markdown, --html"
 
-file=$DAU_ROOT/scripts/release/notes/${tag#v}.md
-rel=${file#$DAU_ROOT/}
+file=$LYNKKEY_ROOT/scripts/release/notes/${tag#v}.md
+rel=${file#$LYNKKEY_ROOT/}
 
 # bullets FILE SECTION: the "- " lines of a "## SECTION" heading, without the dash.
 bullets() {
@@ -80,12 +80,12 @@ case $mode in
 
   markdown)
     # The previous v* tag; without the tag itself (a check run before tagging) it is the latest from HEAD.
-    ref=$tag; git -C "$DAU_ROOT" rev-parse --verify --quiet "$tag^{commit}" >/dev/null || ref=HEAD
-    prev=$(git -C "$DAU_ROOT" describe --tags --abbrev=0 --match 'v*' "${ref}^" 2>/dev/null || true)
+    ref=$tag; git -C "$LYNKKEY_ROOT" rev-parse --verify --quiet "$tag^{commit}" >/dev/null || ref=HEAD
+    prev=$(git -C "$LYNKKEY_ROOT" describe --tags --abbrev=0 --match 'v*' "${ref}^" 2>/dev/null || true)
     [[ $prev != $tag ]] || prev=""
     changelog=""
     if [[ -n $prev ]]; then
-      changelog="---"$'\n\n'"**Full Changelog**: https://github.com/codefastlabs/dau/compare/$prev...$tag"
+      changelog="---"$'\n\n'"**Full Changelog**: https://github.com/waynedevvn/LynkKey/compare/$prev...$tag"
     fi
     # Drops the template comment; the notes markers become the bullets; the limits markers become a heading
     # and the bullets, or nothing.
@@ -102,6 +102,6 @@ case $mode in
       /^<!-- limits:vi -->$/ {if (ENVIRON["LIMITS_VI"] != "") print ENVIRON["LIMITS_VI"]; next}
       /^<!-- changelog -->$/ {if (ENVIRON["CHANGELOG"] != "") print ENVIRON["CHANGELOG"]; next}
       {print}
-    ' "$DAU_ROOT/scripts/release/release-notes-template.md"
+    ' "$LYNKKEY_ROOT/scripts/release/release-notes-template.md"
     ;;
 esac

@@ -18,9 +18,9 @@
 #   4. no key is marked stale (Xcode no longer finds it in the code);
 #   5. keys and "en" texts hold no Vietnamese besides the phrases listed in
 #      allowed-vietnamese.txt (docs/internal/Glossary.md, "Không dịch");
-#   6. the name is "Dấu" in every language (D24, a brand like Phở): no text, and no key
-#      of a Localizable catalog, has "Dau" without diacritics as a word (technical ids
-#      like com.codefastlabs.dau are fine; "dầu", "đau" are real Vietnamese words).
+#   6. the name is "Lynk Key" in every language (D24, a brand like Phở): no text, and no key
+#      of a Localizable catalog, has "LynkKey" without diacritics as a word (technical ids
+#      like com.waynedevvn.lynkkey are fine; "dầu", "đau" are real Vietnamese words).
 # With --build-dir DIR (a DerivedData or build/…noindex directory of a finished build), also:
 #   7. every key the compiler extracted from the code (*.stringsdata) is in the catalog
 #      of its target, and the reverse, so no text shows its English key untranslated
@@ -79,8 +79,8 @@ for file in $catalogs; do
      | .key as $key
      | ((if ($file | test("InfoPlist")) then [] else [$key] end)
         + [.value.localizations // {} | .. | .value? // empty | strings] | unique)[]
-     | select(test("(^|[^.\\p{L}])dau($|[^.\\p{L}])"; "i"))
-     | "\($file): \($key): tên phải viết Dấu (D24): \(.)"),
+     | select(test("(^|[^.\\p{L}])lynkkey($|[^.\\p{L}])"; "i"))
+     | "\($file): \($key): tên phải viết Lynk Key (D24): \(.)"),
     (.strings | to_entries[] | select(.value.shouldTranslate != false)
      | .key as $key | (.value.localizations // {}) as $loc
      | ($loc.en // {} | units) as $en
@@ -111,7 +111,7 @@ done
 
 # 4. Keys the compiler extracted (Swift's -emit-localized-strings), per target.
 if [[ -n $build ]]; then
-  for target in Dau DauInputMethod; do
+  for target in LynkKey LynkKeyInputMethod; do
     catalog=Apps/$target/Resources/Localizable.xcstrings
     files=($build/**/$target.build/Objects-normal/**/*.stringsdata(N))
     if (( ${#files} == 0 )); then
