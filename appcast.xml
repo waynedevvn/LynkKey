@@ -4,6 +4,34 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Wed, 23 Dec 2026 14:42:59 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>13110</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Bật Lynk Key là biểu tượng và bảng của Lynk Key thay menu bàn phím của macOS trên thanh menu. Tắt hay gỡ Lynk Key thì menu của macOS trở lại.</li>
+<li>Cài đặt nhanh hơn: bấm Allow một lần, rồi Lynk Key tự trở lại trước mặt bạn để gõ thử ngay.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>While Lynk Key is on, its icon and panel take the place of the macOS Input menu in the menu bar. The macOS menu comes back when Lynk Key is off or removed.</li>
+<li>Setup is shorter: click Allow once, and Lynk Key comes back by itself, ready to try.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.4/lynkkey-0.1.0-beta.4.dmg" length="7408306" type="application/octet-stream" sparkle:edSignature="zkuDjEyWrYFn10knxjXubWrDTgvEbhCa46Qf3i9197oJefyNbK6ejHAkhW4f96ymF1UGZhwUCtOmCyFj6YLiDA=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Wed, 23 Dec 2026 14:27:11 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>13090</sparkle:version>
@@ -53,36 +81,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.2/lynkkey-0.1.0-beta.2.dmg" length="7371607" type="application/octet-stream" sparkle:edSignature="RT5IAw6mu/bZylx3jkL447ZSqxuWQYeQD1xoCAwElnNfrOXWmTkireEGSiyIGmSj5ltkxnEmoCRKgeMuIyD2CA=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Wed, 23 Dec 2026 14:06:00 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>13030</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Bản đầu tiên của Lynk Key: gõ Telex, VNI và Telex đơn giản, kèm nguồn tiếng Anh.</li>
-<li>Báo lỗi chính tả ngay khi viết, gợi ý từ tiếp theo, sửa lỗi, viết lại và dịch đoạn đang bôi đen. AI của máy Mac chạy không cần mạng; bạn thêm được dịch vụ AI bằng khoá của mình.</li>
-<li>Gõ đúng dấu trong Google Docs trên Chrome.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>The first build of Lynk Key: Telex, VNI and Simple Telex, with an English source.</li>
-<li>It points out mistakes as you write, suggests the next words, and corrects, rewrites or translates the text you select. The AI of the Mac works offline; you can add an AI service with your own key.</li>
-<li>Marks come out right in Google Docs in Chrome.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.1/lynkkey-0.1.0-beta.1.dmg" length="7372620" type="application/octet-stream" sparkle:edSignature="6K/PHV6s9n9yYqXPO3ZaSwVWVVWYDF+blRKU3Z3ZjpP3fVXDdSS8T1YgwlP9BaT78yKmWr46DuLEE7cbz4WXDA=="/>
         </item>
     </channel>
 </rss>
