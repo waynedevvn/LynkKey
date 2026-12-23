@@ -292,11 +292,15 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         await quitSystemSettings()
 
         // The parent only; macOS stores with it the modes that are on by default, which are both.
-        let storedBefore = sources.storedEnabledIDs(bundleID: bundleID)
-        if !storedBefore.contains(bundleID) {
-            let status = sources.enable(bundleID)
-            installLogger.notice("event=enable id=\(bundleID, privacy: .public) status=\(status)")
+        // When an entry of one mode was left behind (`enabledIDs(of:in:)`), macOS brings back that
+        // mode alone, so the Vietnamese one is asked for by itself.
+        func ask(_ id: String) {
+            let status = sources.enable(id)
+            installLogger.notice("event=enable id=\(id, privacy: .public) status=\(status)")
         }
+        var modeIsLeft = !sources.storedEnabledIDs(bundleID: bundleID).contains(bundleID)
+        ask(modeIsLeft ? bundleID : mode)
+        var readsWithoutMode = 0
 
         // TISEnableInputSource returns 0 whatever the user does: wait for the stored entry
         // (N5). "Try Again" cancels the wait.
@@ -308,6 +312,14 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
                 enableEnglish(embedded)
                 refreshStaleCaches()
                 return .enabled
+            }
+            // The parent and its modes may be stored one after the other.
+            if modeIsLeft, isEnabled(bundleID, of: bundleID) { readsWithoutMode += 1 }
+            if readsWithoutMode > 2 {
+                (modeIsLeft, readsWithoutMode, waited) = (false, 0, .zero)
+                await quitSystemSettings()
+                ask(mode)
+                continue
             }
             if waited >= enableTimeout { break }
             await pause(enablePollInterval)

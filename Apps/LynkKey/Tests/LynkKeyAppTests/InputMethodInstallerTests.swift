@@ -264,6 +264,23 @@ struct InputMethodInstallerTests {
         #expect(rig.tis.log.filter { $0 == "enable \(english)" }.count == 1)
     }
 
+    @Test("enable: macOS stores the input method without Vietnamese → that mode is asked for too")
+    func enableModeLeftOut() async throws {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
+        rig.settings.running = true
+        rig.tis.enableCascadesToMode = false
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(rig.tis.log == ["register", "enable \(imID)", "enable \(modeID)"])
+    }
+
+    @Test("enable: the input method is on without Vietnamese → only that mode is asked for")
+    func enableModeOnly() async throws {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey())
+        rig.tis.all[0].enabled = true
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(rig.tis.log == ["register", "enable \(modeID)"])
+    }
+
     @Test("enable: not installed throws; nothing touched")
     func enableNotInstalled() async {
         let rig = Rig()
