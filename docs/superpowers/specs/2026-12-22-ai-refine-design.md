@@ -51,7 +51,7 @@ Khi người dùng gõ bằng nguồn U.S. của macOS, macOS không gọi Dấu
 
 ## Chặng 1: người dùng thấy gì
 
-1. Đặt con trỏ trong ô đang soạn, bấm **⌃⇧R** hoặc chọn "Sửa hoặc dịch…" trong menu của Dấu trên thanh menu. Dấu lấy đoạn văn chứa con trỏ; bôi đen trước thì Dấu chỉ lấy phần bôi đen.
+1. Đặt con trỏ trong ô đang soạn, bấm **⌃⇧R**. Dấu lấy đoạn văn chứa con trỏ; bôi đen trước thì Dấu chỉ lấy phần bôi đen.
 2. Một bảng nhỏ hiện cạnh đoạn chữ, app đang gõ vẫn giữ con trỏ:
 
 ```

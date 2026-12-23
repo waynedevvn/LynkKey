@@ -367,7 +367,7 @@ Entitlement của app chủ chỉ có App Group; hardened runtime bật và app 
   - Nội dung của scene là `SettingsSplitViewController`, một `NSSplitViewController` do app tạo và bọc bằng `NSViewControllerRepresentable`. Mục sidebar có `canCollapse` và `canCollapseFromWindowResize` tắt, độ dày tối thiểu bằng độ dày tối đa và đường chia không có vùng kéo chuột.
   - Trạng thái chung của hai cột (`SettingsWindowState`: mục đang hiện, chuỗi tìm) là một đối tượng `@Observable`.
   - Sidebar và trang là view SwiftUI trong hai `NSHostingController`. Môi trường của scene chuyển vào hai cột bằng `SettingsEnvironment`, kể cả `openWindow`.
-- **Sidebar** là một `List` kiểu `.sidebar` với 4 mục `Label`.
+- **Sidebar** là một `List` kiểu `.sidebar` với 5 mục `Label`.
   - Ô tìm là một `NSSearchField` cỡ lớn ở đầu cột, theo lề chuẩn của sidebar, vì `searchable` cho sidebar chỉ có trong `NavigationSplitView`.
   - Danh sách nhận tiêu điểm khi mở cửa sổ (`FocusState` đặt khi danh sách hiện, vì `defaultFocus` không có tác dụng trong hosting controller này).
   - Edit › Find › Find… (⌘F, từ `TextEditingCommands` trong `DauApp`) đưa tiêu điểm vào ô tìm; split view controller xử lý `performFindPanelAction`.

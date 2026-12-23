@@ -27,6 +27,9 @@ struct InputMethodBundleInfo: Equatable, Sendable {
     var vietnameseModeID: String {
         modeIDs.first { $0.hasSuffix(".vi") } ?? bundleID + ".vi"
     }
+
+    /// The English mode (D2: "….Dau.en").
+    var englishModeID: String? { modeIDs.first { $0.hasSuffix(".en") } }
 }
 
 @MainActor

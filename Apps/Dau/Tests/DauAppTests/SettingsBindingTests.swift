@@ -63,4 +63,28 @@ struct SettingsBindingTests {
                     bundleID: "com.example.editor", underline: false, source: .suggested))
         #expect(await readOffMain(binding) == false)
     }
+
+    @Test("the AI switch and tool: read off the main thread; turning it on keeps the tool shown")
+    func aiWriting() async {
+        let suite = "dau.tests.aiwriting"
+        let defaults = UserDefaults(suiteName: suite) ?? .standard
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = SettingsModel(
+            store: SettingsStore(defaults: defaults, suiteName: suite),
+            compatibility: .empty)
+        @Bindable var bindable = model
+        let isOn = $bindable.settings[aiRefineWith: "deepseek"]
+        let tool = $bindable.settings[aiToolOr: "deepseek"]
+        #expect(await readOffMain(isOn) == false)
+        #expect(await readOffMain(tool) == "deepseek")
+        #expect(model.settings.aiTool == nil)
+        isOn.wrappedValue = true
+        #expect(model.settings.aiRefine)
+        #expect(model.settings.aiTool == "deepseek")
+        tool.wrappedValue = "claude"
+        isOn.wrappedValue = false
+        isOn.wrappedValue = true
+        #expect(await readOffMain(tool) == "claude")
+    }
 }

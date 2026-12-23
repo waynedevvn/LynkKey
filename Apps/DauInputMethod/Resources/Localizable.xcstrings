@@ -309,7 +309,7 @@
       }
     },
     "Refine or Translate…" : {
-      "comment" : "Input menu: opens the refine panel for the text being written.",
+      "comment" : "VoiceOver, the button beside selected text.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

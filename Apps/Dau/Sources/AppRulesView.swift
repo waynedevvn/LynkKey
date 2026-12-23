@@ -124,18 +124,11 @@ enum AppRuleSelection {
 
 /// One stored rule with its underline popup (D5); selected by a click, removed with "−",
 /// the context menu or the Delete key.
-///
-/// The row draws its own selection fill in the system's selection colors (accent while it
-/// has the focus in the active window): a grouped `Form` draws no `listRowBackground`
-/// (macOS 27.2), and a `List(selection:)` would put a second scroll view in the page.
 struct AppRuleRow: View {
     @Environment(SettingsModel.self) private var model
-    @Environment(\.controlActiveState) private var activeState
     let rule: AppRule
     var isSelected = false
     var hasFocus = false
-
-    private var emphasized: Bool { isSelected && hasFocus && activeState != .inactive }
 
     var body: some View {
         let name = AppDirectory.name(for: rule)
@@ -159,37 +152,58 @@ struct AppRuleRow: View {
                 }
             }
         }
-        .foregroundStyle(emphasized ? Color(nsColor: .alternateSelectedControlTextColor) : .primary)
-        .environment(\.backgroundProminence, emphasized ? .increased : .standard)
-        .background {
-            if isSelected {
-                RoundedRectangle(cornerRadius: Self.selectionCornerRadius, style: .continuous)
-                    .fill(
-                        Color(
-                            nsColor: emphasized
-                                ? .selectedContentBackgroundColor
-                                : .unemphasizedSelectedContentBackgroundColor)
-                    )
-                    .padding(Self.selectionOutset)
+        .modifier(RowSelection(name: name, isSelected: isSelected, hasFocus: hasFocus))
+    }
+}
+
+/// The selection of an app's row, drawn by the row in the system's selection colors (accent
+/// while it has the focus in the active window): a grouped `Form` draws no
+/// `listRowBackground` (macOS 27.2), and a `List(selection:)` would put a second scroll view
+/// in the page.
+struct RowSelection: ViewModifier {
+    @Environment(\.controlActiveState) private var activeState
+    let name: String
+    let isSelected: Bool
+    let hasFocus: Bool
+
+    private var emphasized: Bool { isSelected && hasFocus && activeState != .inactive }
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(
+                emphasized ? Color(nsColor: .alternateSelectedControlTextColor) : .primary
+            )
+            .environment(\.backgroundProminence, emphasized ? .increased : .standard)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                        .fill(
+                            Color(
+                                nsColor: emphasized
+                                    ? .selectedContentBackgroundColor
+                                    : .unemphasizedSelectedContentBackgroundColor)
+                        )
+                        .padding(Self.outset)
+                }
             }
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: name))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(verbatim: name))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// The fill covers the row's inset but stops 4 pt short of the row's edges on every
     /// side, as the "SettingsAppsSelected" artboard draws it.
-    static let selectionOutset: CGFloat = 4 - FormRowInset.value
-    static let selectionCornerRadius: CGFloat = 7
+    static let outset: CGFloat = 4 - FormRowInset.value
+    static let cornerRadius: CGFloat = 7
 }
 
-/// "+" and "−" at the bottom of the "App rules" card, as System Settings' lists in a card
-/// (Privacy & Security › Accessibility). "−" is off while no rule is selected.
+/// "+" and "−" at the bottom of a card that lists apps, as System Settings' lists in a card
+/// (Privacy & Security › Accessibility). "−" is off while no row is selected.
 struct ListEditBar: View {
     let add: () -> Void
     let remove: (() -> Void)?
+    var removeLabel = Text("Remove Rule")
 
     var body: some View {
         HStack(spacing: 0) {
@@ -201,7 +215,7 @@ struct ListEditBar: View {
                         .frame(width: 1, height: Self.dividerHeight)
                         .accessibilityHidden(true)
                 }
-            glyphButton("minus", label: Text("Remove Rule"), action: remove ?? {})
+            glyphButton("minus", label: removeLabel, action: remove ?? {})
                 .disabled(remove == nil)
             Spacer(minLength: 0)
         }
@@ -324,8 +338,12 @@ enum AppDirectory {
 
     /// The installed app's name, else the rule's, else the bundle ID.
     static func name(for rule: AppRule) -> String {
-        if let url = url(for: rule.bundleID) { return name(at: url) }
-        return rule.displayName ?? rule.bundleID
+        name(for: rule.bundleID, else: rule.displayName)
+    }
+
+    static func name(for bundleID: String, else name: String? = nil) -> String {
+        if let url = url(for: bundleID) { return self.name(at: url) }
+        return name ?? bundleID
     }
 
     /// The suggested bundle IDs of `list` that are installed on this Mac.

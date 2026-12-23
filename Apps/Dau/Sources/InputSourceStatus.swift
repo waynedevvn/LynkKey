@@ -10,6 +10,8 @@ import Observation
 final class InputSourceStatus {
     /// nil when it cannot be told, which hides the banner (N5).
     private(set) var isEnabled: Bool?
+    /// Whether "Dấu – English" is (D2); nil when it cannot be told.
+    private(set) var isEnglishEnabled: Bool?
 
     @ObservationIgnored private var tokens: [NSObjectProtocol] = []
 
@@ -30,12 +32,14 @@ final class InputSourceStatus {
     }
 
     /// For previews and tests.
-    init(fixed: Bool?) {
+    init(fixed: Bool?, english: Bool? = nil) {
         isEnabled = fixed
+        isEnglishEnabled = english
     }
 
     func refresh() {
         isEnabled = Self.query()
+        isEnglishEnabled = Self.queryEnglish()
     }
 
     /// Whether Dấu's Vietnamese mode is among the sources macOS stored as enabled, the same
@@ -50,11 +54,19 @@ final class InputSourceStatus {
         return SystemTextInputSources.readStoredEnabledIDs(bundleID: bundleID).contains(modeID)
     }
 
-    /// The Vietnamese input mode ID of the input method inside this app.
-    nonisolated static let inputModeID: String? = InputMethodBundleFiles.info(
+    nonisolated private static func queryEnglish() -> Bool? {
+        guard let info = embedded, let modeID = info.englishModeID else { return nil }
+        return SystemTextInputSources.readStoredEnabledIDs(bundleID: info.bundleID)
+            .contains(modeID)
+    }
+
+    /// The input method inside this app.
+    nonisolated private static let embedded = InputMethodBundleFiles.info(
         at: Bundle.main.bundleURL.appendingPathComponent(
-            "Contents/Library/Input Methods/DauInputMethod.app"))?
-        .vietnameseModeID
+            "Contents/Library/Input Methods/DauInputMethod.app"))
+
+    /// Its Vietnamese input mode ID.
+    nonisolated static let inputModeID: String? = embedded?.vietnameseModeID
 
     /// Bundle ID of the input method shipped inside this app.
     nonisolated static let inputMethodBundleID: String? = {

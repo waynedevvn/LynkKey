@@ -134,7 +134,7 @@ enum SelectionButton {
     private static func makePanel() -> FloatingPanel<SelectionButtonView> {
         let title = String(
             localized: "Refine or Translate…",
-            comment: "Input menu: opens the refine panel for the text being written.")
+            comment: "VoiceOver, the button beside selected text.")
         return FloatingPanel(
             SelectionButtonView(title: title) {
                 let controller = controller

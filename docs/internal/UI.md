@@ -20,7 +20,7 @@ Artboard: [Menu nguồn đầu vào](../canvas/Main.png).
 
 - Hệ thống vẽ menu này. Dấu không có status item riêng và chỉ có một input mode (D2 (Chuyển Việt/Anh)).
 - Bộ gõ chỉ thêm mục vào menu qua `menu()` của IMK:
-  - Các mục thêm vào là ba kiểu gõ (Telex, VNI, Telex đơn giản) và "Cài đặt Dấu…".
+  - Các mục thêm vào là ba kiểu gõ (Telex, VNI, Telex đơn giản) và "Cài đặt Dấu…". Khi báo lỗi ngữ pháp hoặc gợi ý từ đang bật (D46 (Viết cùng AI)), menu có thêm một mục đánh dấu để bật hay tắt cho app đang dùng.
   - Các mục này nằm dưới tiêu đề nhóm "Dấu" của hệ thống và không có tiêu đề riêng.
   - Menu không có mục mở Cài đặt Bàn phím, vì hệ thống đã có "Open Keyboard Settings…" (N1 (Không làm lại việc hệ thống đã có)).
 
@@ -154,6 +154,17 @@ Artboard: [Thông minh](../canvas/SettingsSmart.png), [mở "Nâng cao"](../canv
   - "Gõ tắt phụ âm" và "Cho phép phụ âm z, f, w, j" loại trừ nhau: bật mục này thì mục kia tắt (D22 (Gõ tắt loại trừ z, f, w, j)).
   - Với Telex, w ở đầu từ luôn thành ư, nên mục thứ hai chỉ có tác dụng với z, f, j (D23 (w → qu chỉ ở VNI)).
   - Cả hai mục mặc định tắt (D15 (Cài đặt mặc định)).
+
+### Viết cùng AI
+
+Chưa có artboard.
+
+- Trang này (D46) gồm thẻ "Sửa và dịch" với công cụ AI đang dùng, nhóm "Khi đang viết" và danh sách "Ứng dụng AI được đọc".
+- Dòng dưới "Dùng AI của" nói chữ nào được gửi và gửi tới đâu (D8), kể cả khi công tắc còn tắt. Công cụ đã chọn mà không còn trên máy thì vẫn hiện tên kèm "(không thấy)" và Dấu không tự đổi sang công cụ khác.
+- Chưa có công cụ nào thì công tắc "Sửa và dịch" mờ đi và thẻ nói Dấu dùng được công cụ nào.
+- "Báo lỗi ngữ pháp" và "Gợi ý từ tiếp theo" mờ đi khi "Sửa và dịch" tắt. "Báo lỗi chính tả" không cần AI.
+- "Ứng dụng AI được đọc" chỉ hiện khi một trong hai công tắc đó bật. Thẻ dùng thanh + và −, cách chọn hàng và sheet của trang Ứng dụng; sheet không có lựa chọn gạch chân.
+- Hàng "Khi viết tiếng Anh" chỉ hiện khi nguồn "Dấu – Tiếng Anh" chưa được bật (D2).
 
 ### Ứng dụng
 

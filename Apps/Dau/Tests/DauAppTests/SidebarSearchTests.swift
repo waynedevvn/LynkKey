@@ -14,6 +14,8 @@ struct SidebarSearchTests {
         #expect(SettingsSection.typing.matches("typing"))
         #expect(SettingsSection.smart.matches("RESTORE"))
         #expect(SettingsSection.apps.matches("app rules"))
+        #expect(SettingsSection.writing.matches("grammar"))
+        #expect(!SettingsSection.smart.matches("grammar"))
         #expect(!SettingsSection.apps.matches("english"))
         #expect(!SettingsSection.updates.matches("telex"))
         #expect(SettingsSection.allCases.allSatisfy { $0.matches("") })

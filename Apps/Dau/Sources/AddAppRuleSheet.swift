@@ -7,7 +7,12 @@ import os
 /// "Add App Rule" sheet (mockup "SettingsAppsAdd"): the apps without a stored rule and the
 /// rule's one setting (D5), built from system parts as System Settings builds its sheets
 /// (D9; docs/internal/research/SystemSettingsReference.md, "Sheet").
+///
+/// `.ai` adds to the apps AI may read (D46): the same sheet without a setting.
 struct AddAppRuleSheet: View {
+    enum Purpose { case rule, ai }
+    var purpose = Purpose.rule
+
     @Environment(SettingsModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
@@ -40,7 +45,7 @@ struct AddAppRuleSheet: View {
             // Not `searchable`: it puts the field in a toolbar band apart from the title
             // (`SheetSearchField`).
             HStack {
-                Text("Add App Rule")
+                (purpose == .rule ? Text("Add App Rule") : Text("Add App"))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -60,21 +65,7 @@ struct AddAppRuleSheet: View {
             .frame(height: Self.listHeight)
             .padding(.horizontal, Self.margin)
             .padding(.top, Self.headerToCard)
-            Form {
-                Section {
-                    Picker("While typing", selection: $underline) {
-                        Text("No Underline").tag(false)
-                        Text("Underline").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                }
-            }
-            .formStyle(.grouped)
-            .scrollDisabled(true)
-            // The grouped Form starts its card 20 below its top; pull it up so the cards are
-            // `cardGap` apart.
-            .contentMargins(.top, Self.cardGap - 20, for: .scrollContent)
-            .fixedSize(horizontal: false, vertical: true)
+            if purpose == .rule { underlineChoice } else { Spacer().frame(height: Self.margin) }
         }
         .frame(width: Self.width)
         // A query that hides the selected app clears the selection.
@@ -96,6 +87,24 @@ struct AddAppRuleSheet: View {
         .task { await loadApps() }
     }
 
+    private var underlineChoice: some View {
+        Form {
+            Section {
+                Picker("While typing", selection: $underline) {
+                    Text("No Underline").tag(false)
+                    Text("Underline").tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+        .formStyle(.grouped)
+        .scrollDisabled(true)
+        // The grouped Form starts its card 20 below its top; pull it up so the cards are
+        // `cardGap` apart.
+        .contentMargins(.top, Self.cardGap - 20, for: .scrollContent)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func row(_ candidate: AppCandidate) -> some View {
         HStack {
             Image(nsImage: candidate.icon)
@@ -104,7 +113,7 @@ struct AddAppRuleSheet: View {
                 .accessibilityHidden(true)
             Text(verbatim: candidate.name)
                 .lineLimit(1)
-            if candidate.suggested {
+            if candidate.suggested, purpose == .rule {
                 Chip(Text("Suggested"), height: 20, fontSize: 11)
             }
         }
@@ -112,9 +121,11 @@ struct AddAppRuleSheet: View {
     }
 
     /// Apps in the Applications folders plus running apps, without the ones that
-    /// already have a stored rule and without Dấu itself.
+    /// are in the list already and without Dấu itself.
     private func loadApps() async {
-        let ruled = Set(model.settings.appRules.map(\.bundleID))
+        let listed = Set(
+            purpose == .rule
+                ? model.settings.appRules.map(\.bundleID) : model.settings.aiApps)
         let list = model.compatibility
         let own = Bundle.main.bundleIdentifier
         var running: [AppListing] = []
@@ -129,7 +140,7 @@ struct AddAppRuleSheet: View {
         var seen = Set<String>()
         candidates = (installed + running)
             .filter {
-                $0.bundleID != own && !ruled.contains($0.bundleID)
+                $0.bundleID != own && !listed.contains($0.bundleID)
                     && seen.insert($0.bundleID).inserted
             }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -149,7 +160,9 @@ struct AddAppRuleSheet: View {
         panel.canChooseDirectories = false
         panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
         panel.prompt = String(localized: "Choose")
-        panel.message = String(localized: "Choose an app that needs its own rule")
+        if purpose == .rule {
+            panel.message = String(localized: "Choose an app that needs its own rule")
+        }
         guard panel.runModal() == .OK, let url = panel.url,
             let id = Bundle(url: url)?.bundleIdentifier
         else { return }
@@ -165,14 +178,19 @@ struct AddAppRuleSheet: View {
         selection = id
     }
 
-    /// Stores the rule; an app of the compatibility list keeps its "Suggested" chip.
+    /// Stores the app; a rule for one of the compatibility list keeps its "Suggested" chip.
     private func add() {
         guard let id = visibleSelection, let candidate = candidates.first(where: { $0.id == id })
         else { return }
-        model.settings.upsert(
-            AppRule(
-                bundleID: candidate.bundleID, displayName: candidate.name,
-                underline: underline, source: candidate.suggested ? .suggested : .user))
+        switch purpose {
+        case .rule:
+            model.settings.upsert(
+                AppRule(
+                    bundleID: candidate.bundleID, displayName: candidate.name,
+                    underline: underline, source: candidate.suggested ? .suggested : .user))
+        case .ai:
+            if !model.settings.aiApps.contains(id) { model.settings.aiApps.append(id) }
+        }
         dismiss()
     }
 }

@@ -1,10 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// The four sections of the Settings window (docs/internal/UI.md).
+/// The five sections of the Settings window (docs/internal/UI.md).
 enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     case typing
     case smart
+    case writing
     case apps
     case updates
 
@@ -17,6 +18,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .typing: "Typing"
         case .smart: "Smart Typing"
+        case .writing: "Writing with AI"
         case .apps: "Apps"
         case .updates: "Updates & Support"
         }
@@ -35,9 +37,14 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         case .smart:
             [
                 "Foreign words", "Restore non-Vietnamese words", "Editing typed words",
-                "Add marks to typed words", "Writing with AI", "Refine and translate",
-                "Use AI from", "Advanced", "Consonant shortcuts",
+                "Add marks to typed words", "Advanced", "Consonant shortcuts",
                 "Allow consonants z, f, w, j",
+            ]
+        case .writing:
+            [
+                "Refine and translate", "Use AI from", "While you write", "Check spelling",
+                "Check grammar", "Suggest the next words", "Apps AI can read",
+                "Writing in English",
             ]
         case .apps:
             ["App rules", "Add App", "Underline", "No Underline", "Suggested", "Turn On Underline"]
@@ -148,6 +155,7 @@ extension SettingsSection {
         switch self {
         case .typing: .systemBlue
         case .smart: .systemPurple
+        case .writing: .systemIndigo
         case .apps: .systemOrange
         case .updates: .systemGreen
         }
@@ -188,6 +196,19 @@ extension SettingsSection {
         case .smart:
             sparkle(10.5, 13.5, radius: 8, waist: 1.4)
             sparkle(18.5, 5.5, radius: 3.5, waist: 0.6)
+        case .writing:
+            // A pen, tip down on the left, and a spark over the line it writes.
+            let pen = NSBezierPath()
+            pen.move(to: NSPoint(x: 4.2, y: 19.8))
+            pen.line(to: NSPoint(x: 5.3, y: 15.4))
+            pen.line(to: NSPoint(x: 14.6, y: 6.1))
+            pen.line(to: NSPoint(x: 17.9, y: 9.4))
+            pen.line(to: NSPoint(x: 8.6, y: 18.7))
+            pen.close()
+            p.append(pen)
+            glyph.stroked.append((pen, 1.2))
+            sparkle(19, 4.6, radius: 3.4, waist: 0.6)
+            sparkle(17.6, 17.6, radius: 2.6, waist: 0.5)
         case .apps:
             for x in [4.375, 14.125] {
                 for y in [4.375, 14.125] { roundedRect(x, y, 5.5, 5.5, radius: 1.5) }

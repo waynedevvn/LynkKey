@@ -96,6 +96,22 @@ public struct DauSettings: Sendable, Codable, Equatable {
         return help.isEmpty ? nil : help
     }
 
+    /// The "Refine and translate" switch. Turning it on keeps `tool`, the one the page names, so
+    /// a tool installed later does not take its place.
+    public subscript(aiRefineWith tool: String?) -> Bool {
+        get { aiRefine }
+        set {
+            aiRefine = newValue
+            if newValue { aiTool = aiTool ?? tool }
+        }
+    }
+
+    /// The chosen AI tool, else `fallback`.
+    public subscript(aiToolOr fallback: String) -> String {
+        get { aiTool ?? fallback }
+        set { aiTool = newValue }
+    }
+
     // MARK: - D22: two switches over one value
 
     /// Turning it on turns `allowZFWJ` off (D22).

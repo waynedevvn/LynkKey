@@ -542,7 +542,7 @@ final class DauInputController: IMKInputController {
 
     @MainActor
     func refineSelection() {
-        outsideKey { [self] in startRefine(sender: client(), fromMenu: true) }
+        outsideKey { [self] in startRefine(sender: client(), fromButton: true) }
     }
 
     /// Bundle IDs forced into underline mode for trials (`UnderlineMode.debugForceKey`).
@@ -829,13 +829,13 @@ final class DauInputController: IMKInputController {
         guard RefineShortcut.matches(keyCode: event.keyCode, modifiers: event.modifierFlags) else {
             return false
         }
-        return startRefine(sender: sender, fromMenu: false)
+        return startRefine(sender: sender, fromButton: false)
     }
 
     /// Reads the text and opens the menu; false when the shortcut belongs to the app: the switch
     /// is off, a password field is in use, or there is nothing to read.
     @discardableResult
-    private func startRefine(sender: Any?, fromMenu: Bool) -> Bool {
+    private func startRefine(sender: Any?, fromButton: Bool) -> Bool {
         guard settings.aiRefine, !IsSecureEventInputEnabled(),
             let client = sender as? IMKTextInput
         else { return false }
@@ -848,7 +848,7 @@ final class DauInputController: IMKInputController {
         if session.terminal {
             let line = session.terminalLine()
             let isEmpty = line.allSatisfy(\.isWhitespace)
-            guard fromMenu || !isEmpty else { return false }
+            guard fromButton || !isEmpty else { return false }
             let asked = request("", line, "")
             _ = onMain(.refine) {
                 let place = controller.place(at: 0, in: text)
@@ -863,7 +863,7 @@ final class DauInputController: IMKInputController {
         session.reset(sender: sender)
         switch RefineSelection.read(TimedClient(client)) {
         case .failure(let failure):
-            guard fromMenu || failure == .tooLong else { return false }
+            guard fromButton || failure == .tooLong else { return false }
             _ = onMain(.refine) {
                 RefineFlow.notice(
                     failure == .tooLong
@@ -931,8 +931,7 @@ final class DauInputController: IMKInputController {
 
     private func buildMenu() -> NSMenu? {
         let current = settings.typingMethod
-        let refines = settings.aiRefine
-        let helps = settings.checkGrammar || settings.suggestNext
+        let helps = settings.aiRefine && (settings.checkGrammar || settings.suggestNext)
         let app = clientApp
         let on = settings.aiApps.contains(app)
         return onMain(.menu) { () -> NSMenu in
@@ -962,29 +961,20 @@ final class DauInputController: IMKInputController {
                 menu.addItem(item)
             }
             menu.addItem(.separator())
-            if refines {
-                menu.addItem(
-                    NSMenuItem(
-                        title: String(
-                            localized: "Refine or Translate…",
-                            comment:
-                                "Input menu: opens the refine panel for the text being written."),
-                        action: #selector(refineFromMenu(_:)), keyEquivalent: ""))
-                if helps,
-                    let name = NSRunningApplication.runningApplications(
-                        withBundleIdentifier: app
-                    ).first?.localizedName
-                {
-                    let item = NSMenuItem(
-                        title: String(
-                            localized: "Let AI Read What You Write in \(name)",
-                            comment:
-                                "Input menu, with a checkmark: AI checks and suggestions in this app. %@ = the app's name."
-                        ),
-                        action: #selector(toggleAIApp(_:)), keyEquivalent: "")
-                    item.state = on ? .on : .off
-                    menu.addItem(item)
-                }
+            if helps,
+                let name = NSRunningApplication.runningApplications(
+                    withBundleIdentifier: app
+                ).first?.localizedName
+            {
+                let item = NSMenuItem(
+                    title: String(
+                        localized: "Let AI Read What You Write in \(name)",
+                        comment:
+                            "Input menu, with a checkmark: AI checks and suggestions in this app. %@ = the app's name."
+                    ),
+                    action: #selector(toggleAIApp(_:)), keyEquivalent: "")
+                item.state = on ? .on : .off
+                menu.addItem(item)
             }
             menu.addItem(
                 NSMenuItem(
@@ -998,9 +988,6 @@ final class DauInputController: IMKInputController {
 
     // IMK calls menu actions on the controller with an info dictionary as the argument
     // (kIMKCommandMenuItemName, kIMKCommandClientName); it is not needed here.
-    @objc func refineFromMenu(_ sender: Any?) {
-        outsideKey { [self] in startRefine(sender: client(), fromMenu: true) }
-    }
     @objc func toggleAIApp(_ sender: Any?) {
         nonisolated(unsafe) let controller = self
         _ = onMain(.refine) { controller.toggleAIApp() }

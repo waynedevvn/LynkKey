@@ -127,7 +127,7 @@ Lùi/Tiến:
 Kiểu cửa sổ (tham khảo):
 - [Tài liệu] `ToolbarDefaultItemKind.title` (macOS 15+) dùng với `toolbar(removing:)` thì ẩn tiêu đề mà cửa sổ vẫn giữ tên. Phiên WWDC24 "Tailor macOS windows with SwiftUI" nói về tên đó: "it will be used by accessibility". Dấu dùng tiêu đề hệ thống nên không cần API này. https://developer.apple.com/documentation/swiftui/toolbardefaultitemkind/title, https://developer.apple.com/videos/play/wwdc2024/10148/
 - [Tài liệu] Trang `WindowResizability.automatic` viết: "`Settings` windows use the `contentSize` strategy, while all others use `contentMinSize`." Dấu dùng scene `Window` với `.windowResizability(.contentSize)`. https://developer.apple.com/documentation/swiftui/windowresizability
-- [HIG] Trang Settings khuyên "Restore the most recently viewed pane". Dấu không làm theo, vì cửa sổ Cài đặt chỉ có bốn mục và lần nào cũng mở ở mục Gõ phím.
+- [HIG] Trang Settings khuyên "Restore the most recently viewed pane". Dấu không làm theo, vì cửa sổ Cài đặt chỉ có năm mục và lần nào cũng mở ở mục Gõ phím.
 
 ## 4. Ô tìm ở sidebar: `NSSearchField` thay `searchable`
 

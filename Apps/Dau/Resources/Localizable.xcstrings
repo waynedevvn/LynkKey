@@ -86,41 +86,6 @@
         }
       }
     },
-    "%lld apps" : {
-      "comment" : "Smart Typing page: in how many apps AI may read what is written.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld app"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld apps"
-                }
-              }
-            }
-          }
-        },
-        "vi" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ứng dụng"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld lines in the last 7 days" : {
       "comment" : "Problem report window, under “Dấu’s Error Log”. %lld = error lines in Dấu’s log.",
       "localizations" : {
@@ -654,23 +619,6 @@
         }
       }
     },
-    "Check grammar while writing" : {
-      "comment" : "Smart Typing page: switch.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check grammar while writing"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Báo lỗi ngữ pháp khi viết"
-          }
-        }
-      }
-    },
     "Check Other Input Methods" : {
       "comment" : "Onboarding step 1 name (sidebar).",
       "localizations" : {
@@ -701,23 +649,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kiểm tra bản mới…"
-          }
-        }
-      }
-    },
-    "Check spelling while writing" : {
-      "comment" : "Smart Typing page: switch.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check spelling while writing"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Báo lỗi chính tả khi viết"
           }
         }
       }
@@ -2410,19 +2341,19 @@
         }
       }
     },
-    "On this Mac only." : {
+    "On this Mac only" : {
       "comment" : "Under “Check spelling while writing”: no text is sent (D8).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On this Mac only."
+            "value" : "On this Mac only"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ kiểm trên máy này."
+            "value" : "Chỉ kiểm trên máy này"
           }
         }
       }
@@ -2660,23 +2591,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang bật nguồn đầu vào tiếng Việt khác: %@. Bạn có thể bỏ bớt trong %@ cho gọn danh sách."
-          }
-        }
-      }
-    },
-    "Press Tab to take them. Sends the paragraph, the text around it and the app’s name to %@ when you pause." : {
-      "comment" : "Under “Suggest the next words”: what is sent (D8). %@ = the AI tool.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press Tab to take them. Sends the paragraph, the text around it and the app’s name to %@ when you pause."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bấm Tab để nhận. Gửi đoạn đang viết, chữ xung quanh và tên ứng dụng tới %@ khi bạn ngừng gõ."
           }
         }
       }
@@ -3150,23 +3064,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chọn **%@** ở danh sách bên trái, bấm **–**, rồi **%@**."
-          }
-        }
-      }
-    },
-    "Sends the paragraph, the text around it and the app’s name to %@ when you pause." : {
-      "comment" : "Under “Check grammar while writing”: what is sent (D8). %@ = the AI tool.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sends the paragraph, the text around it and the app’s name to %@ when you pause."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gửi đoạn đang viết, chữ xung quanh và tên ứng dụng tới %@ khi bạn ngừng gõ."
           }
         }
       }
@@ -3983,23 +3880,6 @@
         }
       }
     },
-    "Turn an app on from Dấu’s menu in the menu bar." : {
-      "comment" : "Under “Apps”: how to turn one on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn an app on from Dấu’s menu in the menu bar."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bật cho từng ứng dụng trong menu của Dấu trên thanh menu."
-          }
-        }
-      }
-    },
     "Turn Off Other Input Methods" : {
       "comment" : "Onboarding step 1 title: another Vietnamese input method is running.",
       "localizations" : {
@@ -4798,23 +4678,6 @@
         }
       }
     },
-    "Press ⌃⇧R while writing, or the button beside selected text. Dấu sends that text, the text around it and the app’s name to %@." : {
-      "comment" : "Under “Refine and translate”: exactly what is sent (D8). %@ = the AI tool, e.g. Claude.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press ⌃⇧R while writing, or the button beside selected text. Dấu sends that text, the text around it and the app’s name to %@."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bấm ⌃⇧R khi đang viết, hoặc nút cạnh chữ vừa chọn. Dấu gửi đoạn đó, chữ xung quanh và tên ứng dụng tới %@."
-          }
-        }
-      }
-    },
     "No AI tool found. Dấu works with Claude, Antigravity, Codex and DeepSeek." : {
       "comment" : "Under “Refine and translate” when none is installed.",
       "localizations" : {
@@ -4930,6 +4793,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dấu chỉ gửi chữ ra khỏi máy khi bạn yêu cầu sửa hoặc dịch, tới AI bạn đã chọn. Bộ gõ không có quyền vào Internet; ngoài ra chỉ phần cập nhật vào Internet. Mã nguồn mở theo giấy phép GPLv3."
+          }
+        }
+      }
+    },
+    "Select text, or press ⌃⇧R" : {
+      "comment" : "Writing with AI page, under the switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select text, or press ⌃⇧R"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bôi đen chữ, hoặc nhấn ⌃⇧R"
+          }
+        }
+      }
+    },
+    "%@ gets the text, the text around it and the app’s name" : {
+      "comment" : "Writing with AI page: what is sent. %@ = the AI tool's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gets the text, the text around it and the app’s name"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nhận đoạn chữ đó, chữ xung quanh và tên ứng dụng"
+          }
+        }
+      }
+    },
+    "While you write" : {
+      "comment" : "Writing with AI page, section title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While you write"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi đang viết"
+          }
+        }
+      }
+    },
+    "Check spelling" : {
+      "comment" : "Writing with AI page, switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check spelling"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi chính tả"
+          }
+        }
+      }
+    },
+    "Check grammar" : {
+      "comment" : "Writing with AI page, switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check grammar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi ngữ pháp"
+          }
+        }
+      }
+    },
+    "Press Tab to take them" : {
+      "comment" : "Writing with AI page, under “Suggest the next words”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Tab to take them"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm Tab để nhận"
+          }
+        }
+      }
+    },
+    "Apps AI can read" : {
+      "comment" : "Writing with AI page, section title above a list of apps.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps AI can read"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng AI được đọc"
+          }
+        }
+      }
+    },
+    "When you pause in these apps, what you are writing goes to %@." : {
+      "comment" : "Writing with AI page, under “Apps AI can read”. %@ = the AI tool's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you pause in these apps, what you are writing goes to %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bạn ngừng gõ trong các ứng dụng này, đoạn đang viết được gửi tới %@."
+          }
+        }
+      }
+    },
+    "No apps yet. Click + to add one." : {
+      "comment" : "Writing with AI page, empty list of apps.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No apps yet. Click + to add one."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có ứng dụng nào. Bấm + để thêm."
+          }
+        }
+      }
+    },
+    "Remove App" : {
+      "comment" : "Writing with AI page: takes the app off the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove App"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá ứng dụng"
           }
         }
       }

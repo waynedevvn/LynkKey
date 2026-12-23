@@ -1,4 +1,5 @@
 import AppKit
+import DauRefine
 import SwiftUI
 
 /// The Settings window, built like System Settings (D9): a fixed sidebar with a search field
@@ -51,6 +52,8 @@ final class SettingsWindowState {
     /// The sidebar's search field, for Edit › Find
     /// (`SettingsSplitViewController.performFindPanelAction(_:)`).
     @ObservationIgnored weak var searchField: NSSearchField?
+    /// The AI tools a capture shows; nil looks for them (`WritingSettingsView`).
+    @ObservationIgnored var tools: [AITool]?
 
     init(_ section: SettingsSection) {
         self.section = section
@@ -346,7 +349,7 @@ struct SettingsDetailRoot: View {
     let environment: SettingsEnvironment
 
     var body: some View {
-        SettingsDetail(section: state.section).modifier(environment)
+        SettingsDetail(section: state.section, tools: state.tools).modifier(environment)
     }
 }
 
@@ -354,12 +357,14 @@ struct SettingsDetailRoot: View {
 /// settings window to take from the visible pane.
 struct SettingsDetail: View {
     let section: SettingsSection
+    var tools: [AITool]?
 
     var body: some View {
         Group {
             switch section {
             case .typing: TypingSettingsView()
             case .smart: SmartSettingsView()
+            case .writing: WritingSettingsView(tools: tools)
             case .apps: AppRulesView()
             case .updates: UpdatesSupportView()
             }
