@@ -12,7 +12,17 @@ flowchart LR
   feed --> app["Sparkle trong Lynk Key"]
 ```
 
+## Phát hành từ máy của người phát hành
+
+Đây là cách đang dùng: không bí mật nào rời khỏi máy. Máy cần Xcode đã đăng nhập đúng Team, chứng chỉ Developer ID trong một keychain đang mở khoá và khoá Sparkle (mục dưới, ý 3).
+
+1. Viết ghi chú, tag và đẩy tag như mục "Phát hành một tag".
+2. Chạy `scripts/release/release-from-this-mac.sh --tag vX.Y.Z-beta.N`. Script dựng, ký, để Xcode gửi app cho Apple notarize, đóng DMG rồi tạo bản nháp. Xcode chỉ notarize app, nên DMG không có vé riêng; đo trên macOS 26.5 (23/12/2026), DMG mang dấu tải về vẫn mở không cảnh báo và app bên trong được chấp nhận.
+3. Công bố bằng `publish.sh`.
+
 ## Chuẩn bị một lần
+
+Ý 1, 2 và 4 chỉ cần khi dựng trên GitHub Actions.
 
 1. **Chứng chỉ Developer ID Application** của tài khoản Apple Developer Program, xuất ra `.p12` kèm khoá riêng.
 2. **Khoá App Store Connect** cho notarytool: file `.p8`, Key ID và Issuer ID.

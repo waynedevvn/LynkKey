@@ -180,7 +180,7 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 ### D6. Phát hành
 
 - Phát hành ở GitHub Releases của repo, dạng DMG. Không lên Mac App Store (D37), không có cask Homebrew.
-- **Ký:** bản phát hành ký Developer ID và notarize, cùng một quy trình trên CI. Thiếu khoá ký thì quy trình chỉ dựng bản không ký để kiểm, không tạo bản phát hành.
+- **Ký:** bản phát hành ký Developer ID và app được notarize, cùng một script trên máy người phát hành hay trên CI. Thiếu khoá ký thì quy trình chỉ dựng bản không ký để kiểm, không tạo bản phát hành.
 - DMG có file `checksums.json` ghi SHA-256 của mọi bản đã công bố.
 
 **Vì sao:** bản chưa notarize bị Gatekeeper chặn ở lần mở đầu.

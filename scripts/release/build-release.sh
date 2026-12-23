@@ -21,7 +21,7 @@
 # after the tag, at the publish step.
 #
 # Usage:
-#   scripts/release/build-release.sh [--tag vX.Y.Z-beta.N] [--build-number N] [--unsigned] [--layout] [--out DIR]
+#   scripts/release/build-release.sh [--tag vX.Y.Z-beta.N] [--build-number N] [--unsigned | --notarize-with-xcode] [--layout] [--out DIR]
 #     --tag           the beta tag; sets the displayed version, the same for every beta of a version
 #                     and for its stable release: v0.1.0-beta.1 is "0.1.0" (MARKETING_VERSION, always
 #                     three integers). The "beta N" lives only outside the binary (tag, GitHub
@@ -33,6 +33,7 @@
 #                     same on every machine. One number per build, so a new beta needs a new commit:
 #                     the script refuses a beta tag on a commit that already has another beta tag.
 #     --unsigned      do not sign as an official build even when the secrets are there.
+#     --notarize-with-xcode  on a Mac whose Xcode is signed in to the team (see Mode).
 #     --layout        lay the DMG window out with Finder (layout-dmg.sh, takes the screen): CI only.
 #     --out           output directory (default build/release; wiped first, must be inside build/;
 #                     a relative path is read from the current directory).
@@ -40,6 +41,9 @@
 # Mode, from the variables below (an empty variable counts as unset):
 #   unsigned    none is set (or --unsigned).
 #   signed      all six are set: exported with Developer ID, notarized and stapled.
+#   signed, with --notarize-with-xcode: only the first three are set. Xcode sends the app to Apple
+#               with the account it is signed in to, so no App Store Connect key is needed. Xcode
+#               notarizes apps only: the DMG is signed and holds the stapled app, with no ticket of its own.
 # Any other set is an error, so a mistyped secret never ships a build signed differently from the plan.
 #   LYNKKEY_TEAM_ID                 Team ID of the signing certificate
 #   LYNKKEY_SPARKLE_PUBLIC_KEY      public EdDSA key (from Sparkle's generate_keys), goes into Info.plist
@@ -103,11 +107,13 @@ official_feed="https://waynedevvn.github.io/LynkKey/appcast.xml"
 download_base="https://github.com/waynedevvn/LynkKey/releases/download"
 
 tag="" build_number="" force_unsigned=0 layout=0 out=$LYNKKEY_ROOT/build/release
+xcode_notary=0
 while (( $# )); do
   case $1 in
     --tag)          arg_value "$@"; tag=$2; shift 2 ;;
     --build-number) arg_int "$@"; build_number=$2; shift 2 ;;
     --unsigned)     force_unsigned=1; shift ;;
+    --notarize-with-xcode) xcode_notary=1; shift ;;
     --layout)       layout=1; shift ;;
     --out)          arg_value "$@"; out=$2; shift 2 ;;
     -h|--help)      arg_help ;;
@@ -140,6 +146,10 @@ version_args=(CURRENT_PROJECT_VERSION=$build_number)
 # --- mode --------------------------------------------------------------------
 core_vars=(LYNKKEY_TEAM_ID LYNKKEY_SPARKLE_PUBLIC_KEY LYNKKEY_SPARKLE_PRIVATE_KEY)
 notary_vars=(LYNKKEY_NOTARY_KEY LYNKKEY_NOTARY_KEY_ID LYNKKEY_NOTARY_ISSUER_ID)
+if (( xcode_notary )); then
+  (( ! force_unsigned )) || arg_conflict --unsigned --notarize-with-xcode
+  notary_vars=()
+fi
 # Kept in this shell only: XcodeGen, xcodebuild and Sparkle's tools do not inherit the private keys.
 typeset +x LYNKKEY_SPARKLE_PRIVATE_KEY LYNKKEY_NOTARY_KEY LYNKKEY_NOTARY_KEY_ID LYNKKEY_NOTARY_ISSUER_ID
 set_core=() missing_core=() set_notary=() missing_notary=()
@@ -149,9 +159,10 @@ signed=0
 if (( ! force_unsigned && ${#set_core} + ${#set_notary} > 0 )); then
   have=($set_core $set_notary) missing=($missing_core $missing_notary)
   (( ${#missing} == 0 )) \
-    || log_die "Có ${(j:, :)have} nhưng thiếu ${(j:, :)missing}: bản phát hành ký Developer ID cần đủ cả sáu biến. Đặt đủ, bỏ cả sáu hoặc dùng --unsigned."
+    || log_die "Có ${(j:, :)have} nhưng thiếu ${(j:, :)missing}: bản phát hành ký Developer ID cần đủ cả sáu biến, hoặc ba biến đầu với --notarize-with-xcode. Đặt đủ, bỏ hết hoặc dùng --unsigned."
   signed=1
 fi
+(( ! xcode_notary || signed )) || log_die 2 "--notarize-with-xcode cần ${(j:, :)core_vars}."
 if (( signed )) && [[ -z $display ]]; then
   log_die 2 "Bản ký cần --tag vX.Y.Z-beta.N: tag đặt số phiên bản và địa chỉ tải trong appcast."
 fi
@@ -300,7 +311,28 @@ notarize() { # file: submit, wait, fail unless Accepted (the log of a rejection 
     log_die "Apple không chấp nhận ${file:t} (notarize, trạng thái '${nstatus}')."
   fi
 }
-if (( signed )); then
+notarize_with_xcode() { # sends the archive to Apple, waits, and leaves the stapled app in $app
+  local options=$out/UploadOptions.plist log=$LYNKKEY_ROOT/build/logs/xcode-notarize.log end=$(( SECONDS + 1800 ))
+  mkdir -p "${log:h}"
+  cp "$out/ExportOptions.plist" "$options"
+  /usr/libexec/PlistBuddy -c "Add :destination string upload" "$options"
+  xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out/upload" \
+    -exportOptionsPlist "$options" >| "$log" 2>&1 \
+    || log_die "Xcode không gửi được app cho Apple (Xcode phải đăng nhập Team $LYNKKEY_TEAM_ID): xem ${log#$LYNKKEY_ROOT/}."
+  # Fails until Apple has answered, and for good when it refuses.
+  until command rm -rf "$out/notarized"; \
+    xcodebuild -exportNotarizedApp -archivePath "$archive" -exportPath "$out/notarized" >>| "$log" 2>&1; do
+    (( SECONDS < end )) || log_die "Apple chưa chấp nhận app sau 30 phút: xem ${log#$LYNKKEY_ROOT/} và Xcode › Window › Organizer."
+    sleep 15
+  done
+  app=$out/notarized/LynkKey.app
+  xcrun stapler validate "$app" >/dev/null || log_die "App chưa có vé notarize."
+}
+if (( signed && xcode_notary )); then
+  log_phase Notarize "LynkKey.app, qua Xcode"
+  notarize_with_xcode
+  log_phase_ok "LynkKey.app đã notarize và staple (qua Xcode)"
+elif (( signed )); then
   notary_key_file=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-notary.XXXXXX")
   chmod 600 "$notary_key_file"
   print -r -- "$LYNKKEY_NOTARY_KEY" > "$notary_key_file"
@@ -372,9 +404,13 @@ log_phase_ok "$dmg_name · ${(j: · :)dmg_parts}"
 log_phase "Ký DMG" "ký, notarize, staple"
 if (( signed )); then
   live_quiet codesign --force --sign "$signing_id" --timestamp "$dmg"
-  notarize "$dmg"
-  live_quiet xcrun stapler staple "$dmg" >/dev/null
-  log_phase_ok "DMG đã ký, notarize và staple"
+  if (( xcode_notary )); then
+    log_phase_ok "DMG đã ký; app bên trong có vé notarize"
+  else
+    notarize "$dmg"
+    live_quiet xcrun stapler staple "$dmg" >/dev/null
+    log_phase_ok "DMG đã ký, notarize và staple"
+  fi
 else
   skipped+=("ký, notarize và staple DMG")
   log_phase_skip "bản không ký"
@@ -403,10 +439,12 @@ if (( signed )); then
   codesign --verify --strict "$dmg" || log_die "Chữ ký DMG không hợp lệ."
   [[ $(codesign -dvv "$dmg" 2>&1) == *"TeamIdentifier=$LYNKKEY_TEAM_ID"$'\n'* ]] || log_die "DMG không ký bằng Team $LYNKKEY_TEAM_ID."
   dmg_checks+=("chữ ký hợp lệ, Team $LYNKKEY_TEAM_ID")
-  live_quiet spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" \
-    || log_die "spctl từ chối DMG."
-  xcrun stapler validate "$dmg" >/dev/null || log_die "DMG chưa có vé notarize."
-  dmg_checks+=("spctl chấp nhận, có vé notarize")
+  if (( ! xcode_notary )); then
+    live_quiet spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" \
+      || log_die "spctl từ chối DMG."
+    xcrun stapler validate "$dmg" >/dev/null || log_die "DMG chưa có vé notarize."
+    dmg_checks+=("spctl chấp nhận, có vé notarize")
+  fi
 fi
 trap cleanup EXIT
 dmg_detach "$mnt"

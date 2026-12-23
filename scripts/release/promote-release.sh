@@ -100,8 +100,9 @@ shown=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$mnt/Lyn
 app_info=$(codesign -dvv "$mnt/LynkKey.app" 2>&1)
 if [[ $app_info == *"Authority=Developer ID Application"* ]]; then
   codesign --verify --strict "$dmg" || log_die "Chữ ký DMG không hợp lệ."
-  xcrun stapler validate "$dmg" >/dev/null || log_die "DMG chưa có vé notarize."
-  spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" || log_die "spctl từ chối DMG."
+  # The ticket that counts is the app's: a DMG built with --notarize-with-xcode has none of its own.
+  xcrun stapler validate "$mnt/LynkKey.app" >/dev/null || log_die "App trong DMG chưa có vé notarize."
+  spctl --assess --type execute --verbose=2 "$mnt/LynkKey.app" || log_die "spctl từ chối app trong DMG."
 else
   log_die "LynkKey.app trong $beta không ký bằng Developer ID Application: bản chính thức chỉ quảng bá từ một beta ký Developer ID và đã notarize (D6). Cần sửa gì thì phát thêm một beta."
 fi
