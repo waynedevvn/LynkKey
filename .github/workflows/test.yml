@@ -1,0 +1,63 @@
+# Runs the tests of the Swift packages: the engine on Windows, all of them on macOS.
+# It holds no secret and releases nothing (D6).
+name: Test
+
+on:
+  push:
+    paths: ["Packages/**", "Apps/**", ".github/workflows/test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      SWIFT: swift-6.2.4-RELEASE
+      # Of the installer, from the winget manifest of Swift.Toolchain 6.2.4.
+      SWIFT_SHA256: 222501D4A0EF6EC3B2F08B3E0055140BB3A5136527542239BB925F979689F4AD
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Swift
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $folder = $env:SWIFT.ToLower()
+          curl.exe -fsSL --retry 3 -o swift.exe "https://download.swift.org/$folder/windows10/$env:SWIFT/$env:SWIFT-windows10.exe"
+          if ((Get-FileHash swift.exe -Algorithm SHA256).Hash -ne $env:SWIFT_SHA256) { throw 'Wrong installer' }
+          $setup = Start-Process .\swift.exe -ArgumentList '/quiet', '/norestart' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "The installer ended with $($setup.ExitCode)" }
+          # The installer changes the variables of the user, which this job does not read again.
+          foreach ($scope in 'Machine', 'User') {
+            [Environment]::GetEnvironmentVariable('Path', $scope) -split ';' |
+              Where-Object { $_ -match 'Swift' } | Add-Content $env:GITHUB_PATH
+            $sdk = [Environment]::GetEnvironmentVariable('SDKROOT', $scope)
+            if ($sdk) { "SDKROOT=$sdk" | Add-Content $env:GITHUB_ENV }
+          }
+      - run: swift --version
+      - run: swift test --package-path Packages/LynkKeyEngine
+
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the Xcode of .xcode-version
+        run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
+      - run: swift test --package-path Packages/LynkKeyEngine
+      - run: swift test --package-path Packages/LynkKeyShared
+        if: ${{ !cancelled() }}
+      - run: swift test --package-path Packages/LynkKeyRefine
+        if: ${{ !cancelled() }}
+      - run: swift test --package-path Packages/LynkKeyInputMethodCore
+        if: ${{ !cancelled() }}
+      - run: swift test --package-path Apps/LynkKeyRefine/Tests
+        if: ${{ !cancelled() }}
+      - run: swift test --package-path Apps/LynkKey/Tests
+        if: ${{ !cancelled() }}

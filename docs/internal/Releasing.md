@@ -2,7 +2,7 @@
 
 Tài liệu này cho người phát hành: một bản Lynk Key đi từ tag git tới DMG và bản cập nhật Sparkle ra sao. Quyết định liên quan là D6 (Phát hành) và D7 (Cập nhật và loại bản dựng).
 
-Mọi bước chạy trên máy của người phát hành. Repo không dùng GitHub Actions, nên không bí mật nào rời khỏi máy.
+Mọi bước chạy trên máy của người phát hành. GitHub Actions chỉ chạy test và không giữ khoá nào (D6), nên không bí mật nào rời khỏi máy.
 
 ```mermaid
 flowchart LR
