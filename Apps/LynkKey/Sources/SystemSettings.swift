@@ -7,14 +7,6 @@ enum SystemSettings {
         open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension", pane: "keyboard")
     }
 
-    /// Keyboard settings with the Input Sources "Edit…" sheet open (the `?InputSources` query,
-    /// macOS 27.2), where the user removes Lynk Key in the uninstall.
-    static func openInputSources() {
-        open(
-            "x-apple.systempreferences:com.apple.Keyboard-Settings.extension?InputSources",
-            pane: "input-sources")
-    }
-
     static func openAppleIntelligence() {
         open("x-apple.systempreferences:com.apple.Siri-Settings.extension", pane: "siri")
     }

@@ -86,7 +86,7 @@ struct NotEnabledBannerTests {
 
     func actions(_ installer: FakeInputMethodInstaller) -> InputMethodActions {
         InputMethodActions(
-            installer: installer, openKeyboardSettings: {}, openInputSources: {},
+            installer: installer, openKeyboardSettings: {},
             shortcut: { .unknown }, englishLayout: { nil })
     }
 

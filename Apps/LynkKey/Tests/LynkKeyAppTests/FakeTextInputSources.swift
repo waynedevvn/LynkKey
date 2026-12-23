@@ -30,15 +30,6 @@ final class FakeTextInputSources: TextInputSources {
     private var enableCalled = false
     /// What macOS has stored as enabled; nil follows the enabled flags.
     var stored: Set<String>?
-    /// The user clicks "–" in System Settings: Lynk Key's entries go, stored and listed.
-    func userRemovesLynkKey() {
-        stored = []
-        for i in all.indices where all[i].entry.bundleID == imID { all[i].enabled = false }
-        if let currentID, all.first(where: { $0.entry.id == currentID })?.entry.bundleID == imID {
-            self.currentID = nil
-        }
-    }
-
     func storedEnabledIDs(bundleID: String) -> Set<String> {
         if let storedAfterReads {
             guard enableCalled else { return [] }
@@ -106,6 +97,11 @@ final class FakeTextInputSources: TextInputSources {
 
     /// How many requests for the mode macOS ignores although the parent is on.
     var ignoredModeRequests = 0
+
+    func selectLayout() {
+        log.append("selectLayout")
+        currentID = Self.us.entry.id
+    }
 
     func current() -> InputSourceEntry? {
         all.first { $0.entry.id == currentID }?.entry

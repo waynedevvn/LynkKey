@@ -158,9 +158,6 @@ enum InputMethodInstallerError: Error, Equatable {
     /// The input method inside the app is not validly signed by the app's own team.
     case invalidSignature
     case failed(String)
-    /// The user has not removed Lynk Key from the input sources yet, so nothing is deleted
-    /// (`SystemInputMethodInstaller.finishUninstall`).
-    case stillListed
     /// This copy is not the owner copy, which alone copies the input method (D37).
     case notOwnerCopy
 }
@@ -208,8 +205,6 @@ extension InputMethodInstallerError {
         case .failed:
             String(
                 localized: "macOS reported an error while copying or registering the input method.")
-        case .stillListed:
-            String(localized: "Lynk Key is still in the input sources.")
         case .notOwnerCopy:
             // No screen leads here: such a copy shows "Move Lynk Key to %@" instead.
             String(localized: "The input method hasn’t been copied to this Mac.")
@@ -220,15 +215,13 @@ extension InputMethodInstallerError {
 /// What the uninstall did (D16), for the result alert.
 struct UninstallReport: Equatable, Sendable {
     var movedToTrash = false
-    /// One of Lynk Key's sources still reads as enabled afterwards.
-    var stillEnabled = false
     var dataDeleted = false
 }
 
 /// Installs, enables, reconciles and removes Lynk Key's input method. The user starts enable and
-/// uninstall (N4); results are read back (N5). macOS blocks `TISDisableInputSource` from an
-/// app, so only the user removes Lynk Key, in System Settings, and uninstall waits for that
-/// (docs/internal/research/InputMethodInstall.md section 5.2).
+/// uninstall (N4); results are read back (N5). macOS keeps the
+/// entries of Lynk Key in its list of enabled sources, which no app can write; without the input
+/// method nothing shows them (docs/internal/research/InputMethodInstall.md section 5).
 @MainActor
 protocol InputMethodInstaller: AnyObject {
     func status() -> InputMethodStatus
@@ -248,18 +241,9 @@ protocol InputMethodInstaller: AnyObject {
     /// Replaces the installed input method when its code differs from the owner copy's
     /// embedded one (D37). Runs at launch and from `LynkKey --reconcile-input-method`.
     func reconcile() async throws -> ReconcileOutcome
-    /// Whether one of Lynk Key's entries is stored among the input sources; true when it cannot
-    /// tell, so uninstall takes the usual path and reports the error there.
-    func isListedInInputSources() -> Bool
-    /// Uninstall, step 1 (D16): opens System Settings' Input Sources list, where the user
-    /// removes Lynk Key.
-    func prepareUninstall() async throws
-    /// Uninstall, step 2: returns once the user removed Lynk Key; throws `CancellationError` when
-    /// cancelled.
-    func waitUntilRemovedFromInputSources() async throws
-    /// Uninstall, step 3: moves the input method to the Trash, stops it and deletes the App
-    /// Group data when `deleteSettings`; throws `stillListed` before the user removed Lynk Key.
-    func finishUninstall(deleteSettings: Bool) async throws -> UninstallReport
+    /// Moves the input method to the Trash, stops it and deletes the App Group data when
+    /// `deleteSettings` (D16).
+    func uninstall(deleteSettings: Bool) async throws -> UninstallReport
 }
 
 /// In-memory installer for previews, captures and tests. Records the calls it gets.
@@ -274,10 +258,6 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
     private(set) var enableWaiting = false
     var release: EnableOutcome?
     var uninstallReport = UninstallReport()
-    /// Lynk Key is still among the stored input sources.
-    var stillListed = false
-    /// What `finishUninstall` throws after the wait.
-    var finishFailure: InputMethodInstallerError?
     var genuine = true
     var ownerCopy = true
     /// What `reconcile` reports as the owner copy with a good installed input method.
@@ -333,26 +313,9 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
         return genuine ? reconcileOutcome : .badSignature
     }
 
-    func isListedInInputSources() -> Bool { stillListed }
-
-    func prepareUninstall() async throws {
-        calls.append("prepareUninstall")
+    func uninstall(deleteSettings: Bool) async throws -> UninstallReport {
+        calls.append(deleteSettings ? "uninstall+data" : "uninstall")
         if let failure { throw failure }
-    }
-
-    func waitUntilRemovedFromInputSources() async throws {
-        calls.append("wait")
-        while stillListed {
-            try Task.checkCancellation()
-            try await Task.sleep(for: .milliseconds(5))
-        }
-    }
-
-    func finishUninstall(deleteSettings: Bool) async throws -> UninstallReport {
-        calls.append(deleteSettings ? "finish+data" : "finish")
-        if let failure { throw failure }
-        if let finishFailure { throw finishFailure }
-        if stillListed { throw InputMethodInstallerError.stillListed }
         current = .notInstalled
         return uninstallReport
     }

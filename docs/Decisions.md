@@ -29,7 +29,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D13](#d13-gạch-chân-là-đường-lui-cuối-cùng) | Gạch chân là đường lui cuối cùng | Lynk Key thay chữ tại chỗ. Gạch chân chỉ có khi người dùng tự bật. Nhãn "Đề xuất" gắn theo số đo. Lỗi gõ xếp ba mức theo điều kiện đã đo; mức 3 không chặn phát hành. |
 | [D14](#d14-onboarding) | Onboarding | Onboarding có ba bước. Bước 1 chỉ hiện khi một bộ gõ chặn phím đang chạy. |
 | [D15](#d15-cài-đặt-mặc-định) | Cài đặt mặc định | Mặc định là Telex và đặt dấu kiểu mới, với đặt dấu tự do, tự khôi phục và thêm dấu cho từ đã gõ đều bật. |
-| [D16](#d16-bảo-trì-và-gỡ-cài-đặt) | Bảo trì và gỡ cài đặt | App chỉ gỡ bộ gõ sau khi người dùng bỏ Lynk Key khỏi nguồn đầu vào bằng nút "–", rồi tự chuyển chính nó vào Thùng rác. |
+| [D16](#d16-bảo-trì-và-gỡ-cài-đặt) | Bảo trì và gỡ cài đặt | Một nút gỡ hết: bộ gõ và app vào Thùng rác, người dùng không phải bỏ nguồn đầu vào bằng tay. |
 | [D17](#d17-trợ-năng) | Trợ năng | Hệ thống để VoiceOver đọc tên nguồn. Lynk Key không thông báo thêm. |
 | [D18](#d18-phòng-thủ-với-imk) | Phòng thủ với IMK | Lynk Key coi mọi đầu vào là có thể bất thường và không crash vì chúng. |
 | [D19](#d19-quay-về-bản-trước) | Quay về bản trước | Khi quay về bản trước, tự cập nhật tạm tắt tới khi có bản mới hơn bản lỗi. |
@@ -111,7 +111,7 @@ Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 - Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó ("Bật Lynk Key", "Gỡ cài đặt"). Việc đổi luôn có Hoàn tác hoặc xác nhận. Việc bật vẫn do người dùng xác nhận trong hộp thoại của macOS.
 - Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
 - Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
-- Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk Key" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" xoá bộ đệm của System Settings sau khi người dùng đã bỏ Lynk Key khỏi nguồn đầu vào bằng "–" (D16 (Bảo trì và gỡ cài đặt)).
+- Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk Key" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
 - Lynk Key không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal.
 
 ### N5. Chỉ hứa điều đã kiểm chứng
@@ -328,16 +328,14 @@ Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là ki�
 ### D16. Bảo trì và gỡ cài đặt
 
 - App có nút "Gỡ cài đặt", vì bộ gõ nằm trong `~/Library/Input Methods` và không gỡ được bằng cách kéo vào Thùng rác. "Quay về bản trước" (D19) làm sau bản chính thức đầu tiên.
-- **Gỡ cài đặt cần người dùng bấm "–":**
-  - Sau khi người dùng xác nhận, app mở thẳng danh sách Input Sources của System Settings và hướng dẫn bỏ "Lynk – Tiếng Việt" bằng "–".
-  - App không tự chuyển bàn phím. Nếu Lynk Key đang được chọn, sheet nhắc chọn bàn phím khác khi nút "–" bị mờ.
-  - Chỉ khi tự nhận ra mục cha của Lynk Key đã ra khỏi `com.apple.inputsources`, app mới chuyển bộ gõ vào Thùng rác, dừng nó và xoá bộ đệm danh sách nguồn của System Settings, để "+" không còn dòng không tên. Người dùng không bấm "–" thì app không gỡ gì.
-- **Lynk Key đã cài nhưng không có trong nguồn đầu vào:** app gỡ luôn sau alert xác nhận, không mở System Settings và không hiện sheet bấm "–".
-- Huỷ hoặc lỗi thì app không xoá gì và không đổi nguồn đầu vào nào.
+- **Gỡ cài đặt là một bước:** sau alert xác nhận, app chuyển sang bàn phím của người dùng (như ABC) nếu Lynk Key đang được chọn, chuyển bộ gõ vào Thùng rác, dừng nó và xoá bộ đệm danh sách nguồn của System Settings. App không mở System Settings và không yêu cầu bỏ nguồn đầu vào bằng "–".
+- Lỗi giữa chừng thì app báo và người dùng thử lại được.
 - App không đụng container riêng của bộ gõ (`~/Library/Containers/com.waynedevvn.lynkkey.inputmethod.LynkKey`), vì app khác đụng vào container có thể làm macOS hỏi quyền.
 - **Gỡ trọn cả app:** sau khi bộ gõ đã ra khỏi máy, app chuyển chính nó (bản đang chạy) vào Thùng rác rồi thoát. Nếu không chuyển được (thiếu quyền ghi, chạy từ ảnh đĩa), alert cuối có nút "Hiển thị trong Finder" mở Finder chọn sẵn app để người dùng tự kéo vào Thùng rác, rồi app thoát.
 
-**Vì sao:** chỉ System Settings ghi được danh sách nguồn đang bật, nên việc gỡ do người dùng xác nhận bằng "–". Gỡ mà không qua "–" để lại mục "đã bật" ẩn. Khi cài lại, macOS bật Lynk Key ngay mà không hỏi.
+**Hệ quả đã chấp nhận:** macOS giữ mục "đã bật" của Lynk Key trong danh sách của nó, vì chỉ System Settings ghi được danh sách đó. Người dùng không thấy mục này ở đâu. Cài lại Lynk Key thì macOS bật ngay mà không hỏi.
+
+**Vì sao:** bắt người dùng tự bỏ nguồn đầu vào khiến việc gỡ dễ kẹt: bỏ một trong hai nguồn thì System Settings giấu cả hai dòng, hoặc để lại một mục ẩn mà không ai bỏ được.
 
 **Xem thêm:** [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) mục 5.
 

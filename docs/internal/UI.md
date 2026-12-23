@@ -192,24 +192,14 @@ Banner hiện ở đầu mọi thẻ.
 
 ## Gỡ cài đặt
 
-Artboard: [ConfirmDialogs](../canvas/ConfirmDialogs.png), [UninstallRemoveSource](../canvas/UninstallRemoveSource.png), [UninstallDone](../canvas/UninstallDone.png).
+Artboard: [ConfirmDialogs](../canvas/ConfirmDialogs.png), [UninstallDone](../canvas/UninstallDone.png).
 
-Luồng gỡ theo D16 (Bảo trì và gỡ cài đặt). macOS chỉ cho người dùng tự bỏ một nguồn đầu vào, nên việc gỡ có ba bước. Nếu Lynk Key không có trong nguồn đầu vào, app gỡ luôn sau alert xác nhận, không mở System Settings và không hiện sheet.
+Luồng gỡ theo D16 (Bảo trì và gỡ cài đặt): một alert xác nhận, rồi một alert kết quả.
 
-- Bước đầu là alert xác nhận của hệ thống:
-  - Alert có tuỳ chọn xoá cả cài đặt và quy tắc.
-  - Nút xác nhận là "Tiếp tục gỡ". Bấm nút này chưa xoá gì.
-  - Nội dung alert chỉ nói rằng người dùng bỏ Lynk Key khỏi nguồn đầu vào trong System Settings, rồi bộ gõ và ứng dụng Lynk Key chuyển vào Thùng rác.
-- Bước tiếp theo là sheet "Bỏ Lynk Key khỏi nguồn đầu vào" trên cửa sổ Cài đặt:
-  - App mở thẳng danh sách Input Sources của System Settings, với sheet Edit… đã mở sẵn và không chuyển nguồn đầu vào nào.
-  - Sheet nêu một bước (chọn Lynk Key, bấm "–", bấm Done) và chờ mục lưu của Lynk Key biến mất, không có hạn chờ.
-  - Câu nhắc "nếu nút – bị mờ, chọn bàn phím khác" chỉ hiện khi Lynk Key đang là nguồn được chọn. Sheet đọc lại điều này khi sheet hiện, khi cửa sổ thành key lại và khi nguồn đang chọn đổi, nên câu nhắc biến mất khi người dùng chuyển bàn phím.
-  - "Huỷ gỡ cài đặt" (hoặc phím Esc, đóng sheet hay một lỗi gỡ giữa chừng) đóng sheet mà không xoá hay đổi gì.
-  - Nút "Mở System Settings" chỉ mở trang đó.
-- Khi mục lưu biến mất, app dừng bộ gõ, chuyển nó vào Thùng rác, xoá dữ liệu nếu người dùng đã tick, rồi chuyển chính nó vào Thùng rác. Sau đó app hiện alert nêu những gì đã làm; nội dung alert đọc lại từ hệ thống.
+- Alert xác nhận của hệ thống nói app và bộ gõ chuyển vào Thùng rác và người dùng sẽ gõ bằng bàn phím còn lại. Alert có tuỳ chọn xoá cả cài đặt và quy tắc. Nút xác nhận là "Gỡ cài đặt".
+- App dừng bộ gõ, chuyển nó vào Thùng rác, xoá dữ liệu nếu người dùng đã tick, rồi chuyển chính nó vào Thùng rác. Sau đó app hiện alert nêu những gì đã làm.
   - Khi chuyển được cả app, alert có tiêu đề "Đã gỡ Lynk Key" và một nút "Thoát Lynk Key".
   - Khi không chuyển được app, alert có tiêu đề "Đã gỡ bộ gõ Lynk Key" và một nút "Hiển thị trong Finder". Nút này mở Finder, chọn sẵn app để người dùng kéo vào Thùng rác, rồi app thoát.
-- Bộ gõ không bao giờ bị xoá khi mục lưu còn, vì nếu bundle mất trước thì mục còn lại không gỡ được.
 
 Quay về bản trước theo D19 (Quay về bản trước) và làm sau bản chính thức đầu tiên.
 

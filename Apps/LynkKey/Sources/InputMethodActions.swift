@@ -22,11 +22,6 @@ final class InputMethodActions {
 
     private(set) var banner: BannerState = .idle
     private(set) var isUninstalling = false
-    private(set) var isShowingUninstallSheet = false
-    /// Lynk Key is the selected input source, so the sheet warns that "–" may be dimmed.
-    private(set) var lynkKeyIsSelected = false
-    /// Captures fix `lynkKeyIsSelected`.
-    @ObservationIgnored private var selectionPinned = false
     #if DEBUG
         /// Captures fix `installedTampered` (`forceTampered`).
         @ObservationIgnored private var tamperedPinned = false
@@ -47,7 +42,6 @@ final class InputMethodActions {
 
     @ObservationIgnored let installer: InputMethodInstaller
     @ObservationIgnored private let openKeyboardSettings: () -> Void
-    @ObservationIgnored private let inputSourcesOpener: () -> Void
     @ObservationIgnored private let readShortcut: () -> InputSourceShortcut.Reading
     @ObservationIgnored private let readEnglishLayout: () -> String?
     @ObservationIgnored private var bannerTask: Task<EnableOutcome, Error>?
@@ -57,13 +51,11 @@ final class InputMethodActions {
     init(
         installer: InputMethodInstaller,
         openKeyboardSettings: @escaping () -> Void = SystemSettings.openKeyboard,
-        openInputSources: @escaping () -> Void = SystemSettings.openInputSources,
         shortcut: @escaping () -> InputSourceShortcut.Reading = InputSourceShortcut.read,
         englishLayout: @escaping () -> String? = InputSourceStatus.englishLayoutName
     ) {
         self.installer = installer
         self.openKeyboardSettings = openKeyboardSettings
-        self.inputSourcesOpener = openInputSources
         self.readShortcut = shortcut
         self.readEnglishLayout = englishLayout
     }
@@ -191,12 +183,6 @@ final class InputMethodActions {
             tamperedPinned = true
             installedTampered = true
         }
-        /// Captures (`--capture-uninstall`): shows or hides the uninstall sheet, running nothing.
-        func showUninstallSheetForCapture(_ shown: Bool, lynkKeyIsSelected: Bool = false) {
-            selectionPinned = shown
-            isShowingUninstallSheet = shown
-            self.lynkKeyIsSelected = lynkKeyIsSelected
-        }
     #endif
 
     /// Drops the "not enabled" guidance once Lynk Key is on, e.g. added by hand.
@@ -209,15 +195,7 @@ final class InputMethodActions {
     enum UninstallOutcome: Equatable {
         case done(UninstallReport)
         case failed
-        /// "Cancel Uninstall": nothing was removed.
-        case cancelled
     }
-
-    @ObservationIgnored private var uninstallTask: Task<UninstallOutcome, Never>?
-    /// How often the sheet re-reads the selected input source. The change notification can
-    /// arrive before this process's Text Input Sources state catches up, so only a poll keeps
-    /// the hint right.
-    var selectionPollInterval: Duration = .milliseconds(500)
 
     /// "Uninstall…": the confirmation alert, then `uninstall`.
     func confirmUninstall(in window: NSWindow?) {
@@ -247,8 +225,7 @@ final class InputMethodActions {
     /// The whole removal with its alerts: prepare, wait for the user, finish.
     func uninstall(deleteSettings: Bool, window: NSWindow?) async {
         switch await performUninstall(deleteSettings: deleteSettings) {
-        case .cancelled:
-            break
+        case nil: break
         case .done(let report):
             // Built before the app moves: from the Trash, Bundle.main no longer finds its
             // string tables.
@@ -267,72 +244,19 @@ final class InputMethodActions {
         }
     }
 
-    /// The removal without the alerts: `prepareUninstall`, the sheet while waiting for the
-    /// user, then `finishUninstall` (D16). `cancelUninstall()` ends the wait, removing
-    /// nothing.
-    func performUninstall(deleteSettings: Bool) async -> UninstallOutcome {
-        guard !isUninstalling else { return .cancelled }
+    /// The removal without the alerts.
+    func performUninstall(deleteSettings: Bool) async -> UninstallOutcome? {
+        guard !isUninstalling else { return nil }
         isUninstalling = true
-        let installer = self.installer
-        let task = Task { @MainActor [weak self] () -> UninstallOutcome in
-            do {
-                // D16: not among the input sources, so nothing to wait for.
-                guard installer.isListedInInputSources() else {
-                    return .done(
-                        try await installer.finishUninstall(deleteSettings: deleteSettings))
-                }
-                try await installer.prepareUninstall()
-                self?.isShowingUninstallSheet = true
-                self?.refreshLynkKeyIsSelected()
-                let poll = self?.selectionPollInterval ?? .milliseconds(500)
-                let poller = Task { @MainActor [weak self] in
-                    while !Task.isCancelled {
-                        try? await Task.sleep(for: poll)
-                        // A read in flight after the sheet closed must not set the hint.
-                        if self?.isShowingUninstallSheet == true {
-                            self?.refreshLynkKeyIsSelected()
-                        }
-                    }
-                }
-                defer { poller.cancel() }
-                try await installer.waitUntilRemovedFromInputSources()
-                return .done(try await installer.finishUninstall(deleteSettings: deleteSettings))
-            } catch is CancellationError {
-                return .cancelled
-            } catch {
-                installLogger.error(
-                    "event=uninstall-failed \(LoggedError.words(error), privacy: .public)")
-                return .failed
-            }
+        defer { isUninstalling = false }
+        do {
+            return .done(try await installer.uninstall(deleteSettings: deleteSettings))
+        } catch {
+            installLogger.error(
+                "event=uninstall-failed \(LoggedError.words(error), privacy: .public)")
+            return .failed
         }
-        uninstallTask = task
-        let outcome = await task.value
-        isShowingUninstallSheet = false
-        lynkKeyIsSelected = false
-        uninstallTask = nil
-        isUninstalling = false
-        return outcome
     }
-
-    /// The uninstall sheet's `isPresented`, for a key-path binding (`UpdatesModel.channel`);
-    /// the system closing the sheet (Esc) cancels the removal.
-    var uninstallSheetPresented: Bool {
-        get { isShowingUninstallSheet }
-        set { if !newValue { cancelUninstall() } }
-    }
-
-    /// "Cancel Uninstall" or Esc on the sheet.
-    func cancelUninstall() {
-        uninstallTask?.cancel()
-    }
-
-    func refreshLynkKeyIsSelected() {
-        guard !selectionPinned else { return }
-        lynkKeyIsSelected = installer.status() == .selected
-    }
-
-    /// "Open %@" on the sheet: opens the Input Sources list (N4).
-    func showInputSources() { inputSourcesOpener() }
 }
 
 extension EnvironmentValues {
@@ -347,12 +271,10 @@ enum UninstallAlert {
     static func confirmation() -> (NSAlert, NSButton) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Uninstall Lynk Key?")
-        // Only the user can remove an input source, so the alert says what happens in order
-        // (docs/internal/research/InputMethodInstall.md section 5.1).
         let ui = SystemUINames.system()
         alert.informativeText = String(
             localized:
-                "You’ll remove Lynk Key from \(ui.inputSources) in \(ui.systemSettings). Then the input method and the Lynk Key app are moved to \(ui.trash)."
+                "The app and its input method are moved to \(ui.trash). You’ll type with your other keyboard."
         )
         let remove = alert.addButton(withTitle: String(localized: "Uninstall"))
         remove.hasDestructiveAction = true
@@ -385,13 +307,6 @@ enum UninstallAlert {
                 lines.append(String(localized: "The input method was moved to \(ui.trash)."))
             }
         }
-        if report.stillEnabled {
-            lines.append(
-                String(
-                    localized:
-                        "macOS still lists Lynk Key among the input sources; you can remove it in \(ui.inputSourcesPath)."
-                ))
-        }
         if report.dataDeleted {
             lines.append(String(localized: "Settings and app rules were deleted."))
         }
@@ -416,7 +331,7 @@ enum UninstallAlert {
         let ui = SystemUINames.system()
         alert.informativeText = String(
             localized:
-                "You can remove “\(ui.lynkKeyInputSource)” in \(ui.inputSourcesPath), then try again."
+                "Try again, or drag Lynk Key from \(ui.applications) to \(ui.trash)."
         )
         alert.addButton(withTitle: String(localized: "OK"))
         return alert

@@ -178,20 +178,16 @@ Ngoài ra, một app gọi TIS lúc bất kỳ có thể dựng lại bộ đệ
 
 ### 5.1 Kết quả và cách app làm
 
-Theo D16 (Bảo trì và gỡ cài đặt), `SystemInputMethodInstaller` gỡ theo các bước sau:
-1. Sau khi người dùng xác nhận, app mở thẳng danh sách Input Sources của System Settings (`prepareUninstall()`). App không tự chuyển bàn phím và không gọi `TISDisableInputSource`.
-2. App chờ tới khi `com.apple.inputsources` không còn mục cha của Lynk Key (`waitUntilRemovedFromInputSources()`), tức là khi người dùng đã bỏ "Lynk – Tiếng Việt" bằng "–".
-3. Sau đó `finishUninstall` chuyển `~/Library/Input Methods/LynkKeyInputMethod.app` vào Thùng rác và yêu cầu bộ gõ thoát. Bộ gõ chỉ thoát khi bundle của nó đã rời chỗ cũ (`InputMethodLifecycle`). Bước này cũng xoá bộ đệm `IntlDataCache.le*` của System Settings để "+" không còn dòng không tên. Nếu người dùng chọn, bước này xoá cả dữ liệu App Group.
-4. Nếu Lynk Key đã cài mà không có trong nguồn đầu vào thì app gỡ luôn, không mở System Settings.
+Theo D16 (Bảo trì và gỡ cài đặt), `SystemInputMethodInstaller.uninstall` chuyển `~/Library/Input Methods/LynkKeyInputMethod.app` vào Thùng rác và yêu cầu bộ gõ thoát. Bộ gõ chỉ thoát khi bundle của nó đã rời chỗ cũ (`InputMethodLifecycle`). Hàm cũng xoá bộ đệm `IntlDataCache.le*` của System Settings để "+" không còn dòng không tên. App không yêu cầu người dùng bỏ nguồn đầu vào, nên mục của Lynk Key còn trong `com.apple.inputsources` nhưng ẩn.
 
-Các bước trên dựa vào những điều sau:
-- Nút "–" bấm được cả khi Lynk Key đang được chọn. Sau khi bỏ, macOS tự chuyển sang U.S. [Máy/Lynk Key, 04/11/2026, qua trợ năng] Vì vậy app không chọn trước một bàn phím khác. Sheet chỉ nhắc chọn bàn phím khác khi nút "–" bị mờ, để phòng bản macOS chưa đo (D16).
-- Bundle phải còn tới khi mục cha hết khỏi `com.apple.inputsources`. Nếu xoá bundle trước thì mục thành ẩn. Mục ẩn không hiện ở menu, "+", danh sách bên trái hay ⌃Space, nên người dùng không bỏ được. [Máy/bản thử, 04/11/2026]
+Cách làm đó dựa vào những điều sau:
+- Người dùng tự bỏ bằng "–" thì macOS tự chuyển sang U.S. [Máy/Lynk Key, 04/11/2026, qua trợ năng] App không đi đường này, nên app tự chọn bàn phím của người dùng trước khi chuyển bundle.
+- Xoá bundle khi mục còn trong `com.apple.inputsources` thì mục thành ẩn. Mục ẩn không hiện ở menu, "+", danh sách bên trái hay ⌃Space, nên người dùng không bỏ được. [Máy/bản thử, 04/11/2026]
 - Bấm "–" ở "Lynk – Tiếng Việt" khi "Lynk – English" cũng đang bật thì mục cha và mode tiếng Việt biến mất, còn mục của mode tiếng Anh ở lại mà System Settings không hiện. [Máy/Lynk Key, 23/12/2026, macOS 26.5] Vì vậy app chỉ coi một mode là đang bật khi mục cha còn đó (`enabledIDs(of:in:)`). Cài lại khi còn mục ẩn đó thì bấm Allow cho mục cha chỉ bật lại tiếng Anh; gọi tiếp `TISEnableInputSource` cho mode tiếng Việt khi System Settings còn mở thì mode đó bật sau 1 giây, không mở lại cửa sổ và không cần bấm Allow lần nữa. Hỏi mode khi mục cha chưa bật thì hộp thoại vẫn hiện, nhưng bấm Allow không ghi gì. [Máy/Lynk Key, 23/12/2026] Vì vậy `enable()` luôn hỏi mục cha trước rồi mới hỏi mode còn thiếu.
 - Mục ẩn dọn được. Cài lại đúng bundle ID thì nguồn bật ngay, không hỏi. Bấm "–" khi đó thì cả mục cha và mode biến mất, không cần tiến trình bộ gõ đang chạy. [Máy/bản thử, 04/11/2026] msime thấy "–" không có tác dụng khi tiến trình bộ gõ bị chặn khởi động (PR #3775). [Ngoài]
 - Bỏ bundle rồi xoá bộ đệm của System Settings thì TIS thôi liệt kê và "+" sạch. Chỉ bỏ bundle thì "+" còn một dòng không tên. [Máy/bản thử, 04/11/2026] Gỡ bằng Lynk Key thật mà không xoá bộ đệm (02/11/2026) thì "+" còn một dòng trống tới lần đăng xuất. [Máy/Lynk Key]
 - Bộ đệm riêng của các app khác vẫn nhớ bộ gõ đã gỡ; hậu quả chưa đo (mục 10.7).
-- Cách gỡ tự động không cần "–" đã cân nhắc và bị loại. Với cách đó, mọi chỗ người dùng thấy đều sạch nhưng mục "đã bật" còn ẩn. Cài lại thì macOS bật Lynk Key ngay không hỏi (D16).
+- Bấm "–" ở "Lynk – English" thì chỉ mục đó biến mất, nhưng danh sách trên màn hình giấu cả hai dòng tới khi mở lại System Settings. [Máy/Lynk Key, 23/12/2026] Vì các ca này, app không dựa vào "–" nữa.
 
 ### 5.2 Vì sao app không tự bỏ được mục
 
@@ -213,7 +209,7 @@ Các hướng đã xét (04/11/2026, chỉ đọc):
 | Hồ sơ cấu hình | không | Hồ sơ phải cài trong System Settings, nhiều bước hơn "–". Hồ sơ cũng không có khoá nguồn đầu vào. |
 | Tự động bấm "–" bằng trợ năng | làm được | Cách này cần quyền Accessibility (Lynk Key không xin, N4) và vỡ theo bản macOS. |
 | Full Disk Access | chưa biết | Quyền này quá tay khi chỉ dọn một mục (mục 10.6). |
-| **Người dùng bấm "–"** rồi app mới xoá bundle | **có** | Đây là đường hiện hành (D16). |
+| Người dùng bấm "–" rồi app mới xoá bundle | có | Dễ kẹt với hai nguồn (mục 5.1). App để mục ẩn lại (D16). |
 | Mục đã ẩn: cài lại cùng ID, bấm "–", rồi xoá | **có** (bản thử) | Đây là đường cứu khi bundle đã bị xoá trước. |
 
 ## 6. Nâng cấp

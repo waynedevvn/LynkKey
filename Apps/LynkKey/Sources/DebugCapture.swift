@@ -279,8 +279,7 @@
 
         // MARK: Uninstall alert
 
-        /// `--capture-uninstall <dir>`: the uninstall alerts and the "Remove Lynk Key from Your Input
-        /// Sources" sheet, laid out without running anything (`uninstall-<shot>-<mode>.png`).
+        /// `--capture-uninstall <dir>`: the uninstall alerts, laid out without running anything (`uninstall-<shot>-<mode>.png`).
         static let uninstallDirectory: URL? = {
             let args = CommandLine.arguments
             guard let i = args.firstIndex(of: "--capture-uninstall"), i + 1 < args.count else {
@@ -301,7 +300,7 @@
                 for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                     await applyAppearance(name, to: window)
                     let sample = UninstallReport(
-                        movedToTrash: true, stillEnabled: false, dataDeleted: true)
+                        movedToTrash: true, dataDeleted: true)
                     let alerts: [(String, NSAlert)] = [
                         ("confirm", UninstallAlert.confirmation().0),
                         ("done", UninstallAlert.done(sample, appMovedToTrash: true)),
@@ -327,25 +326,6 @@
                         require(await poll { !panel.isVisible }, "alert \(key) to close")
                     }
                     window.makeKeyAndOrderFront(nil)
-                    let sheets: [(String, Bool)] = [("remove", false), ("remove-hint", true)]
-                    for (key, lynkKeyIsSelected) in sheets {
-                        actions?.showUninstallSheetForCapture(
-                            true, lynkKeyIsSelected: lynkKeyIsSelected)
-                        require(await poll { window.attachedSheet != nil }, "sheet \(key)")
-                        guard let sheet = window.attachedSheet else {
-                            print("no sheet for \(key)")
-                            exit(1)
-                        }
-                        await captureSettled(
-                            sheet,
-                            to: directory.appendingPathComponent("uninstall-\(key)-\(mode).png"),
-                            background: .windowBackgroundColor, "sheet \(key) \(mode)")
-                        report["uninstall-\(key)-\(mode)"] = [
-                            "sheet": [0, 0, Double(sheet.frame.width), Double(sheet.frame.height)]
-                        ]
-                        actions?.showUninstallSheetForCapture(false)
-                        require(await poll { window.attachedSheet == nil }, "sheet \(key) to close")
-                    }
                 }
                 if let data = try? JSONSerialization.data(
                     withJSONObject: report, options: [.sortedKeys, .prettyPrinted])

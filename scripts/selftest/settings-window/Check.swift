@@ -22,8 +22,7 @@
 //       name, title, card and buttons where the mockup puts them, and the window shows no title
 //       text; a view missing from a shot is FAIL (the app drops a view's frame when it
 //       disappears).
-//   (g) uninstall/ (LynkKey --capture-uninstall): both alerts and both sheets of "Bỏ Lynk Key khỏi nguồn
-//       đầu vào" in both appearances, not cut.
+//   (g) uninstall/ (LynkKey --capture-uninstall): the uninstall alerts
 //   (h) report/ (LynkKey --capture-report): the "Báo ứng dụng gõ lỗi" window in each state of
 //       Reference.reportStates, both appearances: Reference.reportWindowWidth wide, its bottom
 //       button bar inside the window's content, as wide as it, with the line of its state
@@ -470,7 +469,7 @@ for dirName in ["onboarding", "onboarding-no-shortcut"] {
 
 let uninstallDir = root.appendingPathComponent("uninstall")
 let uninstallShots = loadFrames(uninstallDir)?.shots
-for key in ["confirm", "done", "done-left-behind", "remove", "remove-hint"].flatMap({ k in
+for key in ["confirm", "done", "done-left-behind"].flatMap({ k in
     ["light", "dark"].map { "uninstall-\(k)-\($0)" }
 }) {
     let at = "uninstall/\(key)"

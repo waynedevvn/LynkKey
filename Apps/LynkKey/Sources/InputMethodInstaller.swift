@@ -72,6 +72,8 @@ protocol TextInputSources: AnyObject {
     func sources(bundleID: String, includeDisabled: Bool) -> [InputSourceEntry]
     func enable(_ id: String) -> OSStatus
     func current() -> InputSourceEntry?
+    /// Selects the user's keyboard layout, such as ABC.
+    func selectLayout()
     /// The IDs of `bundleID` macOS has stored as enabled (`AppleEnabledThirdPartyInputSources`;
     /// the parent's ID is the bundle ID): what the next login enables and the user's "–"
     /// removes. This process's TIS list can disagree with it for a while.
@@ -172,7 +174,6 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     /// Puts Lynk Key in front again, after System Settings.
     private let comeBack: @MainActor () -> Void
     private let pause: @MainActor (Duration) async -> Void
-    private let openInputSources: @MainActor () -> Void
 
     /// How long `enable()` waits for the user to read and click the "Allow" dialog.
     var enableTimeout: Duration = .seconds(60)
@@ -182,8 +183,6 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     var quitTimeout: Duration = .seconds(2)
     // Polls, not `kTISNotifyEnabledKeyboardInputSourcesChanged`: whether it arrives after the
     // stored list is readable is unknown. The intervals are not measured.
-    /// How often uninstall looks for the user to have removed Lynk Key from the input sources.
-    var removalPollInterval: Duration = .milliseconds(500)
     /// Interval of the `isRunning` polls in `quitSystemSettings` and `stopInputMethod`.
     private let pollInterval: Duration = .milliseconds(100)
     /// Interval of the stored-entry poll in `enable()`.
@@ -196,7 +195,6 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         deleteSharedData: @escaping @MainActor () -> Bool,
         giveBackInputMenu: @escaping @MainActor () -> Void = {},
         comeBack: @escaping @MainActor () -> Void = {},
-        openInputSources: @escaping @MainActor () -> Void = { SystemSettings.openInputSources() },
         pause: @escaping @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.files = files
@@ -208,7 +206,6 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         self.deleteSharedData = deleteSharedData
         self.giveBackInputMenu = giveBackInputMenu
         self.comeBack = comeBack
-        self.openInputSources = openInputSources
         self.pause = pause
     }
 
@@ -314,6 +311,12 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             if isEnabled(mode, of: bundleID) {
                 installLogger.notice("event=enable-stored waited=\(waited.components.seconds)s")
                 enableEnglish(embedded)
+                // Answered by System Settings, which is closed below.
+                if let english = embedded.englishModeID {
+                    for _ in 0..<12 where !isEnabled(english, of: bundleID) {
+                        await pause(enablePollInterval)
+                    }
+                }
                 refreshStaleCaches()
                 // It was opened for the question only, and stands in front of Lynk Key.
                 if settings.isRunning { settings.terminate() }
@@ -387,38 +390,11 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         return .replaced
     }
 
-    func isListedInInputSources() -> Bool {
-        guard let embedded = files.embedded else { return true }
-        return !sources.storedEnabledIDs(bundleID: embedded.bundleID).isEmpty
-    }
-
-    func prepareUninstall() async throws {
-        guard files.embedded != nil else { throw InputMethodInstallerError.unavailable }
-        // Only opens the list: "–" works for the selected source too, and macOS then selects
-        // a keyboard itself (macOS 27.2).
-        openInputSources()
-        installLogger.notice("event=uninstall-prepared")
-    }
-
-    func waitUntilRemovedFromInputSources() async throws {
-        guard let embedded = files.embedded else { throw InputMethodInstallerError.unavailable }
-        while true {
-            try Task.checkCancellation()
-            if sources.storedEnabledIDs(bundleID: embedded.bundleID).isEmpty { return }
-            await pause(removalPollInterval)
-        }
-    }
-
-    func finishUninstall(deleteSettings: Bool) async throws -> UninstallReport {
+    func uninstall(deleteSettings: Bool) async throws -> UninstallReport {
         guard let embedded = files.embedded else { throw InputMethodInstallerError.unavailable }
         let bundleID = embedded.bundleID
-        // A bundle gone before the user removed Lynk Key leaves an entry nobody can remove (D16).
-        let stored = sources.storedEnabledIDs(bundleID: bundleID)
-        guard stored.isEmpty else {
-            installLogger.error(
-                "event=uninstall-still-stored ids=\(stored.sorted(), privacy: .public)")
-            throw InputMethodInstallerError.stillListed
-        }
+        // Otherwise the user is left typing with a source that is gone.
+        if sources.current()?.bundleID == bundleID { sources.selectLayout() }
         var report = UninstallReport()
 
         // Trash first: the input method quits only once its bundle is gone
@@ -439,10 +415,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         if deleteSettings {
             report.dataDeleted = deleteSharedData()
         }
-        report.stillEnabled = !sources.storedEnabledIDs(bundleID: bundleID).isEmpty
-        installLogger.notice(
-            "event=uninstalled stillEnabled=\(report.stillEnabled) dataDeleted=\(report.dataDeleted)"
-        )
+        installLogger.notice("event=uninstalled dataDeleted=\(report.dataDeleted)")
         return report
     }
 
@@ -1028,6 +1001,12 @@ final class SystemTextInputSources: TextInputSources {
     func enable(_ id: String) -> OSStatus {
         guard let source = source(id) else { return OSStatus(paramErr) }
         return TISEnableInputSource(source)
+    }
+
+    func selectLayout() {
+        guard let layout = TISCopyCurrentASCIICapableKeyboardLayoutInputSource() else { return }
+        let status = TISSelectInputSource(layout.takeRetainedValue())
+        installLogger.notice("event=select-layout status=\(status)")
     }
 
     func current() -> InputSourceEntry? {

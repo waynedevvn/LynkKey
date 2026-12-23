@@ -415,23 +415,6 @@
         }
       }
     },
-    "Cancel Uninstall" : {
-      "comment" : "Uninstall sheet cancel button.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel Uninstall"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Huỷ gỡ cài đặt"
-          }
-        }
-      }
-    },
     "Can’t select Lynk Key in an app?" : {
       "comment" : "Hint at the top of the problem report window.",
       "localizations" : {
@@ -1275,23 +1258,6 @@
         }
       }
     },
-    "Lynk Key is still in the input sources." : {
-      "comment" : "Error detail.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk Key is still in the input sources."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk Key vẫn còn trong nguồn đầu vào."
-          }
-        }
-      }
-    },
     "Lynk Key isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing." : {
       "comment" : "Onboarding typing step. First %@ = the input source name as macOS shows it, in the system's language (D41, SystemUINames.lynkKeyInputSource); second %@ = the shortcut, e.g. ⌃Space.",
       "localizations" : {
@@ -1933,23 +1899,6 @@
         }
       }
     },
-    "Once Lynk Key is gone from the list, the input method is moved to %@." : {
-      "comment" : "Uninstall sheet status. %@ = Trash, macOS's own name (D38).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Once Lynk Key is gone from the list, the input method is moved to %@."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi Lynk Key không còn trong danh sách, bộ gõ sẽ được chuyển vào %@."
-          }
-        }
-      }
-    },
     "Once it’s on, you’ll see" : {
       "comment" : "Onboarding step 2 card heading.",
       "localizations" : {
@@ -1980,23 +1929,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 lần, %@"
-          }
-        }
-      }
-    },
-    "Only you can remove an input source from macOS. %@ has the %@ list open for you." : {
-      "comment" : "Uninstall sheet. First %@ = System Settings, second %@ = Input Sources (D38).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only you can remove an input source from macOS. %@ has the %@ list open for you."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chỉ bạn mới bỏ được một nguồn đầu vào khỏi macOS. %@ đã mở sẵn danh sách %@."
           }
         }
       }
@@ -2338,23 +2270,6 @@
         }
       }
     },
-    "Remove Lynk Key from Your Input Sources" : {
-      "comment" : "Title of the uninstall sheet: the user removes Lynk Key in System Settings.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Lynk Key from Your Input Sources"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bỏ Lynk Key khỏi nguồn đầu vào"
-          }
-        }
-      }
-    },
     "Remove Rule" : {
       "comment" : "Context menu item and VoiceOver action on an app rule.",
       "localizations" : {
@@ -2520,23 +2435,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xem các lỗi đã có người báo"
-          }
-        }
-      }
-    },
-    "Select **%@** in the list on the left, click **–**, then **%@**." : {
-      "comment" : "Uninstall sheet step. First %@ = the input source name as macOS shows it, in the system's language (D41, SystemUINames.lynkKeyInputSource); second %@ = macOS's Done button (D38).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select **%@** in the list on the left, click **–**, then **%@**."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chọn **%@** ở danh sách bên trái, bấm **–**, rồi **%@**."
           }
         }
       }
@@ -2931,6 +2829,23 @@
         }
       }
     },
+    "The app and its input method are moved to %@. You’ll type with your other keyboard." : {
+      "comment" : "Uninstall alert text. %@ = Trash, macOS's own name (D38).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app and its input method are moved to %@. You’ll type with your other keyboard."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng và bộ gõ được chuyển vào %@. Bạn sẽ gõ bằng bàn phím còn lại."
+          }
+        }
+      }
+    },
     "The Lynk Key app was moved to %@." : {
       "comment" : "Uninstall result when no input method was installed. %@ = Trash, macOS's own name (D38).",
       "localizations" : {
@@ -3196,6 +3111,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "Try again, or drag Lynk Key from %@ to %@." : {
+      "comment" : "Uninstall failed. %@ in order: Applications, Trash — macOS's own names (D38).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again, or drag Lynk Key from %@ to %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại, hoặc kéo Lynk Key từ %@ vào %@."
           }
         }
       }
@@ -3659,23 +3591,6 @@
         }
       }
     },
-    "You can remove “%@” in %@, then try again." : {
-      "comment" : "Uninstall failed. First %@ = the input source name as macOS shows it, in the system's language (D41, SystemUINames.lynkKeyInputSource); second %@ = System Settings › Keyboard › Input Sources (D38).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can remove “%@” in %@, then try again."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bạn có thể bỏ “%@” trong %@, rồi thử lại."
-          }
-        }
-      }
-    },
     "You can still change settings, but you can’t type Vietnamese yet." : {
       "comment" : "Banner subtitle.",
       "localizations" : {
@@ -3705,40 +3620,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn chưa mở báo lỗi này trên GitHub. Đóng cửa sổ thì những gì bạn đã ghi sẽ mất."
-          }
-        }
-      }
-    },
-    "You’ll remove Lynk Key from %@ in %@. Then the input method and the Lynk Key app are moved to %@." : {
-      "comment" : "Alert text. %@ in order: Input Sources, System Settings, Trash — macOS's own names (D38).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You’ll remove Lynk Key from %@ in %@. Then the input method and the Lynk Key app are moved to %@."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bạn sẽ bỏ Lynk Key khỏi %@ trong %@. Sau đó bộ gõ và ứng dụng Lynk Key chuyển vào %@."
-          }
-        }
-      }
-    },
-    "You’re using Lynk Key. If the – button is dimmed, first choose another keyboard from the Input menu." : {
-      "comment" : "Uninstall sheet hint while Lynk Key is the selected input source.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You’re using Lynk Key. If the – button is dimmed, first choose another keyboard from the Input menu."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bạn đang dùng Lynk Key. Nếu nút – bị mờ, chọn bàn phím khác trên menu nguồn đầu vào trước."
           }
         }
       }
@@ -3790,23 +3671,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS báo lỗi khi sao chép hoặc đăng ký bộ gõ."
-          }
-        }
-      }
-    },
-    "macOS still lists Lynk Key among the input sources; you can remove it in %@." : {
-      "comment" : "Uninstall result. %@ = System Settings › Keyboard › Input Sources (D38).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS still lists Lynk Key among the input sources; you can remove it in %@."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS vẫn báo Lynk Key trong nguồn đầu vào; bạn có thể bỏ nó trong %@."
           }
         }
       }

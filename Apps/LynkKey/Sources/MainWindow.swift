@@ -51,21 +51,11 @@ struct MainWindow: View {
         .onReceive(
             NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
         ) { _ in addServiceIfAsked() }
-        .sheet(isPresented: uninstalls) {
-            if let actions { UninstallRemoveSheet(actions: actions) }
-        }
     }
 
     private func addServiceIfAsked() {
         guard SettingsStore.appGroup()?.takeAskToAddService() == true else { return }
         (tab, addsService) = (.ai, true)
-    }
-
-    /// A key-path binding, which SwiftUI may read off the main thread.
-    private var uninstalls: Binding<Bool> {
-        guard let actions else { return .constant(false) }
-        @Bindable var bindable = actions
-        return $bindable.uninstallSheetPresented
     }
 }
 

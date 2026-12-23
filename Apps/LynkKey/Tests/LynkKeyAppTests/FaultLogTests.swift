@@ -32,7 +32,7 @@ struct FaultLogTests {
     }
 
     @Test func installerErrorIsNamedByItsCase() {
-        #expect(LoggedError.words(InputMethodInstallerError.stillListed) == "kind=stillListed")
+        #expect(LoggedError.words(InputMethodInstallerError.notOwnerCopy) == "kind=notOwnerCopy")
         #expect(
             LoggedError.words(InputMethodInstallerError.failed("swap errno 5"))
                 == "kind=failed(\"swap errno 5\")")

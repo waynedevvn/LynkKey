@@ -6,7 +6,7 @@ import Testing
 @MainActor
 @Suite("Uninstall result alert (D16)")
 struct UninstallResultAlertTests {
-    private let report = UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: true)
+    private let report = UninstallReport(movedToTrash: true, dataDeleted: true)
 
     @Test("With the app in the Trash, the alert says Lynk Key was removed and only quits")
     func appMovedToTrash() {

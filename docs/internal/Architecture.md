@@ -445,13 +445,9 @@ Vòng chờ kiểm việc huỷ task ở mỗi lượt: `OnboardingFlow` giữ t
 
 Mã 2 để trống cho dòng lệnh sai, như các lệnh Debug. `scripts/dev/install-app.sh` gọi lệnh này từ bản vừa đặt vào `/Applications`, nên script không tự chép bộ gõ. Với script, mã 0 và 3 là đạt; mã 4 không phải lỗi, vì lần cài đầu đi qua nút "Bật Lynk Key"; mã khác làm script thoát với mã khác 0.
 
-**Gỡ** ("Gỡ cài đặt…", D16) gồm ba bước của `SystemInputMethodInstaller`, do `InputMethodActions.performUninstall` điều phối.
+**Gỡ** ("Gỡ cài đặt…", D16) là `SystemInputMethodInstaller.uninstall`, do `InputMethodActions.performUninstall` gọi. Nếu Lynk Key đang được chọn, hàm chọn bàn phím của người dùng trước (`selectLayout`). Sau đó hàm chuyển `~/Library/Input Methods/LynkKeyInputMethod.app` vào Thùng rác rồi dừng bộ gõ. Hàm xoá bộ đệm của System Settings (`SystemSettingsControl.clearKeyboardCache`) nhưng không đụng tới bộ đệm của các app khác, và trả lại menu nguồn đầu vào của macOS. Nếu người dùng đã tick ô, hàm xoá suite App Group (`removePersistentDomain`) rồi phát thông báo đổi cài đặt.
 
-1. `prepareUninstall` mở thẳng danh sách Input Sources (`SystemSettings.openInputSources`, URL `…Keyboard-Settings.extension?InputSources`; trên macOS 27.2 sheet Edit… đã mở sẵn). Bước này không chọn bàn phím nào và không tắt gì. Sheet đọc lại `InputMethodStatus.selected` khi hiện, khi cửa sổ sheet thành key lại và khi nguồn đang chọn đổi, để hiện hoặc ẩn câu nhắc rằng nút "–" có thể bị mờ.
-2. `waitUntilRemovedFromInputSources` thăm dò mục lưu của Lynk Key (`storedEnabledIDs`) cho tới khi nó rỗng và có thể huỷ được. Trong lúc đó `UninstallRemoveSheet` hiện trên cửa sổ Cài đặt.
-3. `finishUninstall` chỉ chạy khi mục lưu đã rỗng; nếu không, kết quả là `stillListed`. Bước này chuyển `~/Library/Input Methods/LynkKeyInputMethod.app` vào Thùng rác rồi dừng bộ gõ. Nếu người dùng đã tick ô, nó xoá suite App Group (`removePersistentDomain`) rồi phát thông báo đổi cài đặt. Bước này xoá bộ đệm của System Settings (`SystemSettingsControl.clearKeyboardCache`) nhưng không đụng tới bộ đệm của các app khác, rồi đọc lại hệ thống để báo kết quả.
-
-Sau ba bước đó, `InputMethodActions.uninstall` chuyển chính LynkKey.app (`Bundle.main.bundleURL`) vào Thùng rác bằng `FileManager.trashItem`. Hàm dựng sẵn cả hai dạng alert kết quả (`UninstallAlert.done`) trước khi chuyển, vì app đã vào Thùng rác thì `Bundle.main` không còn tìm thấy bảng chuỗi. Nếu không chuyển được, nút của alert mở Finder chọn sẵn app (`NSWorkspace.activateFileViewerSelecting`). Cả hai trường hợp đều kết thúc bằng việc app thoát.
+Sau đó, `InputMethodActions.uninstall` chuyển chính LynkKey.app (`Bundle.main.bundleURL`) vào Thùng rác bằng `FileManager.trashItem`. Hàm dựng sẵn cả hai dạng alert kết quả (`UninstallAlert.done`) trước khi chuyển, vì app đã vào Thùng rác thì `Bundle.main` không còn tìm thấy bảng chuỗi. Nếu không chuyển được, nút của alert mở Finder chọn sẵn app (`NSWorkspace.activateFileViewerSelecting`). Cả hai trường hợp đều kết thúc bằng việc app thoát.
 
 ### Cập nhật và báo lỗi
 

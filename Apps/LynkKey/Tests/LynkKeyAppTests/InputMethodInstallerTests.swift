@@ -513,144 +513,76 @@ struct InputMethodInstallerTests {
         installed.owner.runningCopyIsOwner = false
         #expect(try await installed.installer.enable() == .enabled)
         #expect(installed.files.log.isEmpty)
-        // And removes it once the user took it out of the input sources.
-        installed.tis.userRemovesLynkKey()
-        let report = try await installed.installer.finishUninstall(deleteSettings: false)
-        #expect(report.movedToTrash)
+        #expect(try await installed.installer.uninstall(deleteSettings: false).movedToTrash)
         #expect(installed.files.log == ["trash"])
     }
 
-    // MARK: Uninstall (D16): prepare, wait for the user, finish
+    // MARK: Uninstall (D16)
 
     @Test(
-        "prepare: opens the Input Sources list and touches nothing else, whether or not Lynk Key is selected"
-    )
-    func prepare() async throws {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
-        rig.tis.currentID = modeID
-        try await rig.installer.prepareUninstall()
-        #expect(rig.keyboardOpened.value == 1)
-        // No keyboard is selected for the user: "–" works for the selected source, and macOS picks one itself.
-        #expect(rig.tis.log.isEmpty)
-        #expect(rig.tis.currentID == modeID)
-        #expect(rig.files.log.isEmpty)
-        #expect(rig.processes.log.isEmpty)
-        #expect(rig.counter.value == 0)
-    }
-
-    @Test("isListedInInputSources: reads the stored entries; true when it cannot tell")
-    func isListed() {
-        let listed = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
-        #expect(listed.installer.isListedInInputSources())
-        let notListed = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: false))
-        #expect(!notListed.installer.isListedInInputSources())
-        listed.files.embedded = nil
-        #expect(listed.installer.isListedInInputSources())
-    }
-
-    @Test("prepare: nothing to uninstall without the bundle inside the app")
-    func prepareUnavailable() async {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
-        rig.files.embedded = nil
-        await #expect(throws: InputMethodInstallerError.unavailable) {
-            try await rig.installer.prepareUninstall()
-        }
-        #expect(rig.keyboardOpened.value == 0)
-    }
-
-    @Test(
-        "wait: returns once the user removed Lynk Key from the input sources; it never disables anything itself"
-    )
-    func waitUntilRemoved() async throws {
-        let rig = Rig(
-            installed: old, sources: FakeTextInputSources.lynkkey(enabled: true),
-            removedByUserAfterPauses: 3)
-        try await rig.installer.waitUntilRemovedFromInputSources()
-        #expect(rig.pauses.value == 3)
-        #expect(rig.tis.log.isEmpty)
-        #expect(rig.files.log.isEmpty)
-        // Already gone: no wait.
-        try await rig.installer.waitUntilRemovedFromInputSources()
-        #expect(rig.pauses.value == 3)
-    }
-
-    @Test("wait: cancelling ends the wait and removes nothing (Cancel Uninstall)")
-    func waitCancelled() async {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
-        let task = Task { try await rig.installer.waitUntilRemovedFromInputSources() }
-        await Task.yield()
-        task.cancel()
-        await #expect(throws: CancellationError.self) { try await task.value }
-        #expect(rig.files.log.isEmpty)
-        #expect(rig.counter.value == 0)
-        #expect(rig.installer.status() == .enabled)
-    }
-
-    @Test(
-        "finish: refuses while Lynk Key is still in the stored input sources; nothing stopped, trashed or deleted"
-    )
-    func finishWhileStored() async {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
-        rig.processes.running = true
-        await #expect(throws: InputMethodInstallerError.stillListed) {
-            _ = try await rig.installer.finishUninstall(deleteSettings: true)
-        }
-        #expect(rig.files.log.isEmpty)
-        #expect(rig.processes.log.isEmpty)
-        #expect(rig.settings.log.isEmpty)
-        #expect(rig.counter.value == 0)
-    }
-
-    @Test("finish: a mode left behind, which nobody can remove, does not stop it")
-    func finishBesideAnEntryLeftBehind() async throws {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
-        rig.tis.stored = [modeID]
-        #expect(try await rig.installer.finishUninstall(deleteSettings: false).movedToTrash)
-    }
-
-    @Test(
-        "finish: once removed → stop the input method and never start it again, Trash; data deleted only when the box is ticked",
+        "uninstall: with Lynk Key among the input sources, straight to the Trash; the input method is stopped and never started again; data deleted only when the box is ticked",
         arguments: [false, true])
-    func finish(deleteSettings: Bool) async throws {
+    func uninstall(deleteSettings: Bool) async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
         rig.processes.running = true
-        rig.tis.userRemovesLynkKey()
-        let report = try await rig.installer.finishUninstall(deleteSettings: deleteSettings)
+        let report = try await rig.installer.uninstall(deleteSettings: deleteSettings)
         #expect(rig.processes.log == ["requestQuit"])
         #expect(rig.files.log == ["trash"])
         // The cache goes after the bundle, so the "+" list drops the row without a name.
         // Only System Settings' cache: the apps' caches are left alone on uninstall.
         #expect(rig.settings.log == ["clearCache"])
         #expect(rig.caches.log.isEmpty)
-        #expect(
-            report
-                == UninstallReport(
-                    movedToTrash: true, stillEnabled: false, dataDeleted: deleteSettings))
+        #expect(report == UninstallReport(movedToTrash: true, dataDeleted: deleteSettings))
         #expect(rig.counter.value == (deleteSettings ? 1 : 0))
         #expect(rig.installer.status() == .notInstalled)
-        // TIS is not asked to disable anything.
-        #expect(!rig.tis.log.contains { $0.hasPrefix("disable") })
+        // Another keyboard was in use.
+        #expect(rig.tis.log.isEmpty)
     }
 
-    @Test("finish: a failed trash throws and deletes no data")
-    func finishTrashFails() async {
+    @Test("uninstall: with Lynk Key in use, the user's keyboard layout is selected first")
+    func uninstallWhileSelected() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
-        rig.tis.userRemovesLynkKey()
+        rig.tis.currentID = modeID
+        _ = try await rig.installer.uninstall(deleteSettings: false)
+        #expect(rig.tis.log == ["selectLayout"])
+    }
+
+    @Test("uninstall, then install again: on at once, as macOS kept the entries; nothing asked")
+    func installAgain() async throws {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
+        _ = try await rig.installer.uninstall(deleteSettings: true)
+        try await rig.installer.install()
+        #expect(try await rig.installer.enable() == .enabled)
+        #expect(!rig.tis.log.contains { $0.hasPrefix("enable") })
+        #expect(rig.settings.log == ["clearCache"])
+    }
+
+    @Test("uninstall: a failed trash throws and deletes no data")
+    func uninstallTrashFails() async {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
         rig.files.trashError = .failed("trash")
         await #expect(throws: InputMethodInstallerError.failed("trash")) {
-            _ = try await rig.installer.finishUninstall(deleteSettings: true)
+            _ = try await rig.installer.uninstall(deleteSettings: true)
         }
         #expect(rig.counter.value == 0)
     }
 
-    @Test("finish: not installed (only listed before) still reports")
-    func finishNotInstalled() async throws {
+    @Test("uninstall: without an installed input method still reports")
+    func uninstallNotInstalled() async throws {
         let rig = Rig(sources: FakeTextInputSources.lynkkey(enabled: true))
-        rig.tis.userRemovesLynkKey()
-        let report = try await rig.installer.finishUninstall(deleteSettings: false)
+        let report = try await rig.installer.uninstall(deleteSettings: false)
         #expect(rig.files.log.isEmpty)
         #expect(!report.movedToTrash)
-        #expect(!report.stillEnabled)
+    }
+
+    @Test("uninstall: nothing without the bundle inside the app")
+    func uninstallUnavailable() async {
+        let rig = Rig(installed: old, sources: FakeTextInputSources.lynkkey(enabled: true))
+        rig.files.embedded = nil
+        await #expect(throws: InputMethodInstallerError.unavailable) {
+            _ = try await rig.installer.uninstall(deleteSettings: false)
+        }
+        #expect(rig.files.log.isEmpty)
     }
 
     // MARK: Input source caches (temp folder)
