@@ -178,7 +178,7 @@ push_pages() {
   else return 1
   fi
   commit=$(git -C "$LYNKKEY_ROOT" commit-tree "$tree" -p "$old" -m "chore(release): publish $words") || return 1
-  q git -C "$LYNKKEY_ROOT" push origin "$commit:refs/heads/gh-pages"
+  q git -C "$LYNKKEY_ROOT" push origin "${commit}:refs/heads/gh-pages"
 }
 feed_ok() { q "$LYNKKEY_ROOT/scripts/release/check-feed.sh" --ref HEAD >/dev/null 2>&1; }
 if (( dry && ! files_done )); then
