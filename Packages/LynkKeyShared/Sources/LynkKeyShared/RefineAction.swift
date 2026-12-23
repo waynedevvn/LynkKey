@@ -37,7 +37,14 @@ public enum RefineAction: Codable, Hashable, Sendable {
 
     /// Vietnamese goes to English, anything else to Vietnamese.
     public static func defaultTranslation(of text: String) -> RefineAction {
-        .translate(isVietnamese(text) ? .english : .vietnamese)
+        .translate(.toRead(text))
+    }
+}
+
+extension RefineLanguage {
+    /// Vietnamese is read in English, anything else in Vietnamese.
+    public static func toRead(_ text: String) -> RefineLanguage {
+        isVietnamese(text) ? .english : .vietnamese
     }
 
     /// The recognizer alone misses short Vietnamese mixed with English words, so a letter only

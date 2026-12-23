@@ -201,6 +201,29 @@ public struct AIRunner: Sendable {
             try await reply(NextWords.system, input, account), after: input.selection)
     }
 
+    /// Tells what a text someone else wrote says, in `language`.
+    ///
+    /// - Parameter app: the name of the app the text was in.
+    public func read(
+        _ text: String, in app: String, to language: RefineLanguage, with account: Account
+    ) async throws(RefineError) -> Reading {
+        let text = String(text.prefix(Reading.longest))
+        guard case .service(let service, let key) = account else {
+            return Reading(translation: try await MacTranslation.translate(text, to: language))
+        }
+        guard let key else { throw .wrongKey }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        guard let input = try? encoder.encode(Reading.Input(app: app, text: text)) else {
+            throw .failed
+        }
+        let answer = try await client.ask(
+            "\(Reading.prompt(to: language))\nINPUT: \(String(decoding: input, as: UTF8.self))",
+            service, key: key)
+        guard let reading = Reading(answer: answer) else { throw .failed }
+        return reading
+    }
+
     private func reply(
         _ system: String, _ input: RefineInput, _ account: Account
     ) async throws(RefineError) -> String {

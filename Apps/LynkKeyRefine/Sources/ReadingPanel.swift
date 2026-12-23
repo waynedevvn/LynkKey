@@ -1,0 +1,92 @@
+import AppKit
+import LynkKeyShared
+import SwiftUI
+
+/// The window of `ReadingView`, by the pointer, over the app the text is in. It stays until it is
+/// closed: the translation is wanted beside the text.
+@MainActor
+final class ReadingPanel: NSObject, NSWindowDelegate {
+    private let panel: Panel
+    private let desk: ReadingDesk
+    /// The text it is about began near here; the panel grows down from it.
+    private var top = CGPoint.zero
+    /// Called when it closes.
+    var onClose: () -> Void = {}
+
+    var isOpen: Bool { panel.isVisible }
+
+    init(desk: ReadingDesk, addAI: @escaping () -> Void) {
+        self.desk = desk
+        panel = Panel(
+            contentRect: .zero,
+            styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel], backing: .buffered,
+            defer: true)
+        super.init()
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            panel.standardWindowButton(button)?.isHidden = true
+        }
+        panel.level = .floating
+        panel.isMovableByWindowBackground = true
+        panel.hidesOnDeactivate = false
+        panel.isReleasedWhenClosed = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.delegate = self
+        let host = NSHostingController(
+            rootView: ReadingView(
+                desk: desk, close: { [weak self] in self?.close() },
+                addAI: { [weak self] in
+                    self?.close()
+                    addAI()
+                }
+            ))
+        host.sizingOptions = .preferredContentSize
+        // The hidden title bar would add its height.
+        host.safeAreaRegions = []
+        panel.contentViewController = host
+    }
+
+    func open(at pointer: CGPoint = NSEvent.mouseLocation) {
+        top = CGPoint(x: pointer.x - 60, y: pointer.y - 18)
+        panel.layoutIfNeeded()
+        place()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    func close() {
+        guard panel.isVisible else { return }
+        panel.orderOut(nil)
+        desk.close()
+        onClose()
+    }
+
+    /// Its content grows and shrinks: the top stays where it is, unless the screen ends below.
+    /// Moved after this pass of the layout, within which AppKit takes no other frame.
+    func windowDidResize(_ notification: Notification) {
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.place() } }
+    }
+
+    func windowDidMove(_ notification: Notification) {
+        guard NSEvent.pressedMouseButtons != 0 else { return }
+        top = CGPoint(x: panel.frame.minX, y: panel.frame.maxY)
+    }
+
+    private func place() {
+        let screen = NSScreen.screens.first { $0.frame.contains(top) } ?? NSScreen.main
+        guard let area = screen?.visibleFrame.insetBy(dx: 10, dy: 10) else { return }
+        let size = panel.frame.size
+        panel.setFrameOrigin(
+            CGPoint(
+                x: min(max(top.x, area.minX), area.maxX - size.width),
+                y: max(min(top.y, area.maxY) - size.height, area.minY)))
+    }
+
+    /// Takes the keyboard, for Esc and the answer, while the app in front stays the active one.
+    private final class Panel: NSPanel {
+        override var canBecomeKey: Bool { true }
+        override func cancelOperation(_ sender: Any?) {
+            (delegate as? ReadingPanel)?.close()
+        }
+    }
+}

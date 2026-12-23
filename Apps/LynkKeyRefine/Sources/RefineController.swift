@@ -10,6 +10,7 @@ final class RefineController {
     private var port: RefinePort?
     private var asked: (id: UUID, task: Task<Void, Never>)?
     private var idle: Task<Void, Never>?
+    private var reading: ReadingService?
     private lazy var checker = WritingChecker { [weak self] in self?.tell($0) }
 
     /// How long the helper waits for the next request, in seconds.
@@ -22,11 +23,16 @@ final class RefineController {
             self?.receive($0)
         }
         guard port != nil else { return nil }
+        reading = ReadingService(
+            reader: { [unowned self] in self.reader },
+            inUse: { [weak self] isInUse in
+                if isInUse { self?.idle?.cancel() } else { self?.waitIdle() }
+            })
         waitIdle()
     }
 
     private func receive(_ message: RefineMessage) {
-        waitIdle()
+        if !(reading?.isOpen ?? false) { waitIdle() }
         switch message {
         case .prepare:
             Task { await asking.prepare() }
@@ -106,6 +112,19 @@ final class RefineController {
     private static func name(of app: String) -> String {
         NSRunningApplication.runningApplications(withBundleIdentifier: app).first?.localizedName
             ?? app
+    }
+
+    /// For a text the user selected in any app (D47).
+    private var reader: ReadingDesk.Reader {
+        let asking = asking
+        return .init(name: asking.name) { text, app, language throws(RefineError) in
+            try await asking.runner.read(text, in: app, to: language, with: asking.account)
+        } answer: { message, note, app throws(RefineError) in
+            try await asking.run(
+                .reply(to: message, note: note),
+                RefineInput(app: app, before: "", selection: "", after: "")
+            ).text
+        }
     }
 
     /// For what the user asks.

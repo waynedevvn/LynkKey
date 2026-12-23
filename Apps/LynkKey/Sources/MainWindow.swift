@@ -183,6 +183,18 @@ struct HomeTab: View {
                 isOn: $model.settings.aiRefine)
         }
 
+        Section("While you read") {
+            SettingRow(
+                tile: Tile(.translate, .orange), title: Text("Translate anything you select"),
+                detail: Text("Messages, web pages, menus, in any app.")
+            ) {
+                HStack(spacing: 4) {
+                    ForEach(ReadingShortcut.keys, id: \.self) { Keycap($0) }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+
         Section {
             SettingRow(
                 tile: settings.aiService == nil ? Tile(.thisMac, .gray) : Tile(.service, .indigo),

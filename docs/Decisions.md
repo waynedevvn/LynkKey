@@ -60,6 +60,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
 | [D45](#d45-trang-web) | Trang web | Trang chủ tĩnh ở lynkkey.e18.us, có ô gõ thử Telex và nút tải luôn trỏ vào bản mới nhất. |
 | [D46](#d46-viết-cùng-ai) | Viết cùng AI | Sửa lỗi, viết lại, dịch và soạn thảo tại chỗ. Mặc định dùng AI của máy này; người dùng thêm dịch vụ bằng khoá API. Tắt mặc định |
+| [D47](#d47-đọc-cùng-ai) | Đọc cùng AI | Bôi đen chữ ở bất kỳ app nào rồi nhấn ⌃⇧D: Lynk Key dịch, giải thích theo loại nội dung và viết giúp câu trả lời. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -733,6 +734,22 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 **Vì sao:** bộ gõ là nơi biết ô đang viết mà không cần thêm quyền. Tách phần hỏi AI ra app khác giữ nguyên lời hứa rằng tiến trình thấy mọi phím không vào được Internet. API thay cho công cụ dòng lệnh vì thêm dịch vụ nào cũng cùng một cách, không tốn bộ nhớ và không hỏng theo bản cập nhật của app khác.
 
 **Số đo** (23/12/2026, macOS 26.5): AI của máy này sửa 55/65 lỗi hay gặp trong 40 câu, 0,33 giây một câu. DeepSeek, đo qua app của họ trước khi chuyển sang API, bắt 37/40 và 25/25 ở hai bộ câu, 0,4 giây.
+
+### D47. Đọc cùng AI
+
+- **Dịch chữ của người khác, ở bất kỳ app nào:** tin nhắn, trang web, thực đơn, tin rao bán, bài báo. Người dùng bôi đen rồi nhấn ⌃⇧D, hoặc chọn "Dịch với Lynk Key" trong menu Dịch vụ. Bảng kết quả hiện cạnh con trỏ và ở lại tới khi đóng, vì người đọc muốn thấy bản dịch cạnh bản gốc.
+- **Không cần quyền nào:** chữ bôi đen tới app phụ qua Services của macOS (`NSServices` trong Info.plist của `LynkKeyRefine.app`). macOS tự mở app phụ khi cần. App chủ đăng ký app phụ với macOS mỗi lần mở (`ReadingShortcut`).
+- **Loại nội dung quyết định điều đáng nói** (`Reading`): tin nhắn có từ lóng được giải thích và ô để trả lời; thực đơn là từng món, món đó là gì và giá; tin rao bán nêu giá, tình trạng, điều kiện và điều còn phải hỏi; bài báo có ý chính trước bản dịch.
+- **Trả lời giúp:** người dùng gõ ý của mình bằng tiếng nào cũng được, Lynk Key viết câu trả lời bằng tiếng của người gửi, đúng giọng của họ. Lynk Key chỉ đưa câu để sao chép, không tự gửi.
+- **Tiếng Việt dịch sang tiếng Anh, mọi tiếng khác dịch sang tiếng Việt.**
+- **Ai dịch:** dịch vụ AI người dùng đã kết nối (D46). Chưa có thì máy dịch của macOS 26 dịch ngay trên máy, miễn phí, sau khi người dùng tải ngôn ngữ một lần; máy dịch này không giải thích và không trả lời giúp được.
+- Chữ chỉ được gửi khi người dùng nhấn phím tắt hay chọn mục dịch. Nội dung không vào log, cài đặt hay file. Câu lệnh nằm trong chữ được dịch chỉ được dịch, không được làm theo.
+
+**Hệ quả đã chấp nhận:** app không có menu Dịch vụ thì phím tắt không lấy được chữ.
+
+**Vì sao:** người dùng gặp tiếng nước ngoài ở chữ của người khác nhiều hơn ở chữ của mình. Services là đường duy nhất cho mọi app mà không phải xin quyền Trợ năng (N4).
+
+**Số đo** (23/12/2026, macOS 26.5): bảng hiện sau 0,6 giây khi app phụ chưa chạy, dưới 10 mili giây khi đang chạy. Với dịch vụ dùng DeepSeek, tin nhắn mất 1,0 tới 3,4 giây, thực đơn 2,3 tới 2,8 giây, bài báo và tin rao bán 4,8 tới 6,4 giây.
 
 ## Đã biết nhưng không làm
 

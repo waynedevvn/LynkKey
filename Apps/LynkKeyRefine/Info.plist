@@ -29,6 +29,34 @@
 	</dict>
 	<key>LSUIElement</key>
 	<true/>
+	<!-- The text selected in any app comes from macOS's Services menu or its shortcut: no permission
+	     is needed, and macOS starts the helper for it (D47). Without NSRequiredContext the service
+	     would be off until the user turned it on. "^$d" is ⌃⇧D. -->
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Translate with Lynk Key</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>readSelection</string>
+			<key>NSPortName</key>
+			<string>LynkKeyRefine</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.utf8-plain-text</string>
+			</array>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSKeyEquivalent</key>
+			<dict>
+				<key>default</key>
+				<string>^$d</string>
+			</dict>
+		</dict>
+	</array>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>LynkKeyAppGroupIdentifier</key>

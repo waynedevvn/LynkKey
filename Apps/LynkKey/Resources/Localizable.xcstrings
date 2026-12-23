@@ -1729,6 +1729,22 @@
         }
       }
     },
+    "Messages, web pages, menus, in any app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages, web pages, menus, in any app."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tin nhắn, trang web, thực đơn, trong mọi ứng dụng."
+          }
+        }
+      }
+    },
     "Missing Text" : {
       "comment" : "Problem report window: kind of problem, letters were lost.",
       "localizations" : {
@@ -3098,6 +3114,22 @@
         }
       }
     },
+    "Translate anything you select" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate anything you select"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch bất cứ chữ nào bạn bôi đen"
+          }
+        }
+      }
+    },
     "Try Again" : {
       "comment" : "Button: asks macOS again.",
       "localizations" : {
@@ -3502,6 +3534,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khi đang gõ"
+          }
+        }
+      }
+    },
+    "While you read" : {
+      "comment" : "Section of the first page: translating what others wrote.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While you read"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi đang đọc"
           }
         }
       }
