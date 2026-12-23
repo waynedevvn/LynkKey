@@ -43,15 +43,31 @@ public sealed class Settings
         WriteOptions();
     }
 
-    /// <summary>Deletes all that Lynk Key keeps for this user, with the key of the AI
-    /// service.</summary>
-    public static void Forget()
+    /// <summary>Deletes all that Lynk Key keeps for this user, with the key of the AI service; false
+    /// when some of it is still there.</summary>
+    public static bool Forget()
     {
-        if (Load().Service?["id"]?.GetValue<string>() is { } id)
-            Task.Run(() => Core.RemoveServiceAsync(id)).GetAwaiter().GetResult();
-        var folder = Path.GetDirectoryName(File)!;
-        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
-        Registry.CurrentUser.DeleteSubKeyTree(RegistryKey, throwOnMissingSubKey: false);
+        Action[] steps =
+        [
+            () =>
+            {
+                if (Load().Service?["id"]?.GetValue<string>() is { } id)
+                    Task.Run(() => Core.RemoveServiceAsync(id)).GetAwaiter().GetResult();
+            },
+            () =>
+            {
+                var folder = Path.GetDirectoryName(File)!;
+                if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+            },
+            () => Registry.CurrentUser.DeleteSubKeyTree(RegistryKey, throwOnMissingSubKey: false),
+        ];
+        var isDone = true;
+        foreach (var step in steps)
+        {
+            try { step(); }
+            catch (Exception) { isDone = false; }
+        }
+        return isDone;
     }
 
     public void WriteOptions()

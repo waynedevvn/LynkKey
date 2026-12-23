@@ -72,10 +72,12 @@ public static partial class Selection
         var answer = new DataObject(DataFormats.UnicodeText, text);
         KeepOutOfHistory(answer);
         if (!Put(answer)) return false;
+        var put = GetClipboardSequenceNumber();
         Press(KeyV);
         // The app reads the clipboard only once it handles the key.
         await Task.Delay(1000);
-        Restore(kept);
+        // What the user copied meanwhile is theirs.
+        if (GetClipboardSequenceNumber() == put) Restore(kept);
         return true;
     }
 
@@ -130,10 +132,14 @@ public static partial class Selection
             {
                 if (now.GetData(format, false) is { } data) kept.SetData(format, data, false);
             }
-            catch (Exception error) when (error is not OutOfMemoryException) { }
+            catch (Exception error) when (error is not OutOfMemoryException && !Matters(format)) { }
         }
         return formats.Length > 0 && kept.GetFormats(false).Length == 0 ? null : kept;
     });
+
+    /// <summary>A format without which the clipboard would not be what the user had.</summary>
+    private static bool Matters(string format) =>
+        format == DataFormats.UnicodeText || format == DataFormats.FileDrop || format == DataFormats.Bitmap;
 
     private static void Restore(DataObject kept)
     {

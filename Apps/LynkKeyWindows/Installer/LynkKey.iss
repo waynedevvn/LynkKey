@@ -63,8 +63,13 @@ procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Code: Integer;
 begin
-  if (Step = usUninstall) and not UninstallSilent and
-    (MsgBox('Also delete your Lynk Key settings and the key of your AI service?', mbConfirmation,
-      MB_YESNO or MB_DEFBUTTON2) = IDYES) then
-    Exec(ExpandConstant('{app}\LynkKey.exe'), '--forget', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if (Step <> usUninstall) or UninstallSilent then
+    Exit;
+  if MsgBox('Also delete the Lynk Key settings of ' + GetUserNameString + ' and the key of the AI service?',
+    mbConfirmation, MB_YESNO or MB_DEFBUTTON2) <> IDYES then
+    Exit;
+  if not Exec(ExpandConstant('{app}\LynkKey.exe'), '--forget', '', SW_HIDE, ewWaitUntilTerminated, Code)
+    or (Code <> 0) then
+    MsgBox('Some settings could not be deleted. They are in the folder "Lynk Key" of your local app data.',
+      mbError, MB_OK);
 end;

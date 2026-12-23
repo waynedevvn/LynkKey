@@ -185,25 +185,24 @@ void password(HWND window) {
     }
 }
 
-// A click in the text while a word is open: the next keys go where the caret is.
-void click(HWND window) {
-    for (const WCHAR* fieldClass : {MSFTEDIT_CLASS, L"EDIT"}) {
-        HWND edit = makeField(window, fieldClass, ES_MULTILINE);
-        type("xin tooi", 30);
-        POINT place = {2, 8};
-        ClientToScreen(edit, &place);
-        SetCursorPos(place.x, place.y);
-        INPUT inputs[2] = {};
-        inputs[0].type = inputs[1].type = INPUT_MOUSE;
-        inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
-        inputs[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
-        SendInput(2, inputs, sizeof(INPUT));
-        pump(300);
-        type("ddi ", 30);
-        report(utf8(fieldClass) + ", a click before the text", "ddi ", textOf(edit), L"đi xin tôi");
-        DestroyWindow(edit);
-        pump(30);
-    }
+// A click at the start of the text: the next keys go there, and nothing of the last word with them.
+void click(HWND window, const WCHAR* fieldClass, const char* before, const char* after,
+           const WCHAR* expected) {
+    HWND edit = makeField(window, fieldClass, ES_MULTILINE);
+    type(before, 30);
+    POINT place = {2, 8};
+    ClientToScreen(edit, &place);
+    SetCursorPos(place.x, place.y);
+    INPUT inputs[2] = {};
+    inputs[0].type = inputs[1].type = INPUT_MOUSE;
+    inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+    inputs[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+    SendInput(2, inputs, sizeof(INPUT));
+    pump(300);
+    type(after, 30);
+    report(utf8(fieldClass) + ", " + before + ", a click at the start", after, textOf(edit), expected);
+    DestroyWindow(edit);
+    pump(30);
 }
 
 // MARK: - Other apps
@@ -346,7 +345,7 @@ void edge() {
     if (_wfopen_s(&file, page.c_str(), L"wb") != 0 || !file) return;
     fputs(
         "<!doctype html><meta charset=utf-8><title>LK:</title><body "
-        "oninput=\"document.title='LK:'+t.value+'|'+p.value\"><textarea id=t autofocus rows=5 "
+        "oninput=\"document.title='LK:'+t.value.replace(/\\n/g,'/')+'|'+p.value\"><textarea id=t autofocus rows=5 "
         "cols=60></textarea><input id=p type=password>",
         file);
     fclose(file);
@@ -367,6 +366,13 @@ void edge() {
     std::wstring text = textOf(window);
     if (text.rfind(L"LK:", 0) == 0) text = text.substr(3);
     report("Edge", kSentence, text, std::wstring(kRead) + L"|");
+    // Back into words, and Return right after one.
+    const char again[] = "\nhoc <j their <<<ir are <<<r<re nhaamff <<f \ntooi\nx ";
+    type(again, 40);
+    pump(500);
+    text = textOf(window);
+    report("Edge", again, text.substr(text.find(L'/') + 1),
+           L"học their are nhầm /tôi/x |");
     type("\ttooi2026@", 40);
     pump(500);
     text = textOf(window);
@@ -438,7 +444,11 @@ int main(int count, char** arguments) {
     if (mode.empty()) {
         password(window);
         // The order of a click and the word is a matter of time.
-        for (int i = 0; i < 10; ++i) click(window);
+        for (int i = 0; i < 10; ++i) click(window, L"EDIT", "xin tooi", "ddi ", L"đi xin tôi");
+        click(window, L"EDIT", "xin tooi", "\n", L"\nxin tôi");
+        click(window, MSFTEDIT_CLASS, "xin tooi", "ddi ", L"đi xin tôi");
+        click(window, MSFTEDIT_CLASS, "xin tooi", "\n", L"\nxin tôi");
+        click(window, MSFTEDIT_CLASS, "xin are <<<r<", "t ", L"t xin ");
     }
     for (const DWORD gap : {60u, 5u, 0u}) {
         if (mode == "apps") break;

@@ -37,8 +37,7 @@ public partial class App : Application
         }
         if (e.Args is ["--forget"])
         {
-            Settings.Forget();
-            Shutdown(0);
+            Shutdown(Settings.Forget() ? 0 : 1);
             return;
         }
         if (e.Args is ["--capture", var folder])

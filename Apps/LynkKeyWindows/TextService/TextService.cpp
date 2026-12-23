@@ -129,10 +129,15 @@ bool isVietnameseLayout(HKL layout) {
     return LOWORD(layout) == kLanguage && HIWORD(layout) == kLanguage;
 }
 
-// A field of the old kind, which gets its text from Windows as messages of an input method.
-bool isTransitory(ITfContext* context) {
+// A field of the old kind, which gets its text from Windows as messages of an input method. Edge,
+// Chrome and the apps built on them call themselves the same but tell and take text at once.
+bool isOldField(ITfContext* context) {
     TF_STATUS status = {};
-    return SUCCEEDED(context->GetStatus(&status)) && (status.dwStaticFlags & TF_SS_TRANSITORY);
+    if (FAILED(context->GetStatus(&status)) || !(status.dwStaticFlags & TF_SS_TRANSITORY))
+        return false;
+    WCHAR name[8] = L"";
+    const HWND field = GetFocus();
+    return !field || !GetClassNameW(field, name, ARRAYSIZE(name)) || wcscmp(name, L"Chrome_") != 0;
 }
 
 // The one that is on in this thread.
@@ -368,7 +373,7 @@ void TextService::prepare(ITfContext* context, const Key& read) {
     }
     // A click elsewhere in the text: the key belongs there.
     if (composition_ && tellsCaret_ && canType(context) &&
-        (read.work == Work::type || read.work == Work::backspace))
+        read.work != Work::leave)
         run(context, Work::checkCaret, 0);
 }
 
@@ -389,7 +394,7 @@ void TextService::passBy(const Key& read, WPARAM key) {
 
 // Ends the word before the app gets `key`; true when the app is to get it later, by itself.
 bool TextService::endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info) {
-    const bool isOld = isTransitory(context);
+    const bool isOld = isOldField(context);
     run(context, work, 0);
     if (!isOld || composition_ || key == VK_CONTROL || key == VK_MENU || key == VK_LWIN ||
         key == VK_RWIN || key == VK_PACKET)
@@ -437,12 +442,17 @@ LRESULT CALLBACK TextService::watchMessages(int code, WPARAM isRemoved, LPARAM i
         if (const WCHAR character = onUSKeyboard(key, isDown(VK_SHIFT)))
             message->wParam = character;
     } else if (
-        message->message == WM_LBUTTONDOWN && isRemoved == PM_REMOVE && current->relay_ &&
-        current->context_ && isTransitory(current->context_)) {
-        // A field of the old kind keeps the word open and the caret after it. The word ends, and
-        // the click comes once the field has it.
-        current->run(current->context_, Work::leave, 0);
-        if (message->hwnd == GetFocus()) {
+        isRemoved == PM_REMOVE &&
+        (message->message == WM_LBUTTONDOWN || message->message == WM_RBUTTONDOWN ||
+         message->message == WM_MBUTTONDOWN)) {
+        // D20: a click forgets the last word.
+        if (!current->composition_) current->leaveWord();
+        // A field of the old kind keeps an open word and the caret after it. The word ends, and the
+        // click comes once the field has it.
+        const bool isOpen = current->context_ && isOldField(current->context_);
+        if (isOpen) current->run(current->context_, Work::leave, 0);
+        if (isOpen && current->relay_ && message->message == WM_LBUTTONDOWN &&
+            message->hwnd == GetFocus()) {
             current->afterWord(kClickAfterWord, message->wParam, message->lParam);
             message->message = WM_NULL;
         }
@@ -503,7 +513,7 @@ bool TextService::run(ITfContext* context, Work work, UINT32 key) {
     const bool consumed = isDone && session->consumed;
     session->Release();
     // The app gets the key by itself, so the word on screen is no longer the core's.
-    if (!isDone) leaveWord();
+    if (!isDone && work != Work::checkCaret) leaveWord();
     return consumed;
 }
 
@@ -610,7 +620,7 @@ HRESULT TextService::apply(TfEditCookie cookie, ITfContext* context, const Edit&
                 property->Release();
             }
             placeCaretAfter(cookie, context, range);
-            tellsCaret_ = !isTransitory(context) && isCaretAtEnd(cookie, context);
+            tellsCaret_ = !isOldField(context) && isCaretAtEnd(cookie, context);
         }
         range->Release();
         if (FAILED(result)) return result;
@@ -714,7 +724,7 @@ bool TextService::isPassword(TfEditCookie cookie, ITfContext* context) {
 LONG TextService::readBefore(
     TfEditCookie cookie, ITfContext* context, WCHAR* text, LONG room) {
     // It only has the text of the composition.
-    if (isTransitory(context)) return 0;
+    if (isOldField(context)) return 0;
     TF_SELECTION selection = {};
     ULONG count = 0;
     if (FAILED(context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count)) ||

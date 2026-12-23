@@ -186,6 +186,8 @@ struct WordComposerTests {
     func forgotten() {
         #expect(typed("nhaamff ⌫⌫→f ") == typed("f ", after: "nhaamf"))
         #expect(typed("their ⌫⌫⌫→i ") == typed("i ", after: "the"))
+        #expect(typed("are ⌫⌫⌫r⌫→t ") == "t ")
+        #expect(typed("are ⌫⌫⌫r⌫→↩") == "\n")
         var field = Field()
         field.type("nhaamff ⌫⌫")
         field.text = "ban"
