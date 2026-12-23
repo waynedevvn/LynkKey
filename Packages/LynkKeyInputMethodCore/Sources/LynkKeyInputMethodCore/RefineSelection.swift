@@ -22,6 +22,9 @@ public struct RefineSelection: Equatable {
     /// Where the panel points: the caret, or the start of the selection.
     public var caret: Int { selected.location }
 
+    /// The user selected it; else it is the paragraph around the caret.
+    public var isSelected: Bool { selected.length > 0 }
+
     /// Longest text refined, in characters.
     static let textLimit = 4_000
     /// UTF-16 units of context on each side.

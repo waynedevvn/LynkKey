@@ -4,14 +4,14 @@ import SwiftUI
 extension RefineAction {
     var title: LocalizedStringKey {
         switch self {
-        case .correct: "Proofread"
-        case .clarify: "Rewrite"
+        case .correct: "Fix Mistakes"
+        case .clarify: "Make It Better"
         case .shorten: "Concise"
         case .formal: "Professional"
         case .friendly: "Friendly"
         case .expand: "More Detail"
         case .natural: "More Natural"
-        case .summarize: "Summary"
+        case .summarize: "Summarize"
         case .keyPoints: "Key Points"
         case .compose: "Write from This"
         case .otherWords: "Other Words"
@@ -20,6 +20,16 @@ extension RefineAction {
         case .reply: "Reply"
         case .translate(.english): "Translate to English"
         case .translate(.vietnamese): "Translate to Vietnamese"
+        }
+    }
+
+    /// Beside a result, as a change to it.
+    var asChange: LocalizedStringKey {
+        switch self {
+        case .shorten: "Shorter"
+        case .friendly: "Friendlier"
+        case .formal: "More Formal"
+        default: title
         }
     }
 
@@ -34,7 +44,8 @@ extension RefineAction {
         case .natural: .natural
         case .summarize: .summary
         case .keyPoints: .keyPoints
-        case .compose, .ask, .reply: .compose
+        case .compose, .ask: .compose
+        case .reply: .reply
         case .otherWords: .otherWords
         case .readerView: .reader
         case .translate: .translate
@@ -101,7 +112,7 @@ struct PanelRow<Glyph: View>: View {
                 Spacer(minLength: 12)
             }
             .padding(.leading, 12)
-            .frame(height: 24.5)
+            .frame(height: 30)
         }
         .buttonStyle(LitButtonStyle(corner: 6))
     }

@@ -14,12 +14,16 @@ enum RefineFlow {
         var range: NSRange? {
             if case .document(let selection) = self { selection.range } else { nil }
         }
+
+        var isSelected: Bool {
+            if case .document(let selection) = self { selection.isSelected } else { false }
+        }
     }
 
     private struct Job {
         var id: UUID
         let target: Target
-        let text: RefineRequest
+        var text: RefineRequest
         let place: CGRect
         var action: RefineAction?
         var stage: ResultBarView.Stage?
@@ -27,7 +31,7 @@ enum RefineFlow {
         /// In a terminal: the line that stands there and the one that does not.
         var line: (current: String, other: String)?
         var changes: [Mistake] = []
-        var offer = RefineMenuView.Offer.correctOnly
+        var offer: RefineOffer?
         var request = AskLine(options: nil)
     }
 
@@ -35,7 +39,7 @@ enum RefineFlow {
     private static var job: Job?
     private static let popover = AnchoredPopover()
     private static var bar: FloatingPanel<ResultBarView>?
-    private static let typed = RefineMenuView.Typed()
+    private static let menu = RefineMenuView.State()
 
     static var isOpen: Bool { job != nil }
 
@@ -46,36 +50,37 @@ enum RefineFlow {
         close()
         WordMarks.clear()
         controller = new
-        let offer = offer(target, request)
+        var offer = RefineOffer(
+            text: request.selection, isSelected: target.isSelected,
+            hasService: SettingsStore.inputMethod.load().aiService != nil,
+            hasCopied: hasCopiedText)
+        // A terminal's line is changed as a whole, and is no place for a letter.
+        if case .line = target { offer.replies = false }
         job = Job(
             id: request.id, target: target, text: request, place: place, offer: offer,
             request: AskLine(options: new.askOptions))
-        typed.request = ""
+        (menu.request, menu.showsMore) = ("", false)
         RefineLink.prepare(for: new)
+        showMenu()
+    }
+
+    private static func showMenu() {
+        guard let job, let offer = job.offer else { return }
         popover.show(
-            RefineMenuView(
-                offer: offer, typed: typed,
-                words: request.selection.split(whereSeparator: \.isWhitespace).count,
-                canReply: hasCopiedText,
-                translation: .defaultTranslation(of: request.selection), choose: { choose($0) },
-                ask: askTyped, reply: reply,
-                addService: {
+            RefineMenuView(offer: offer, state: menu) { choice in
+                switch choice {
+                case .action(let action): choose(action)
+                case .typed: askTyped()
+                case .reply: reply()
+                case .more:
+                    menu.showsMore = true
+                    showMenu()
+                case .addService:
                     let controller = controller
                     close()
                     controller?.openHostApp(nil)
-                }),
-            at: place, edge: .minX)
-    }
-
-    /// Other words are for a selection, not for a short text the caret is in.
-    private static func offer(_ target: Target, _ request: RefineRequest) -> RefineMenuView.Offer {
-        guard SettingsStore.inputMethod.load().aiService != nil else { return .correctOnly }
-        let words = request.selection.split(whereSeparator: \.isWhitespace)
-        if words.isEmpty { return .blank }
-        guard case .document = target, request.caret == nil, words.count <= 3 else {
-            return .everything
-        }
-        return .words
+                }
+            }, at: job.place, edge: .minX)
     }
 
     static func notice(_ text: LocalizedStringResource, at place: CGRect) {
@@ -106,7 +111,7 @@ enum RefineFlow {
         guard let job else { return false }
         if job.stage == nil, typing(route, keyCode) { return true }
         switch (KeyRouter.isReturn(keyCode, route), keyCode == KeyRouter.keyEscape, job.stage) {
-        case (true, _, nil): choose(.correct)
+        case (true, _, nil): choose(job.offer?.first.first ?? .correct)
         case (true, _, .working): break
         case (true, _, _): close()
         case (_, true, .shown): revert()
@@ -120,8 +125,8 @@ enum RefineFlow {
 
     /// Keys that go to the request line of the open menu.
     private static func typing(_ route: KeyRoute, _ keyCode: UInt16) -> Bool {
-        guard let offer = job?.offer, offer == .everything || offer == .blank else { return false }
-        let isEmpty = typed.request.isEmpty
+        guard let offer = job?.offer, offer.takesRequest else { return false }
+        let isEmpty = menu.request.isEmpty
         switch route {
         case .character(let key): job?.request.type(key)
         case .backspace where !isEmpty: job?.request.backspace()
@@ -129,11 +134,11 @@ enum RefineFlow {
             askTyped()
             return true
         // An empty line has nothing to correct.
-        case _ where KeyRouter.isReturn(keyCode, route) && offer == .blank: return true
+        case _ where KeyRouter.isReturn(keyCode, route) && offer.words == 0: return true
         case _ where keyCode == KeyRouter.keyEscape && !isEmpty: job?.request.clear()
         default: return false
         }
-        typed.request = job?.request.text ?? ""
+        menu.request = job?.request.text ?? ""
         return true
     }
 
@@ -267,6 +272,11 @@ enum RefineFlow {
         switch act {
         case .close: close()
         case .swap: swap()
+        case .change(let action):
+            // Of the text there now; the user's own stays the one to go back to.
+            guard let current = job?.applied?.current ?? job?.line?.current else { return }
+            job?.text.selection = current
+            choose(action)
         case .again:
             if case .shown(_, original: true)? = job?.stage { swap() }
             if let action = job?.action { choose(action) }

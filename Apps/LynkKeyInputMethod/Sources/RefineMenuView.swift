@@ -1,95 +1,86 @@
+import LynkKeyInputMethodCore
 import LynkKeyShared
 import SwiftUI
 
-/// What to do with the text, laid out as the system's Writing Tools.
+/// The menu of a text: a line for any request, and the few things likely wanted (`RefineOffer`).
 struct RefineMenuView: View {
-    enum Offer {
-        case everything
-        /// A word or two is selected: other words for it.
-        case words
-        /// No AI service: this Mac corrects, and does nothing else well enough.
-        case correctOnly
-        /// Nothing is written yet.
-        case blank
-    }
-
-    /// What the user has typed into the menu, and the text it is about.
     @Observable
-    final class Typed {
+    final class State {
+        /// What the user has typed into the menu.
         var request = ""
+        var showsMore = false
     }
 
-    let offer: Offer
-    let typed: Typed
-    /// Of the text the menu is about.
-    let words: Int
-    /// There is a copied text to answer.
-    let canReply: Bool
-    /// The likelier direction comes first.
-    let translation: RefineAction
-    let choose: (RefineAction) -> Void
-    /// Does what was typed.
-    let ask: () -> Void
-    let reply: () -> Void
-    let addService: () -> Void
+    enum Choice {
+        case action(RefineAction)
+        case typed, reply, more, addService
+    }
+
+    let offer: RefineOffer
+    let state: State
+    let choose: (Choice) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            switch offer {
-            case .blank:
-                request("Say what to write…")
-                if canReply { line }
-                replyRow
-            case .everything:
-                request("Say what to change…")
-                    .padding(.bottom, 10)
-                tiles(.correct, .clarify)
+            if offer.takesRequest {
+                request(offer.words == 0 ? "Say what to write…" : "Say what to change…")
+                    .padding(.bottom, offer.words == 0 && !offer.replies ? 0 : 8)
+            }
+            ForEach(offer.first, id: \.self, content: row)
+            if offer.replies, offer.words == 0 { reply }
+            if !offer.takesRequest {
                 line
-                rows([.friendly, .formal, .natural, .shorten, .expand])
+                row(Text("Rewrite, Translate and More…"), .selection, .addService)
+            } else if state.showsMore {
                 line
-                rows([.summarize, .keyPoints, .compose])
-                replyRow
-                line
-                rows([.readerView])
-                line
-                rows([translation, otherTranslation])
-                Text("\(words) words")
+                ForEach(offer.more, id: \.self, content: row)
+                if offer.replies { reply }
+                Text("\(offer.words) words")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 20)
-                    .padding(.top, 10)
-            case .words:
-                tiles(.otherWords, .correct)
-                line
-                rows([translation, otherTranslation])
-            case .correctOnly:
-                tiles(.correct)
-                line
-                PanelRow(
-                    title: Text("Rewrite, Translate and More…"),
-                    glyph: LynkGlyph(.selection, size: 17),
-                    action: addService
-                )
-                .padding(.horizontal, 8)
+                    .padding(.top, 8)
+            } else if !offer.more.isEmpty {
+                row(Text("More"), .more, .more)
             }
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, 14)
         .foregroundStyle(PanelInk.text)
         .frame(width: 259)
+    }
+
+    private var line: some View {
+        Rectangle().fill(PanelInk.line).frame(height: 1).padding(.horizontal, 20)
+            .padding(.vertical, 6)
+    }
+
+    private var reply: some View {
+        row(Text("Reply to What I Copied"), .reply, .reply)
+    }
+
+    private func row(_ action: RefineAction) -> some View {
+        row(Text(action.title), action.glyph, .action(action))
+    }
+
+    private func row(_ title: Text, _ glyph: LynkGlyph.Name, _ choice: Choice) -> some View {
+        PanelRow(title: title, glyph: LynkGlyph(glyph, size: 17)) { choose(choice) }
+            .padding(.horizontal, 8)
     }
 
     /// Shows the keys typed while the menu is open (`AskLine`): the app keeps the keyboard.
     private func request(_ hint: LocalizedStringKey) -> some View {
         HStack(spacing: 7) {
             LynkGlyph(.compose, size: 16)
-            if typed.request.isEmpty {
+            if state.request.isEmpty {
                 Text(hint).foregroundStyle(.secondary)
             } else {
-                Text(verbatim: typed.request).truncationMode(.head)
+                Text(verbatim: state.request).truncationMode(.head)
             }
             Spacer(minLength: 0)
-            if !typed.request.isEmpty {
-                Button(action: ask) {
+            if !state.request.isEmpty {
+                Button {
+                    choose(.typed)
+                } label: {
                     Image(systemName: "arrow.up.circle.fill").font(.system(size: 17))
                         .foregroundStyle(.tint)
                 }
@@ -105,54 +96,6 @@ struct RefineMenuView: View {
         .background(.primary.opacity(0.07), in: Capsule())
         .padding(.horizontal, 16)
         .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private var replyRow: some View {
-        if canReply {
-            PanelRow(
-                title: Text("Reply to What I Copied"), glyph: LynkGlyph(.friendly, size: 17),
-                action: reply
-            )
-            .padding(.horizontal, 8)
-        }
-    }
-
-    private var otherTranslation: RefineAction {
-        translation == .translate(.english) ? .translate(.vietnamese) : .translate(.english)
-    }
-
-    private var line: some View {
-        Rectangle().fill(PanelInk.line).frame(height: 1).padding(.horizontal, 20).padding(.top, 8)
-            .padding(.bottom, 5)
-    }
-
-    private func tiles(_ actions: RefineAction...) -> some View {
-        HStack(spacing: 10) { ForEach(actions, id: \.self) { tile($0) } }.padding(.horizontal, 16)
-    }
-
-    private func tile(_ action: RefineAction) -> some View {
-        Button {
-            choose(action)
-        } label: {
-            VStack(spacing: 3) {
-                LynkGlyph(action.glyph, size: 19)
-                Text(action.title).font(.system(size: 13, weight: .medium))
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 48.5)
-        }
-        .buttonStyle(LitButtonStyle(corner: 12, resting: 0.05))
-    }
-
-    private func rows(_ actions: [RefineAction]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(actions, id: \.self) { action in
-                PanelRow(title: Text(action.title), glyph: LynkGlyph(action.glyph, size: 17)) {
-                    choose(action)
-                }
-            }
-        }
-        .padding(.horizontal, 8)
     }
 }
 

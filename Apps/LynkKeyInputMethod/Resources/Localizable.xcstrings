@@ -257,23 +257,6 @@
         }
       }
     },
-    "Proofread" : {
-      "comment" : "Writing menu action.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proofread"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sửa lỗi"
-          }
-        }
-      }
-    },
     "Redo" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
@@ -321,23 +304,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bỏ từ này"
-          }
-        }
-      }
-    },
-    "Rewrite" : {
-      "comment" : "Writing menu action.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rewrite"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viết lại"
           }
         }
       }
@@ -661,23 +627,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tự nhiên hơn"
-          }
-        }
-      }
-    },
-    "Summary" : {
-      "comment" : "Menu of AI jobs on the text.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Summary"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tóm tắt"
           }
         }
       }
@@ -1086,6 +1035,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chưa sao chép chữ nào"
+          }
+        }
+      }
+    },
+    "Fix Mistakes" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix Mistakes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa lỗi"
+          }
+        }
+      }
+    },
+    "Make It Better" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make It Better"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết hay hơn"
+          }
+        }
+      }
+    },
+    "Summarize" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summarize"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tóm tắt"
+          }
+        }
+      }
+    },
+    "More" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm"
+          }
+        }
+      }
+    },
+    "Shorter" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorter"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngắn hơn"
+          }
+        }
+      }
+    },
+    "Friendlier" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friendlier"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thân thiện hơn"
+          }
+        }
+      }
+    },
+    "More Formal" : {
+      "comment" : "The menu of a text, and the bar beside a result.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Formal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trang trọng hơn"
           }
         }
       }

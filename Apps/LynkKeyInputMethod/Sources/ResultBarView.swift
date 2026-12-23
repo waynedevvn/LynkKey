@@ -1,3 +1,4 @@
+import LynkKeyInputMethodCore
 import LynkKeyShared
 import SwiftUI
 
@@ -20,7 +21,11 @@ struct ResultBarView: View {
     let stage: Stage
     let act: (Act) -> Void
 
-    enum Act { case swap, again, close }
+    enum Act {
+        case swap, again, close
+        /// Something more about the text that is there.
+        case change(RefineAction)
+    }
 
     var body: some View {
         HStack(spacing: 4) {
@@ -30,6 +35,17 @@ struct ResultBarView: View {
             }
             .padding(.leading, 11)
             .padding(.trailing, 5)
+            if case .shown(_, original: false) = stage {
+                ForEach(RefineOffer.next(after: action), id: \.self) { next in
+                    Button {
+                        act(.change(next))
+                    } label: {
+                        Text(next.asChange).font(.system(size: 12)).padding(.horizontal, 9)
+                            .frame(height: 22)
+                    }
+                    .buttonStyle(LitButtonStyle(corner: 11))
+                }
+            }
             if canAskAgain {
                 round(LynkGlyph(.rewrite, size: 15), Text("Try Again"), .again)
             }
