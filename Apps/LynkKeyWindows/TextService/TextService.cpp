@@ -10,6 +10,10 @@
 
 namespace {
 
+// GUID_PROP_INPUTSCOPE, which inputscope.h declares and no library of the SDK holds.
+constexpr GUID kInputScope = {
+    0x1713dd5a, 0x68e7, 0x4a5b, {0x9a, 0xf6, 0x59, 0x2a, 0x59, 0x5c, 0x77, 0x8d}};
+
 // Runs `TextService::edit` with the lock the app gives.
 class EditSession final : public ITfEditSession {
 public:
@@ -576,7 +580,7 @@ bool TextService::isCaretAtEnd(TfEditCookie cookie, ITfContext* context) {
 // Whether the app says that the text at the caret is a password or a PIN.
 bool TextService::isPassword(TfEditCookie cookie, ITfContext* context) {
     ITfReadOnlyProperty* property = nullptr;
-    if (FAILED(context->GetAppProperty(GUID_PROP_INPUTSCOPE, &property)) || !property)
+    if (FAILED(context->GetAppProperty(kInputScope, &property)) || !property)
         return false;
     TF_SELECTION selection = {};
     ULONG count = 0;
