@@ -190,15 +190,16 @@ public struct AIRunner: Sendable {
     public func next(
         _ input: RefineInput, with account: Account
     ) async throws(RefineError) -> String? {
-        if case .onDevice = account {
-            return NextWords.cleaned(
+        guard let sentence = NextWords.sentence(endOf: input.selection) else { return nil }
+        let reply =
+            if case .onDevice = account {
                 try await OnDeviceAI.ask(
-                    String((input.before + input.selection).suffix(400)),
-                    instructions: NextWords.onDevice, examples: NextWords.onDeviceExamples),
-                after: input.selection)
-        }
-        return NextWords.cleaned(
-            try await reply(NextWords.system, input, account), after: input.selection)
+                    sentence, instructions: NextWords.onDevice,
+                    examples: NextWords.onDeviceExamples)
+            } else {
+                try await reply("\(NextWords.system)\nSENTENCE: \(sentence)", input, account)
+            }
+        return NextWords.added(by: reply, to: sentence)
     }
 
     /// Tells what a text someone else wrote says, in `language`.

@@ -47,7 +47,8 @@ enum AIServiceCommand {
 
 #if DEBUG
     /// Debug only: `LynkKeyRefine --try-jobs` reads `[Job]` on stdin and prints each answer with its
-    /// time, through the service in use. Only this helper can read the key.
+    /// time, through the service in use or, with `--on-device`, the AI of this Mac. Only this
+    /// helper can read the key.
     enum TryJobsCommand {
         struct Job: Codable {
             var name: String
@@ -62,10 +63,10 @@ enum AIServiceCommand {
             guard let jobs = try? JSONDecoder().decode([Job].self, from: data) else { exit(2) }
             Task.detached {
                 let settings = SettingsStore.appGroup()?.load() ?? .defaults
+                let service = arguments.contains("--on-device") ? nil : settings.aiService
                 let account =
-                    settings.aiService.map {
-                        AIRunner.Account($0, keys: AIServiceCommand.keys)
-                    } ?? .onDevice
+                    service.map { AIRunner.Account($0, keys: AIServiceCommand.keys) } ?? .onDevice
+                print("dùng: \(service?.name ?? "AI của Mac")")
                 let runner = AIRunner(phrases: PhraseBook.bundled)
                 for job in jobs {
                     let start = ContinuousClock.now
