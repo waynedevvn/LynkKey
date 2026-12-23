@@ -11,7 +11,7 @@ extension View {
             // Clear glass is lost on a plain page: tinted and edged, as the system's controls are.
             let glass = Glass.regular.tint(Color(nsColor: .windowBackgroundColor).opacity(0.5))
             glassEffect(interactive ? glass.interactive() : glass, in: shape)
-                .modifier(PanelEdge(shape: shape))
+                .modifier(PanelEdge(shape: shape, lift: 3))
         } else {
             panelBackground(shape)
         }
@@ -22,7 +22,7 @@ extension View {
     /// page of the other appearance.
     public func panelBackground(_ shape: some InsettableShape) -> some View {
         let shade = PanelInk.color(
-            light: .init(white: 1, alpha: 0.42), dark: .init(white: 0, alpha: 0.2))
+            light: .init(white: 1, alpha: 0.42), dark: .init(white: 0.1, alpha: 0.72))
         return background(shape.fill(shade)).background(PanelMaterial(shape: shape))
             .modifier(PanelEdge(shape: shape))
     }
@@ -46,6 +46,9 @@ public enum PanelInk {
 /// The light rim and the shadow.
 private struct PanelEdge<S: InsettableShape>: ViewModifier {
     let shape: S
+    /// Radius of the shadow, which reaches about 2.5 times as far: whoever draws the panel leaves
+    /// that much room, or the window cuts the shadow into a square.
+    var lift: CGFloat = 7
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
@@ -63,7 +66,7 @@ private struct PanelEdge<S: InsettableShape>: ViewModifier {
             .background {
                 // Under a clear panel a plain shadow would show through: only its outside is kept.
                 shape.fill(.black)
-                    .shadow(color: .black.opacity(dark ? 0.5 : 0.3), radius: 7, y: 3)
+                    .shadow(color: .black.opacity(dark ? 0.5 : 0.3), radius: lift, y: lift * 0.4)
                     .overlay(shape.stroke(.black.opacity(dark ? 0.7 : 0.25), lineWidth: 0.75))
                     .mask {
                         Rectangle().padding(-30).overlay(shape.blendMode(.destinationOut))

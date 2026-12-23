@@ -60,6 +60,8 @@ final class LynkKeyInputController: IMKInputController {
     private var hadCommand = false
     private var hadShift = false
     private var movedWithShift = false
+    /// The keys that selected went towards the start of the text.
+    private var selectedBackward = false
 
     // MARK: - Keys
 
@@ -134,6 +136,7 @@ final class LynkKeyInputController: IMKInputController {
             }
             if event.modifierFlags.contains(.shift), route(event).movesCaret {
                 movedWithShift = true
+                selectedBackward = KeyRouter.movesBackward(event.keyCode)
             }
             if refineKey(event, sender: sender) { return true }
         }
@@ -284,6 +287,8 @@ final class LynkKeyInputController: IMKInputController {
         // A client uses this process: a user launch must not quit it (main.swift).
         NotificationCenter.default.post(name: .lynkKeyClientActivated, object: nil)
         isActive = true
+        // ⌘Tab leaves with ⌘ down and comes back with it: its release here selects nothing.
+        (hadCommand, hadShift, movedWithShift) = (false, false, false)
         tellsPlaces = nil
         trail.clear()
         session.reset(sender: sender)
@@ -490,7 +495,7 @@ final class LynkKeyInputController: IMKInputController {
                     settings: new, bundleID: clientApp, debugForced: Self.debugForcedUnderline()),
             terminal: TerminalMode.isOn(
                 settings: new, bundleID: clientApp, debugForced: sending != nil),
-            sending: sending ?? .withKey)
+            sending: sending ?? .withKey, mayHideText: HiddenText.mayBe(in: clientApp))
         let help = session.terminal ? nil : new.writingHelp
         if help != writingHelp, isActive {
             _ = onMain(.refine) {
@@ -528,16 +533,32 @@ final class LynkKeyInputController: IMKInputController {
         return RefineSelection.selectedRange(TimedClient(client))
     }
 
-    /// Where `selected` ends on the screen; nil when the app does not tell.
+    /// Below the end of the selected text on the screen; nil when the app does not tell.
+    ///
+    /// - Parameter pointer: where the mouse ended selecting, which is on the line that matters but
+    ///   often far past the text.
     @MainActor
-    func end(of selected: NSRange) -> CGPoint? {
-        guard let client = client() as? IMKTextInput,
-            let rect = lines(
-                of: NSRange(location: selected.location + selected.length - 1, length: 1),
-                in: client
-            ).first
-        else { return nil }
-        return CGPoint(x: rect.maxX, y: rect.minY)
+    func end(of selected: NSRange, pointer: CGPoint?) -> CGPoint? {
+        guard let client = client() as? IMKTextInput else { return nil }
+        let last = NSRange(location: selected.location + selected.length - 1, length: 1)
+        if let rect = lines(of: last, in: client).first {
+            return CGPoint(x: rect.maxX, y: rect.minY)
+        }
+        // Chromium tells only where the selection began. Neither the text (D46) nor the font is read,
+        // so its width is near, not exact.
+        guard let start = caretRect(in: client) else { return nil }
+        let end = start.minX + CGFloat(selected.length) * start.height * 0.37
+        if let pointer {
+            // On the line the pointer is on, the text ends no farther than its own width.
+            guard abs(pointer.y - start.midY) < start.height, selected.length > 1 else {
+                return nil
+            }
+            return CGPoint(x: min(pointer.x, end), y: start.minY)
+        }
+        // More than a line: below its first word.
+        let isLine = end < (Self.frontWindow() ?? .infinite).maxX - 40
+        return CGPoint(
+            x: selectedBackward ? start.minX : isLine ? end : start.minX + 20, y: start.minY)
     }
 
     @MainActor
@@ -575,6 +596,8 @@ final class LynkKeyInputController: IMKInputController {
         outsideKey { [self] in
             endRefine()
             session.reset(sender: sender)
+            // Keys of the English mode do not come to the session, whatever page they went to.
+            session.pageMayChange()
             if let id = value as? String { passesKeys = InputMode.passesKeys(id) }
         }
     }
@@ -586,6 +609,7 @@ final class LynkKeyInputController: IMKInputController {
     private func noteSelectingKeys(_ flags: NSEvent.ModifierFlags) {
         let (command, shift) = (flags.contains(.command), flags.contains(.shift))
         let mayHaveSelected = (hadCommand && !command) || (hadShift && !shift && movedWithShift)
+        if hadCommand && !command && !movedWithShift { selectedBackward = false }
         (hadCommand, hadShift) = (command, shift)
         if !shift { movedWithShift = false }
         guard mayHaveSelected, isActive, settings.aiRefine, !session.terminal else { return }
@@ -832,6 +856,28 @@ final class LynkKeyInputController: IMKInputController {
         return startRefine(sender: sender, fromButton: false)
     }
 
+    #if DEBUG
+        /// What the page tells about itself: numbers, and characters only when they are invisible.
+        private static func probe(_ client: IMKTextInput) {
+            let sel = client.selectedRange()
+            func char(_ location: Int) -> String {
+                guard location >= 0,
+                    let text = client.attributedSubstring(
+                        from: NSRange(location: location, length: 1))?.string,
+                    let scalar = text.unicodeScalars.first
+                else { return "nil" }
+                let shown = scalar.properties.isAlphabetic || (0x21...0x7E).contains(scalar.value)
+                return shown ? "chữ" : String(scalar.value, radix: 16)
+            }
+            settingsLogger.notice(
+                "event=probe sel=\(sel.location),\(sel.length) before=\(char(sel.location - 1), privacy: .public) at=\(char(sel.location), privacy: .public) after=\(char(sel.location + sel.length), privacy: .public) then=\(char(sel.location + sel.length + 1), privacy: .public)"
+            )
+        }
+    #endif
+
+    /// The page of a browser gave back what was typed in it (`HiddenText`).
+    var pageShowsText: Bool { session.showsText }
+
     /// How the request line of the menu is typed: Vietnamese, or as the keys are in English mode.
     var askOptions: EngineOptions? { passesKeys ? nil : settings.engineOptions }
 
@@ -844,6 +890,9 @@ final class LynkKeyInputController: IMKInputController {
         else { return false }
         nonisolated(unsafe) let controller = self
         nonisolated(unsafe) let text = client
+        @MainActor func place(_ position: Int) -> CGRect {
+            fromButton ? SelectionButton.place : controller.place(at: position, in: text)
+        }
         func request(_ before: String, _ selection: String, _ after: String) -> RefineRequest {
             RefineRequest(
                 id: UUID(), app: clientApp, before: before, selection: selection, after: after)
@@ -854,7 +903,7 @@ final class LynkKeyInputController: IMKInputController {
             guard fromButton || !isEmpty else { return false }
             let asked = request("", line, "")
             _ = onMain(.refine) {
-                let place = controller.place(at: 0, in: text)
+                let place = place(0)
                 if isEmpty {
                     RefineFlow.notice("Lynk Key can’t read the text here", at: place)
                 } else {
@@ -864,7 +913,24 @@ final class LynkKeyInputController: IMKInputController {
             return true
         }
         session.reset(sender: sender)
-        switch RefineSelection.read(TimedClient(client)) {
+        #if DEBUG
+            Self.probe(client)
+        #endif
+        session.provePage(TimedClient(client))
+        // What such a page gives as the paragraph is not the user's.
+        let read =
+            session.hidesText && RefineSelection.selectedRange(TimedClient(client)) == nil
+            ? .failure(.nothingToRead) : RefineSelection.read(TimedClient(client))
+        switch read {
+        case .failure(.nothingToRead)
+        where fromButton || RefineSelection.selectedRange(TimedClient(client)) != nil:
+            // Selected, and the app keeps it to itself: the user's own ⌘C hands it over.
+            let asked = request("", "", "")
+            _ = onMain(.refine) {
+                RefineFlow.openCopied(
+                    asked, hasButton: fromButton, at: place(0),
+                    for: controller)
+            }
         case .failure(.nothingToRead)
         where !fromButton && settings.aiService != nil:
             guard let blank = RefineSelection.blank(TimedClient(client)) else { return false }
@@ -872,7 +938,7 @@ final class LynkKeyInputController: IMKInputController {
             _ = onMain(.refine) {
                 RefineFlow.open(
                     .document(blank), asked,
-                    at: controller.place(at: blank.range.location, in: text),
+                    at: place(blank.range.location),
                     for: controller)
             }
         case .failure(let failure):
@@ -881,14 +947,22 @@ final class LynkKeyInputController: IMKInputController {
                 RefineFlow.notice(
                     failure == .tooLong
                         ? "This text is too long" : "Lynk Key can’t read the text here",
-                    at: controller.place(at: 0, in: text))
+                    at: place(0))
+            }
+        case .success(let selection)
+        where !selection.isSelected && HiddenText.mayBe(in: clientApp) && !session.showsText:
+            // The page has not shown that this is the user's paragraph; a wrong one would be lost.
+            _ = onMain(.refine) {
+                RefineFlow.notice(
+                    "Select the text first",
+                    at: place(selection.range.location))
             }
         case .success(let selection):
             let asked = request(selection.before, selection.text, selection.after)
             _ = onMain(.refine) {
                 RefineFlow.open(
                     .document(selection), asked,
-                    at: controller.place(at: selection.range.location, in: text), for: controller)
+                    at: place(selection.range.location), for: controller)
             }
         }
         return true
@@ -903,9 +977,11 @@ final class LynkKeyInputController: IMKInputController {
         return rect
     }
 
-    /// The user left the field: what is open closes.
+    /// The user left the field: what is open closes, unless the field was left for the menu itself.
     private func endRefine() {
-        _ = onMain(.refine) { RefineFlow.close() }
+        _ = onMain(.refine) {
+            if !RefineFlow.hasKeys, !RefineFlow.returnsKeys { RefineFlow.close() }
+        }
     }
 
     /// A message of the helper. Any process can send one, so only an ID waited for counts.

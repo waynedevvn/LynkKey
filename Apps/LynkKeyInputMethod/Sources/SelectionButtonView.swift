@@ -7,6 +7,7 @@ struct SelectionButtonView: View {
     let action: () -> Void
 
     static let size: CGFloat = 28
+    static let margin: CGFloat = 12
 
     var body: some View {
         Button(action: action) {
@@ -21,6 +22,6 @@ struct SelectionButtonView: View {
         .help(title)
         .accessibilityLabel(title)
         // Room for the shadow.
-        .padding(6)
+        .padding(Self.margin)
     }
 }

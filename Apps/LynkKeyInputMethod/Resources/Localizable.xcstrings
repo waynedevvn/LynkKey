@@ -18,41 +18,6 @@
         }
       }
     },
-    "%lld mistakes" : {
-      "comment" : "By the caret while writing: how many mistakes were found.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mistake"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mistakes"
-                }
-              }
-            }
-          }
-        },
-        "vi" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld lỗi"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Close" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
@@ -1205,6 +1170,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xong. ⌘Z để hoàn tác"
+          }
+        }
+      }
+    },
+    "Press ⌘C to work on this text" : {
+      "comment" : "Beside text the app does not let Lynk Key read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ⌘C to work on this text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn ⌘C để làm việc với đoạn này"
+          }
+        }
+      }
+    },
+    "Ready. Press ⌘V to replace" : {
+      "comment" : "The answer is on the clipboard: the app does not take it from Lynk Key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready. Press ⌘V to replace"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xong. Nhấn ⌘V để thay"
+          }
+        }
+      }
+    },
+    "Select the text first" : {
+      "comment" : "In a web page that has not shown its text yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select the text first"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bôi đen đoạn cần sửa"
           }
         }
       }

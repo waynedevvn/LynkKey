@@ -50,9 +50,18 @@ public final class TypingSession<Host: TypingSessionHost> {
     private(set) var inPlace = InPlaceComposer()
     /// Underline mode (D13).
     private(set) var composer = MarkedComposer()
-    /// Underline mode is on for the current client, decided by the caller of `apply`, never
-    /// per key.
-    public private(set) var underline = false
+    /// Words are typed as marked text: the app's rule says so, or the page hides its text.
+    public var underline: Bool { hasUnderlineRule || hidesText }
+    /// Decided by the caller of `apply`, never per key.
+    private var hasUnderlineRule = false
+    /// The page in use hides its text, or has not shown yet that it does not (`HiddenText`).
+    public private(set) var hidesText = false
+    /// The page gave back a word typed in it.
+    public private(set) var showsText = false
+    /// The client is a browser, so its page is asked at each word.
+    private var mayHideText = false
+    /// The last word typed, until the page is known to show it.
+    private var lastWord = ""
     /// The client is a terminal typed in with erase characters (D43); never with `underline`.
     public private(set) var terminal = false
     /// Terminal mode.
@@ -115,12 +124,59 @@ public final class TypingSession<Host: TypingSessionHost> {
             typeHeldKeys(sender: sender)
         }
         if terminal { return handleTerminal(route, client: client) }
+        if mayHideText, !hasUnderlineRule { watchPage(before: route, client: client) }
         let result =
             underline
             ? handleMarked(route, client: client, sender: sender)
             : KeyResult(inPlace.handle(route, time: time, engine: &engine, client: client))
         if route == .ignore, withCommand, !underline, modifierCopies.shortcutKey() { holdKeys() }
         return result
+    }
+
+    /// Before a key that is not within a word: how a word is typed cannot change within it.
+    private func watchPage(before route: KeyRoute, client: Host.Client) {
+        guard !isComposing else {
+            if !showsText { lastWord = String(String.UnicodeScalarView(engine.shown)) }
+            return
+        }
+        provePage(client)
+        switch route {
+        case .character(let key) where key.properties.isAlphabetic: notePageHides(client)
+        case .ignore:
+            // Perhaps a shortcut that shows another page, or pastes: Google Docs then tells the
+            // caret of the pasted text as an ordinary field would.
+            notePageHides(client)
+            pageMayChange()
+        default: break
+        }
+    }
+
+    /// The page shows its text once it gives back a word typed in it. One taken for a hidden page is
+    /// another only then, even after a click.
+    public func provePage(_ client: Host.Client) {
+        guard mayHideText, !showsText, !isComposing, !lastWord.isEmpty else { return }
+        let selected = ClientRange.sanitized(client.selectedRange())
+        guard HiddenText.shows(lastWord, before: selected, in: client) else { return }
+        showsText = true
+        setHidesText(false)
+    }
+
+    private func notePageHides(_ client: Host.Client) {
+        guard !showsText, !hidesText else { return }
+        let selected = ClientRange.sanitized(client.selectedRange())
+        setHidesText(HiddenText.looksHidden(selected, in: client))
+    }
+
+    private func setHidesText(_ hides: Bool) {
+        guard hides != hidesText else { return }
+        inPlace.reset(engine: &engine)
+        hidesText = hides
+    }
+
+    /// The next word may go to another page or field.
+    public func pageMayChange() {
+        showsText = false
+        lastWord = ""
     }
 
     /// `endWordText` is what Return, Enter and Tab type; the route does not tell them apart.
@@ -209,13 +265,18 @@ public final class TypingSession<Host: TypingSessionHost> {
 
     /// ⌘ went up with no key seen (`InPlaceComposer.unseenShortcut`); in-place mode only.
     public func unseenShortcut(time: TimeInterval, client: Host.Client) -> PerfLog.Kind {
-        inPlace.unseenShortcut(time: time, engine: &engine, client: client).kind
+        defer { pageMayChange() }
+        return inPlace.unseenShortcut(time: time, engine: &engine, client: client).kind
     }
 
     /// A mouse button went down: the word ends where it is shown before the click moves the
     /// caret; true if marked text was committed.
     public func mouseDown(at time: TimeInterval, sender: Any?) -> Bool {
+        if isComposing, !showsText { lastWord = String(String.UnicodeScalarView(engine.shown)) }
         let committed = reset(sender: sender)
+        // The app has not moved the caret yet.
+        if let client = host.makeClient(sender) { provePage(client) }
+        pageMayChange()
         inPlace.noteEvent(at: time)
         return committed
     }
@@ -297,6 +358,7 @@ public final class TypingSession<Host: TypingSessionHost> {
     /// A new client may give text (D20) even if the last one did not.
     public func activate() {
         inPlace.activate()
+        pageMayChange()
     }
 
     /// The client proxy changed under the controller: the marked word (if any) is committed to
@@ -322,14 +384,19 @@ public final class TypingSession<Host: TypingSessionHost> {
     public func apply(
         _ settings: LynkKeySettings, underline newUnderline: Bool,
         terminal newTerminal: Bool = false,
-        sending: TerminalComposer.Sending = .withKey
+        sending: TerminalComposer.Sending = .withKey,
+        mayHideText newMayHideText: Bool = false
     ) {
-        if newUnderline != underline || newTerminal != terminal
+        if newUnderline != hasUnderlineRule || newTerminal != terminal
             || settings.engineOptions != engine.options
         {
             reset(sender: host.sessionSender)
         }
-        underline = newUnderline
+        hasUnderlineRule = newUnderline
+        if newMayHideText != mayHideText {
+            mayHideText = newMayHideText
+            if !newMayHideText { hidesText = false }
+        }
         terminal = newTerminal && !newUnderline
         terminalComposer.sending = sending
         if EngineSettings.apply(settings, to: &engine) {

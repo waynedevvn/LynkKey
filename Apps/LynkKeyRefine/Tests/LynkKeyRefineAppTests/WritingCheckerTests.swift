@@ -83,6 +83,22 @@ struct WritingCheckerTests {
         #expect(found == [])
     }
 
+    @Test(
+        "capitals and marks are not mistakes while writing; another word is",
+        arguments: [
+            ("vô Mimi nhìn qua nút này á", "Vô Mimi, nhìn qua nút này á.", 0),
+            ("its raining so i left", "It's raining, so I left", 1),
+            ("mai sao em gửi", "Mai sau em gửi", 1),
+            ("đẹp á mà em", "đẹp mà em", 0), ("chị xem này nhé ", "chị xem này đi", 0),
+        ])
+    func taste(text: String, corrected: String, count: Int) async {
+        let checker = checker()
+        checker.check(
+            request(text), WritingHelp(grammar: true), app: "", asking: FakeTool(corrected))
+        await checker.settle()
+        #expect(found?.count == count)
+    }
+
     @Test("an answer: the new text, and its changed words with the old ones to go back to")
     func answer() {
         let new = request("he go hom ")

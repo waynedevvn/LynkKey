@@ -3,7 +3,7 @@ import LynkKeyShared
 
 /// The text the user wants refined: the selection, else the paragraph around the caret, as far
 /// as the app lets an input method see it. Read once, when the user asks; never per key (N3).
-public struct RefineSelection: Equatable {
+public struct RefineSelection: Equatable, Sendable {
     public enum Failure: Error, Equatable {
         /// Nothing written there, or the app does not show it.
         case nothingToRead
@@ -26,7 +26,7 @@ public struct RefineSelection: Equatable {
     public var isSelected: Bool { selected.length > 0 }
 
     /// Longest text refined, in characters.
-    static let textLimit = 4_000
+    public static let textLimit = 4_000
     /// UTF-16 units of context on each side.
     static let contextLimit = 600
     /// UTF-16 units read on each side of the caret.
@@ -35,11 +35,6 @@ public struct RefineSelection: Equatable {
     public static let checkReach = 1_200
     /// A selection longer than this many UTF-16 units is not even read.
     static let selectionLimit = textLimit * 4
-
-    /// Where Google Docs says the caret is, wherever it is and whatever is selected. The text it
-    /// gives there is not the user's, and replacing in it breaks the page. In any other app only
-    /// one character stands before the caret, which is nothing to work on.
-    private static let unseen = NSRange(location: 1, length: 0)
 
     /// What the app has selected, nil for nothing; asks for the range only.
     public static func selectedRange(_ client: some InPlaceClient) -> NSRange? {
@@ -52,7 +47,8 @@ public struct RefineSelection: Equatable {
     ) -> Result<RefineSelection, Failure> {
         let selected = ClientRange.sanitized(client.selectedRange())
         guard selected.location != NSNotFound else { return .failure(.nothingToRead) }
-        guard selected != unseen else { return .failure(.nothingToRead) }
+        // The text given there is not the user's.
+        guard selected != NSRange(location: 1, length: 0) else { return .failure(.nothingToRead) }
         guard selected.length <= selectionLimit else { return .failure(.tooLong) }
         let end = selected.location + selected.length
         var before = textBefore(selected.location, reach, in: client)
@@ -86,7 +82,7 @@ public struct RefineSelection: Equatable {
     public static func blank(_ client: some InPlaceClient) -> RefineSelection? {
         let caret = ClientRange.sanitized(client.selectedRange())
         guard caret.location != NSNotFound, caret.length == 0 else { return nil }
-        guard caret != unseen else {
+        guard caret != NSRange(location: 1, length: 0) else {
             return RefineSelection(range: caret, text: "", before: "", after: "", selected: caret)
         }
         return RefineSelection(
@@ -96,10 +92,17 @@ public struct RefineSelection: Equatable {
             selected: caret)
     }
 
+    /// What is selected in an app that does not show its text; the user pastes the new text over it.
+    public static let unseen = RefineSelection(
+        range: NSRange(location: NSNotFound, length: 0), text: "", before: "", after: "",
+        selected: NSRange(location: NSNotFound, length: 0))
+
     /// Replaces the text in one `insertText`, as a key does; false, with nothing sent, when the
     /// text or the selection is no longer what `read` saw.
     public func replace(with new: String, in client: some InPlaceClient) -> Bool {
-        guard ClientRange.sanitized(client.selectedRange()) == selected else { return false }
+        guard self != .unseen, ClientRange.sanitized(client.selectedRange()) == selected else {
+            return false
+        }
         // Asked for no characters, an app may answer nil.
         guard !text.isEmpty else {
             client.insertText(new, replacementRange: NSRange(location: NSNotFound, length: 0))

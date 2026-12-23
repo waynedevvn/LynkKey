@@ -10,6 +10,8 @@ struct ResultBarView: View {
         case working
         /// The new text stands in the app, with `changes` words corrected; or the user's own does.
         case shown(changes: Int, original: Bool)
+        /// The next key is the user's.
+        case hint(LocalizedStringResource)
         /// The new text was put where Lynk Key cannot see it.
         case written
         case failed(RefineProblem)
@@ -18,6 +20,8 @@ struct ResultBarView: View {
         /// A card shows the answer instead of the bar.
         case card
     }
+
+    static let margin: CGFloat = 20
 
     let action: RefineAction?
     let stage: Stage
@@ -74,7 +78,7 @@ struct ResultBarView: View {
         .fixedSize()
         .panelBackground(Capsule())
         // Room for the shadow.
-        .padding(12)
+        .padding(Self.margin)
         .environment(\.controlActiveState, .key)
     }
 
@@ -84,6 +88,7 @@ struct ResultBarView: View {
         case .shown(_, original: true): OriginalGlyph()
         case .shown where action == .correct:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+        case .hint: Image(systemName: "command").foregroundStyle(.tint)
         case .written: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         case .shown: action.map { LynkGlyph($0.glyph, size: 15) }
         case .card: EmptyView()
@@ -105,7 +110,7 @@ struct ResultBarView: View {
         case .failed(.noCredit(let name)): Text("\(name) is out of credit")
         case .failed(.offline): Text("No connection")
         case .failed(.failed): Text("That didn’t work")
-        case .notice(let text): Text(text)
+        case .notice(let text), .hint(let text): Text(text)
         case .card: Text(verbatim: "")
         }
     }

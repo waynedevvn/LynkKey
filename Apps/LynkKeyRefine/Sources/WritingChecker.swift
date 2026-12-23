@@ -107,7 +107,22 @@ final class WritingChecker {
                     let isOwn = ownWords.contains {
                         $0.lowercased() == mistake.before.lowercased()
                     }
-                    return !isOwn && !addsAtEnd
+                    // A capital or a comma: nothing to stop the writer for. "Fix Mistakes" does them.
+                    let place = NSRange(location: mistake.location, length: mistake.length)
+                    let isTaste =
+                        !mistake.isSpelling
+                        && Self.words(mistake.before) == Self.words(mistake.after)
+                    // The last word is still being written, and a word that ends a sentence
+                    // softly is no mistake.
+                    let isEnd =
+                        !mistake.isSpelling && request.caret == end
+                        && request.selection.dropFirstUnits(place.location + place.length)
+                            .allSatisfy { !$0.isLetter }
+                    let dropsParticle =
+                        Self.words(mistake.before).count == 1
+                        && Self.words(mistake.after).isEmpty
+                        && Self.particles.contains(Self.words(mistake.before).joined())
+                    return !isOwn && !addsAtEnd && !isTaste && !isEnd && !dropsParticle
                         && !refused.contains(Self.key(mistake.before, mistake.after))
                         && !(Self.isMark(mistake.before) && Self.isMark(mistake.after))
                 }))
@@ -117,7 +132,24 @@ final class WritingChecker {
         !text.isEmpty && text.allSatisfy(\.isPunctuation)
     }
 
+    private static let particles: Set<String> = [
+        "á", "à", "ạ", "nhé", "nha", "nhá", "nhỉ", "hen", "nè", "hả", "hở", "đó", "đấy", "mà",
+        "luôn",
+        "vậy", "thôi", "đi",
+    ]
+
+    /// Without capitals and marks; an apostrophe makes another word ("its", "it's").
+    private static func words(_ text: String) -> [Substring] {
+        text.lowercased().split { !$0.isLetter && !$0.isNumber && !"'’-".contains($0) }
+    }
+
     private static func key(_ before: String, _ after: String) -> String {
         "\(before)\u{0}\(after)"
+    }
+}
+
+extension String {
+    fileprivate func dropFirstUnits(_ count: Int) -> Substring {
+        self[(String.Index(utf16Offset: count, in: self))...]
     }
 }

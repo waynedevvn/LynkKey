@@ -16,6 +16,10 @@ enum SelectionButton {
     private static var panel: FloatingPanel<SelectionButtonView>?
     /// The selection the button was last shown for, until the next click.
     private static var offered: NSRange?
+    /// Where the button stood, for the menu to open there.
+    private(set) static var place = CGRect.zero
+    /// What `NSPasteboard.changeCount` was when the text was selected.
+    private(set) static var copies = NSPasteboard.general.changeCount
     /// Tells the latest gesture from the checks still waiting for an older one.
     private static var generation = 0
 
@@ -53,10 +57,12 @@ enum SelectionButton {
         monitor = nil
     }
 
-    /// A key may have selected text: ⌘A, or ⇧ with a key that moves the caret. The button goes to
-    /// the caret when the app tells where it is, else to the pointer.
+    /// A key may have selected text: ⌘A, or ⇧ with a key that moves the caret. The button shows
+    /// only when the app tells where that text is.
     static func keyboardSelected() {
         hide()
+        // ⌘C also comes here, after ⌘A.
+        if offered == nil { copies = NSPasteboard.general.changeCount }
         check(0, at: nil, generation)
     }
 
@@ -85,6 +91,7 @@ enum SelectionButton {
             "mouse-up selects=\(selects ? 1 : 0) clicks=\(clicks) field=\(controller == nil ? 0 : 1)"
         )
         guard selects else { return }
+        copies = NSPasteboard.general.changeCount
         check(0, at: point, generation)
     }
 
@@ -111,7 +118,11 @@ enum SelectionButton {
                     // ⌘C on text already offered: the button does not come back.
                     guard point != nil || selected != offered else { return }
                     offered = selected
-                    show(at: point ?? controller.end(of: selected) ?? NSEvent.mouseLocation)
+                    let end = controller.end(of: selected, pointer: point)
+                    log("place told=\(end == nil ? 0 : 1)")
+                    // The pointer is by the text only when it has just selected it.
+                    let below = point.map { CGPoint(x: $0.x, y: $0.y - 12) }
+                    if let place = end ?? below { show(below: place) }
                 } else {
                     check(index + 1, at: point, number)
                 }
@@ -119,11 +130,15 @@ enum SelectionButton {
         }
     }
 
-    private static func show(at point: CGPoint) {
+    /// Below the text, as the bars that apps show over a selection stand above it.
+    private static func show(below point: CGPoint) {
         let panel = panel ?? makePanel()
         self.panel = panel
-        // Clear of the selected line.
-        panel.show(at: CGPoint(x: point.x + 6, y: point.y - 8), lineHeight: 22)
+        let (margin, half) = (SelectionButtonView.margin, SelectionButtonView.size / 2)
+        place = CGRect(
+            x: point.x, y: point.y, width: 1, height: 20)
+        panel.show(
+            at: CGPoint(x: point.x - half - margin, y: point.y + margin - 4), lineHeight: 30)
         if let controller { RefineLink.prepare(for: controller) }
         let number = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + life) {

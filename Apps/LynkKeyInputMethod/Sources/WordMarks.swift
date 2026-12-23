@@ -19,17 +19,21 @@ enum WordMarks {
     private static let popover = AnchoredPopover()
     private static let overlay = Overlay()
 
-    /// - Returns: whether the app told where at least one of the words is.
+    /// - Returns: those the app does not tell the places of.
     @discardableResult
     static func set(
         _ mistakes: [Mistake], in paragraph: NSRange, caret: Int?, applied: Bool,
         for new: LynkKeyInputController
-    ) -> Bool {
+    ) -> [Mistake] {
         if controller !== new || applied != self.applied { list.removeAll() }
         (controller, self.caret, self.applied) = (new, caret, applied)
         list.set(mistakes, in: paragraph)
         refresh()
-        return list.marks.isEmpty || !places.isEmpty
+        return unplaced.map(\.mistake)
+    }
+
+    private static var unplaced: [MistakeList.Mark] {
+        list.marks.filter { mark in !places.contains { $0.id == mark.id } }
     }
 
     /// `old` lost its field. Some apps leave and enter it again within a click, which may be a
@@ -146,14 +150,24 @@ enum WordMarks {
         }
     }
 
+    /// For words the app does not tell the places of.
+    static func showFirst(at place: CGRect) {
+        guard let mark = unplaced.first else { return }
+        show(mark, at: place)
+    }
+
     private static func show(_ id: UUID) {
         guard let mark = list.marks.first(where: { $0.id == id }),
             let rect = places.first(where: { $0.id == id })?.rects.first
         else { return }
+        show(mark, at: rect)
+    }
+
+    private static func show(_ mark: MistakeList.Mark, at rect: CGRect) {
         let view = WordView(
             mistake: mark.mistake, applied: applied, others: list.marks.count - 1
         ) { act($0, on: mark) }
-        popover.show(view, at: rect.insetBy(dx: 0, dy: -2), edge: .minY)
+        popover.show(view, at: rect.insetBy(dx: 0, dy: -2))
     }
 
     private static func act(_ act: WordView.Act, on mark: MistakeList.Mark) {

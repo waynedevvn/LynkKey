@@ -22,4 +22,11 @@ guard let controller = RefineController(appGroup: appGroup) else {
     logger.notice("event=refine-already-running")
     exit(0)
 }
-withExtendedLifetime(controller) { application.run() }
+// A new version is being installed, or Lynk Key is being removed: the next request starts the helper
+// that is there then.
+let inputMethod = (Bundle.main.bundleIdentifier ?? "")
+    .replacingOccurrences(of: ".refine", with: ".inputmethod.LynkKey")
+let quits = InputMethodLifecycle.observeQuitRequests(inputMethodBundleID: inputMethod, on: .main) {
+    exit(0)
+}
+withExtendedLifetime((controller, quits)) { application.run() }

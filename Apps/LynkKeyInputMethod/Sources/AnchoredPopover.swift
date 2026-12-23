@@ -8,14 +8,12 @@ import SwiftUI
 final class AnchoredPopover {
     private var panel: FloatingPanel<AnyView>?
 
-    /// - Parameter edge: the side of `rect` to stand on, left (`.minX`) or below (`.minY`); the
-    ///   other one is taken when the screen has no room.
-    func show(_ content: some View, at rect: CGRect, edge: NSRectEdge) {
-        let area =
-            (NSScreen.screens.first { $0.frame.intersects(rect) } ?? NSScreen.main)?.visibleFrame
-            ?? .infinite
+    /// Stands by `rect` as every panel does (`PanelSide`).
+    func show(_ content: some View, at rect: CGRect) {
+        let area = PanelSide.area(of: rect)
         let size = NSHostingView(rootView: content).fittingSize
-        let place = BubblePlace(size: size, at: rect, edge: edge, in: area)
+        let place = BubblePlace(
+            size: size, at: rect, below: PanelSide.isBelow(rect, in: area), in: area)
         let view = AnyView(
             content
                 .padding(place.side.edge, BubbleShape.arrow)
@@ -28,15 +26,20 @@ final class AnchoredPopover {
     }
 
     func close(atOnce: Bool = false) { panel?.hide(atOnce: atOnce) }
+
+    /// `FloatingPanel.takeKeys`; false when macOS did not give the keyboard.
+    func takeKeys(_ keys: @escaping (NSEvent) -> Void, left: @escaping () -> Void) -> Bool {
+        panel?.takeKeys(keys, left: left)
+        return panel?.hasKeys == true
+    }
 }
 
 /// The side of the bubble its arrow is on.
 enum BubbleSide {
-    case right, top, bottom
+    case top, bottom
 
     var edge: Edge.Set {
         switch self {
-        case .right: .trailing
         case .top: .top
         case .bottom: .bottom
         }
@@ -46,7 +49,7 @@ enum BubbleSide {
 /// Where a bubble stands so that its arrow points at a rectangle, and it stays on the screen.
 struct BubblePlace {
     /// Around the bubble, for its shadow.
-    static let margin: CGFloat = 14
+    static let margin: CGFloat = 20
     let side: BubbleSide
     /// Of the arrow's tip along its side, from the left or the top.
     let offset: CGFloat
@@ -55,15 +58,13 @@ struct BubblePlace {
     /// The tip of the arrow, within `frame`.
     var tip: UnitPoint {
         switch side {
-        case .right:
-            UnitPoint(x: 1 - Self.margin / frame.width, y: (Self.margin + offset) / frame.height)
         case .top: UnitPoint(x: (Self.margin + offset) / frame.width, y: Self.margin / frame.height)
         case .bottom:
             UnitPoint(x: (Self.margin + offset) / frame.width, y: 1 - Self.margin / frame.height)
         }
     }
 
-    init(size: CGSize, at rect: CGRect, edge: NSRectEdge, in area: CGRect) {
+    init(size: CGSize, at rect: CGRect, below: Bool, in area: CGRect) {
         let arrow = BubbleShape.arrow
         let gap: CGFloat = 2
         // The arrow stays off the round corners.
@@ -72,21 +73,13 @@ struct BubblePlace {
             return length > least * 2 ? min(max(tip, least), length - least) : length / 2
         }
         var body = CGRect(origin: .zero, size: size)
-        if edge == .minX, rect.minX - gap - arrow - size.width >= area.minX {
-            side = .right
-            body.origin.x = rect.minX - gap - arrow - size.width
-            body.origin.y = min(
-                max(rect.midY - size.height / 2, area.minY), area.maxY - size.height)
-            offset = kept(body.maxY - rect.midY, size.height)
-            body.size.width += arrow
-        } else {
-            let below = rect.minY - gap - arrow - size.height >= area.minY
-            side = below ? .top : .bottom
-            body.origin.x = min(max(rect.midX - size.width / 2, area.minX), area.maxX - size.width)
-            body.origin.y = below ? rect.minY - gap - arrow - size.height : rect.maxY + gap
-            offset = kept(rect.midX - body.minX, size.width)
-            body.size.height += arrow
-        }
+        side = below ? .top : .bottom
+        body.origin.x = min(max(rect.minX - PanelSide.inset, area.minX), area.maxX - size.width)
+        body.origin.y = below ? rect.minY - gap - arrow - size.height : rect.maxY + gap
+        // No room on that side either: it stays on the screen.
+        body.origin.y = min(max(body.origin.y, area.minY), area.maxY - size.height - arrow)
+        offset = kept(rect.midX - body.minX, size.width)
+        body.size.height += arrow
         frame = body.insetBy(dx: -Self.margin, dy: -Self.margin)
     }
 }
@@ -110,7 +103,6 @@ struct BubbleShape: InsettableShape {
     func path(in rect: CGRect) -> Path {
         var body = rect
         switch side {
-        case .right: body.size.width -= Self.arrow
         case .top:
             body.origin.y += Self.arrow
             body.size.height -= Self.arrow
@@ -118,7 +110,6 @@ struct BubbleShape: InsettableShape {
         }
         let tip: CGPoint =
             switch side {
-            case .right: CGPoint(x: rect.maxX - inset * 1.4, y: rect.minY + offset)
             case .top: CGPoint(x: rect.minX + offset, y: rect.minY + inset * 1.4)
             case .bottom: CGPoint(x: rect.minX + offset, y: rect.maxY - inset * 1.4)
             }
@@ -134,8 +125,6 @@ struct BubbleShape: InsettableShape {
         /// `along` the side from the tip, `out` from the side towards it.
         func point(_ along: CGFloat, _ out: CGFloat) -> CGPoint {
             switch side {
-            case .right:
-                CGPoint(x: body.maxX + (tip.x - body.maxX) * out, y: tip.y + along)
             case .top:
                 CGPoint(x: tip.x + along, y: body.minY + (tip.y - body.minY) * out)
             case .bottom:

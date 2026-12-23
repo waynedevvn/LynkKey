@@ -261,7 +261,7 @@ final class MenuBarState {
 struct MenuBarView: View {
     static let size = CGSize(width: 300, height: 268)
     /// Room for the shadow.
-    static let margin: CGFloat = 16
+    static let margin: CGFloat = 20
 
     let state: MenuBarState
     let openSettings: () -> Void

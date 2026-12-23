@@ -2,12 +2,32 @@ import AppKit
 import Observation
 import SwiftUI
 
+/// Where every panel of Lynk Key stands: below the text it is about, its left edge on the same line
+/// as the others'. All of them go above together when the tallest has no room below, so that nothing
+/// changes sides from one step to the next.
+@MainActor
+enum PanelSide {
+    /// The menu with everything open.
+    private static let tallest: CGFloat = 420
+    /// From the anchor to the left edge: as near as the arrow of a bubble can be to its corner.
+    nonisolated static let inset = BubbleShape.corner + BubbleShape.base / 2
+
+    static func area(of rect: CGRect) -> CGRect {
+        (NSScreen.screens.first { $0.frame.intersects(rect) } ?? NSScreen.main)?.visibleFrame
+            ?? .infinite
+    }
+
+    static func isBelow(_ rect: CGRect, in area: CGRect) -> Bool {
+        rect.minY - tallest >= area.minY || area.maxY - rect.maxY < tallest
+    }
+}
+
 /// A small panel of the input method over the app being typed in. It takes no focus, so the app
 /// keeps its caret and selection, and its buttons work at the first click. It grows out of a point
 /// and shrinks back into it, as the system's popovers do.
 @MainActor
 final class FloatingPanel<Content: View> {
-    private let panel: NSPanel
+    private let panel: KeyPanel
     private let host: Host
     private let motion = PanelMotion()
 
@@ -17,7 +37,7 @@ final class FloatingPanel<Content: View> {
 
     init(_ content: Content) {
         host = Host(rootView: PanelMoving(motion: motion, content: content))
-        panel = NSPanel(
+        panel = KeyPanel(
             contentRect: CGRect(origin: .zero, size: host.fittingSize),
             styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: true)
         panel.contentView = host
@@ -32,13 +52,23 @@ final class FloatingPanel<Content: View> {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     }
 
-    /// Shows `content` below and right of `point`, or above it at the bottom of the screen.
+    /// Takes the keyboard while shown, without making this process the active one: `keys` gets every
+    /// key, and `left` is called when another window takes it.
+    ///
+    /// Chromium passes a key on to the page even when the input method keeps it, so a Return meant for
+    /// the panel would send the message, or type over the selected text in Google Docs.
+    func takeKeys(_ keys: @escaping (NSEvent) -> Void, left: @escaping () -> Void) {
+        (panel.keys, panel.left) = (keys, left)
+        panel.makeKey()
+    }
+
+    var hasKeys: Bool { panel.isKeyWindow }
+
+    /// Shows `content` just below `point`, whatever is there, or above it at the bottom of the screen.
     func show(_ content: Content? = nil, at point: CGPoint, lineHeight: CGFloat) {
         if let content { set(content) }
         let size = host.fittingSize
-        let area =
-            (NSScreen.screens.first { $0.frame.contains(point) } ?? NSScreen.main)?.visibleFrame
-            ?? .infinite
+        let area = PanelSide.area(of: CGRect(origin: point, size: CGSize(width: 1, height: 1)))
         let x = max(area.minX, min(point.x, area.maxX - size.width))
         var y = point.y - size.height
         if y < area.minY { y = min(point.y + lineHeight, area.maxY - size.height) }
@@ -51,19 +81,21 @@ final class FloatingPanel<Content: View> {
         appear(in: frame, from: anchor)
     }
 
-    /// Shows `content` above `rect`, or below it at the top of the screen.
-    func show(_ content: Content, above rect: CGRect) {
+    /// Shows `content` by `rect` as the menu stands by it (`PanelSide`).
+    ///
+    /// - Parameter margin: around what is drawn, for its shadow.
+    func show(_ content: Content, by rect: CGRect, margin: CGFloat) {
         set(content)
         let size = host.fittingSize
-        let area =
-            (NSScreen.screens.first { $0.frame.intersects(rect) } ?? NSScreen.main)?.visibleFrame
-            ?? .infinite
-        let x = max(area.minX, min(rect.minX - 18, area.maxX - size.width))
-        var y = rect.maxY - 6
-        let above = y + size.height <= area.maxY
-        if !above { y = rect.minY - size.height + 6 }
+        let area = PanelSide.area(of: rect)
+        let x = max(
+            area.minX - margin,
+            min(rect.minX - PanelSide.inset - margin, area.maxX - size.width + margin))
+        let below = PanelSide.isBelow(rect, in: area)
+        let y = below ? rect.minY - 8 + margin - size.height : rect.maxY + 8 - margin
         appear(
-            in: CGRect(origin: CGPoint(x: x, y: y), size: size), from: above ? .bottom : .top)
+            in: CGRect(origin: CGPoint(x: x, y: y), size: size),
+            from: below ? .topLeading : .bottomLeading)
     }
 
     private func set(_ content: Content) {
@@ -83,9 +115,12 @@ final class FloatingPanel<Content: View> {
     /// - Parameter atOnce: for a key, which nothing may stand in the way of.
     func hide(atOnce: Bool = false) {
         guard panel.isVisible else { return }
+        let hadKeys = panel.keys != nil
+        (panel.keys, panel.left) = (nil, nil)
         motion.number += 1
         let number = motion.number
-        guard !atOnce else {
+        // The app has the keyboard back only once the panel is gone.
+        guard !atOnce, !hadKeys else {
             motion.isShown = false
             panel.orderOut(nil)
             return
@@ -99,6 +134,26 @@ final class FloatingPanel<Content: View> {
                 self.panel.orderOut(nil)
             }
         }
+    }
+}
+
+/// Has the keyboard only while `keys` is set.
+private final class KeyPanel: NSPanel {
+    var keys: ((NSEvent) -> Void)?
+    var left: (() -> Void)?
+
+    override var canBecomeKey: Bool { keys != nil }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, let keys { return keys(event) }
+        super.sendEvent(event)
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool { keys != nil }
+
+    override func resignKey() {
+        super.resignKey()
+        left?()
     }
 }
 

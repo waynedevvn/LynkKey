@@ -17,7 +17,8 @@ enum WritingWatch {
         let id: UUID
         let selection: RefineSelection
         let place: CGRect
-        var count = 0
+        /// Those the app does not tell the places of.
+        var unplaced: [Mistake] = []
         var suggestion: String?
     }
 
@@ -61,13 +62,12 @@ enum WritingWatch {
         RefineLink.open(.check(request, help), for: controller)
     }
 
-    /// The words are underlined; a count shows only when the app does not tell where they are.
+    /// The words are underlined; one is written out only when the app does not tell where they are.
     static func found(_ mistakes: [Mistake], for id: UUID) {
         guard let asked, asked.id == id, let controller else { return }
-        let told = WordMarks.set(
+        self.asked?.unplaced = WordMarks.set(
             mistakes, in: asked.selection.range, caret: asked.selection.caret, applied: false,
             for: controller)
-        self.asked?.count = told ? 0 : mistakes.count
         show()
         // Nothing comes back for that long: the hint has been seen.
         let number = generation
@@ -91,8 +91,11 @@ enum WritingWatch {
 
     private static func show() {
         guard let asked else { return }
-        let view = WritingHintView(count: asked.count, suggestion: asked.suggestion) { open() }
-        guard asked.count > 0 || asked.suggestion != nil else {
+        let view = WritingHintView(
+            mistake: asked.unplaced.first, others: max(0, asked.unplaced.count - 1),
+            suggestion: asked.suggestion
+        ) { open() }
+        guard !asked.unplaced.isEmpty || asked.suggestion != nil else {
             panel?.hide(atOnce: true)
             return
         }
@@ -103,10 +106,10 @@ enum WritingWatch {
             lineHeight: asked.place.height)
     }
 
-    /// The count was clicked.
+    /// The mistake was clicked: the same choices as for an underlined word.
     private static func open() {
-        let controller = controller
+        guard let place = asked?.place else { return }
         stop()
-        controller?.refineSelection()
+        WordMarks.showFirst(at: place)
     }
 }

@@ -408,6 +408,12 @@ Gạch chân ở Google Docs trên Chrome cho chữ gõ liền đúng 5/5, nhưn
 
 Google Docs trên Safari áp sai ký tự mà bộ gõ chèn khi ô có vùng chọn. Vì vậy phím gõ đè lên vùng chọn đi thẳng để app tự thay (N3, ý "Ngoại lệ gõ đè vùng chọn"). Với bản sửa đó, chữ đầu gõ đè giữ được 3/3 lượt (26/11/2026). Ở Safari khi trang bận, phím gõ ngay sau ⇧⌥← chờ trang áp phím di chuyển (N3, ý "Ngoại lệ sau phím di chuyển chưa áp"). Với ngoại lệ này và luật "Chỉ chờ khi có ích" của N3, Safari trang bận đúng 3/3 (01/12/2026).
 
+#### Google Docs, tự nhận ra trang
+
+- Đo ngày 23/12/2026, macOS 26.5, một tài liệu trống, phím cách nhau khoảng 90 ms. Khi gõ bằng chữ đánh dấu, đầu mọi từ Docs báo con trỏ `(1, 0)`, kể cả sau Return, mũi tên, hoàn tác và dán; ngay sau khi dán vào tài liệu trống, Docs báo vị trí cuối chữ đã dán và giữ nguyên khi con trỏ đi chỗ khác. Bôi đen thì Docs báo `(0, 1)`. Ô `textarea` và `contenteditable` cạnh đó báo đúng vị trí và đưa lại đúng từ vừa gõ.
+- Với `HiddenText`, Docs ra đúng 2/2 câu gõ liền. Hai loại ô kia đúng 10/10 ca, gồm sáu ca sửa từ đã gõ (xoá dấu bằng z, đổi dấu sau mũi tên).
+- Kết quả của AI trên vùng bôi đen, qua ⌘V: đúng 3/3 (một câu, hai dòng, yêu cầu tự gõ). Thay thẳng: Docs bỏ qua chữ mới, có lần làm mất đoạn đang chọn.
+
 #### Google Docs, thay tại chỗ
 
 - Script là `scripts/selftest/typing/typed-word-docs.sh` (ô `gdocs` và `wordweb` của `typing/run.sh`), gõ vào một tài liệu trống, tài khoản đã đăng nhập sẵn. Nhịp là 80 ± 30 ms một phím, nghỉ 250 ms sau mỗi từ, có đối chứng Telex của Apple. Câu thử có bốn lần ⌫ qua dấu cách rồi thêm dấu cho từ vừa gõ (D20) và một ⌫ trong từ tiếng Anh. Chuỗi phím và đáp án nằm ở đầu script.

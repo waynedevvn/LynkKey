@@ -1,10 +1,12 @@
 import LynkKeyShared
 import SwiftUI
 
-/// What Lynk Key shows by the caret when the user pauses (D46): the number of mistakes, and the words
-/// that may come next.
+/// What Lynk Key shows by the caret when the user pauses (D46): the words that may come next, and a
+/// mistake it cannot underline.
 struct WritingHintView: View {
-    var count = 0
+    var mistake: Mistake?
+    /// More mistakes than the one shown.
+    var others = 0
     var suggestion: String?
     let open: () -> Void
 
@@ -22,13 +24,21 @@ struct WritingHintView: View {
                 .font(.system(size: 13))
                 .modifier(Chip())
             }
-            if count > 0 {
+            if let mistake {
                 Button(action: open) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "text.magnifyingglass").foregroundStyle(.red)
-                        Text(
-                            "\(count) mistakes",
-                            comment: "By the caret while writing: how many mistakes were found.")
+                    HStack(spacing: 5) {
+                        Text(verbatim: Self.short(mistake.before)).foregroundStyle(.secondary)
+                            .strikethrough()
+                        Image(systemName: "arrow.right").font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.secondary)
+                        if mistake.after.allSatisfy(\.isWhitespace) {
+                            Text("Remove")
+                        } else {
+                            Text(verbatim: Self.short(mistake.after))
+                        }
+                        if others > 0 {
+                            Text(verbatim: "+\(others)").foregroundStyle(.secondary)
+                        }
                     }
                     .font(.system(size: 12, weight: .medium))
                     .modifier(Chip())
@@ -39,7 +49,12 @@ struct WritingHintView: View {
         }
         .fixedSize()
         // Room for the shadow.
-        .padding(7)
+        .padding(10)
+    }
+
+    private static func short(_ text: String) -> String {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.count > 28 ? text.prefix(27) + "…" : text
     }
 
     private struct Chip: ViewModifier {

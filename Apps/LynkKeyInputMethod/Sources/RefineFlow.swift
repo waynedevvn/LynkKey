@@ -15,6 +15,9 @@ enum RefineFlow {
             if case .document(let selection) = self { selection.range } else { nil }
         }
 
+        /// The app keeps the selected text to itself.
+        var isUnseen: Bool { if case .document(.unseen) = self { true } else { false } }
+
         var isSelected: Bool {
             if case .document(let selection) = self { selection.isSelected } else { false }
         }
@@ -31,6 +34,8 @@ enum RefineFlow {
         /// In a terminal: the line that stands there and the one that does not.
         var line: (current: String, other: String)?
         var changes: [Mistake] = []
+        /// The user was asked for ⌘C, which is no reason to close.
+        var waitsForCopy = false
         /// The new text went into an app that does not show it.
         var isUnseen = false
         var offer: RefineOffer?
@@ -82,7 +87,124 @@ enum RefineFlow {
                     close()
                     controller?.openHostApp(nil)
                 }
-            }, at: job.place, edge: .minX)
+            }, at: job.place)
+        guard !hasKeys else { return }
+        // Set first: the app loses its field within the call.
+        hasKeys = true
+        let given = popover.takeKeys(menuKey) {
+            // A click in the app, or another app: the menu is done with. Not when it closes itself.
+            if hasKeys, RefineFlow.job?.stage == nil { close() }
+        }
+        // Without the keyboard the app keeps its field, and leaving it closes the menu as usual.
+        if !given { hasKeys = false }
+        settingsLogger.notice("event=menu-keys given=\(given ? 1 : 0, privacy: .public)")
+    }
+
+    /// The menu has the keyboard, so the app has left its field, which is no reason to close.
+    private(set) static var hasKeys = false {
+        didSet {
+            guard oldValue, !hasKeys else { return }
+            // The app's field comes back a moment later, and must not end the job either.
+            returnsKeys = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                MainActor.assumeIsolated { returnsKeys = false }
+            }
+        }
+    }
+    private(set) static var returnsKeys = false
+
+    private static func menuKey(_ event: NSEvent) {
+        let route = KeyRouter.route(
+            keyCode: event.keyCode, modifiers: event.modifierFlags, characters: event.characters)
+        guard let job, job.stage == nil else { return }
+        if typing(route, event.keyCode) { return }
+        if KeyRouter.isReturn(event.keyCode, route), let first = job.offer?.first.first {
+            choose(first)
+        } else if event.keyCode == KeyRouter.keyEscape {
+            close()
+        }
+    }
+
+    private static func closeMenu() {
+        hasKeys = false
+        popover.close()
+    }
+
+    /// The menu on the text the user copies, or has copied since the mouse selected it, to put
+    /// the answer over the selection. Lynk Key cannot press ⌘C: that takes the permission to
+    /// control the Mac (N4).
+    static func openCopied(
+        _ request: RefineRequest, hasButton: Bool, at place: CGRect,
+        for new: LynkKeyInputController
+    ) {
+        // Only the button tells when the text was selected: what was copied before is something else.
+        if hasButton, NSPasteboard.general.changeCount != SelectionButton.copies {
+            return readCopied { open(copied: $0, request, at: place, for: new) }
+        }
+        notice("Press ⌘C to work on this text", at: place)
+        guard let id = job?.id else { return }
+        job?.waitsForCopy = true
+        show(.hint("Press ⌘C to work on this text"))
+        waitForCopy(id, NSPasteboard.general.changeCount, until: .now() + 20) {
+            open(copied: $0, request, at: place, for: new)
+        }
+    }
+
+    private static func waitForCopy(
+        _ id: UUID, _ copies: Int, until end: DispatchTime,
+        _ use: @escaping @MainActor (Copied) -> Void
+    ) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            MainActor.assumeIsolated {
+                guard job?.id == id, .now() < end else {
+                    if job?.id == id { close() }
+                    return
+                }
+                guard NSPasteboard.general.changeCount != copies else {
+                    return waitForCopy(id, copies, until: end, use)
+                }
+                readCopied { if job?.id == id { use($0) } }
+            }
+        }
+    }
+
+    private static func open(
+        copied: Copied, _ request: RefineRequest, at place: CGRect, for new: LynkKeyInputController
+    ) {
+        // The user may have gone elsewhere while macOS asked.
+        guard new.isInUse else { return close() }
+        guard case .text(let text) = copied else { return say(copied, at: place) }
+        var request = request
+        request.selection = text
+        open(.document(.unseen), request, at: place, for: new)
+    }
+
+    private enum Copied {
+        case text(String)
+        case none, tooLong
+    }
+
+    /// macOS may ask the user first, so the main thread, which the app being typed in waits for,
+    /// does not wait here. What a password manager copies is not read.
+    private static func readCopied(_ use: @escaping @MainActor (Copied) -> Void) {
+        guard hasCopiedText else { return use(.none) }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let text = (NSPasteboard.general.string(forType: .string) ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            // Never cut: the answer goes over all of it.
+            let copied: Copied =
+                text.isEmpty
+                ? .none : text.count > RefineSelection.textLimit ? .tooLong : .text(text)
+            DispatchQueue.main.async { MainActor.assumeIsolated { use(copied) } }
+        }
+    }
+
+    private static func say(_ copied: Copied, at place: CGRect) {
+        if case .tooLong = copied {
+            notice("This text is too long", at: place)
+        } else {
+            notice("There is no copied text", at: place)
+        }
     }
 
     static func notice(_ text: LocalizedStringResource, at place: CGRect) {
@@ -96,7 +218,7 @@ enum RefineFlow {
     static func close() {
         guard let old = job else { return }
         job = nil
-        popover.close()
+        closeMenu()
         bar?.hide()
         TextShimmer.stop()
         if old.stage == .working { RefineLink.send(.cancel(id: old.id)) }
@@ -112,6 +234,7 @@ enum RefineFlow {
     static func key(_ route: KeyRoute, keyCode: UInt16) -> Bool {
         guard let job else { return false }
         if job.stage == nil, typing(route, keyCode) { return true }
+        if job.waitsForCopy, route == .ignore, keyCode != KeyRouter.keyEscape { return false }
         switch (KeyRouter.isReturn(keyCode, route), keyCode == KeyRouter.keyEscape, job.stage) {
         case (true, _, nil): choose(job.offer?.first.first ?? .correct)
         case (true, _, .working): break
@@ -159,42 +282,32 @@ enum RefineFlow {
             && !types.contains(.init("org.nspasteboard.ConcealedType"))
     }
 
-    /// The copied text is read only now. macOS may ask the user first, so the main thread, which
-    /// the app being typed in waits for, does not wait here.
+    /// The copied text is read only now.
     private static func useCopied(_ copiedJob: RefineMenuView.CopiedJob) {
         guard let id = job?.id, let note = job?.request.finished() else { return }
-        popover.close()
+        closeMenu()
         show(.working)
-        DispatchQueue.global(qos: .userInitiated).async {
-            let copied = NSPasteboard.general.string(forType: .string)?
-                .trimmingCharacters(in: .whitespacesAndNewlines).prefix(4_000)
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    guard job?.id == id else { return }
-                    guard let copied, !copied.isEmpty else {
-                        return show(.notice("There is no copied text"))
-                    }
-                    let text = String(copied)
-                    switch copiedJob {
-                    case .reply: return choose(.reply(to: text, note: note))
-                    case .correct:
-                        job?.text.selection = text
-                        choose(.correct)
-                    case .clarify:
-                        job?.text.selection = text
-                        choose(.clarify)
-                    case .translate:
-                        job?.text.selection = text
-                        choose(.defaultTranslation(of: text))
-                    }
-                }
+        readCopied { copied in
+            guard job?.id == id, let place = job?.place else { return }
+            guard case .text(let text) = copied else { return say(copied, at: place) }
+            switch copiedJob {
+            case .reply: choose(.reply(to: text, note: note))
+            case .correct:
+                job?.text.selection = text
+                choose(.correct)
+            case .clarify:
+                job?.text.selection = text
+                choose(.clarify)
+            case .translate:
+                job?.text.selection = text
+                choose(.defaultTranslation(of: text))
             }
         }
     }
 
     private static func choose(_ action: RefineAction) {
         guard var new = job, let controller else { return }
-        popover.close()
+        closeMenu()
         new.action = action
         new.id = UUID()
         new.stage = .working
@@ -216,7 +329,7 @@ enum RefineFlow {
         guard let place = job?.place else { return }
         if action == .readerView, let view = ReaderView(text) {
             job?.stage = .card
-            popover.show(ReaderCardView(view: view), at: place, edge: .minY)
+            popover.show(ReaderCardView(view: view), at: place)
             return
         }
         let words = text.split(whereSeparator: \.isNewline)
@@ -228,14 +341,24 @@ enum RefineFlow {
             OtherWordsView(words: Array(words.prefix(5))) {
                 popover.close()
                 replace(with: $0, [])
-            }, at: place, edge: .minY)
+            }, at: place)
     }
 
     private static func replace(with text: String, _ changes: [Mistake]) {
         guard var new = job, let controller else { return }
         TextShimmer.stop()
+        // A page may draw its own text (Google Docs) and drop or empty what is replaced for it, while
+        // telling the input method that all went well. Pasting is what every page does right.
+        let isPage = HiddenText.mayBe(in: new.text.app) && !controller.pageShowsText
+        if new.target.isUnseen || (new.target.isSelected && isPage) {
+            if text != new.text.selection { return offerPaste(text) }
+            show(.shown(changes: 0, original: false))
+            return closeSoon(new.id)
+        }
         var done = false
+        var caret: NSRange?
         controller.edit { client in
+            caret = client.selectedRange()
             switch new.target {
             case .document(let selection):
                 if let applied = new.applied {
@@ -270,12 +393,36 @@ enum RefineFlow {
             TextShimmer.stop()
         }
         guard !new.isUnseen else {
-            show(.written)
-            return closeSoon(new.id)
+            show(.working)
+            return checkTaken(text, at: caret, new.id, controller)
         }
         mark()
         show(.shown(changes: changes.count, original: false))
         if new.action == .correct, changes.isEmpty { closeSoon(new.id) }
+    }
+
+    /// A moment after `text` was typed at `caret` into an app that does not show it: the caret moved
+    /// by just that much, or the app dropped the text. Anywhere else, the user has gone on.
+    private static func checkTaken(
+        _ text: String, at caret: NSRange?, _ id: UUID, _ controller: LynkKeyInputController
+    ) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            MainActor.assumeIsolated {
+                guard job?.id == id, let caret else { return }
+                var now: NSRange?
+                controller.edit { now = $0.selectedRange() }
+                if now == caret { return offerPaste(text) }
+                guard now?.location == caret.location + text.utf16.count else { return close() }
+                show(.written)
+                closeSoon(id)
+            }
+        }
+    }
+
+    private static func offerPaste(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        show(.hint("Ready. Press ⌘V to replace"))
     }
 
     /// Nothing was wrong: the news needs no answer.
@@ -358,6 +505,6 @@ enum RefineFlow {
         }
         let bar = bar ?? FloatingPanel(view)
         self.bar = bar
-        bar.show(view, above: job.place)
+        bar.show(view, by: job.place, margin: ResultBarView.margin)
     }
 }

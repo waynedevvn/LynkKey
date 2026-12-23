@@ -48,6 +48,11 @@ public enum KeyRouter {
     static let keyDown: UInt16 = 0x7D
     static let keyUp: UInt16 = 0x7E
 
+    /// ←, ↑, Home or Page Up.
+    public static func movesBackward(_ keyCode: UInt16) -> Bool {
+        [keyLeft, keyUp, keyHome, keyPageUp].contains(keyCode)
+    }
+
     /// Return or keypad Enter with no shortcut modifier.
     public static func isReturn(_ keyCode: UInt16, _ route: KeyRoute) -> Bool {
         route == .endWord && (keyCode == keyReturn || keyCode == keyKeypadEnter)
