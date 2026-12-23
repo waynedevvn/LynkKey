@@ -180,14 +180,7 @@ public struct TextChanges: Equatable, Sendable {
     }
 
     private static func runs(from old: [String], to new: [String]) -> [Run] {
-        var removed = Set<Int>()
-        var inserted = Set<Int>()
-        for step in new.difference(from: old) {
-            switch step {
-            case .remove(let offset, _, _): removed.insert(offset)
-            case .insert(let offset, _, _): inserted.insert(offset)
-            }
-        }
+        let (removed, inserted) = edits(from: old, to: new)
         var runs: [Run] = []
         var i = 0
         var j = 0
@@ -212,6 +205,54 @@ public struct TextChanges: Equatable, Sendable {
             if !same.isEmpty { runs.append(.same(same)) }
         }
         return runs
+    }
+
+    /// The fewest tokens to remove and insert (Myers' algorithm, from the end of both texts).
+    ///
+    /// Not `difference(from:)`: which of several equal tokens it keeps, like the spaces, depends on
+    /// the version of the standard library, so a text would be corrected differently per platform.
+    private static func edits(
+        from old: [String], to new: [String]
+    ) -> (removed: Set<Int>, inserted: Set<Int>) {
+        // For each number of edits, how far into the reversed `old` its diagonals get: from
+        // -count to count, every other one.
+        var trace: [[Int32]] = []
+        /// The start on `diagonal` after `count` edits, and whether the last one is an insertion.
+        func start(_ diagonal: Int, _ count: Int) -> (x: Int, isInsertion: Bool) {
+            let index = (diagonal + count) / 2
+            let reach = trace[count - 1]
+            if index == 0 || (index < count && reach[index - 1] < reach[index]) {
+                return (Int(reach[index]), true)
+            }
+            return (Int(reach[index - 1]) + 1, false)
+        }
+        search: for count in 0...(old.count + new.count) {
+            var reach: [Int32] = []
+            reach.reserveCapacity(count + 1)
+            for diagonal in stride(from: -count, through: count, by: 2) {
+                var x = count == 0 ? 0 : start(diagonal, count).x
+                while x < old.count, x - diagonal < new.count,
+                    old[old.count - 1 - x] == new[new.count - 1 - (x - diagonal)]
+                { x += 1 }
+                reach.append(Int32(x))
+                if x >= old.count, x - diagonal >= new.count { break search }
+            }
+            trace.append(reach)
+        }
+        var removed = Set<Int>()
+        var inserted = Set<Int>()
+        var diagonal = old.count - new.count
+        for count in stride(from: trace.count, to: 0, by: -1) {
+            let (x, isInsertion) = start(diagonal, count)
+            if isInsertion {
+                inserted.insert(new.count - (x - diagonal))
+                diagonal += 1
+            } else {
+                removed.insert(old.count - x)
+                diagonal -= 1
+            }
+        }
+        return (removed, inserted)
     }
 
     /// Joins the pieces of one edit: " mà" dropped after "nhưng" becomes "mà ", and changes
