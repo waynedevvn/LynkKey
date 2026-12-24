@@ -86,11 +86,13 @@ enum NextWords {
     private static func isSensible(_ text: String, after sentence: String) -> Bool {
         if text.contains(where: { quotes.contains($0) }) { return false }
         for (open, close) in [("(", ")"), ("[", "]"), ("{", "}")]
-        where text.components(separatedBy: open).count != text.components(separatedBy: close).count {
+        where text.components(separatedBy: open).count != text.components(separatedBy: close).count
+        {
             return false
         }
         // One word may be said twice, as "từ từ".
-        return !text.contains(" ") || !" \(sentence) ".lowercased().contains(" \(text.lowercased()) ")
+        return !text.contains(" ")
+            || !" \(sentence) ".lowercased().contains(" \(text.lowercased()) ")
     }
 
     /// Ends where a reader would pause, never in the middle of a phrase.
