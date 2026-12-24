@@ -4,6 +4,50 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Thu, 24 Dec 2026 14:17:00 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14230</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Gõ trong trình duyệt không còn gạch chân từ đầu tiên. Chỉ Google Docs, Slides và Drawings còn gạch chân, vì ở đó cần vậy để dấu ra đúng.</li>
+<li>Nút dịch hiện cả ở Telegram và Discord, ngay khi bạn thả chuột.</li>
+<li>Khi chat, chỉ còn một loại gợi ý là các cách viết hay hơn, từ hai từ trở lên. Phím ↑ ↓ để chọn, Tab để nhận, và tên người được nhắc giữ nguyên.</li>
+<li>Bảng nào cũng ghi Lynk đang làm gì, và có nút sao chép.</li>
+<li>Ở Google Docs, bạn đọc được kết quả trước khi nhấn ⌘V để thay.</li>
+<li>Dịch chữ vừa sao chép thì bảng mở ngay dưới biểu tượng trên thanh menu.</li>
+<li>Bấm sang chữ khác thì gạch chân lỗi chính tả vẫn còn.</li>
+<li>Mở Lynk khi khởi động máy, thoát từ thanh menu và chọn phông chữ cho cửa sổ của Lynk.</li>
+<li>Trong Rex và Ghostty, chữ không còn ra thô sau khi bạn bấm sang khung khác.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Gợi ý khi chat và giải thích cần một dịch vụ AI. Chưa có thì macOS 26 chỉ dịch, ngay trên máy.</li>
+<li>Không gạch chân từ đầu và nút dịch cần quyền Trợ năng. Chưa cho quyền thì bạn vẫn gõ bình thường.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Typing in a browser no longer underlines the first word. Only Google Docs, Slides and Drawings still do, as marks need it there.</li>
+<li>The translate button also comes in Telegram and Discord, as soon as you let go of the mouse.</li>
+<li>Chats show one kind of suggestion, better ways to say it, from two words on. Choose with ↑ ↓ and take one with Tab. People you mention stay mentioned.</li>
+<li>Every panel tells what Lynk is doing and has a copy button.</li>
+<li>In Google Docs you can read a result before you press ⌘V to replace.</li>
+<li>Translating copied text opens right under the icon in the menu bar.</li>
+<li>Underlines of spelling mistakes stay when you click another word.</li>
+<li>Open Lynk when you log in, quit it from the menu bar, and choose the font of its windows.</li>
+<li>In Rex and Ghostty, letters no longer come out raw after you click another pane.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Chat suggestions and explanations need an AI service. Without one, macOS 26 only translates, on your Mac.</li>
+<li>The first word without an underline and the translate button need the Accessibility permission. Typing works without it.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.8/lynkkey-0.1.0-beta.8.dmg" length="9786737" type="application/octet-stream" sparkle:edSignature="MdWj6VYPjv3I9MlZJB9fuu/iRhXS2WFScnLXCXe+9xH0gJ0JrJ16dmQoAEmmra9ynoSd+hElqTA8WXp3YpCjCA=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Wed, 23 Dec 2026 19:11:14 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>13320</sparkle:version>
@@ -69,34 +113,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.6/lynkkey-0.1.0-beta.6.dmg" length="7365048" type="application/octet-stream" sparkle:edSignature="NZe1Z+oFg78RPaCb2cM9mu55Qd0O276vcDjtrdh02EQkxQn0pUBxB8U6PXYoKTKCjGF4verMV3NEZ58SDco1Dg=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Wed, 23 Dec 2026 15:04:16 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>13140</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Sửa lỗi cài lại Lynk Key sau khi gỡ: bấm Allow xong thì bước bật đứng yên. Giờ bấm Allow một lần là đủ cả tiếng Việt và tiếng Anh.</li>
-<li>Gỡ Lynk Key chỉ cần một bước: bấm Gỡ cài đặt là xong, không phải tự bỏ từng bộ gõ trong System Settings.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>Fixed installing Lynk Key again after an uninstall: setup stood still after Allow. One click on Allow now turns on both Vietnamese and English.</li>
-<li>Uninstalling takes one step: click Uninstall, with no input sources to remove by hand in System Settings.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.5/lynkkey-0.1.0-beta.5.dmg" length="7364318" type="application/octet-stream" sparkle:edSignature="7bAd/2B8eCGU7ZGOjLnQp+9v1WohrNoJs/15hYGSMIoB5lbe7+hKy/w17zU5rlpAdvOlQJRAUGwdVOkYYC8+Aw=="/>
         </item>
     </channel>
 </rss>
