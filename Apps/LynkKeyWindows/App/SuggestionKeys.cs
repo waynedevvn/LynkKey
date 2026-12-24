@@ -14,12 +14,12 @@ internal sealed partial class SuggestionKeys : IDisposable
     private const uint NoRepeat = 0x4000;
     private const long Lease = 3_000;
 
-    [LibraryImport("user32.dll")]
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
-    [LibraryImport("user32.dll")]
+    private static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool UnregisterHotKey(IntPtr window, int id);
+    private static extern bool UnregisterHotKey(IntPtr window, int id);
 
     private readonly Dispatcher _own = Dispatcher.CurrentDispatcher;
     /// <summary>A thread of its own has the keys, so that it can give them back while a window hangs.</summary>

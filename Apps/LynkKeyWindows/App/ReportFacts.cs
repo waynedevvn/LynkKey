@@ -67,33 +67,33 @@ public sealed partial record ReportFacts(string Windows, ReportedApp[] Apps, Rep
     private const int ExtendedStyle = -20, Cloaked = 14;
     private const long ToolWindow = 0x80;
 
-    [LibraryImport("user32.dll")]
-    private static partial IntPtr GetTopWindow(IntPtr parent);
-    [LibraryImport("user32.dll")]
-    private static partial IntPtr GetWindow(IntPtr window, uint relation);
-    [LibraryImport("user32.dll")]
-    private static partial IntPtr GetShellWindow();
-    [LibraryImport("user32.dll")]
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr GetTopWindow(IntPtr parent);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr GetWindow(IntPtr window, uint relation);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr GetShellWindow();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool IsWindowVisible(IntPtr window);
-    [LibraryImport("user32.dll", EntryPoint = "GetWindowTextLengthW")]
-    private static partial int GetWindowTextLength(IntPtr window);
-    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    private static partial IntPtr GetWindowLong(IntPtr window, int index);
-    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string? title);
-    [LibraryImport("user32.dll")]
-    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint process);
-    [LibraryImport("dwmapi.dll")]
-    private static partial int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
-    [LibraryImport("kernel32.dll")]
-    private static partial IntPtr OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherits, uint process);
-    [LibraryImport("kernel32.dll")]
+    private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll", EntryPoint = "GetWindowTextLengthW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int GetWindowTextLength(IntPtr window);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr GetWindowLong(IntPtr window, int index);
+    [DllImport("user32.dll", EntryPoint = "FindWindowExW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string? title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("dwmapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherits, uint process);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseHandle(IntPtr handle);
-    [LibraryImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW")]
+    private static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool QueryFullProcessImageName(IntPtr process, uint flags, [Out] ushort[] name, ref uint length);
+    private static extern bool QueryFullProcessImageName(IntPtr process, uint flags, [Out] char[] name, ref uint length);
 
     /// <summary>The app of every window a person sees, the one used last first.</summary>
     private static List<ReportedApp> OpenApps()
@@ -105,7 +105,7 @@ public sealed partial record ReportFacts(string Windows, ReportedApp[] Apps, Rep
         for (var count = 0; window != IntPtr.Zero && count < most; count++, window = GetWindow(window, NextWindow))
         {
             if (window == shell || !IsWindowVisible(window) || GetWindow(window, OwnerWindow) != IntPtr.Zero
-                || (GetWindowLong(window, ExtendedStyle) & ToolWindow) != 0 || GetWindowTextLength(window) == 0
+                || ((long)GetWindowLong(window, ExtendedStyle) & ToolWindow) != 0 || GetWindowTextLength(window) == 0
                 || DwmGetWindowAttribute(window, Cloaked, out var cloaked, sizeof(int)) == 0 && cloaked != 0) continue;
             // Apps of the Store stand in a frame that belongs to Windows.
             var inside = FindWindowEx(window, IntPtr.Zero, "Windows.UI.Core.CoreWindow", null);
@@ -120,11 +120,11 @@ public sealed partial record ReportFacts(string Windows, ReportedApp[] Apps, Rep
     {
         var handle = OpenProcess(MayAskName, false, process);
         if (handle == IntPtr.Zero) return null;
-        var name = new ushort[1024];
+        var name = new char[1024];
         var length = (uint)name.Length;
         var isKnown = QueryFullProcessImageName(handle, 0, name, ref length);
         CloseHandle(handle);
-        return isKnown ? new string(MemoryMarshal.Cast<ushort, char>(name.AsSpan(0, (int)length))) : null;
+        return isKnown ? new string(name, 0, (int)length) : null;
     }
 
     private static ReportedApp AppAt(string path)

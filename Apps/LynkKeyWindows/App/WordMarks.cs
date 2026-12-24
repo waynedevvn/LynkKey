@@ -31,9 +31,9 @@ internal sealed partial class WordMarks : IDisposable
         public int Left, Top, Right, Bottom;
     }
 
-    [LibraryImport("user32.dll")]
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetWindowRect(IntPtr window, out Edges edges);
+    private static extern bool GetWindowRect(IntPtr window, out Edges edges);
 
     private readonly WritingWatch _writing;
     private readonly DispatcherTimer _glance = new() { Interval = Glance };

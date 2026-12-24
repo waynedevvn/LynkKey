@@ -24,6 +24,7 @@ internal static class Pictures
     public static void Take(string folder, string[] kinds)
     {
         Directory.CreateDirectory(folder);
+        LanguageIcon.Save(Path.Combine(folder, "icon-language.png"));
         foreach (var (isDark, language) in new[] { (false, "vi"), (true, "vi"), (false, "en") })
         {
             var kind = $"{(isDark ? "dark" : "light")}-{language}";

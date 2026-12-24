@@ -627,6 +627,40 @@
           }
         }
       }
+    },
+    "One icon by the clock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One icon by the clock"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ một biểu tượng cạnh đồng hồ"
+          }
+        }
+      }
+    },
+    "In place of ENG and VIE of Windows." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In place of ENG and VIE of Windows."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay cho ENG và VIE của Windows."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

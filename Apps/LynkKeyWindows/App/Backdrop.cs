@@ -22,22 +22,22 @@ public sealed partial class Backdrop
         public int Compression, SizeImage, XPerMeter, YPerMeter, Used, Important;
     }
 
-    [LibraryImport("user32.dll")] private static partial IntPtr GetDC(IntPtr window);
-    [LibraryImport("user32.dll")] private static partial int ReleaseDC(IntPtr window, IntPtr context);
-    [LibraryImport("gdi32.dll")] private static partial IntPtr CreateCompatibleDC(IntPtr context);
-    [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool DeleteDC(IntPtr context);
-    [LibraryImport("gdi32.dll")]
-    private static partial IntPtr CreateDIBSection(
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern IntPtr GetDC(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern int ReleaseDC(IntPtr window, IntPtr context);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern IntPtr CreateCompatibleDC(IntPtr context);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeleteDC(IntPtr context);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr CreateDIBSection(
         IntPtr context, in BitmapHeader info, uint usage, out IntPtr bits, IntPtr section, uint offset);
-    [LibraryImport("gdi32.dll")] private static partial IntPtr SelectObject(IntPtr context, IntPtr one);
-    [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool DeleteObject(IntPtr one);
-    [LibraryImport("gdi32.dll")] private static partial int SetStretchBltMode(IntPtr context, int mode);
-    [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SetBrushOrgEx(IntPtr context, int x, int y, IntPtr old);
-    [LibraryImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool StretchBlt(
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern IntPtr SelectObject(IntPtr context, IntPtr one);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeleteObject(IntPtr one);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern int SetStretchBltMode(IntPtr context, int mode);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetBrushOrgEx(IntPtr context, int x, int y, IntPtr old);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool StretchBlt(
         IntPtr to, int x, int y, int width, int height,
         IntPtr from, int fromX, int fromY, int fromWidth, int fromHeight, int operation);
 

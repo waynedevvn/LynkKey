@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- The oldest Windows of the installer (MinVersion), so nothing newer compiles in. -->
-    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <!-- The .NET that the oldest Windows of the installer (MinVersion) already has, so that the installer
+         brings none; Compat.cs fills in what it lacks. -->
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWPF>true</UseWPF>
@@ -21,6 +23,12 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.Net.Http" />
+    <!-- Only for the compiler: what C# and the Windows Runtime need goes in as source or not at all. -->
+    <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.17763.1000" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <None Include="DotNet-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- Checks the signature of an update: .NET has no Ed25519. MIT licence. -->
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" GeneratePathProperty="true" />
     <None Include="$(PkgBouncyCastle_Cryptography)/LICENSE.md" Link="BouncyCastle-LICENSE.md" CopyToOutputDirectory="PreserveNewest" />

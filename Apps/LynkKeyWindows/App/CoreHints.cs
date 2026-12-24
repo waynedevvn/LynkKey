@@ -6,16 +6,16 @@ namespace LynkKey;
 /// <summary>What the shared core knows of hints while writing (`Hints` in LynkKeyService).</summary>
 public static partial class Core
 {
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int lks_hints_wanted(string json, string app);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_hint_plan(string json, string field);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_hint(string json, string field, int versions);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void lks_hint_end(string how, int turn, string text);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_let_read(string json, string app, int isAllowed);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int lks_hints_wanted([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string app);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_hint_plan([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string field);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_hint([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string field, int versions);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern void lks_hint_end([MarshalAs(UnmanagedType.LPUTF8Str)] string how, int turn, [MarshalAs(UnmanagedType.LPUTF8Str)] string text);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_let_read([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string app, int isAllowed);
 
     /// <summary>In units of the screen, from its top left.</summary>
     public sealed record HintFrame(double X, double Y, double Width, double Height);

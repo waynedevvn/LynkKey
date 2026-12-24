@@ -50,7 +50,7 @@ public partial class MainWindow : Window
             _settings.Save();
             Typefaces.Use(name);
         };
-        foreach (var part in new[] { Mistakes, NextWords, InChats, Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
+        foreach (var part in new[] { Mistakes, NextWords, InChats, Refine, Anywhere, Restore, Free, Marks, OneIcon }) part.Click += (_, _) => Keep();
         foreach (var field in new[] { Voice, ChatName }) field.LostFocus += (_, _) => Keep();
         foreach (var field in ShortcutFields) field.Chosen = keys => KeepKeys(field.Job, keys);
         Try.TextChanged += (_, _) => { TryNote.Text = ""; ShowTry(); };
@@ -164,6 +164,8 @@ public partial class MainWindow : Window
         (Refine.IsChecked, Anywhere.IsChecked) = (_settings.AiRefine, _settings.OffersAnywhere);
         Mistakes.IsChecked = _settings.PointsOutMistakes;
         (Restore.IsChecked, Free.IsChecked, Marks.IsChecked) = (_settings.AutoRestore, _settings.FreeMarking, _settings.AddMarks);
+        OneIcon.IsChecked = _settings.OneIcon;
+        OneIconRow.Visibility = SystemIndicator.IsWindows11 ? Visibility.Visible : Visibility.Collapsed;
         (NextWords.IsChecked, InChats.IsChecked) = (_settings.SuggestNext, _settings.SuggestVersions);
         if (!Voice.IsKeyboardFocused) Voice.Text = _settings.Voice;
         if (!ChatName.IsKeyboardFocused) ChatName.Text = _settings.ChatName;
@@ -185,7 +187,7 @@ public partial class MainWindow : Window
         _settings.Advanced = ((Choice)Consonants.SelectedItem).Value;
         (_settings.AiRefine, _settings.OffersAnywhere) = (Refine.IsChecked == true, Anywhere.IsChecked == true);
         (_settings.AutoRestore, _settings.FreeMarking) = (Restore.IsChecked == true, Free.IsChecked == true);
-        _settings.AddMarks = Marks.IsChecked == true;
+        (_settings.AddMarks, _settings.OneIcon) = (Marks.IsChecked == true, OneIcon.IsChecked == true);
         // Only when changed, as another version may have the two apart.
         if (_settings.PointsOutMistakes != (Mistakes.IsChecked == true)) _settings.PointsOutMistakes = Mistakes.IsChecked == true;
         (_settings.SuggestNext, _settings.SuggestVersions) = (NextWords.IsChecked == true, InChats.IsChecked == true);

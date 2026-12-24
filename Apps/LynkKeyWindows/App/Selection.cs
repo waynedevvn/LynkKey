@@ -27,17 +27,17 @@ public static partial class Selection
         [FieldOffset(12)] public uint Flags;
     }
 
-    [LibraryImport("user32.dll")]
-    private static partial uint SendInput(uint count, [In] KeyInput[] inputs, int size);
-    [LibraryImport("user32.dll")]
-    private static partial uint GetClipboardSequenceNumber();
-    [LibraryImport("user32.dll")]
-    private static partial IntPtr GetForegroundWindow();
-    [LibraryImport("user32.dll")]
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint SendInput(uint count, [In] KeyInput[] inputs, int size);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint GetClipboardSequenceNumber();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SetForegroundWindow(IntPtr window);
-    [LibraryImport("user32.dll")]
-    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    private static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
 
     public static IntPtr ForegroundApp() => GetForegroundWindow();
 
@@ -49,8 +49,8 @@ public static partial class Selection
 
     [DllImport("user32.dll")]
     private static extern IntPtr WindowFromPoint(System.Drawing.Point place);
-    [LibraryImport("user32.dll")]
-    private static partial int GetWindowLongW(IntPtr window, int index);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int GetWindowLongW(IntPtr window, int index);
 
     /// <summary>A click at `place`, in pixels of the screen, goes to a window of Lynk Key.</summary>
     public static bool IsOwnAt(System.Drawing.Point place)
@@ -184,15 +184,15 @@ public static partial class Selection
             await Task.Delay(15);
     }
 
-    [LibraryImport("user32.dll")]
-    private static partial short GetAsyncKeyState(int key);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern short GetAsyncKeyState(int key);
     private static bool IsDown(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
 
     /// <summary>Types `text` into the app in front as it is, whatever keyboard is in use, leaving the
     /// clipboard alone. Return would send a message, so a text with lines is refused.</summary>
     public static async Task<bool> TypeAsync(IntPtr app, string text)
     {
-        if (text.Length == 0 || text.AsSpan().ContainsAny('\n', '\r')) return false;
+        if (text.Length == 0 || text.IndexOfAny(['\n', '\r']) >= 0) return false;
         await ReleaseKeysAsync();
         if (GetForegroundWindow() != app) return false;
         const uint isCharacter = 4;
@@ -215,8 +215,8 @@ public static partial class Selection
         _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>());
     }
 
-    [LibraryImport("user32.dll")]
-    private static partial uint MapVirtualKeyW(uint code, uint kind);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint MapVirtualKeyW(uint code, uint kind);
 
     /// <summary>Deletes what is selected in the app in front.</summary>
     public static async Task<bool> EraseAsync(IntPtr app)

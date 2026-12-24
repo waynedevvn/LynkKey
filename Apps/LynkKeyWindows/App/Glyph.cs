@@ -59,7 +59,7 @@ public sealed class Glyph : FrameworkElement
     private static Geometry Shape(string commands)
     {
         if (Shapes.TryGetValue(commands, out var known)) return known;
-        var words = new Queue<string>(commands.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var words = new Queue<string>(commands.Split([' '], StringSplitOptions.RemoveEmptyEntries));
         double number() => double.Parse(words.Dequeue(), CultureInfo.InvariantCulture);
         Point point() => new(number(), number());
         var all = new GeometryGroup();

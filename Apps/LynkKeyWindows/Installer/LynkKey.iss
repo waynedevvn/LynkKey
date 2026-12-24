@@ -23,7 +23,7 @@ OutputBaseFilename=LynkKey-{#Version}-windows-x64
 SetupIconFile=..\App\AppIcon.ico
 UninstallDisplayIcon={app}\LynkKey.exe
 UninstallDisplayName=Lynk Key
-; Windows 10 1809, the oldest that .NET 10 runs on.
+; Windows 10 1809, the oldest that has .NET Framework 4.7.2, which the app runs on.
 MinVersion=10.0.17763
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -42,13 +42,16 @@ Name: startup; Description: "Start with Windows, for the shortcuts Ctrl+Shift+R,
 [InstallDelete]
 ; What older versions left; files that an app still has open stay until the next update.
 Type: filesandordirs; Name: "{app}\Typing"
+Type: files; Name: "{app}\*.dll"
+Type: files; Name: "{app}\*.json"
 
 [Files]
 Source: "{#Stage}\App\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "{#Stage}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
-; A folder for each version: an update goes in beside the one that open apps use, without a restart.
-Source: "{#Stage}\Typing\*"; Excludes: "LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}"; Flags: ignoreversion restartreplace uninsrestartdelete
-Source: "{#Stage}\Typing\LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}"; Flags: ignoreversion restartreplace uninsrestartdelete regserver
+; A folder for each build, as betas share a version: an update goes in beside the one that open apps
+; use, without a restart.
+Source: "{#Stage}\Typing\*"; Excludes: "LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}.{#Build}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#Stage}\Typing\LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}.{#Build}"; Flags: ignoreversion restartreplace uninsrestartdelete regserver
 
 [Icons]
 Name: "{autoprograms}\Lynk Key"; Filename: "{app}\LynkKey.exe"
@@ -63,6 +66,8 @@ Root: HKLM; Subkey: "{#PictureMenu}"; ValueType: string; ValueName: "MultiSelect
 Root: HKLM; Subkey: "{#PictureMenu}\command"; ValueType: string; ValueData: """{app}\LynkKey.exe"" --picture ""%1"""
 
 [Run]
+; Compiled for this PC now rather than at each start, which makes it start and open its panels faster.
+Filename: "{dotnet4064}\ngen.exe"; Parameters: "install ""{app}\LynkKey.exe"" /nologo /silent"; Flags: runhidden
 Filename: "{app}\LynkKey.exe"; Parameters: "--at-login on"; Tasks: startup; Flags: runasoriginaluser; Check: not IsUpdate
 Filename: "{app}\LynkKey.exe"; Description: "Open Lynk Key"; Flags: postinstall nowait skipifsilent runasoriginaluser
 ; An update is silent and opens Lynk Key again.
@@ -75,6 +80,7 @@ Type: filesandordirs; Name: "{app}\Typing"
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM LynkKey.exe"; Flags: runhidden; RunOnceId: Quit
 Filename: "{app}\LynkKey.exe"; Parameters: "--turn-off"; RunOnceId: TurnOff
+Filename: "{dotnet4064}\ngen.exe"; Parameters: "uninstall ""{app}\LynkKey.exe"" /nologo /silent"; Flags: runhidden; RunOnceId: Compiled
 
 [Code]
 { The words of ServicesMenu.xcstrings, in the language of Windows. }

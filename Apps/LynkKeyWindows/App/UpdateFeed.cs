@@ -33,14 +33,12 @@ public static partial class UpdateFeed
         const long mostLength = 1L << 30;
         string? value(string name) => item.Element(Sparkle + name)?.Value.Trim() is { Length: > 0 } text ? text : null;
         var file = item.Element("enclosure");
-        var signature = new byte[64];
         return file?.Attribute(Sparkle + "os")?.Value == "windows"
             && long.TryParse(value("version"), out var build)
             && value("shortVersionString") is { } version
             && Uri.TryCreate(file.Attribute("url")?.Value, UriKind.Absolute, out var address) && address.Scheme == Uri.UriSchemeHttps
             && long.TryParse(file.Attribute("length")?.Value, out var length) && length is > 0 and <= mostLength
-            && Convert.TryFromBase64String(file.Attribute(Sparkle + "edSignature")?.Value ?? "", signature, out var count)
-            && count == signature.Length
+            && Convert.BytesOfBase64(file.Attribute(Sparkle + "edSignature")?.Value) is { Length: 64 } signature
             && (!System.Version.TryParse(value("minimumSystemVersion"), out var least) || least <= windows)
             ? new Update(build, version, value("channel"), address, length, signature, item.Element("description")?.Value ?? "") : null;
     }
@@ -48,21 +46,21 @@ public static partial class UpdateFeed
     /// <summary>The newest one after `current` that the channel of the user has.</summary>
     public static Update? Newest(IEnumerable<Update> releases, long current, bool getsEarly) => releases
         .Where(one => one.Build > current && (one.Channel is null || getsEarly && one.Channel == "beta"))
-        .MaxBy(one => one.Build);
+        .OrderByDescending(one => one.Build).FirstOrDefault();
 
     /// <summary>The headings and points of `notes`; plain text whatever the feed holds.</summary>
     public static IEnumerable<(bool IsHeading, string Text)> Lines(string notes)
     {
-        var parts = Part().Matches(notes);
-        return parts.Count > 0
-            ? parts.Select(part => (part.Groups[1].Value.StartsWith('h'), Plain(part.Groups[2].Value)))
-            : Plain(notes) is { Length: > 0 } text ? [(false, text)] : [];
+        var parts = Part().Matches(notes).Cast<Match>().ToArray();
+        return parts.Length > 0
+            ? parts.Select(part => (part.Groups[1].Value.StartsWith("h", StringComparison.Ordinal), Plain(part.Groups[2].Value)))
+            : Plain(notes) is { Length: > 0 } text ? new[] { (false, text) } : [];
     }
 
     private static string Plain(string html) => WebUtility.HtmlDecode(Tag().Replace(html, "")).Trim();
 
-    [GeneratedRegex(@"<(h[1-6]|li|p)>(.*?)</\1>", RegexOptions.Singleline)]
-    private static partial Regex Part();
-    [GeneratedRegex("<[^>]*>")]
-    private static partial Regex Tag();
+    private static Regex Part() => PartPattern;
+    private static readonly Regex PartPattern = new(@"<(h[1-6]|li|p)>(.*?)</\1>", RegexOptions.Singleline);
+    private static Regex Tag() => TagPattern;
+    private static readonly Regex TagPattern = new("<[^>]*>");
 }

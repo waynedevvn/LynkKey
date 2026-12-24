@@ -9,26 +9,26 @@ internal sealed partial class OtherInstance : IDisposable
     private const string Name = "LynkKey.Pictures";
     private const int CopyData = 0x004A;
     /// <summary>Marks the message as this one.</summary>
-    private const nint Picture = 0x4C4B31;
-    private static readonly IntPtr MessageOnly = -3;
+    private const int Picture = 0x4C4B31;
+    private static readonly IntPtr MessageOnly = new(-3);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Parcel
     {
-        public nint Kind;
+        public IntPtr Kind;
         public int Size;
         public IntPtr Data;
     }
 
-    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial IntPtr FindWindowExW(IntPtr parent, IntPtr after, string? kind, string? title);
-    [LibraryImport("user32.dll")]
-    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint process);
-    [LibraryImport("user32.dll")]
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr FindWindowExW(IntPtr parent, IntPtr after, string? kind, string? title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool AllowSetForegroundWindow(uint process);
-    [LibraryImport("user32.dll")]
-    private static partial IntPtr SendMessageTimeoutW(
+    private static extern bool AllowSetForegroundWindow(uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr SendMessageTimeoutW(
         IntPtr window, uint message, IntPtr from, in Parcel parcel, uint flags, uint milliseconds, out IntPtr result);
 
     private readonly HwndSource _window;
@@ -39,13 +39,14 @@ internal sealed partial class OtherInstance : IDisposable
         _window = new HwndSource(new HwndSourceParameters(Name) { ParentWindow = MessageOnly });
         _window.AddHook((IntPtr window, int message, IntPtr from, IntPtr info, ref bool isHandled) =>
         {
-            if (message != CopyData || Marshal.PtrToStructure<Parcel>(info) is not { Kind: Picture } parcel)
-                return IntPtr.Zero;
+            if (message != CopyData) return IntPtr.Zero;
+            var parcel = Marshal.PtrToStructure<Parcel>(info);
+            if (parcel.Kind != new IntPtr(Picture)) return IntPtr.Zero;
             isHandled = true;
             var path = Marshal.PtrToStringUni(parcel.Data, parcel.Size / sizeof(char));
             // The sender waits for the answer to this message only.
             _ = _window.Dispatcher.BeginInvoke(() => read(path));
-            return 1;
+            return new IntPtr(1);
         });
     }
 
@@ -67,9 +68,9 @@ internal sealed partial class OtherInstance : IDisposable
         var text = Marshal.StringToHGlobalUni(path);
         try
         {
-            var parcel = new Parcel { Kind = Picture, Size = path.Length * sizeof(char), Data = text };
-            return SendMessageTimeoutW(window, CopyData, IntPtr.Zero, parcel, abortIfHung, 5000, out var taken) != 0
-                && taken == 1;
+            var parcel = new Parcel { Kind = new IntPtr(Picture), Size = path.Length * sizeof(char), Data = text };
+            return SendMessageTimeoutW(window, CopyData, IntPtr.Zero, parcel, abortIfHung, 5000, out var taken) != IntPtr.Zero
+                && taken == new IntPtr(1);
         }
         finally { Marshal.FreeHGlobal(text); }
     }

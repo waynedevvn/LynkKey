@@ -9,28 +9,28 @@ public static partial class Core
 {
     private const string Library = "LynkKeyService.dll";
 
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_settings(string json);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial uint lks_options(string json);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_preview(string json, string keys);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_offer(string json, string text, int isSelected, int hasCopied);
-    [LibraryImport(Library)]
-    private static partial IntPtr lks_presets();
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_ai_service(string request);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_write(string json, string job);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_picture_text(string readings);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_unknown_words(string text);
-    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_mistakes(string json, string check);
-    [LibraryImport(Library)]
-    private static partial void lks_free(IntPtr text);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_settings([MarshalAs(UnmanagedType.LPUTF8Str)] string json);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint lks_options([MarshalAs(UnmanagedType.LPUTF8Str)] string json);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_preview([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string keys);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_offer([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string text, int isSelected, int hasCopied);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_presets();
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_ai_service([MarshalAs(UnmanagedType.LPUTF8Str)] string request);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_write([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string job);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_picture_text([MarshalAs(UnmanagedType.LPUTF8Str)] string readings);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_unknown_words([MarshalAs(UnmanagedType.LPUTF8Str)] string text);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr lks_mistakes([MarshalAs(UnmanagedType.LPUTF8Str)] string json, [MarshalAs(UnmanagedType.LPUTF8Str)] string check);
+    [DllImport(Library, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern void lks_free(IntPtr text);
 
     public sealed record Preset(string Name, string Address, string[] Models, string KeyPage);
 

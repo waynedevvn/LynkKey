@@ -29,7 +29,7 @@ public sealed class UpdateChoices(string? place)
     {
         get
         {
-            if (place is null) return _kept.GetValueOrDefault(name);
+            if (place is null) return _kept.TryGetValue(name, out var kept) ? kept : null;
             using var key = Registry.CurrentUser.OpenSubKey(place);
             return key?.GetValue(name) as string;
         }
@@ -87,8 +87,8 @@ public sealed class Updates(
 
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(40);
 
-    // It never follows a redirect from https to http, and sends nothing about the user or the PC (D8).
-    private readonly HttpClient _client = new(handler ?? new SocketsHttpHandler())
+    // It sends nothing about the user or the PC (D8). `Secure` refuses what came over http after a redirect.
+    private readonly HttpClient _client = new(handler ?? new HttpClientHandler())
     {
         Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 4 << 20,
     };
@@ -111,8 +111,8 @@ public sealed class Updates(
         try
         {
             using var limit = new CancellationTokenSource(Patience);
-            var releases = UpdateFeed.Read(
-                await _client.GetStringAsync(source.Feed, limit.Token), Environment.OSVersion.Version);
+            using var answer = Secure(await _client.GetAsync(source.Feed, limit.Token));
+            var releases = UpdateFeed.Read(await answer.Content.ReadAsStringAsync(), Environment.OSVersion.Version);
             choices.StableExists = releases.Any(one => one.Channel is null);
             if (releases.Length > 0) choices.GetsEarly ??= !choices.StableExists;
             choices.LastCheck = DateTime.Now;
@@ -148,7 +148,7 @@ public sealed class Updates(
         catch (Exception error)
         {
             Remove(path);
-            if (error is HttpRequestException or HttpIOException) throw new UpdateException(UpdateException.Unreachable);
+            if (error is HttpRequestException) throw new UpdateException(UpdateException.Unreachable);
             if (error is IOException or UnauthorizedAccessException) throw new UpdateException(UpdateException.Unsaved);
             throw;
         }
@@ -163,26 +163,36 @@ public sealed class Updates(
         limit.CancelAfter(Patience);
         try
         {
-            using var answer = await _client.GetAsync(update.File, HttpCompletionOption.ResponseHeadersRead, limit.Token);
-            answer.EnsureSuccessStatusCode();
-            await using var from = await answer.Content.ReadAsStreamAsync(limit.Token);
-            await using var to = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var answer = Secure(await _client.GetAsync(update.File, HttpCompletionOption.ResponseHeadersRead, limit.Token));
+            using var from = await answer.Content.ReadAsStreamAsync();
+            // A read that waits for the server does not look at the token.
+            using var cut = limit.Token.Register(answer.Dispose);
+            using var to = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
             var part = new byte[1 << 17];
             for (var total = 0L; ;)
             {
                 limit.CancelAfter(Patience);
-                var count = await from.ReadAsync(part, limit.Token);
+                var count = await from.ReadAsync(part, 0, part.Length, limit.Token);
                 if (count == 0) break;
                 total += count;
                 if (total > update.Length) throw new UpdateException(UpdateException.Untrusted);
-                await to.WriteAsync(part.AsMemory(0, count), limit.Token);
+                await to.WriteAsync(part, 0, count, limit.Token);
                 progress?.Report((double)total / update.Length);
             }
         }
-        catch (OperationCanceledException) when (!stop.IsCancellationRequested)
+        catch (Exception error) when (limit.IsCancellationRequested && error is not UpdateException)
         {
+            stop.ThrowIfCancellationRequested();
             throw new UpdateException(UpdateException.Unreachable);
         }
+        catch (System.Net.WebException) { throw new UpdateException(UpdateException.Unreachable); }
+    }
+
+    private static HttpResponseMessage Secure(HttpResponseMessage answer)
+    {
+        answer.EnsureSuccessStatusCode();
+        if (answer.RequestMessage is { RequestUri.Scheme: not "https" }) throw new HttpRequestException("Not over https");
+        return answer;
     }
 
     private string Download => Path.Combine(folder, "LynkKey-setup.exe");
@@ -236,8 +246,9 @@ public sealed class Installer : IDisposable
         {
             if (file.Length != update.Length) throw new UpdateException(UpdateException.Untrusted);
             var bytes = new byte[file.Length];
-            file.ReadExactly(bytes);
-            if (!Ed25519.Verify(update.Signature, key, bytes)) throw new UpdateException(UpdateException.Untrusted);
+            for (var read = 0; read < bytes.Length;)
+                read += file.Read(bytes, read, bytes.Length - read) is > 0 and var count ? count : throw new EndOfStreamException();
+            if (!Ed25519.Verify(update.Signature, 0, key, 0, bytes, 0, bytes.Length)) throw new UpdateException(UpdateException.Untrusted);
             var (name, version) = product(path);
             if (name?.Trim() != "Lynk Key" || BuildIn(version) is not { } build || build != update.Build || build <= current)
                 throw new UpdateException(UpdateException.Untrusted);
@@ -265,7 +276,7 @@ public sealed class Installer : IDisposable
             {
                 UseShellExecute = true,
             });
-            if (setup is not null) await setup.WaitForExitAsync();
+            if (setup is not null) await Task.Run(setup.WaitForExit);
             if (setup?.ExitCode == 0) return;
         }
         catch (System.ComponentModel.Win32Exception) { }

@@ -86,7 +86,7 @@ internal static class Dictionaries
     private static JsonObject? Lacking(IChecker checker, string[] words)
     {
         // All in one call, as each goes to another process.
-        if (checker.Check(string.Join('\n', words), out var errors) != 0) return null;
+        if (checker.Check(string.Join("\n", words), out var errors) != 0) return null;
         var lacking = new JsonObject();
         while (errors.Next(out var error) == 0 && error is not null)
         {

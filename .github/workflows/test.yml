@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "Tests of both platforms or only of Windows, or only pictures of the Mac app"
+        description: "Tests of both platforms or only of Windows, a quick look at Windows, or only pictures of the Mac app"
         type: choice
-        options: [tests, windows tests, mac pictures]
+        options: [tests, windows tests, windows quick, mac pictures]
         default: tests
   pull_request:
     types: [closed]
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   windows:
-    if: ${{ inputs.what == 'tests' || inputs.what == 'windows tests' || github.event.pull_request.merged }}
+    if: ${{ inputs.what == 'tests' || inputs.what == 'windows tests' || inputs.what == 'windows quick' || github.event.pull_request.merged }}
     runs-on: windows-2022
     timeout-minutes: 45
     env:
@@ -34,6 +34,8 @@ jobs:
         with:
           # What main got from the merge.
           ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          # The number of the build is counted from the commits.
+          fetch-depth: 0
       - name: Install Swift
         shell: pwsh
         run: |
@@ -52,12 +54,13 @@ jobs:
           }
       - run: swift --version
       - run: swift test --package-path Packages/LynkKeyEngine
+        if: ${{ inputs.what != 'windows quick' }}
       - run: swift test --package-path Packages/LynkKeyShared
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.what != 'windows quick' }}
       - run: swift test --package-path Packages/LynkKeyRefine
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.what != 'windows quick' }}
       - run: swift test --package-path Packages/LynkKeyWindowsCore
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.what != 'windows quick' }}
       - uses: actions/setup-dotnet@v4
         if: ${{ !cancelled() }}
         with:
@@ -70,7 +73,7 @@ jobs:
       - name: Install it, type with it, uninstall it
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
-        run: Apps/LynkKeyWindows/check.ps1
+        run: Apps/LynkKeyWindows/check.ps1 -Quick:$${{ inputs.what == 'windows quick' }}
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         with:
@@ -79,6 +82,32 @@ jobs:
             build/windows/*.exe
             build/windows/*.log
             build/windows/pictures
+
+  # The icon by the clock, which differs between Windows 10 and 11.
+  windows-icon:
+    needs: windows
+    if: ${{ !cancelled() && (inputs.what == 'tests' || inputs.what == 'windows tests' || inputs.what == 'windows quick' || github.event.pull_request.merged) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: LynkKey-windows-x64
+          path: build/windows
+      - shell: pwsh
+        run: Apps/LynkKeyWindows/check-icon.ps1 -Setup (Get-ChildItem build/windows/LynkKey-*.exe).FullName
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: icon-${{ matrix.os }}
+          path: build/icon
 
   macos:
     if: ${{ inputs.what == 'tests' || github.event.pull_request.merged }}

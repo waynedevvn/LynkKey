@@ -225,6 +225,12 @@
                             <l:SettingRow Title="{l:Say Show this window at login}">
                                 <CheckBox x:Name="WindowAtLogin" Click="KeepLogin" AutomationProperties.Name="{l:Say Show this window at login}"/>
                             </l:SettingRow>
+                            <StackPanel x:Name="OneIconRow">
+                                <Border Style="{StaticResource LineStyle}"/>
+                                <l:SettingRow Title="{l:Say One icon by the clock}" Detail="{l:Say In place of ENG and VIE of Windows.}">
+                                    <CheckBox x:Name="OneIcon" AutomationProperties.Name="{l:Say One icon by the clock}"/>
+                                </l:SettingRow>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say Appearance}"/>

@@ -29,10 +29,10 @@ internal sealed partial class SelectionWatch : IDisposable
     private delegate IntPtr Hook(int code, IntPtr message, IntPtr info);
 
     [DllImport("user32.dll")] private static extern IntPtr SetWindowsHookExW(int kind, Hook hook, IntPtr module, uint thread);
-    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool UnhookWindowsHookEx(IntPtr hook);
-    [LibraryImport("user32.dll")] private static partial IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr message, IntPtr info);
-    [LibraryImport("user32.dll")] private static partial uint GetDoubleClickTime();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UnhookWindowsHookEx(IntPtr hook);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr message, IntPtr info);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern uint GetDoubleClickTime();
     [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LastInput info);
 
     private readonly Hook _hook;

@@ -48,7 +48,7 @@ Invoke-Tool cmake -S $here -B "$out/cmake" -A x64
 Invoke-Tool cmake --build "$out/cmake" --config Release
 
 # 3. The settings app
-Invoke-Tool dotnet publish "$here/App/LynkKey.csproj" -c Release --self-contained -o "$stage/App" "-p:Version=$Version" "-p:LynkKeyBuildNumber=$Build" @release
+Invoke-Tool dotnet publish "$here/App/LynkKey.csproj" -c Release -o "$stage/App" "-p:Version=$Version" "-p:LynkKeyBuildNumber=$Build" @release
 
 # 4. The libraries that the core needs, and theirs: a PC has neither Swift nor the C++ runtime.
 $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -property installationPath
@@ -71,7 +71,8 @@ Copy-WithLibraries "$coreOut/LynkKeyService.dll" "$stage/App"
 Copy-Item "$out/cmake/Release/LynkKeyTextService.dll" "$stage/Typing"
 Copy-Item "$root/Apps/LynkKeyRefine/Resources/Viet74K*.txt" "$stage/App"
 Copy-Item "$root/LICENSE" "$stage/LICENSE.txt"
-Get-ChildItem "$stage/Typing" | Format-Table Name, Length | Out-String | Write-Host
+Get-ChildItem "$stage/Typing", "$stage/App" -Recurse -File | Sort-Object Length -Descending |
+    Format-Table Name, Length | Out-String | Write-Host
 
 # 5. The installer
 $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"

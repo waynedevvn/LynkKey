@@ -123,7 +123,7 @@ internal sealed class ReadingPanel : FloatingPanel
     internal void ShowProblems()
     {
         _ = Text.Of("Reading…");
-        foreach (var outcome in Enum.GetValues<PictureReader.Outcome>()) ShowLack(outcome, isCopied: true);
+        foreach (var outcome in (PictureReader.Outcome[])Enum.GetValues(typeof(PictureReader.Outcome))) ShowLack(outcome, isCopied: true);
         ShowLack(PictureReader.Outcome.NoText, isCopied: false);
         Fail(new Core.Answer(null, null, null, "a"));
         Fail(new Core.Answer(null, null, null, "a") { LacksService = true });

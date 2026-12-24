@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
+using Windows.UI.ViewManagement;
 
 namespace LynkKey;
 
@@ -68,9 +69,19 @@ public static class Palette
     private static Color Accent(bool isDark)
     {
         var accent = Forced is null
-            ? isDark ? SystemColors.AccentColorLight1 : SystemColors.AccentColor
+            ? isDark ? OfWindows(UIColorType.AccentLight1) : OfWindows(UIColorType.Accent)
             : isDark ? Color.FromRgb(0x10, 0x7D, 0xFF) : Color.FromRgb(0x09, 0x76, 0xF9);
         return accent.A == 0 ? Color.FromRgb(0x09, 0x76, 0xF9) : accent;
+    }
+
+    private static Color OfWindows(UIColorType kind)
+    {
+        try
+        {
+            var color = new UISettings().GetColorValue(kind);
+            return Color.FromArgb(color.A, color.R, color.G, color.B);
+        }
+        catch (Exception) { return default; }
     }
 
     private static void Set(string name, Color color, double share = 1)

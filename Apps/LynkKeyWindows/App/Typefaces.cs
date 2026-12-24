@@ -35,7 +35,7 @@ internal static class Typefaces
     /// windows.</summary>
     public static string[] All() =>
         [.. Fonts.SystemFontFamilies.Where(WritesVietnamese).Select(one => one.Source).Append(Own)
-            .Distinct().Order(StringComparer.CurrentCultureIgnoreCase)];
+            .Distinct().OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)];
 
     private static bool WritesVietnamese(FontFamily family)
     {

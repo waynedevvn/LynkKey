@@ -149,6 +149,17 @@ public class FloatingPanel : Window
         if (standing != Standing.Over) Grow();
     }
 
+    /// <summary>Does what `Open` does, and shows nothing.</summary>
+    public void Warm()
+    {
+        var all = Forms.Screen.PrimaryScreen!.Bounds;
+        _backdrop = Backdrop.Take(new Int32Rect(all.X, all.Y, all.Width, all.Height), 1);
+        new WindowInteropHelper(this).EnsureHandle();
+        _all.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        _all.Arrange(new Rect(_all.DesiredSize));
+        _all.UpdateLayout();
+    }
+
     private static void Move(IntPtr window, double x, double y) =>
         // Keeps its size, its place among the windows and who is active.
         SetWindowPos(window, IntPtr.Zero, (int)Math.Round(x), (int)Math.Round(y), 0, 0, 0x1 | 0x4 | 0x10);

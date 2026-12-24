@@ -19,12 +19,12 @@ internal static partial class OpenApps
 
     [DllImport("user32.dll")] private static extern bool EnumWindows(EachWindow each, IntPtr info);
     [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr window, EachWindow each, IntPtr info);
-    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool IsWindowVisible(IntPtr window);
-    [LibraryImport("user32.dll")] private static partial int GetWindowTextLengthW(IntPtr window);
-    [LibraryImport("user32.dll")] private static partial int GetWindowLongW(IntPtr window, int index);
-    [LibraryImport("user32.dll")] private static partial IntPtr GetWindow(IntPtr window, uint which);
-    [LibraryImport("user32.dll")] private static partial uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern int GetWindowTextLengthW(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern int GetWindowLongW(IntPtr window, int index);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern IntPtr GetWindow(IntPtr window, uint which);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
 
     /// <summary>What the user may write in, by name. Without the desktop and Lynk Key itself.</summary>
     public static App[] Now()

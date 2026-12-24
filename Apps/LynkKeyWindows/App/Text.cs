@@ -32,8 +32,8 @@ public static partial class Text
         });
     }
 
-    [GeneratedRegex(@"%(?:(\d)\$)?(?:@|lld)")]
-    private static partial Regex Place();
+    private static Regex Place() => PlacePattern;
+    private static readonly Regex PlacePattern = new(@"%(?:(\d)\$)?(?:@|lld)");
 
     private static Dictionary<string, Dictionary<string, string>> Load()
     {

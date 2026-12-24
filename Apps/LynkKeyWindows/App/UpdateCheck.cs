@@ -42,7 +42,7 @@ internal static class UpdateCheck
 
     public static void Run(Action<string, string, string> expect)
     {
-        var folder = Directory.CreateTempSubdirectory("LynkKey").FullName;
+        var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "LynkKey-" + Guid.NewGuid())).FullName;
         try { Task.Run(() => RunAsync(expect, folder)).GetAwaiter().GetResult(); }
         finally { Directory.Delete(folder, true); }
     }
@@ -134,7 +134,7 @@ internal static class UpdateCheck
         var tampered = (byte[])file.Clone();
         tampered[^1] ^= 1;
         expect("one bit changed", UpdateException.Untrusted, await download(tampered, update));
-        expect("cut short", UpdateException.Untrusted, await download(file[..^1], update));
+        expect("cut short", UpdateException.Untrusted, await download([.. file.Take(file.Length - 1)], update));
         expect("longer", UpdateException.Untrusted, await download([.. file, 0], update));
         expect("empty", UpdateException.Untrusted, await download([], update));
         var other = new byte[64];

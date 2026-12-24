@@ -8,9 +8,8 @@ public sealed record UpdateSource(Uri Feed, byte[] Key)
     /// <summary>Null unless the feed is https and the key is one: an update that cannot be checked is none.</summary>
     public static UpdateSource? Of(string? feed, string? key)
     {
-        var bytes = new byte[32];
         return Uri.TryCreate(feed?.Trim(), UriKind.Absolute, out var address) && address.Scheme == Uri.UriSchemeHttps
-            && Convert.TryFromBase64String(key?.Trim() ?? "", bytes, out var count) && count == bytes.Length
+            && Convert.BytesOfBase64(key?.Trim()) is { Length: 32 } bytes
             ? new UpdateSource(address, bytes) : null;
     }
 }

@@ -1,8 +1,10 @@
 # Installs the build of build.ps1, types with it, takes pictures of its windows, and uninstalls it.
 # Side effects: installs, takes the screen, deletes the Lynk Key settings of this account, trusts a certificate for localhost until it ends
 #
-# Usage: Apps/LynkKeyWindows/check.ps1    (as an administrator, on a PC nobody is typing on)
+# Usage: Apps/LynkKeyWindows/check.ps1 [-Quick]    (as an administrator, on a PC nobody is typing on)
+#   -Quick  only that it installs, types in apps and browsers and shows its windows
 # Output: build/windows/pictures. Exit status: 0 all as expected, 1 not.
+param([switch]$Quick)
 $ErrorActionPreference = 'Stop'
 $out = (Resolve-Path "$PSScriptRoot/../../build/windows").Path
 $setup = (Get-ChildItem "$out/LynkKey-*-windows-x64.exe" | Select-Object -Last 1).FullName
@@ -38,10 +40,22 @@ function Invoke-App([string]$file, [string[]]$arguments, [int]$seconds = 120) {
     if (-not $process.WaitForExit($seconds * 1000)) { $process.Kill(); throw "$file did not end" }
     $process.ExitCode
 }
+function Get-Installed { "$((Get-Item "$app/LynkKey.exe" -ErrorAction Ignore).VersionInfo.ProductVersion)".Split('+')[0] }
 function Test-Typing([string[]]$mode) {
     & "$out/cmake/Release/TypingTest.exe" @mode | Out-Host
     $LASTEXITCODE -eq 0
 }
+
+# The page of the test of browsers, and a browser that is open while Lynk Key is installed.
+$page = '<!doctype html><meta charset=utf-8><title>NAME:</title><style>body{margin:0;background:#fff}#t{position:fixed;left:20px;top:0;right:20px;bottom:0;border:0;outline:0;background:#fff;color:#000;font:60px Arial;padding-top:35vh;box-sizing:border-box;resize:none;overflow:hidden}</style><textarea id=t autofocus spellcheck=false oninput="document.title=''NAME:''+t.value"></textarea>'
+$page.Replace('NAME', 'LK') | Set-Content "$env:TEMP/lynkkey-page.html" -Encoding utf8
+$page.Replace('NAME', 'LK-before') | Set-Content "$env:TEMP/lynkkey-page-before.html" -Encoding utf8
+New-Item "$env:TEMP/lynkkey-firefox" -ItemType Directory -Force | Out-Null
+'user_pref("browser.aboutwelcome.enabled", false);', 'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
+'user_pref("termsofuse.bypassNotification", true);', 'user_pref("browser.shell.checkDefaultBrowser", false);' |
+    Set-Content "$env:TEMP/lynkkey-firefox/user.js" -Encoding utf8
+Start-Process "${env:ProgramFiles(x86)}/Microsoft/Edge/Application/msedge.exe" -ArgumentList "--app=`"$env:TEMP/lynkkey-page-before.html`"", '--no-first-run', "--user-data-dir=`"$env:TEMP/lynkkey-edge-before`""
+Start-Sleep 5
 
 Test-Step 'installs' {
     (Invoke-App $setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$out/install.log" 300) -eq 0 -and
@@ -53,10 +67,22 @@ Test-Step 'the settings app and its core answer' {
     $code -eq 0
 }
 Test-Step 'joins the keyboard list' { (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0 }
-Test-Step 'types Telex' { Test-Typing @() }
-# Windows starts the text service at another moment once a program has used it.
-Test-Step 'types Telex in a second program' { Test-Typing @() }
+if (-not $Quick) {
+    Test-Step 'types Telex' { Test-Typing @() }
+    # Windows starts the text service at another moment once a program has used it.
+    Test-Step 'types Telex in a second program' { Test-Typing @() }
+}
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
+Test-Step 'no line under the word typed in a browser' {
+    New-Item "$out/pictures" -ItemType Directory -Force | Out-Null
+    Push-Location "$out/pictures"
+    try { Test-Typing 'browsers' } finally { Pop-Location }
+}
+if ($Quick) {
+    Test-Step 'pictures of the windows' { (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"" 300) -eq 0 }
+    if ($wrong) { Write-Host "Not as expected: $($wrong -join '; ')"; exit 1 }
+    exit 0
+}
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null
 Test-Step 'types VNI once the settings say so' { Test-Typing 'vni' }
 Test-Step 'switches Vietnamese and English' {
@@ -197,7 +223,7 @@ Test-Step 'deletes the settings and the key when asked' {
 }
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
-        (Get-ChildItem "$out/pictures/*.png").Count -eq 112
+        (Get-ChildItem "$out/pictures/*.png").Count -eq 113
 }
 # An app that has the text service open during the update.
 $library = (Get-ItemProperty "$class\InprocServer32").'(default)'
@@ -205,11 +231,13 @@ $user = Start-Job { [Runtime.InteropServices.NativeLibrary]::Load($using:library
 while (-not (Receive-Job $user -Keep) -and $user.State -eq 'Running') { Start-Sleep 1 }
 Test-Step 'updates over a version in use, without a restart' {
     $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
-    & $iscc /Qp /DVersion=999.0.0 "/DStage=$out/stage" "/DOutput=$out/update" "$PSScriptRoot/Installer/LynkKey.iss" | Out-Host
-    $code = Invoke-App "$out/update/LynkKey-999.0.0-windows-x64.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RESTARTEXITCODE=3010', "/LOG=$out/update.log" 300
+    # A later build of the same version, as the next beta is.
+    $version = (Get-Installed)
+    & $iscc /Qp "/DVersion=$version" /DBuild=99999999 "/DStage=$out/stage" "/DOutput=$out/update" "$PSScriptRoot/Installer/LynkKey.iss" | Out-Host
+    $code = Invoke-App "$out/update/LynkKey-$version-windows-x64.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RESTARTEXITCODE=3010', "/LOG=$out/update.log" 300
     Write-Host "Ended with $code; the old version is still there: $(Test-Path $library)"
     $code -eq 0 -and (Test-Path $library) -and
-        (Get-ItemProperty "$class\InprocServer32").'(default)' -like '*999.0.0*'
+        (Get-ItemProperty "$class\InprocServer32").'(default)' -like '*.99999999\*'
 }
 Test-Step 'types with the update' { Test-Typing @() }
 Remove-Job $user -Force
@@ -228,7 +256,7 @@ function New-Release([string]$version, [int]$build) {
     $folder = "$out/updates/$build"
     if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
     Copy-Item "$out/stage" $folder -Recurse
-    dotnet publish "$PSScriptRoot/App/LynkKey.csproj" -c Release --self-contained -o "$folder/App" "-p:Version=$version" "-p:LynkKeyBuildNumber=$build" "-p:LynkKeyUpdateFeed=$feed" "-p:LynkKeyUpdateKey=$([Convert]::ToBase64String($public))" | Out-Host
+    dotnet publish "$PSScriptRoot/App/LynkKey.csproj" -c Release -o "$folder/App" "-p:Version=$version" "-p:LynkKeyBuildNumber=$build" "-p:LynkKeyUpdateFeed=$feed" "-p:LynkKeyUpdateKey=$([Convert]::ToBase64String($public))" | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
     $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
     & $iscc /Qp "/DVersion=$version" "/DBuild=$build" "/DStage=$folder" "/DOutput=$out/updates" "$PSScriptRoot/Installer/LynkKey.iss" | Out-Host
@@ -262,7 +290,6 @@ function Wait-Words([string]$name, [string]$words, [int]$seconds) {
     $false
 }
 # Empty while the installer replaces the file.
-function Get-Installed { "$((Get-Item "$app/LynkKey.exe" -ErrorAction Ignore).VersionInfo.ProductVersion)".Split('+')[0] }
 
 $names = [Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
 $names.AddDnsName('localhost')

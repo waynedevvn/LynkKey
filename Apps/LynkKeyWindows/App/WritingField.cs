@@ -65,7 +65,7 @@ internal sealed partial class WritingField
         var pattern = (TextPattern)found;
         if (CaretOf(pattern) is not { } caret || SelectedText.IsWrittenIn(field, caret) != true) return null;
         // Such a field does not tell the word still being typed, and what is typed for the user would mix with it.
-        if (GetPropW(field.Current.NativeWindowHandle, OpenWord) != 0) return null;
+        if (GetPropW(new IntPtr(field.Current.NativeWindowHandle), OpenWord) != IntPtr.Zero) return null;
         var range = Paragraph(caret);
         var text = range.GetText(Longest + 1);
         if (text.Length > Longest) return null;
@@ -84,12 +84,12 @@ internal sealed partial class WritingField
     /// there.</summary>
     private const string OpenWord = "LynkKey.OpenWord";
 
-    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial IntPtr GetPropW(IntPtr window, string name);
-    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial IntPtr FindWindowExW(IntPtr parent, IntPtr after, string kind, string? title);
-    [LibraryImport("user32.dll")]
-    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr GetPropW(IntPtr window, string name);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr FindWindowExW(IntPtr parent, IntPtr after, string kind, string? title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
 
     /// <summary>`App` of the window in front, without a look at its text; null when there is none.</summary>
     public static string? AppInFront()

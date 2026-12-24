@@ -17,13 +17,13 @@ internal sealed partial class ScreenArea : Window
     /// <summary>In pixels; less is a click, which draws nothing.</summary>
     private const int Smallest = 8;
 
-    [LibraryImport("user32.dll")]
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SetWindowPos(
+    private static extern bool SetWindowPos(
         IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
-    [LibraryImport("user32.dll")]
-    private static partial uint GetMessagePos();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint GetMessagePos();
 
     /// <summary>Where the pointer was when the button changed. It may be far from there by the time Windows
     /// tells, and the area would lose an edge.</summary>

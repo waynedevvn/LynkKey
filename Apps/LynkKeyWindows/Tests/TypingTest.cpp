@@ -1,8 +1,10 @@
 // Types with the registered text service, as a person would, and reads the text back.
-// Usage: TypingTest.exe [vni | apps | help | area | mistakes | hints | chat]
+// Usage: TypingTest.exe [vni | apps | browsers | help | area | mistakes | hints | chat]
 //   (none)  the fields of Windows, in this program, with the default settings
 //   vni     the same fields, after the settings say VNI
 //   apps    Notepad and Edge
+//   browsers  Edge, Chrome and Firefox: no line under the word that is typed; and the browser that
+//           check.ps1 opened before Lynk Key was there
 //   help    Ctrl+Shift+R on text selected in Notepad, with the settings app running and a service
 //           that answers every request with kAnswer
 //   area    Ctrl+Shift+S over a text in Notepad, with the same app and service
@@ -252,6 +254,18 @@ bool bringToFront(HWND window) {
         // Windows lets only the program with the last key press choose the window in front.
         send(VK_F15, false);
         SetForegroundWindow(window);
+        if (attempt >= 5 && GetForegroundWindow() != window) {
+            // Windows may refuse that for good; a click it never refuses.
+            RECT place = {};
+            GetWindowRect(window, &place);
+            SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            SetCursorPos((place.left + place.right) / 2, (place.top + place.bottom) / 2);
+            INPUT clicks[2] = {};
+            clicks[0].type = clicks[1].type = INPUT_MOUSE;
+            clicks[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+            clicks[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+            SendInput(2, clicks, sizeof(INPUT));
+        }
         pump(200);
     }
     return GetForegroundWindow() == window;
@@ -283,6 +297,14 @@ void notepad() {
     std::wstring text(static_cast<size_t>(length) + 1, 0);
     text.resize(SendMessageW(field, WM_GETTEXT, text.size(), reinterpret_cast<LPARAM>(text.data())));
     report("Notepad", kSentence, text, kRead);
+    // What the icon by the clock is to show.
+    WCHAR programs[MAX_PATH];
+    GetEnvironmentVariableW(L"ProgramFiles", programs, MAX_PATH);
+    const PROCESS_INFORMATION asked = start(L"\"" + std::wstring(programs) + L"\\Lynk Key\\LynkKey.exe\" --language");
+    DWORD tongue = 99;
+    if (asked.hProcess && WaitForSingleObject(asked.hProcess, 30000) == WAIT_OBJECT_0)
+        GetExitCodeProcess(asked.hProcess, &tongue);
+    report("Icon", "Vietnamese in Notepad", std::to_wstring(tongue), L"0");
     TerminateProcess(process.hProcess, 0);
 }
 
@@ -815,6 +837,109 @@ void edge() {
     TerminateProcess(process.hProcess, 0);
 }
 
+// The longest dark line across the part with the word of what `window` shows: letters have none this long.
+int longestLine(HWND window, const std::string& name) {
+    RECT place = {};
+    GetClientRect(window, &place);
+    MapWindowPoints(window, nullptr, reinterpret_cast<POINT*>(&place), 2);
+    const int width = place.right - place.left, height = place.bottom - place.top;
+    BITMAPINFO info = {};
+    info.bmiHeader = {sizeof(BITMAPINFOHEADER), width, -height, 1, 32, BI_RGB};
+    HDC screen = GetDC(nullptr), copy = CreateCompatibleDC(screen);
+    DWORD* pixels = nullptr;
+    HBITMAP picture = CreateDIBSection(
+        copy, &info, DIB_RGB_COLORS, reinterpret_cast<void**>(&pixels), nullptr, 0);
+    int longest = 0;
+    if (picture) {
+        SelectObject(copy, picture);
+        BitBlt(copy, 0, 0, width, height, screen, place.left, place.top, SRCCOPY | CAPTUREBLT);
+        GdiFlush();
+        // Where the word is; the messages of Windows come at the lower right.
+        for (int y = height / 3; y < height * 2 / 3; ++y) {
+            int run = 0;
+            for (int x = 20; x < width / 2; ++x) {
+                const DWORD pixel = pixels[y * width + x];
+                const int light = GetRValue(pixel) + GetGValue(pixel) + GetBValue(pixel);
+                run = light < 450 ? run + 1 : 0;
+                if (run > longest) longest = run;
+            }
+        }
+        // For a person to look at.
+        CreateDirectoryW(L"browsers", nullptr);
+        FILE* file = nullptr;
+        if (fopen_s(&file, ("browsers\\" + name + ".bmp").c_str(), "wb") == 0 && file) {
+            const DWORD size = static_cast<DWORD>(width * height * 4);
+            BITMAPFILEHEADER head = {0x4D42, 0, 0, 0, sizeof(head) + sizeof(BITMAPINFOHEADER)};
+            head.bfSize = head.bfOffBits + size;
+            fwrite(&head, sizeof head, 1, file);
+            fwrite(&info.bmiHeader, sizeof(BITMAPINFOHEADER), 1, file);
+            fwrite(pixels, size, 1, file);
+            fclose(file);
+        }
+        DeleteObject(picture);
+    }
+    DeleteDC(copy);
+    ReleaseDC(nullptr, screen);
+    return longest;
+}
+
+// The browser shows check.ps1's page, with one line of large letters and its text in the title.
+void browser(const std::string& name, const std::wstring& command, const WCHAR* className, const WCHAR* title) {
+    PROCESS_INFORMATION process = {};
+    if (!command.empty()) {
+        process = start(command);
+        if (!process.hProcess) {
+            printf("     %s is not on this machine\n", name.c_str());
+            return;
+        }
+    }
+    HWND window = waitForWindow(className, title);
+    if (!window || !bringToFront(window)) {
+        printf("FAIL %s did not open\n", name.c_str());
+        ++failures;
+        return;
+    }
+    pump(3000);
+    const auto check = [&](const char* when) {
+        // The caret blinks and is no line across; a slow machine paints late.
+        pump(600);
+        const int line = longestLine(window, name + ", " + when);
+        report(name, when, line > 60 ? L"a line of " + std::to_wstring(line) : L"no line", L"no line");
+    };
+    check("empty");
+    type("tooi", 60);
+    check("first word open");
+    type(" muwowif", 60);
+    check("second word open");
+    type(" nhaamf<", 60);
+    check("Backspace");
+    type(" ", 60);
+    check("word ended");
+    printf("     %s shows \"%s\"\n", name.c_str(), utf8(textOf(window)).c_str());
+    PostMessageW(window, WM_CLOSE, 0, 0);
+    pump(800);
+    if (process.hProcess) TerminateProcess(process.hProcess, 0);
+}
+
+void browsers() {
+    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
+    WCHAR folder[MAX_PATH], programs[MAX_PATH], programs86[MAX_PATH];
+    GetTempPathW(MAX_PATH, folder);
+    GetEnvironmentVariableW(L"ProgramFiles", programs, MAX_PATH);
+    GetEnvironmentVariableW(L"ProgramFiles(x86)", programs86, MAX_PATH);
+    const std::wstring page = L"\"" + std::wstring(folder) + L"lynkkey-page.html";
+    const std::wstring chromium =
+        L" --no-first-run --no-default-browser-check --user-data-dir=\"" + std::wstring(folder);
+    const WCHAR* chromiumClass = L"Chrome_WidgetWin_1";
+    browser("Edge from before", L"", chromiumClass, L"LK-before:");
+    browser("Edge", L"\"" + std::wstring(programs86) + L"\\Microsoft\\Edge\\Application\\msedge.exe\" --app=" + page +
+                L"\"" + chromium + L"lynkkey-edge-2\"", chromiumClass, L"LK:");
+    browser("Chrome", L"\"" + std::wstring(programs) + L"\\Google\\Chrome\\Application\\chrome.exe\" --app=" + page +
+                L"\"" + chromium + L"lynkkey-chrome\"", chromiumClass, L"LK:");
+    browser("Firefox", L"\"" + std::wstring(programs) + L"\\Mozilla Firefox\\firefox.exe\" -no-remote -profile \"" +
+                std::wstring(folder) + L"lynkkey-firefox\" " + page + L"\"", L"MozillaWindowClass", L"LK:");
+}
+
 }  // namespace
 
 int main(int count, char** arguments) {
@@ -846,6 +971,7 @@ int main(int count, char** arguments) {
         return failures ? 1 : 0;
     }
 
+    const bool isOutside = mode == "apps" || mode == "hints" || mode == "browsers";
     ITfThreadMgr* manager = nullptr;
     TfClientId client = 0;
     ITfInputProcessorProfileMgr* profiles = nullptr;
@@ -860,7 +986,7 @@ int main(int count, char** arguments) {
     if (SUCCEEDED(result))
         result = profiles->ActivateProfile(
             TF_PROFILETYPE_INPUTPROCESSOR, kLanguage, kTextServiceClass, kProfile, nullptr,
-            (mode == "apps" || mode == "hints" ? TF_IPPMF_FORSESSION : TF_IPPMF_FORPROCESS) |
+            (isOutside ? TF_IPPMF_FORSESSION : TF_IPPMF_FORPROCESS) |
                 TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
     if (FAILED(result)) {
         printf("FAIL the text service is not on: 0x%08lX\n", static_cast<unsigned long>(result));
@@ -878,6 +1004,7 @@ int main(int count, char** arguments) {
         edge();
     }
     if (mode == "hints") hints();
+    if (mode == "browsers") browsers();
     if (mode.empty()) {
         password(window);
         // The order of a click and the word is a matter of time.
@@ -888,7 +1015,7 @@ int main(int count, char** arguments) {
         click(window, MSFTEDIT_CLASS, "xin are <<<r<", "t ", L"t xin ");
     }
     for (const DWORD gap : {60u, 5u, 0u}) {
-        if (mode == "apps" || mode == "hints") break;
+        if (isOutside) break;
         if (mode == "vni") {
             run(kVNICases, MSFTEDIT_CLASS, window, true, gap);
             run(kVNICases, L"EDIT", window, false, gap);

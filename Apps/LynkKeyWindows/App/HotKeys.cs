@@ -8,21 +8,21 @@ namespace LynkKey;
 public sealed partial class HotKeys : IDisposable
 {
     private const int Message = 0x0312, Probe = 100;
-    private static readonly IntPtr MessageOnly = -3;
+    private static readonly IntPtr MessageOnly = new(-3);
     private static HotKeys? _only;
     private static bool _isPaused;
 
     private readonly HwndSource _window;
     private readonly List<(string Job, Action Act)> _jobs = [];
 
-    [LibraryImport("user32.dll")]
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
-    [LibraryImport("user32.dll")]
+    private static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool UnregisterHotKey(IntPtr window, int id);
-    [LibraryImport("user32.dll")]
-    private static partial uint MapVirtualKeyW(uint code, uint kind);
+    private static extern bool UnregisterHotKey(IntPtr window, int id);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint MapVirtualKeyW(uint code, uint kind);
 
     public HotKeys()
     {
@@ -88,7 +88,7 @@ public sealed partial class HotKeys : IDisposable
 
     private IntPtr Handle(IntPtr window, int message, IntPtr id, IntPtr info, ref bool isHandled)
     {
-        if (message != Message || id < 0 || id >= _jobs.Count) return IntPtr.Zero;
+        if (message != Message || (int)id < 0 || (int)id >= _jobs.Count) return IntPtr.Zero;
         isHandled = true;
         _jobs[(int)id].Act();
         return IntPtr.Zero;
