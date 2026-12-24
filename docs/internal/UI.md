@@ -15,8 +15,8 @@ Khi các nguồn lệch nhau, `Decisions.md` quyết định. Người viết s�
 
 ## Thanh menu của macOS
 
-- Menu nguồn đầu vào do hệ thống vẽ. Lynk Key chỉ thêm hai mục: "Mở Lynk Key…" và "Cài đặt Lynk Key…".
-- Khi menu đó bị ẩn, Lynk Key hiện biểu tượng của mình (D2 (Chuyển Việt/Anh)): chữ V, chữ E, hay biểu tượng app khi nguồn khác đang được chọn. Bấm vào thì mở một bảng gồm hai ngôn ngữ, kiểu gõ, ba công tắc của Trang chính và đường tới cửa sổ chính.
+- Menu nguồn đầu vào do hệ thống vẽ. Lynk Key chỉ thêm hai mục: "Mở Lynk…" và "Cài đặt Lynk…", thêm "Có bản mới…" khi có bản mới (D7).
+- Khi menu đó bị ẩn, Lynk Key hiện biểu tượng của mình (D2 (Chuyển Việt/Anh)): chữ V, chữ E, hay biểu tượng app khi nguồn khác đang được chọn. Bấm vào thì mở một bảng gồm hai ngôn ngữ, kiểu gõ, các công tắc của Trang chính và đường tới cửa sổ chính. Khi có bản mới, biểu tượng có một chấm ở góc trên bên phải và bảng có thêm hàng "Có bản mới" ở cuối (D7); hàng nằm cuối để các nút khác không đổi chỗ.
 
 ## Onboarding
 

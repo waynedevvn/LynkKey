@@ -22,6 +22,7 @@ struct MainWindow: View {
     @State var tab: Tab = .home
     @State private var addsService = false
     @Environment(\.inputMethodActions) private var actions
+    @Environment(\.updates) private var updates
     nonisolated static let width: CGFloat = 560
 
     var body: some View {
@@ -49,16 +50,17 @@ struct MainWindow: View {
                 .labelsHidden()
             }
         }
-        // Asked in the menu of a text, which has just opened this window or brought it forward.
-        .onAppear(perform: addServiceIfAsked)
+        // Asked elsewhere, which has just opened this window or brought it forward.
+        .onAppear(perform: doWhatWasAsked)
         .onReceive(
             NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-        ) { _ in addServiceIfAsked() }
+        ) { _ in doWhatWasAsked() }
     }
 
-    private func addServiceIfAsked() {
-        guard SettingsStore.appGroup()?.takeAskToAddService() == true else { return }
-        (tab, addsService) = (.ai, true)
+    private func doWhatWasAsked() {
+        guard let store = SettingsStore.appGroup() else { return }
+        if store.take(.addService) { (tab, addsService) = (.ai, true) }
+        if store.take(.update) { updates?.checkWhenAllowed() }
     }
 }
 

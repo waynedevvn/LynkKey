@@ -1119,7 +1119,7 @@ final class LynkKeyInputController: IMKInputController {
         case .suggestion(let id, let text): WritingWatch.suggest(text, for: id)
         case .versions(let id, let versions): WritingWatch.offer(versions, for: id)
         case .prepare, .refine, .check, .ignore, .cancel, .readScreen, .readCopied,
-            .readSelection, .offerAnywhere, .page:
+            .readSelection, .offerAnywhere, .lookForUpdate, .page:
             break
         }
     }
@@ -1164,6 +1164,15 @@ final class LynkKeyInputController: IMKInputController {
                         localized: "Lynk Settings…",
                         comment: "Input menu: opens the Lynk Key app (Settings window)."),
                     action: #selector(openHostApp(_:)), keyEquivalent: ""))
+            if UpdateWatch.hasUpdate {
+                menu.addItem(
+                    NSMenuItem(
+                        title: String(
+                            localized: "New Version Available…",
+                            comment:
+                                "Input menu: opens the Lynk Key app, which offers to install it."),
+                        action: #selector(openUpdate(_:)), keyEquivalent: ""))
+            }
             return menu
         }
     }
@@ -1194,6 +1203,10 @@ final class LynkKeyInputController: IMKInputController {
     /// "Lynk Settings…": opens the host app, whose main window is Settings (UI.md).
     @objc func openHostApp(_ sender: Any?) {
         _ = onMain(.openHostApp) { HostApp.open(logger: settingsLogger) }
+    }
+
+    @objc func openUpdate(_ sender: Any?) {
+        _ = onMain(.openHostApp) { UpdateWatch.open() }
     }
 
     /// Runs `body` on the main actor if already on the main thread; returns nil otherwise

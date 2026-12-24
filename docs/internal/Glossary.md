@@ -32,7 +32,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | test suite, test case | bộ kiểm thử, bài kiểm thử | Đây là test của engine. Chữ người dùng đọc không viết "test". |
 | type twice | gõ hai lần | Chữ người dùng đọc không viết "gõ đúp"; tài liệu giữ tên của D26 (Gõ đúp phím dấu). |
 | go online | vào Internet | Không viết "truy cập mạng", "kết nối mạng" hay "dùng mạng". |
-| update | bản cập nhật | Đây là bản Lynk Key mới tải về để cài. "Bản mới" chỉ còn trong nút "Kiểm tra bản mới…", công tắc "Tự động kiểm tra bản mới" và cụm "bản mới nhất". |
+| update | bản cập nhật | Đây là bản Lynk Key mới tải về để cài. "Bản mới" chỉ còn trong hàng "Có bản mới", nút "Kiểm tra bản mới…", công tắc "Tự động kiểm tra bản mới" và cụm "bản mới nhất". |
 | completely free | hoàn toàn miễn phí | Không viết "miễn phí trọn vẹn". |
 | clipboard | bảng nhớ tạm | Đây là chữ của macOS tiếng Việt (D38). Không viết "clipboard" trong câu tiếng Việt. |
 | copy | sao chép | Đây là chữ trong menu Sửa của macOS, dùng cho cả chép chữ lẫn chép tệp. Không viết "chép". |

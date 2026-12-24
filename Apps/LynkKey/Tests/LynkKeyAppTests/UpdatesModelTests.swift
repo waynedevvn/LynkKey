@@ -38,6 +38,24 @@ struct UpdatesModelTests {
         #expect(fake.checks == 1)
     }
 
+    @Test("a check asked for in the menu bar waits until Sparkle is done with its own")
+    func checkWhenAllowed() {
+        let fake = FakeUpdater()
+        let model = UpdatesModel(
+            backend: fake, channels: ReleaseChannels(store: FakeChannelStore()))
+        fake.canCheckForUpdates = false
+        model.checkWhenAllowed()
+        fake.changed?()
+        #expect(fake.checks == 0)
+        fake.canCheckForUpdates = true
+        fake.changed?()
+        fake.changed?()
+        #expect(fake.checks == 1)
+        model.checkWhenAllowed()
+        fake.changed?()
+        #expect(fake.checks == 2)
+    }
+
     @Test("last check: none yet, today, yesterday, an earlier day")
     func lastCheckLine() {
         var calendar = Calendar(identifier: .gregorian)

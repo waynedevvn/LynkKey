@@ -1,4 +1,5 @@
 import Foundation
+import LynkKeyShared
 import Sparkle
 import os
 
@@ -91,6 +92,14 @@ final class SparkleChannelDelegate: NSObject, SPUUpdaterDelegate {
         }
         let items = appcast.items.filter { $0.isMacOsUpdate && !$0.isDeltaUpdate }
         channels.appcastLoaded(itemChannels: items.map(\.channel))
+    }
+
+    /// A version the user skips is no longer announced in the menu bar.
+    func updater(
+        _ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice,
+        forUpdate updateItem: SUAppcastItem, state: SPUUserUpdateState
+    ) {
+        if choice == .skip { SettingsStore.appGroup()?.noteUpdate(nil) }
     }
 
     /// Every cycle that ends without an update, minus the normal ends: no update found, or

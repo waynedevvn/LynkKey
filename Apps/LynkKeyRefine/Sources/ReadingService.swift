@@ -159,7 +159,7 @@ final class ReadingService: NSObject {
 
     /// Opens Lynk Key, the app this helper is in, at its form for a service.
     private static func addAI() {
-        SettingsStore.appGroup()?.askToAddService()
+        SettingsStore.appGroup()?.ask(for: .addService)
         // LynkKey.app/Contents/Library/Helpers/LynkKeyRefine.app
         let app = (0..<4).reduce(Bundle.main.bundleURL) { url, _ in
             url.deletingLastPathComponent()

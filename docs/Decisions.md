@@ -210,7 +210,8 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
   - Người rời kênh Beta giữ bản đang chạy tới khi có bản chính thức với số build cao hơn, vì Sparkle không hạ bản.
 - Danh sách ứng dụng tương thích đi kèm app, đổi theo bản cập nhật app và không tải riêng.
 - **Cửa sổ của Sparkle:** thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới". Menu Lynk Key của app cũng có mục "Kiểm tra bản mới…".
-- **Khi nào kiểm tra:** LynkKey.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra khi mở Lynk Key, tối đa mỗi ngày một lần. Kiểm tra cả khi Lynk Key không mở là việc chưa gắn mốc.
+- **Khi nào kiểm tra:** Sparkle kiểm tra khi mở Lynk Key, tối đa mỗi ngày một lần. LynkKey.app thoát khi đóng cửa sổ cuối và ít người mở lại nó, nên app phụ cũng đọc appcast mỗi ngày một lần (`UpdateLook`), theo đúng kênh, công tắc và bản đã bỏ qua mà người dùng chọn trong app. Không có mạng thì một giờ sau thử lại. Yêu cầu chỉ tải tệp appcast, không mang thông tin nào về người dùng hay máy (D8).
+- **Báo bản mới:** biểu tượng trên thanh menu có thêm một chấm và bảng của nó có thêm hàng "Có bản mới" ở cuối. Khi người dùng giữ menu nguồn đầu vào của macOS thì menu đó có mục "Có bản mới…". Lynk Key không gửi thông báo và không mở cửa sổ, vì người dùng đang gõ ở app khác. Bấm vào thì mở app và Sparkle hiện bản mới; app phụ không tải và không cài gì.
 - **Không cài ngầm:** app luôn hỏi trước khi cài. Cài xong, Sparkle mở lại Lynk Key và bản chủ vừa mở thay bộ gõ đã cài, lúc người dùng đang ở Lynk Key chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
 - **Loại bản dựng:** Lynk Key có đúng bốn loại bản dựng.
   - **Bản phát triển Debug** dùng để chẩn đoán và chỉ có trên máy người dựng từ mã nguồn. Bản này có log chẩn đoán mà bản Release không có (D8 (Không telemetry)).

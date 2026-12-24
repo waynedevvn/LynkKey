@@ -1,4 +1,5 @@
 import Foundation
+import LynkKeyShared
 import Observation
 import SwiftUI
 
@@ -73,7 +74,7 @@ protocol ReleaseChannelStore: AnyObject {
 /// The app's own defaults, not the App Group: the input method never reads them.
 @MainActor
 final class DefaultsReleaseChannelStore: ReleaseChannelStore {
-    static let channelKey = "LynkKeyReleaseChannel"
+    static let channelKey = UpdateFeed.channelKey
     static let stableReleaseExistsKey = "LynkKeyStableReleaseExists"
     private let defaults: UserDefaults
 
@@ -171,6 +172,7 @@ final class UpdatesModel {
     let channels: ReleaseChannels
 
     @ObservationIgnored private let backend: UpdaterBackend
+    @ObservationIgnored private var isCheckWanted = false
 
     init(backend: UpdaterBackend, channels: ReleaseChannels) {
         self.backend = backend
@@ -184,6 +186,13 @@ final class UpdatesModel {
     func checkForUpdates() {
         guard backend.canCheckForUpdates else { return }
         backend.checkForUpdates()
+    }
+
+    /// The user asked before this app was open. Sparkle may be reading the feed by itself then, and
+    /// allows a check only after that.
+    func checkWhenAllowed() {
+        isCheckWanted = !backend.canCheckForUpdates
+        checkForUpdates()
     }
 
     /// The channel in use.
@@ -212,6 +221,10 @@ final class UpdatesModel {
         lastCheck = backend.lastUpdateCheckDate
         if automaticChecks != backend.automaticallyChecksForUpdates {
             automaticChecks = backend.automaticallyChecksForUpdates
+        }
+        if isCheckWanted, canCheck {
+            isCheckWanted = false
+            backend.checkForUpdates()
         }
     }
 

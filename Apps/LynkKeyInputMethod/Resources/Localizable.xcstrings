@@ -1634,6 +1634,74 @@
           }
         }
       }
+    },
+    "Lynk Key, new version available" : {
+      "comment" : "VoiceOver: the icon in the menu bar with its dot.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk Key, new version available"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk Key, có bản mới"
+          }
+        }
+      }
+    },
+    "New Version Available" : {
+      "comment" : "Menu bar panel: a row that is there only then.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Version Available"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có bản mới"
+          }
+        }
+      }
+    },
+    "New Version Available…" : {
+      "comment" : "Input menu: opens the Lynk Key app, which offers to install it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Version Available…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có bản mới…"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "comment" : "Menu bar panel, beside \"New Version Available\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

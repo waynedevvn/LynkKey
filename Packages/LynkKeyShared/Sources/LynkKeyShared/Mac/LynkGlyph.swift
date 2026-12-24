@@ -7,7 +7,7 @@ public struct LynkGlyph: View {
     public enum Name: Sendable, CaseIterable {
         case mistakes, nextWords, selection, rewrite, friendly, formal, natural, concise, expand
         case summary, keyPoints, compose, reader, translate, otherWords
-        case reply, more, area, copied
+        case reply, more, area, copied, update
         case key, address, model, thisMac, service, person, words, home, advanced
     }
 
@@ -148,6 +148,11 @@ extension LynkGlyph.Name {
             (
                 "R 8.4 8.4 11.6 11.6 3",
                 "M 5 15 C 4.3 14.6 4 14 4 13.200 L 4 7 C 4 5.3 5.3 4 7 4 L 13.200 4 C 14 4 14.6 4.3 15 5"
+            )
+        case .update:
+            (
+                "M 4 15.4 L 4 17 C 4 18.7 5.3 20 7 20 L 17 20 C 18.7 20 20 18.7 20 17 L 20 15.4",
+                "M 12 4 L 12 14.6 M 7.8 10.6 L 12 14.8 L 16.2 10.6"
             )
         case .compose:
             (

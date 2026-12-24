@@ -32,6 +32,8 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     /// `LynkKeySettings.offersAnywhere` is on: ask for the permission if it is missing. `isAsked`
     /// when the user has just turned it on.
     case offerAnywhere(isAsked: Bool)
+    /// See whether a new version is out, and note it in the shared settings (D7).
+    case lookForUpdate
 
     // Helper → input method.
     /// Whether the page in front in the browser `app` hides its text (`BrowserPages`). Its address

@@ -49,7 +49,7 @@ final class MenuBarPanel: NSObject {
         MenuBarView(
             state: state, read: { [weak self] in self?.read($0) },
             openSettings: { [weak self] in self?.openSettings() },
-            quit: { [weak self] in self?.quit() }))
+            update: { [weak self] in self?.openUpdate() }, quit: { [weak self] in self?.quit() }))
     private var isOpen = false
     /// The middle of its top edge.
     private var top = CGPoint.zero
@@ -166,12 +166,16 @@ final class MenuBarPanel: NSObject {
         let item = item ?? makeItem()
         self.item = item
         state.reload()
-        item.button?.image =
+        let image =
             switch state.source {
             case .vietnamese: Self.letter("V")
             case .english: Self.letter("E")
             case .other: Self.glyph
             }
+        item.button?.image = state.hasUpdate ? Self.dotted(image) : image
+        item.button?.setAccessibilityLabel(
+            state.hasUpdate
+                ? String(localized: "Lynk Key, new version available") : "Lynk Key")
     }
 
     nonisolated override func observeValue(
@@ -205,7 +209,7 @@ final class MenuBarPanel: NSObject {
         state.reload()
         // Nothing here works while another keyboard is in use, and nothing would say so.
         if state.source == .other { state.useLast() }
-        let size = MenuBarView.size
+        let size = MenuBarView.size(hasUpdate: state.hasUpdate)
         let area = (screen ?? NSScreen.main)?.visibleFrame ?? .infinite
         let x = min(max(place.midX - size.width / 2, area.minX + 6), area.maxX - size.width - 6)
         let frame = CGRect(
@@ -215,6 +219,7 @@ final class MenuBarPanel: NSObject {
             MenuBarView(
                 state: state, read: { [weak self] in self?.read($0) },
                 openSettings: { [weak self] in self?.openSettings() },
+                update: { [weak self] in self?.openUpdate() },
                 quit: { [weak self] in self?.quit() }),
             in: frame.insetBy(dx: -MenuBarView.margin, dy: -MenuBarView.margin),
             from: UnitPoint(x: (place.midX - frame.minX) / size.width, y: 0))
@@ -249,6 +254,11 @@ final class MenuBarPanel: NSObject {
         HostApp.open(logger: settingsLogger)
     }
 
+    private func openUpdate() {
+        close()
+        UpdateWatch.open()
+    }
+
     /// The user is done with Lynk Key for now: another keyboard is chosen, as macOS starts this process
     /// again for a source of Lynk Key. Choosing that source, or opening the app, brings it back.
     private func quit() {
@@ -277,7 +287,7 @@ final class MenuBarPanel: NSObject {
     }
 
     /// A letter cut out of a key, in the measures of the system's own.
-    private static func letter(_ letter: String) -> NSImage {
+    static func letter(_ letter: String) -> NSImage {
         let image = NSImage(size: NSSize(width: 22, height: 16), flipped: false) { rect in
             NSBezierPath(roundedRect: rect, xRadius: 4, yRadius: 4).fill()
             NSGraphicsContext.current?.compositingOperation = .destinationOut
@@ -289,6 +299,24 @@ final class MenuBarPanel: NSObject {
                 ])
             let size = text.size()
             text.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
+    /// With a dot at the upper right corner: a new version is out. In the colour of the icon, as the
+    /// menu bar draws it on any desktop picture.
+    static func dotted(_ icon: NSImage) -> NSImage {
+        let dot: CGFloat = 6
+        let size = NSSize(width: icon.size.width + 3, height: icon.size.height + 4)
+        let image = NSImage(size: size, flipped: false) { rect in
+            icon.draw(at: NSPoint(x: 0, y: 2), from: .zero, operation: .sourceOver, fraction: 1)
+            let place = NSRect(x: rect.maxX - dot, y: rect.maxY - dot, width: dot, height: dot)
+            NSGraphicsContext.current?.compositingOperation = .destinationOut
+            NSBezierPath(ovalIn: place.insetBy(dx: -1.5, dy: -1.5)).fill()
+            NSGraphicsContext.current?.compositingOperation = .sourceOver
+            NSBezierPath(ovalIn: place).fill()
             return true
         }
         image.isTemplate = true
@@ -332,8 +360,10 @@ final class MenuBarState {
     private(set) var settings = LynkKeySettings.defaults
     enum Source { case vietnamese, english, other }
     private(set) var source = Source.other
+    var hasUpdate = false
 
     func reload() {
+        hasUpdate = UpdateWatch.hasUpdate
         settings = SettingsStore.inputMethod.load()
         let current = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue()
         let id = current.flatMap(Self.id) ?? ""
@@ -383,17 +413,21 @@ final class MenuBarState {
 
 /// Large controls in glass groups, after Control Center.
 struct MenuBarView: View {
-    static let size = CGSize(width: 300, height: 320)
+    static func size(hasUpdate: Bool) -> CGSize {
+        CGSize(width: 300, height: hasUpdate ? 370 : 320)
+    }
     /// Room for the shadow.
     static let margin: CGFloat = 20
 
     let state: MenuBarState
     let read: (RefineMessage) -> Void
     let openSettings: () -> Void
+    let update: () -> Void
     let quit: () -> Void
 
     var body: some View {
         let settings = state.settings
+        let size = Self.size(hasUpdate: state.hasUpdate)
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 language("Tiếng Việt", isOn: state.source == .vietnamese) {
@@ -481,13 +515,36 @@ struct MenuBarView: View {
                 .help(Text("Quit Lynk Key"))
                 .accessibilityLabel(Text("Quit Lynk Key"))
             }
+            // Last, so that nothing else changes its place.
+            if state.hasUpdate { newVersion }
         }
         .foregroundStyle(PanelInk.text)
         .padding(12)
-        .frame(width: Self.size.width, height: Self.size.height)
+        .frame(width: size.width, height: size.height)
         .panelBackground(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .padding(Self.margin)
         .environment(\.controlActiveState, .key)
+    }
+
+    private var newVersion: some View {
+        Button(action: update) {
+            HStack(spacing: 10) {
+                LynkGlyph(.update, size: 18)
+                Text("New Version Available")
+                Spacer(minLength: 0)
+                Text("Update").foregroundStyle(.secondary)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .lineLimit(1)
+            .typeface(size: 13, weight: .medium)
+            .padding(.horizontal, 14)
+            .frame(height: 40)
+            .background(Self.fill, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func translation(

@@ -38,12 +38,13 @@
 
             say("menubar-\(mode)")
             let state = MenuBarState()
-            let menu = MenuBarView(state: state, read: { _ in }, openSettings: {}, quit: {})
+            let menu = MenuBarView(
+                state: state, read: { _ in }, openSettings: {}, update: {}, quit: {})
             let panel = FloatingPanel(menu)
             let screen = NSScreen.screens.first?.visibleFrame ?? .zero
+            let size = MenuBarView.size(hasUpdate: false)
             let frame = CGRect(
-                x: 900, y: screen.maxY - 6 - MenuBarView.size.height, width: MenuBarView.size.width,
-                height: MenuBarView.size.height)
+                x: 900, y: screen.maxY - 6 - size.height, width: size.width, height: size.height)
             panel.show(
                 menu, in: frame.insetBy(dx: -MenuBarView.margin, dy: -MenuBarView.margin),
                 from: UnitPoint(x: 0.5, y: 0))

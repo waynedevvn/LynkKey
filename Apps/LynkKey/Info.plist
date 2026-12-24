@@ -39,7 +39,8 @@
 	     the "Sparkle keys" phase in project.yml adds them to the official build only (D7). -->
 	<key>SUEnableSystemProfiling</key>
 	<false/>
-	<!-- D7: check when Lynk Key opens, at most once a day, without Sparkle's permission prompt;
+	<!-- D7: check when Lynk Key opens, at most once a day, without Sparkle's permission prompt (the
+	     helper looks while it is closed, UpdateLook);
 	     never download or install in the background (the standard Sparkle window asks first). -->
 	<key>SUEnableAutomaticChecks</key>
 	<true/>

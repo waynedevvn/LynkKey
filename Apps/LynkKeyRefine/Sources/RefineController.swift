@@ -77,6 +77,9 @@ final class RefineController {
         case .readCopied(let top): reading?.readCopied(under: top)
         case .readSelection: readSelection()
         case .offerAnywhere(let isAsked): offerAnywhere(isAsked: isAsked)
+        case .lookForUpdate:
+            guard let look = UpdateLook() else { return }
+            Task { await look.run() }
         case .refine(let request, let action):
             refine(request, action)
         case .check(let request, let help):
