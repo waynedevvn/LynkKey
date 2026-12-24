@@ -173,7 +173,14 @@ jobs:
           film() {
             screencapture -x -v -V "$2" "build/pictures/$1.mov" &
             sleep 2
-            "${@:3}" "${vietnamese[@]}" > "build/pictures/$1.txt" 2>&1 || echo "$1 ended with $?"
+            "${@:3}" "${vietnamese[@]}" > "build/pictures/$1.txt" 2>&1 &
+            local app=$!
+            for _ in $(seq "$2"); do kill -0 $app 2>/dev/null || break; sleep 1; done
+            if kill -0 $app 2>/dev/null; then
+              echo "$1 did not end"
+              sample $app 2 -file "build/pictures/$1-hangs.txt" > /dev/null || true
+              kill -9 $app
+            fi
             wait
           }
           # Held to a time: a window that never settles must not hold the machine.

@@ -21,8 +21,13 @@ struct HintTitle: View {
 
 /// The app's icon, as small as a letter.
 struct LynkMark: View {
+    /// Straight from the file: the icon service of macOS may not answer, and typing would wait.
+    private static let icon: NSImage =
+        Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
+        .flatMap(NSImage.init(contentsOf:)) ?? NSImage()
+
     var body: some View {
-        Image(nsImage: NSApp.applicationIconImage)
+        Image(nsImage: Self.icon)
             .resizable()
             .interpolation(.high)
             .frame(width: 15, height: 15)
