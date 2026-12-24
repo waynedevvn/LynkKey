@@ -51,6 +51,7 @@ final class MenuBarPanel: NSObject {
             openSettings: { [weak self] in self?.openSettings() },
             update: { [weak self] in self?.openUpdate() }, quit: { [weak self] in self?.quit() }))
     private var isOpen = false
+    private var press = IconClick()
     /// The middle of its top edge.
     private var top = CGPoint.zero
     private var clicks: Any?
@@ -185,7 +186,11 @@ final class MenuBarPanel: NSObject {
         DispatchQueue.main.async { MainActor.assumeIsolated { self.systemMenuChanged() } }
     }
 
-    @objc private func toggle() { isOpen ? close() : open() }
+    @objc private func toggle() {
+        if isOpen { return close() }
+        let time = NSApp.currentEvent?.timestamp ?? ProcessInfo.processInfo.systemUptime
+        if press.opens(at: time) { open() }
+    }
 
     /// From the input menu: under the pointer, which is where that menu was.
     func openAtPointer() {
@@ -226,8 +231,11 @@ final class MenuBarPanel: NSObject {
         isOpen = true
         // Clicks in other apps; those in the panel do not come here.
         clicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) {
-            [weak self] _ in
-            MainActor.assumeIsolated { self?.close() }
+            [weak self] event in
+            let time = event.timestamp
+            MainActor.assumeIsolated {
+                if self?.press.closes(at: time) == true { self?.close() }
+            }
         }
     }
 
