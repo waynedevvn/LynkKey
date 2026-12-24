@@ -8,7 +8,8 @@
 # release. The base appcast is therefore the one on origin/main (what GitHub Pages serves), and
 # build-release.sh (signed mode) refuses to build when it lacks the newest published beta. A
 # stable release adds no item (it is its beta's binary, D7), so the newest published beta is the
-# item that must be there. The item is found by its enclosure URL, which holds the tag
+# item that must be there. A beta that holds an installer for Windows and no DMG is passed over: its
+# item is in windows-appcast.xml. The item is found by its enclosure URL, which holds the tag
 # (…/releases/download/<tag>/…).
 #
 # 2. --beta --tag TAG: the appcast build-release.sh made. The item of TAG is the newest (first) and
@@ -31,7 +32,7 @@
 #     --promoted  check 3: --tag is the beta tag that was promoted to stable.
 #     --tag       the beta tag (vX.Y.Z-beta.N); required by 2 and 3, not allowed by 1.
 #     --appcast   check this file instead of updates/appcast.xml on origin/main (required by 2 and 3).
-#     --latest    check 1 only: the newest published beta tag, instead of asking GitHub (gh release list).
+#     --latest    check 1 only: the newest published beta tag, instead of asking GitHub (gh api).
 #     --base      check 2 only: the appcast the new one was made from.
 #     --before    check 3 only: the appcast before promotion.
 # --beta and --promoted do not go together; a flag of another check is a bad call. A relative
@@ -160,8 +161,10 @@ fi
 if [[ -z $latest ]]; then
   command -v gh >/dev/null || log_die 1 "Cần GitHub CLI để xem các bản đã công bố: brew install gh"
   # Newest first by publication date; drafts are not published.
-  list=$(gh release list --exclude-drafts --limit 100 --json tagName,publishedAt \
-    --jq 'sort_by(.publishedAt) | reverse | .[].tagName') \
+  list=$(gh api 'repos/waynedevvn/LynkKey/releases?per_page=100' --jq '
+    map(select(.draft | not))
+    | map(select(([.assets[].name] | any(test("-windows-")) and (any(endswith(".dmg")) | not)) | not))
+    | sort_by(.published_at) | reverse | .[].tag_name') \
     || log_die 1 "Không đọc được danh sách bản phát hành bằng gh."
   for t in ${(f)list}; do
     [[ $t == v<->.<->.<->-beta.<-> ]] && { latest=$t; break; }

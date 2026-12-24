@@ -123,6 +123,31 @@ expect_eq "appcast_item_signature đọc chữ ký của beta.11" "$(appcast_ite
 expect_eq "beta.1 không lẫn với beta.11" "$(appcast_item_signature $dir/new-ok.xml v0.1.0-beta.1)" SIG10==
 expect_eq "mục không ký thì không in gì" "$(appcast_item_signature $dir/new-unsigned.xml v0.1.0-beta.11)" ""
 
+log_step "Bản beta mới nhất của macOS trên GitHub"
+# A stand-in for gh that answers from releases.json with the filter the script passes.
+mkdir -p $dir/bin
+print -r -- '#!/bin/zsh
+exec jq -r "${@[-1]}" "'$dir'/releases.json"' > $dir/bin/gh
+chmod +x $dir/bin/gh
+release() { # tag day draft asset...
+  local tag=$1 day=$2 draft=$3; shift 3
+  jq -n --arg t $tag --arg d "2026-12-${day}T00:00:00Z" --argjson draft $draft \
+    '{tag_name: $t, published_at: $d, draft: $draft, assets: [$ARGS.positional[] | {name: .}]}' --args "$@"
+}
+newest() { PATH=$dir/bin:$PATH $check --appcast $before; }   # $before holds beta.10 and beta.1
+{ release v0.1.0-beta.10 10 false lynkkey-0.1.0-beta.10.dmg appcast.xml
+  release v0.1.0-beta.11 11 false LynkKey-0.1.0-windows-x64.exe; } | jq -s . > $dir/releases.json
+expect_status "bản chỉ có Windows không cần mục trong appcast của macOS" 0 newest
+{ release v0.1.0-beta.10 10 false lynkkey-0.1.0-beta.10.dmg
+  release v0.1.0-beta.11 11 false lynkkey-0.1.0-beta.11.dmg LynkKey-0.1.0-windows-x64.exe; } | jq -s . > $dir/releases.json
+expect_status "bản có cả hai hệ mà thiếu mục thì lỗi" 1 newest
+{ release v0.1.0-beta.10 10 false lynkkey-0.1.0-beta.10.dmg
+  release v0.1.0-beta.11 11 false; } | jq -s . > $dir/releases.json
+expect_status "bản không có tệp nào vẫn phải có mục" 1 newest
+{ release v0.1.0-beta.10 10 false lynkkey-0.1.0-beta.10.dmg
+  release v0.1.0-beta.11 11 true lynkkey-0.1.0-beta.11.dmg; } | jq -s . > $dir/releases.json
+expect_status "bản nháp không tính" 0 newest
+
 log_step "Khoá công khai và chữ ký Ed25519"
 ed=$(lynkkey_swift_tool ed-signature "$LYNKKEY_ROOT/scripts/lib/EdSignature.swift") || { log_error "Không dựng được ed-signature."; exit 2; }
 keys=(${(f)"$($ed keygen)"}); pub=$keys[1] priv=$keys[2]
