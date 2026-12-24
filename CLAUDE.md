@@ -2,7 +2,7 @@
 
 File này là luật cho agent làm việc trên repo Lynk Key; luật của từng vùng nằm ở mục "Luật theo loại việc".
 
-Lynk Key là input method tiếng Việt cho macOS, dựng trên InputMethodKit (IMK); bản Windows đang làm trên cùng một lõi Swift (D1 (Nền tảng)). Trên macOS, Lynk Key thay chữ tại chỗ bằng `insertText(_:replacementRange:)` thay vì giả lập phím Backspace. Tên và định danh theo D24 (Tên và định danh).
+Lynk Key là input method tiếng Việt cho macOS, dựng trên InputMethodKit (IMK), và cho Windows, trên cùng một lõi Swift (D1 (Nền tảng)). Trên macOS, Lynk Key thay chữ tại chỗ bằng `insertText(_:replacementRange:)` thay vì giả lập phím Backspace. Tên và định danh theo D24 (Tên và định danh).
 
 ## Bắt đầu một việc
 
