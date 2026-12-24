@@ -4,6 +4,34 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Fri, 25 Dec 2026 06:45:16 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14440</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Bấm biểu tượng Lynk trên thanh menu thì mở bảng, bấm lần nữa thì đóng. Trước đây lúc đóng lúc không.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Gợi ý khi chat và giải thích cần một dịch vụ AI. Chưa có thì macOS 26 chỉ dịch, ngay trên máy.</li>
+<li>Không gạch chân từ đầu và nút dịch cần quyền Trợ năng. Chưa cho quyền thì bạn vẫn gõ bình thường.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Click the Lynk icon in the menu bar to open the panel, click it again to close it. Until now it sometimes stayed open.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Chat suggestions and explanations need an AI service. Without one, macOS 26 only translates, on your Mac.</li>
+<li>The first word without an underline and the translate button need the Accessibility permission. Typing works without it.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.12/lynkkey-0.1.0-beta.12.dmg" length="9866924" type="application/octet-stream" sparkle:edSignature="MbBnPPXOmCXOoG/U7k/zK0j97+a6wnzRj10ndtSzj8HrZwwfDNwZhJgXxb22JrgcasvgIHPENUKr3oAmk/HkCw=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Thu, 24 Dec 2026 14:42:06 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>14310</sparkle:version>
@@ -75,48 +103,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.8/lynkkey-0.1.0-beta.8.dmg" length="9786737" type="application/octet-stream" sparkle:edSignature="MdWj6VYPjv3I9MlZJB9fuu/iRhXS2WFScnLXCXe+9xH0gJ0JrJ16dmQoAEmmra9ynoSd+hElqTA8WXp3YpCjCA=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Wed, 23 Dec 2026 19:11:14 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>13320</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Khi chat, Lynk gợi ý vài cách viết hay hơn cho chính câu bạn đang gõ, đúng mạch chuyện phía trên. Tab để nhận.</li>
-<li>Dịch chữ ở mọi ứng dụng: bôi đen rồi bấm nút hiện bên cạnh. Lynk nhận ra tin nhắn, thực đơn, tin rao bán hay bài báo và giải thích đúng thứ bạn cần biết.</li>
-<li>Dịch ảnh: bấm "Chọn vùng…" ở trang chính hay trên thanh menu rồi khoanh vùng có chữ.</li>
-<li>Gợi ý từ tiếp theo nối đúng vào câu bạn đang viết.</li>
-<li>Chữ kéo dài khi chat giữ nguyên dấu: "chờiiii", "khôngggg".</li>
-<li>Trong terminal, quay lại từ vừa gõ để thêm dấu được.</li>
-<li>Đổi được phím tắt ở thẻ Phím tắt.</li>
-<li>Vạch đỏ và các bảng nhỏ tự biến mất khi xong việc.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Gợi ý khi chat và giải thích cần một dịch vụ AI. Chưa có thì macOS 26 chỉ dịch, ngay trên máy.</li>
-<li>Một số ứng dụng không cho Lynk đọc cuộc trò chuyện.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>In chats, Lynk suggests better ways to say the message you are writing, in step with the conversation. Tab takes the first.</li>
-<li>Translate text in any app: select it and click the button beside it. Lynk tells a message from a menu, an offer or an article, and explains what you need to know.</li>
-<li>Translate pictures: click Choose Area in the main window or in the menu bar, and draw a box around the text.</li>
-<li>Suggested words now continue your sentence.</li>
-<li>Stretched words in chats keep their marks: "chờiiii", "khôngggg".</li>
-<li>In a terminal, you can go back to a word and add its marks.</li>
-<li>Shortcuts can be changed in the Shortcuts tab.</li>
-<li>Underlines and small panels go away once they are done.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>Chat suggestions and explanations need an AI service. Without one, macOS 26 only translates, on your Mac.</li>
-<li>Some apps don’t let Lynk read the conversation.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.7/lynkkey-0.1.0-beta.7.dmg" length="9331547" type="application/octet-stream" sparkle:edSignature="54fA259ci/uN/DVmnSIGEo+uz416dCA8ONKXstNVIaJWoc0g87znHA0WI0CZ1vcIOigIMsjU2iJ3+W03D3d7DA=="/>
         </item>
     </channel>
 </rss>
