@@ -4,6 +4,36 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Thu, 24 Dec 2026 14:42:06 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14310</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Lynk tự báo khi có bản mới, không cần mở cửa sổ. Biểu tượng trên thanh menu có thêm một chấm, bấm vào rồi chọn "Có bản mới". Lynk luôn hỏi trước khi cài.</li>
+<li>Ai đã tắt "Tự động kiểm tra bản mới" thì không bị nhắc.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Gợi ý khi chat và giải thích cần một dịch vụ AI. Chưa có thì macOS 26 chỉ dịch, ngay trên máy.</li>
+<li>Không gạch chân từ đầu và nút dịch cần quyền Trợ năng. Chưa cho quyền thì bạn vẫn gõ bình thường.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Lynk tells you when a new version is out, without its window open. The icon in the menu bar gets a dot: click it and choose "New Version Available". Lynk always asks before it installs.</li>
+<li>If you turned off "Automatically check for updates", nothing is shown.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Chat suggestions and explanations need an AI service. Without one, macOS 26 only translates, on your Mac.</li>
+<li>The first word without an underline and the translate button need the Accessibility permission. Typing works without it.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.9/lynkkey-0.1.0-beta.9.dmg" length="9868326" type="application/octet-stream" sparkle:edSignature="l46Yy3IbVsk1XGMzjsnVN1Y3HgDF64PCrxMbArL0JPtqtFKZqBijbN1kV2+946xLrHI7V3Pgj54iRotvFE+TAg=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Thu, 24 Dec 2026 14:17:00 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>14230</sparkle:version>
@@ -87,32 +117,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.7/lynkkey-0.1.0-beta.7.dmg" length="9331547" type="application/octet-stream" sparkle:edSignature="54fA259ci/uN/DVmnSIGEo+uz416dCA8ONKXstNVIaJWoc0g87znHA0WI0CZ1vcIOigIMsjU2iJ3+W03D3d7DA=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Wed, 23 Dec 2026 15:16:27 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>13170</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Cài lại Lynk Key sau khi gỡ thì tiếng Việt được chọn ngay, không phải mở lại ứng dụng.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Google Docs, chữ mới của AI được dán bằng ⌘V, và không thêm dấu được cho từ đã gõ xong.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>After an uninstall and a new install, Vietnamese is chosen at once, without opening the app again.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Google Docs you paste what the AI wrote with ⌘V, and a finished word can’t get marks added.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.6/lynkkey-0.1.0-beta.6.dmg" length="7365048" type="application/octet-stream" sparkle:edSignature="NZe1Z+oFg78RPaCb2cM9mu55Qd0O276vcDjtrdh02EQkxQn0pUBxB8U6PXYoKTKCjGF4verMV3NEZ58SDco1Dg=="/>
         </item>
     </channel>
 </rss>
