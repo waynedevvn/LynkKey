@@ -22,6 +22,18 @@ internal sealed partial class ScreenArea : Window
     private static partial bool SetWindowPos(
         IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
+    [LibraryImport("user32.dll")]
+    private static partial uint GetMessagePos();
+
+    /// <summary>Where the pointer was when the button changed. It may be far from there by the time Windows
+    /// tells, and the area would lose an edge.</summary>
+    private static System.Drawing.Point Pressed()
+    {
+        var place = GetMessagePos();
+        // Two signed halves: a screen may be left of the first one or above it.
+        return new((short)(place & 0xFFFF), (short)(place >> 16));
+    }
+
     public sealed record Picked(byte[] Picture, Rect Place);
 
     /// <summary>Null when the user pressed Esc or the right button, or went to another app.</summary>
@@ -57,10 +69,10 @@ internal sealed partial class ScreenArea : Window
         Content = _sheet = new Sheet(_picture);
         MouseLeftButtonDown += (_, _) =>
         {
-            _start = Forms.Cursor.Position;
+            _start = Pressed();
             CaptureMouse();
         };
-        MouseMove += (_, _) => { if (_start is not null) Show(Drawn()); };
+        MouseMove += (_, _) => { if (_start is not null) Show(Drawn(Forms.Cursor.Position)); };
         MouseLeftButtonUp += (_, _) => Finish();
         LostMouseCapture += (_, _) =>
         {
@@ -120,11 +132,10 @@ internal sealed partial class ScreenArea : Window
         finally { picture.UnlockBits(bits); }
     }
 
-    /// <summary>From where the button went down to the pointer, in pixels of this screen.</summary>
-    private Int32Rect Drawn()
+    /// <summary>From where the button went down to `now`, in pixels of this screen.</summary>
+    private Int32Rect Drawn(System.Drawing.Point now)
     {
         if (_start is not { } start) return Int32Rect.Empty;
-        var now = Forms.Cursor.Position;
         // The pixel under the pointer belongs to it.
         var drawn = System.Drawing.Rectangle.Intersect(_screen, System.Drawing.Rectangle.FromLTRB(
             Math.Min(start.X, now.X), Math.Min(start.Y, now.Y), Math.Max(start.X, now.X) + 1, Math.Max(start.Y, now.Y) + 1));
@@ -135,7 +146,7 @@ internal sealed partial class ScreenArea : Window
 
     private void Finish()
     {
-        var drawn = Drawn();
+        var drawn = Drawn(Pressed());
         ReleaseMouseCapture();
         if (drawn.Width < Smallest || drawn.Height < Smallest) return;
         Ends?.Invoke(new(
