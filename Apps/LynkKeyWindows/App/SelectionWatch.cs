@@ -46,6 +46,10 @@ internal sealed partial class SelectionWatch : IDisposable
     public event Action<System.Drawing.Point>? MaySelect;
     /// <summary>The mouse was pressed, or turned its wheel.</summary>
     public event Action<System.Drawing.Point>? Pressed;
+    /// <summary>The left button was pressed and let go in one place, once.</summary>
+    public event Action<System.Drawing.Point>? Clicked;
+    /// <summary>The wheel was turned.</summary>
+    public event Action? Scrolled;
 
     public SelectionWatch()
     {
@@ -78,6 +82,7 @@ internal sealed partial class SelectionWatch : IDisposable
     {
         var place = new System.Drawing.Point(one.X, one.Y);
         if (message is LeftDown or RightDown or Wheel) _own.BeginInvoke(() => Pressed?.Invoke(place));
+        if (message == Wheel) _own.BeginInvoke(() => Scrolled?.Invoke());
         if (message == LeftDown) _down = (one.X, one.Y, one.Time);
         if (message != LeftUp) return;
         bool isNear((int X, int Y, uint Time) other) =>
@@ -86,6 +91,7 @@ internal sealed partial class SelectionWatch : IDisposable
         var isDouble = !isDrag && isNear(_click) && _down.Time - _click.Time <= GetDoubleClickTime();
         _click = (one.X, one.Y, one.Time);
         if (isDrag || isDouble) _own.BeginInvoke(() => MaySelect?.Invoke(place));
+        else _own.BeginInvoke(() => Clicked?.Invoke(place));
     }
 
     /// <summary>When the user, or Lynk Key for them, last did anything, on the clock of Windows.</summary>

@@ -194,15 +194,28 @@ internal sealed class WritingField
     /// was in the words.</summary>
     public async Task<bool> ReplaceAsync(int start, int length, string text)
     {
+        var hasTried = false;
         var isSelected = await Ask(() =>
         {
             if (Selection.ForegroundApp() != Window || !Automation.Compare(AutomationElement.FocusedElement, _field)) return false;
             if (_range.GetText(Longest + 1) != Text || Part(start, length) is not { } part) return false;
+            hasTried = true;
             part.Select();
-            // What the app does with the wish counts: the next keys go over what is selected.
-            return _pattern.GetSelection() is [var now] && now.GetText(length + 1) == Text.Substring(start, length);
+            // What the app does with the wish counts, and browsers take a moment: the next keys go over
+            // what is selected.
+            for (var attempt = 0; attempt < 10; attempt++)
+            {
+                if (_pattern.GetSelection() is [var now] && now.GetText(length + 1) == Text.Substring(start, length)) return true;
+                Thread.Sleep(30);
+            }
+            return false;
         }, false);
-        if (!isSelected || !await Selection.TypeAsync(Window, text)) return false;
+        if (!isSelected || !await (text.Length > 0 ? Selection.TypeAsync(Window, text) : Selection.EraseAsync(Window)))
+        {
+            // The next key would otherwise go over the word.
+            if (hasTried) await Ask(() => { Part(Caret, 0)?.Select(); return true; }, false);
+            return false;
+        }
         if (Caret <= start || Caret >= start + length) await PutCaretBackAsync(start, length, text);
         return true;
     }

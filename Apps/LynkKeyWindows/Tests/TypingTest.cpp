@@ -1,14 +1,17 @@
 // Types with the registered text service, as a person would, and reads the text back.
-// Usage: TypingTest.exe [vni | apps | help]
+// Usage: TypingTest.exe [vni | apps | help | mistakes]
 //   (none)  the fields of Windows, in this program, with the default settings
 //   vni     the same fields, after the settings say VNI
 //   apps    Notepad and Edge
 //   help    Ctrl+Shift+R on text selected in Notepad, with the settings app running and a service
 //           that answers every request with kAnswer
+//   mistakes  a wrong word in Notepad is underlined at a pause, and a click on it leads to the right
+//           one, with the settings app running
 // Exit status: 0 all as expected, 1 not, 2 the machine cannot run it.
 #include <windows.h>
 #include <msctf.h>
 #include <richedit.h>
+#include <spellcheck.h>
 #include <stdio.h>
 #include <uiautomation.h>
 
@@ -454,6 +457,85 @@ void help() {
     TerminateProcess(process.hProcess, 0);
 }
 
+// The window of the underlines, which clicks go through.
+HWND underlines() {
+    for (HWND panel : panels())
+        if (GetWindowLongW(panel, GWL_EXSTYLE) & WS_EX_TRANSPARENT) return panel;
+    return nullptr;
+}
+
+// Only told: Lynk Key works with any of them missing.
+void listDictionaries() {
+    ComPtr<ISpellCheckerFactory> factory;
+    const HRESULT result = CoCreateInstance(
+        __uuidof(SpellCheckerFactory), nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
+    if (FAILED(result)) printf("No spelling of Windows: 0x%08lX\n", static_cast<unsigned long>(result));
+    for (const WCHAR* language : {L"vi-VN", L"en-US"}) {
+        BOOL isThere = FALSE;
+        if (factory) factory->IsSupported(language, &isThere);
+        printf("Windows has a dictionary for %s: %s\n", utf8(language).c_str(), isThere ? "yes" : "no");
+    }
+}
+
+// Wrong whatever dictionaries Windows has, as the word list of Lynk Key knows it.
+const WCHAR kWrong[] = L"Tôi gữi chị tệp rồi";
+const WCHAR kRight[] = L"Tôi gửi chị tệp rồi ";
+
+void mistakes() {
+    listDictionaries();
+    const PROCESS_INFORMATION process = start(L"notepad.exe");
+    HWND window = waitForWindow(L"Notepad", L"");
+    HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
+    if (!field || !bringToFront(window)) {
+        printf("FAIL Notepad did not open\n");
+        ++failures;
+        return;
+    }
+    // The window of this test is always on top, and lies over the text.
+    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
+    bringToFront(window);
+    setClipboard(kKept);
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(kWrong));
+    const int end = lstrlenW(kWrong);
+    SendMessageW(field, EM_SETSEL, end, end);
+    pump(500);
+    // Only after a key is the text looked at.
+    type(" ", 40);
+    // The word list is read at the first look.
+    for (int i = 0; i < 100 && !underlines(); ++i) pump(100);
+    const LRESULT word = SendMessageW(field, EM_POSFROMCHAR, 5, 0);
+    POINT place = {GET_X_LPARAM(word) + 2, GET_Y_LPARAM(word) + 8};
+    ClientToScreen(field, &place);
+    HWND lines = underlines();
+    RECT all = {};
+    if (lines) GetWindowRect(lines, &all);
+    report("Underline", "under the wrong word", PtInRect(&all, place) ? L"yes" : L"no", L"yes");
+    if (!lines) listWindows();
+    SetCursorPos(place.x, place.y);
+    INPUT clicks[2] = {};
+    clicks[0].type = clicks[1].type = INPUT_MOUSE;
+    clicks[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+    clicks[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+    SendInput(2, clicks, sizeof(INPUT));
+    pump(1500);
+    DWORD from = 0, to = 0;
+    SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
+    report("Notepad", "gets the click", from == to && from > 3 && from < 8 ? L"yes" : L"no", L"yes");
+    const bool isPressed = press(L"gửi");
+    if (!isPressed) listWindows();
+    report("Panel", "has the right word", isPressed ? L"yes" : L"no", L"yes");
+    pump(2500);
+    std::wstring text(64, 0);
+    text.resize(SendMessageW(field, WM_GETTEXT, 64, reinterpret_cast<LPARAM>(text.data())));
+    report("Notepad", "the right word", text, kRight);
+    SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
+    report("Caret", "back where it was", std::to_wstring(from), std::to_wstring(lstrlenW(kRight)));
+    report("Clipboard", "as before", clipboard(), kKept);
+    report("Underline", "gone", hasPanel() ? L"no" : L"yes", L"yes");
+    if (hasPanel()) listWindows();
+    TerminateProcess(process.hProcess, 0);
+}
+
 // The page puts what it has in its title, which is the window's.
 void edge() {
     WCHAR folder[MAX_PATH];
@@ -522,8 +604,8 @@ int main(int count, char** arguments) {
         return 2;
     }
 
-    if (mode == "help") {
-        help();
+    if (mode == "help" || mode == "mistakes") {
+        mode == "help" ? help() : mistakes();
         printf("%d wrong\n", failures);
         return failures ? 1 : 0;
     }

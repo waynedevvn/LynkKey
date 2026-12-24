@@ -47,6 +47,19 @@ public static partial class Selection
         return process == (uint)Environment.ProcessId;
     }
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(System.Drawing.Point place);
+    [LibraryImport("user32.dll")]
+    private static partial int GetWindowLongW(IntPtr window, int index);
+
+    /// <summary>A click at `place`, in pixels of the screen, goes to a window of Lynk Key.</summary>
+    public static bool IsOwnAt(System.Drawing.Point place)
+    {
+        const int extended = -20, passesClicks = 0x20;
+        var window = WindowFromPoint(place);
+        return IsOwn(window) && (GetWindowLongW(window, extended) & passesClicks) == 0;
+    }
+
     /// <summary>Empty when nothing is selected or the app does not copy.</summary>
     /// <param name="patience">For the app to copy, in milliseconds.</param>
     public static async Task<string> ReadAsync(int patience = 1000)
@@ -172,6 +185,16 @@ public static partial class Selection
             new() { Type = 1, Character = one, Flags = isCharacter },
             new() { Type = 1, Character = one, Flags = isCharacter | IsUp },
         }).ToArray();
+        return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>()) == inputs.Length;
+    }
+
+    /// <summary>Deletes what is selected in the app in front.</summary>
+    public static async Task<bool> EraseAsync(IntPtr app)
+    {
+        const ushort back = 0x08;
+        await ReleaseKeysAsync();
+        if (GetForegroundWindow() != app) return false;
+        KeyInput[] inputs = [new() { Type = 1, Key = back }, new() { Type = 1, Key = back, Flags = IsUp }];
         return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>()) == inputs.Length;
     }
 

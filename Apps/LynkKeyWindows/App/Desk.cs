@@ -36,6 +36,7 @@ internal sealed class Desk : IDisposable
 
     private readonly SelectionWatch _watch = new();
     private readonly WritingWatch _writing;
+    private readonly WordMarks _marks;
     private readonly DispatcherTimer _glance = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private SelectionButton? _button;
     private DateTime _buttonEnds;
@@ -53,6 +54,7 @@ internal sealed class Desk : IDisposable
     public Desk()
     {
         _writing = new WritingWatch(_watch);
+        _marks = new WordMarks(_watch, _writing);
         _watch.MaySelect += Selected;
         _watch.Pressed += place => { if (_button?.IsMouseOver != true) HideButton(); };
         _glance.Tick += (_, _) =>
@@ -67,6 +69,7 @@ internal sealed class Desk : IDisposable
 
     public void Dispose()
     {
+        _marks.Dispose();
         _writing.Dispose();
         _watch.Dispose();
     }
@@ -180,6 +183,7 @@ internal sealed class Desk : IDisposable
         // Lynk Key's own windows have nothing to help with.
         if (app == IntPtr.Zero || Selection.IsOwn(app)) return null;
         End();
+        _marks.Clear();
         found ??= await SelectedText.FindAsync(orParagraph);
         var text = found?.Paragraph ?? await Selection.ReadAsync();
         var pointer = Forms.Cursor.Position;

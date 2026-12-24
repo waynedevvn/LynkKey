@@ -31,7 +31,8 @@ internal sealed class WritingWatch : IDisposable
     /// <param name="mouse">The one watch of the mouse.</param>
     public WritingWatch(SelectionWatch mouse)
     {
-        mouse.Pressed += _ => Leave();
+        // A click on what Lynk Key shows about the text is no click elsewhere.
+        mouse.Pressed += place => { if (!Selection.IsOwnAt(place)) Leave(); };
         _glance.Tick += (_, _) => Look();
         _glance.Start();
     }

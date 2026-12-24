@@ -28,7 +28,8 @@ internal sealed class TrayPanel : FloatingPanel
         method.Value = _settings.TypingMethod;
         method.SelectionChanged += (_, _) => Keep(() => _settings.TypingMethod = method.Value);
 
-        var switches = Pair(
+        var switches = Row(
+            Round("Mistakes", "Mistakes", _settings.PointsOutMistakes, isOn => _settings.PointsOutMistakes = isOn),
             Round("Selection", "Selection", _settings.AiRefine, isOn => _settings.AiRefine = isOn),
             Round("Translate", "Translate", _settings.OffersAnywhere, isOn => _settings.OffersAnywhere = isOn));
         var group = new Border { CornerRadius = new CornerRadius(18), Padding = new Thickness(4, 12, 4, 12), Child = switches };
@@ -65,6 +66,13 @@ internal sealed class TrayPanel : FloatingPanel
     {
         change();
         _settings.Save();
+    }
+
+    private static System.Windows.Controls.Primitives.UniformGrid Row(params UIElement[] parts)
+    {
+        var row = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 };
+        foreach (var part in parts) row.Children.Add(part);
+        return row;
     }
 
     private static Grid Pair(UIElement left, UIElement right)

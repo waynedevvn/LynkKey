@@ -136,12 +136,12 @@ public class FloatingPanel : Window
         // On that screen before it is shown, so that Windows gives it the scale of it.
         var window = new WindowInteropHelper(this).EnsureHandle();
         Move(window, anchor.X, anchor.Y);
+        if (standing == Standing.Over) _all.Opacity = 1;
         Show();
         UpdateLayout();
         Place();
         if (_takesKeys) Activate();
-        if (standing == Standing.Over) _all.Opacity = 1;
-        else Grow();
+        if (standing != Standing.Over) Grow();
     }
 
     private static void Move(IntPtr window, double x, double y) =>

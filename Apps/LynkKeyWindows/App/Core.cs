@@ -23,6 +23,10 @@ public static partial class Core
     private static partial IntPtr lks_ai_service(string request);
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     private static partial IntPtr lks_write(string json, string job);
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_unknown_words(string text);
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_mistakes(string json, string check);
     [LibraryImport(Library)]
     private static partial void lks_free(IntPtr text);
 
@@ -99,8 +103,11 @@ public static partial class Core
     public static async Task<Answer> WriteAsync(
         string settings, string action, string text, string? note = null)
     {
-        var job = new JsonObject { ["action"] = action, ["text"] = text, ["note"] = note }
-            .ToJsonString();
+        var job = new JsonObject
+        {
+            ["action"] = action, ["text"] = text, ["note"] = note,
+            ["answers"] = action == "correct" && Settings.Of(settings).Service is null ? await Dictionaries.AnswersAsync(text) : null,
+        }.ToJsonString();
         var reply = JsonNode.Parse(await Task.Run(() => Take(lks_write(settings, job))))!.AsObject();
         T? part<T>(string name) => reply[name].Deserialize<T>(JsonSerializerOptions.Web);
         return new Answer(
@@ -116,6 +123,29 @@ public static partial class Core
     public static Task<Offer> OfferAsync(string settings, string text, bool isSelected, bool hasCopied) => Task.Run(
         () => JsonSerializer.Deserialize<Offer>(
             Take(lks_offer(settings, text, isSelected ? 1 : 0, hasCopied ? 1 : 0)), JsonSerializerOptions.Web)!);
+
+    /// <summary>One correction of a text being written.</summary>
+    /// <param name="Location">In UTF-16 units.</param>
+    public sealed record Mistake(int Location, string Before, string After, bool IsSpelling);
+
+    /// <summary>The words of `text` the dictionaries of Windows are to be asked about.</summary>
+    public static Task<string[]> UnknownWordsAsync(string text) =>
+        Task.Run(() => JsonSerializer.Deserialize<string[]>(Take(lks_unknown_words(text))) ?? []);
+
+    /// <summary>What is wrong in the paragraph the user is writing; null when it was not looked at.</summary>
+    /// <param name="answers">Of `Dictionaries`.</param>
+    /// <param name="usesService">Sends it to the AI service, where the user lets that read by itself.</param>
+    internal static Task<Mistake[]?> MistakesAsync(
+        string settings, WritingField field, JsonObject answers, IEnumerable<Mistake> refused, bool usesService)
+    {
+        var check = new JsonObject
+        {
+            ["text"] = field.Text, ["before"] = field.Before, ["after"] = field.After, ["caret"] = field.Caret,
+            ["app"] = field.App, ["appName"] = field.AppName, ["answers"] = answers.DeepClone(),
+            ["refused"] = JsonSerializer.SerializeToNode(refused, JsonSerializerOptions.Web), ["usesService"] = usesService,
+        }.ToJsonString();
+        return Task.Run(() => JsonSerializer.Deserialize<Mistake[]?>(Take(lks_mistakes(settings, check)), JsonSerializerOptions.Web));
+    }
 
     /// <summary>A `RefineProblem` in words.</summary>
     private static string Problem(JsonNode? problem)
