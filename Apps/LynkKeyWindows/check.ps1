@@ -15,7 +15,22 @@ function Test-Step([string]$name, [scriptblock]$step) {
     $passed = $false
     try { $passed = [bool](& $step | Select-Object -Last 1) } catch { Write-Host $_ }
     Write-Host $(if ($passed) { "ok   $name" } else { "FAIL $name" })
-    if (-not $passed) { $script:wrong += $name }
+    if (-not $passed) {
+        $script:wrong += $name
+        try { Save-Screen $name } catch { Write-Host $_ }
+    }
+}
+# What was on the screen when a step went wrong.
+function Save-Screen([string]$name) {
+    Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+    $all = [Windows.Forms.SystemInformation]::VirtualScreen
+    $screen = [Drawing.Bitmap]::new($all.Width, $all.Height)
+    $drawing = [Drawing.Graphics]::FromImage($screen)
+    $drawing.CopyFromScreen($all.Location, [Drawing.Point]::Empty, $all.Size)
+    New-Item "$out/pictures/wrong" -ItemType Directory -Force | Out-Null
+    $screen.Save("$out/pictures/wrong/$name.png", [Drawing.Imaging.ImageFormat]::Png)
+    $drawing.Dispose()
+    $screen.Dispose()
 }
 function Invoke-App([string]$file, [string[]]$arguments, [int]$seconds = 120) {
     $process = Start-Process $file -ArgumentList $arguments -PassThru
@@ -131,6 +146,17 @@ if ($canRead) {
         $isOwn -and (Invoke-App "$app/LynkKey.exe" '--picture', "`"$picture`"" 20) -eq 0 -and (Wait-Asked)
     }
 }
+# Only told: the same words in the small letters of Notepad, as the next step reads them.
+$bitmap = [Drawing.Bitmap]::new(421, 61, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
+$drawing = [Drawing.Graphics]::FromImage($bitmap)
+$drawing.Clear([Drawing.Color]::White)
+$drawing.DrawString('The ferry leaves the harbour at noon', [Drawing.Font]::new('Consolas', 11), [Drawing.Brushes]::Black, 2, 1)
+$drawing.Dispose()
+$bitmap.Save("$out/small.bmp", [Drawing.Imaging.ImageFormat]::Bmp)
+$bitmap.Dispose()
+$code = Invoke-App "$app/LynkKey.exe" '--picture-text', "`"$out/small.bmp`""
+Write-Host "Small letters ended with $code; languages, then text:"
+Get-Content "$env:TEMP/picture.txt" -Encoding utf8 -ErrorAction Ignore | Out-Host
 Remove-Item "$out/asked.txt" -ErrorAction Ignore
 Test-Step 'reads an area drawn on the screen' {
     (Test-Typing 'area') -and (-not $canRead -or (Wait-Asked))

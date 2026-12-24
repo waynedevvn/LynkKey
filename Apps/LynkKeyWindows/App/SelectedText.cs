@@ -61,12 +61,8 @@ internal sealed record SelectedText(Rect Place, bool? IsWritten)
 
     private static SelectedText ParagraphAt(TextPatternRange caret)
     {
-        var range = caret.Clone();
-        range.ExpandToEnclosingUnit(TextUnit.Paragraph);
+        var range = WritingField.Paragraph(caret);
         var text = range.GetText(Longest);
-        // The end of the line stays where it is.
-        for (; text.EndsWith('\n') || text.EndsWith('\r'); text = range.GetText(Longest))
-            if (range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, -1) == 0) break;
         var isBlank = string.IsNullOrWhiteSpace(text) || text.Length >= Longest;
         var place = PlaceOf(isBlank ? caret : range);
         return new SelectedText(place, true) { Paragraph = isBlank ? "" : text, _range = isBlank ? null : range };

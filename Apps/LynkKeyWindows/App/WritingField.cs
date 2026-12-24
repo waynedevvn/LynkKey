@@ -138,7 +138,24 @@ internal sealed partial class WritingField
         return ranges.Length == 1 && ranges[0].GetText(1).Length == 0 ? ranges[0] : null;
     }
 
-    private static TextPatternRange Paragraph(TextPatternRange caret)
+    /// <summary>The one `caret` is in, without the end of its line; empty on a blank line.</summary>
+    internal static TextPatternRange Paragraph(TextPatternRange caret)
+    {
+        var range = Line(caret);
+        if (range.GetText(1).Length > 0) return range;
+        // At the end of the text some apps give nothing, though the caret is behind a word.
+        var letter = caret.Clone();
+        letter.MoveEndpointByRange(TextPatternRangeEndpoint.End, caret, TextPatternRangeEndpoint.Start);
+        if (letter.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, -1) == 0
+            || letter.GetText(2) is "" or [.., '\n' or '\r']) return range;
+        letter.MoveEndpointByRange(TextPatternRangeEndpoint.End, letter, TextPatternRangeEndpoint.Start);
+        var before = Line(letter);
+        if (before.CompareEndpoints(TextPatternRangeEndpoint.End, caret, TextPatternRangeEndpoint.Start) < 0)
+            before.MoveEndpointByRange(TextPatternRangeEndpoint.End, caret, TextPatternRangeEndpoint.Start);
+        return before;
+    }
+
+    private static TextPatternRange Line(TextPatternRange caret)
     {
         var range = caret.Clone();
         range.ExpandToEnclosingUnit(TextUnit.Paragraph);
