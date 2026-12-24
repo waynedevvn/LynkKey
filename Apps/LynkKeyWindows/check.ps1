@@ -151,6 +151,7 @@ if ($canRead) {
 $bitmap = [Drawing.Bitmap]::new(421, 61, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $drawing = [Drawing.Graphics]::FromImage($bitmap)
 $drawing.Clear([Drawing.Color]::White)
+$drawing.TextRenderingHint = [Drawing.Text.TextRenderingHint]::ClearTypeGridFit
 $drawing.DrawString('The ferry leaves the harbour at noon', [Drawing.Font]::new('Consolas', 11), [Drawing.Brushes]::Black, 2, 1)
 $drawing.Dispose()
 $bitmap.Save("$out/small.bmp", [Drawing.Imaging.ImageFormat]::Bmp)

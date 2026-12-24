@@ -24,8 +24,9 @@ internal static class PictureReader
     private const int Margin = 24;
     /// <summary>Of the longer side in pixels: more takes longer and reads no better.</summary>
     private const int Largest = 4000;
-    /// <summary>Letters of the screen are small for the recognition; a picture up to this size is doubled.</summary>
-    private const int Small = 2000;
+    /// <summary>Letters of the screen are small for the recognition: a picture up to these sizes is made three
+    /// times or twice as large.</summary>
+    private const int VerySmall = 1200, Small = 2000;
     /// <summary>Each language takes one more reading.</summary>
     private const int MostLanguages = 6;
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
@@ -83,14 +84,15 @@ internal static class PictureReader
             places.Max(place => place.Right) - left, places.Max(place => place.Bottom) - top);
     }
 
-    /// <summary>In a size the recognition reads well, upright, on white, with a margin.</summary>
+    /// <summary>In a size the recognition reads well, upright, in grey on white, with a margin. ClearType draws
+    /// letters with coloured edges, which grey makes smooth ones.</summary>
     private static async Task<SoftwareBitmap> OpenAsync(byte[] picture)
     {
         using var stream = new MemoryStream(picture).AsRandomAccessStream();
         var decoder = await BitmapDecoder.CreateAsync(stream);
         double longer = Math.Max(decoder.PixelWidth, decoder.PixelHeight);
         var largest = Math.Min(Largest, (int)OcrEngine.MaxImageDimension - 2 * Margin);
-        var scale = Math.Min(longer <= Small ? 2 : 1, largest / longer);
+        var scale = Math.Min(longer <= VerySmall ? 3 : longer <= Small ? 2 : 1, largest / longer);
         using var bitmap = await decoder.GetSoftwareBitmapAsync(
             BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
             new BitmapTransform
@@ -114,7 +116,9 @@ internal static class PictureReader
                 var from = isInside ? ((row - Margin) * width + column - Margin) * 4 : 0;
                 var to = (row * wide + column) * 4;
                 var white = 255 - pixels[from + 3];
-                for (var part = 0; part < 3; part++) page[to + part] = (byte)Math.Min(255, pixels[from + part] + white);
+                // The parts of a pixel count alike, as each is a third of its width to ClearType.
+                var grey = (byte)Math.Min(255, (pixels[from] + pixels[from + 1] + pixels[from + 2]) / 3 + white);
+                for (var part = 0; part < 3; part++) page[to + part] = grey;
                 page[to + 3] = 255;
             }
         }
