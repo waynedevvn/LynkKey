@@ -10,7 +10,7 @@ on:
       what:
         description: "Tests of both platforms, or only pictures of the Mac app"
         type: choice
-        options: [tests, mac pictures]
+        options: [tests, mac pictures, reading trial]
         default: tests
   pull_request:
     types: [closed]
@@ -21,6 +21,14 @@ permissions:
   contents: read
 
 jobs:
+  reading-trial:
+    if: ${{ inputs.what == 'reading trial' }}
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: Apps/LynkKeyWindows/reading-trial.ps1
   windows:
     if: ${{ inputs.what == 'tests' || github.event.pull_request.merged }}
     runs-on: windows-2022
