@@ -192,11 +192,26 @@ for (const button of document.querySelectorAll("[data-copy]"))
 
 // The newest build, from the feed the app itself reads. Without it the buttons open the list of
 // builds.
-try {
+// Asked again when the visitor comes back to a page left open, which may be older than the last release.
+let askedIn = 0;
+async function findNewest() {
   // Not from a cache: for ten minutes after a release it would still give the build before.
   const minute = Math.floor(Date.now() / 60000);
-  const feed = await fetch(`https://waynedevvn.github.io/LynkKey/appcast.xml?${minute}`, { cache: "no-store" });
-  const url = new DOMParser().parseFromString(await feed.text(), "text/xml").querySelector("enclosure")?.getAttribute("url");
-  if (feed.ok && url?.startsWith("https://github.com/waynedevvn/LynkKey/releases/download/"))
-    for (const link of document.querySelectorAll("[data-download]")) link.href = url;
-} catch {}
+  if (minute === askedIn) return;
+  askedIn = minute;
+  try {
+    const feed = await fetch(`https://waynedevvn.github.io/LynkKey/appcast.xml?${minute}`, { cache: "no-store" });
+    const url = new DOMParser().parseFromString(await feed.text(), "text/xml").querySelector("enclosure")?.getAttribute("url");
+    if (feed.ok && url?.startsWith("https://github.com/waynedevvn/LynkKey/releases/download/"))
+      for (const link of document.querySelectorAll("[data-download]")) link.href = url;
+  } catch {
+    askedIn = 0;
+  }
+}
+document.addEventListener("visibilitychange", () => document.hidden || findNewest());
+addEventListener("focus", findNewest);
+for (const link of document.querySelectorAll("[data-download]")) {
+  link.addEventListener("pointerenter", findNewest);
+  link.addEventListener("focus", findNewest);
+}
+findNewest();
