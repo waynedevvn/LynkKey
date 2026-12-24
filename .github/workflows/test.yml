@@ -2,14 +2,21 @@
 # unsigned, for trying out. It holds no secret and releases nothing (D6).
 name: Test
 
-# By hand only: a run takes two machines for about twenty minutes.
-on: workflow_dispatch
+# By hand, or when a pull request is merged into main. Not at each push: a run takes two machines
+# for about twenty minutes.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths: ["Packages/**", "Apps/**", "project.yml", ".gitattributes", ".github/workflows/test.yml"]
 
 permissions:
   contents: read
 
 jobs:
   windows:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.merged }}
     runs-on: windows-2022
     timeout-minutes: 45
     env:
@@ -18,6 +25,9 @@ jobs:
       SWIFT_SHA256: 222501D4A0EF6EC3B2F08B3E0055140BB3A5136527542239BB925F979689F4AD
     steps:
       - uses: actions/checkout@v4
+        with:
+          # What main got from the merge.
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
       - name: Install Swift
         shell: pwsh
         run: |
@@ -65,11 +75,15 @@ jobs:
             build/windows/pictures
 
   macos:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.merged }}
     # On macos-26-intel the icon service of macOS never answers, and the app tests wait for it.
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          # What main got from the merge.
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
       - name: Select the Xcode of .xcode-version
         run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
       - run: swift test --package-path Packages/LynkKeyEngine
