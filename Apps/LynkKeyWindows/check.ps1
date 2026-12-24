@@ -1,5 +1,5 @@
 # Installs the build of build.ps1, types with it, takes pictures of its windows, and uninstalls it.
-# Side effects: installs, takes the screen, deletes the Lynk Key settings of this account
+# Side effects: installs, takes the screen, deletes the Lynk Key settings of this account, trusts a certificate for localhost until it ends
 #
 # Usage: Apps/LynkKeyWindows/check.ps1    (as an administrator, on a PC nobody is typing on)
 # Output: build/windows/pictures. Exit status: 0 all as expected, 1 not.
@@ -153,7 +153,7 @@ Test-Step 'deletes the settings and the key when asked' {
 }
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
-        (Get-ChildItem "$out/pictures/*.png").Count -eq 88
+        (Get-ChildItem "$out/pictures/*.png").Count -eq 112
 }
 # An app that has the text service open during the update.
 $library = (Get-ItemProperty "$class\InprocServer32").'(default)'
@@ -169,6 +169,167 @@ Test-Step 'updates over a version in use, without a restart' {
 }
 Test-Step 'types with the update' { Test-Typing @() }
 Remove-Job $user -Force
+
+# Updates (D7): the app and installer as they are released, but with a feed on this PC and a key made
+# here, which nothing but these two builds knows.
+$feed = 'https://localhost:48443/windows-appcast.xml'
+$site = "$out/updates/site"
+Add-Type -Path "$out/stage/App/BouncyCastle.Cryptography.dll"
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$secret = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+$public = [byte[]]::new(32)
+[Org.BouncyCastle.Math.EC.Rfc8032.Ed25519]::GeneratePublicKey($secret, 0, $public, 0)
+
+function New-Release([string]$version, [int]$build) {
+    $folder = "$out/updates/$build"
+    if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+    Copy-Item "$out/stage" $folder -Recurse
+    dotnet publish "$PSScriptRoot/App/LynkKey.csproj" -c Release --self-contained -o "$folder/App" "-p:Version=$version" "-p:LynkKeyBuildNumber=$build" "-p:LynkKeyUpdateFeed=$feed" "-p:LynkKeyUpdateKey=$([Convert]::ToBase64String($public))" | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
+    $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+    & $iscc /Qp "/DVersion=$version" "/DBuild=$build" "/DStage=$folder" "/DOutput=$out/updates" "$PSScriptRoot/Installer/LynkKey.iss" | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
+}
+# The part of a window of Lynk Key with this name in its XAML; null when it does not come.
+function Find-Part([string]$name, [int]$seconds = 20) {
+    $automation = [Windows.Automation.AutomationElement]
+    $byName = [Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, $name)
+    for ($end = (Get-Date).AddSeconds($seconds); (Get-Date) -lt $end; Start-Sleep -Milliseconds 300) {
+        foreach ($process in Get-Process LynkKey -ErrorAction Ignore) {
+            $own = [Windows.Automation.PropertyCondition]::new($automation::ProcessIdProperty, $process.Id)
+            foreach ($window in $automation::RootElement.FindAll('Children', $own)) {
+                $part = $window.FindFirst('Descendants', $byName)
+                if ($part) { return $part }
+            }
+        }
+    }
+}
+function Push-Part([string]$name) {
+    $part = Find-Part $name
+    if (-not $part) { throw "No button $name" }
+    $part.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+function Get-Words([string]$name) { (Find-Part $name 5).Current.Name }
+function Wait-Words([string]$name, [string]$words, [int]$seconds) {
+    for ($end = (Get-Date).AddSeconds($seconds); (Get-Date) -lt $end; Start-Sleep 1) {
+        if ((Get-Words $name) -like $words) { return $true }
+    }
+    Write-Host "$name says '$(Get-Words $name)', not '$words'"
+    $false
+}
+# Empty while the installer replaces the file.
+function Get-Installed { "$((Get-Item "$app/LynkKey.exe" -ErrorAction Ignore).VersionInfo.ProductVersion)".Split('+')[0] }
+
+$names = [Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
+$names.AddDnsName('localhost')
+$request = [Security.Cryptography.X509Certificates.CertificateRequest]::new(
+    'CN=localhost', [Security.Cryptography.RSA]::Create(2048),
+    [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1)
+$request.CertificateExtensions.Add($names.Build())
+$certificate = $request.CreateSelfSigned((Get-Date).AddDays(-1), (Get-Date).AddDays(1))
+$trusted = [Security.Cryptography.X509Certificates.X509Store]::new('Root', 'LocalMachine')
+$server = $null
+try {
+    Test-Step 'makes two releases' {
+        New-Item $site -ItemType Directory -Force | Out-Null
+        New-Release 1000.0.1 1
+        New-Release 1000.0.2 2
+        $setup = "$out/updates/LynkKey-1000.0.2-windows-x64.exe"
+        $bytes = [IO.File]::ReadAllBytes($setup)
+        $signature = [byte[]]::new(64)
+        [Org.BouncyCastle.Math.EC.Rfc8032.Ed25519]::Sign($secret, 0, $bytes, 0, $bytes.Length, $signature, 0)
+        @"
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0"><channel><item>
+<sparkle:channel>beta</sparkle:channel><sparkle:version>2</sparkle:version><sparkle:shortVersionString>1000.0.2</sparkle:shortVersionString>
+<description><![CDATA[<h3>What's new</h3><ul><li>Nothing</li></ul>]]></description>
+<enclosure url="https://localhost:48443/setup.exe" length="$($bytes.Length)" sparkle:os="windows" sparkle:edSignature="$([Convert]::ToBase64String($signature))"/>
+</item></channel></rss>
+"@ | Set-Content "$site/windows-appcast.xml"
+        # One bit is wrong at first.
+        $bytes[$bytes.Length - 1] = $bytes[$bytes.Length - 1] -bxor 1
+        [IO.File]::WriteAllBytes("$site/setup.exe", $bytes)
+        $found = (Get-Item $setup).VersionInfo
+        Write-Host "The installer says it is '$($found.ProductName)' '$($found.ProductVersion)'"
+        $found.ProductVersion.Trim() -eq '1000.0.2.2'
+    }
+    $trusted.Open('ReadWrite')
+    $trusted.Add([Security.Cryptography.X509Certificates.X509Certificate2]::new($certificate.Export('Cert')))
+    $server = Start-Job -ArgumentList $certificate.Export('Pfx', 'localhost'), $site {
+        param([byte[]]$pfx, [string]$site)
+        $own = [Security.Cryptography.X509Certificates.X509Certificate2]::new($pfx, 'localhost')
+        $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 48443)
+        $listener.Start()
+        while ($true) {
+            $client = $listener.AcceptTcpClient()
+            try {
+                $stream = [Net.Security.SslStream]::new($client.GetStream())
+                $stream.AuthenticateAsServer($own)
+                $reader = [IO.StreamReader]::new($stream)
+                $call = $reader.ReadLine()
+                while ($reader.ReadLine()) { }
+                $file = Join-Path $site ($call.Split(' ')[1].TrimStart('/'))
+                $body = [IO.File]::ReadAllBytes($file)
+                $head = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n")
+                $stream.Write($head, 0, $head.Length)
+                $stream.Write($body, 0, $body.Length)
+                $stream.Flush()
+                "$call $($body.Length)"
+            }
+            catch { "$call $_" }
+            finally { $client.Dispose() }
+        }
+    }
+    Start-Sleep 3
+    Get-Process LynkKey -ErrorAction Ignore | Stop-Process -Force
+    Remove-Item 'HKCU:\Software\Lynk Key\Updates' -Recurse -ErrorAction Ignore
+    Test-Step 'refuses an update that was changed on the way' {
+        $code = Invoke-App "$out/updates/LynkKey-1000.0.1-windows-x64.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' 300
+        Write-Host "Installed $(Get-Installed), ended with $code"
+        # Opening Lynk Key looks for an update.
+        Start-Process "$app/LynkKey.exe"
+        if (-not (Wait-Words 'Heading' 'A new version of Lynk Key is out' 40)) { return $false }
+        Write-Host (Get-Words 'Detail')
+        Push-Part 'Act'
+        (Wait-Words 'Detail' 'The downloaded file is not the one Lynk released*' 60) -and (Get-Installed) -eq '1000.0.1' -and
+            -not (Get-ChildItem "$env:LOCALAPPDATA/Lynk Key/Update" -File -ErrorAction Ignore)
+    }
+    Test-Step 'updates itself and opens again' {
+        Copy-Item "$out/updates/LynkKey-1000.0.2-windows-x64.exe" "$site/setup.exe" -Force
+        $before = (Get-Process LynkKey).Id
+        Push-Part 'Act'
+        for ($wait = 0; $wait -lt 180; $wait++) {
+            $now = Get-Process LynkKey -ErrorAction Ignore
+            if ((Get-Installed) -eq '1000.0.2' -and $now -and $now.Id -notcontains $before) { break }
+            Start-Sleep 1
+        }
+        Write-Host "After $wait s: installed $(Get-Installed); running $($now.Id), before $before"
+        $wait -lt 180
+    }
+    Test-Step 'has nothing newer then' {
+        (Find-Part 'Tabs').FindFirst('Children', [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::NameProperty, 'Advanced')).GetCurrentPattern(
+            [Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        Push-Part 'CheckUpdates'
+        Wait-Words 'Heading' 'You have the newest version' 40
+    }
+    Test-Step 'fills in a problem report' {
+        Push-Part 'ReportProblem'
+        $isRight = Wait-Words 'Included' 'Included: Windows*Lynk Key 1000.0.2*Telex*Lynk is in the keyboard list*' 40
+        Write-Host (Get-Words 'Included')
+        $isRight
+    }
+}
+catch { Write-Host $_; $wrong += 'updates' }
+finally {
+    if ($server) {
+        Receive-Job $server -ErrorAction Continue | Out-Host
+        Remove-Job $server -Force
+    }
+    $trusted.Open('ReadWrite')
+    $trusted.Certificates | Where-Object Thumbprint -eq $certificate.Thumbprint | ForEach-Object { $trusted.Remove($_) }
+    $trusted.Close()
+}
 Test-Step 'uninstalls' {
     $code = Invoke-App "$app/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' 300
     # The uninstaller goes on in a copy of itself.

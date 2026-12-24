@@ -1,6 +1,27 @@
 import LynkKeyShared
 import SwiftUI
 
+/// Tells whose panel this is: it comes by itself, over another app.
+struct SuggestionTitle: View {
+    var body: some View {
+        HStack(spacing: 5) {
+            LynkMark()
+            Text("Lynk suggests:").typeface(size: 11.5).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// The app's icon, as small as a letter.
+struct LynkMark: View {
+    var body: some View {
+        Image(nsImage: NSApp.applicationIconImage)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: 15, height: 15)
+            .accessibilityHidden(true)
+    }
+}
+
 /// What Lynk Key shows by the caret when the user pauses (D46): the words that may come next, and a
 /// mistake it cannot underline.
 struct WritingHintView: View {
@@ -14,6 +35,7 @@ struct WritingHintView: View {
         HStack(spacing: 6) {
             if let suggestion {
                 HStack(spacing: 7) {
+                    SuggestionTitle()
                     Text(verbatim: suggestion)
                         .lineLimit(1)
                     Image(systemName: "arrow.right.to.line")
@@ -27,6 +49,7 @@ struct WritingHintView: View {
             if let mistake {
                 Button(action: open) {
                     HStack(spacing: 5) {
+                        if suggestion == nil { SuggestionTitle().padding(.trailing, 2) }
                         Text(verbatim: Self.short(mistake.before)).foregroundStyle(.secondary)
                             .strikethrough()
                         Image(systemName: "arrow.right").font(.system(size: 9, weight: .bold))

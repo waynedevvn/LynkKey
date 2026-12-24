@@ -43,6 +43,8 @@ internal static class SelfCheck
             new System.Windows.Media.Typeface(Typefaces.Family(Typefaces.Own), default, default, default)
                 .TryGetGlyphTypeface(out var own);
             Expect("own typeface", "pack", own?.FontUri.Scheme ?? "");
+            UpdateCheck.Run(Expect);
+            Report(Expect);
             foreach (var language in new[] { "en", "vi" })
             {
                 Text.Language = language;
@@ -106,6 +108,25 @@ internal static class SelfCheck
         return lines.Length > 1 ? 0 : 1;
     }
 
+    /// <summary>The address a report opens, against the form it fills in.</summary>
+    private static void Report(Action<string, string, string> expect)
+    {
+        var report = new ProblemReport
+        {
+            App = "Notepad", AppVersion = "1", Website = " a.vn ", Keys = "a+b & c", Got = "ộ", Expected = "e", Windows = "w",
+            LynkKey = "l", Typing = "t", Crashes = "c",
+        };
+        using var form = new StreamReader(typeof(SelfCheck).Assembly.GetManifestResourceStream("windows-problem.yml")!);
+        var ids = form.ReadToEnd().Split('\n').Select(line => line.Trim()).Where(line => line.StartsWith("id: "));
+        expect("ids of the issue form", string.Join(" ", ids.Select(line => line[4..])), string.Join(" ", report.Fields.Select(one => one.Id)));
+        var (address, copied) = report.Plan();
+        expect("report in the address", "True", (copied is null && address.Contains("&website=a.vn&")
+            && address.Contains("&keys=a%2Bb%20%26%20c&got=%E1%BB%99&")).ToString());
+        (address, copied) = (report with { Got = new string('ộ', 400) }).Plan();
+        expect("report too long", "True", (copied!.Contains(new string('ộ', 400)) && address.Length < 700 && !address.Contains("template=")).ToString());
+        expect("facts of this PC", "True", ReportFacts.Read().Windows.StartsWith("Windows").ToString());
+    }
+
     /// <summary>Every panel once, for its texts and its parts.</summary>
     private static void Panels()
     {
@@ -152,6 +173,21 @@ internal static class SelfCheck
             _ = ReadingPanel.ToShow(new Core.Reading(kind, "a", ["a"], [new("a", "a", "1")], [new("a", "a", null)]));
         ReadingPanel.ToRead("{}", "").ShowProblems();
         _ = ReadingPanel.OfNothing();
+        foreach (var isOpened in new[] { false, true })
+            new ReportWindow(Settings.Of("{}"), isOpened).Fill("a", new string('a', isOpened ? 1 : ProblemReport.MaxLength), "", isOpened);
+        foreach (var kind in ProblemReport.Kinds) _ = Text.Of(kind);
+        foreach (var text in new[] { "Once, on %@", "%lld times, last on %@", "Lynk copied this report to the clipboard because it is too long to prefill. Paste it here." }) _ = Text.Of(text);
+        foreach (var days in new[] { 0, 1, 2 }) _ = Updates.LastCheckLine(DateTime.Now.AddDays(-days), DateTime.Now);
+        _ = Updates.LastCheckLine(null, DateTime.Now);
+        var window = new UpdateWindow(Pictures.SampleUpdates());
+        window.ShowWork("Checking for updates…");
+        window.ShowDownload(0.5);
+        window.ShowInstalling();
+        window.ShowNewest();
+        window.ShowOffer(Pictures.SampleUpdate);
+        foreach (var what in new[] { "Couldn’t check for updates", "The update was not installed" })
+            foreach (var why in new[] { UpdateException.Unreachable, UpdateException.Unreadable, UpdateException.Untrusted, UpdateException.Unsaved, UpdateException.Unfinished })
+                window.ShowProblem(what, new UpdateException(why), null);
     }
 
     /// <summary>Connects the service that check.ps1 plays, as the window does.</summary>

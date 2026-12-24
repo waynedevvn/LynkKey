@@ -16,10 +16,12 @@ internal sealed class WordPanel : FloatingPanel
     {
         var kind = Parts.Words(Text.Of(mistake.IsSpelling ? "Spelling" : "Grammar or wrong word"), 11, color: "Soft");
         kind.Margin = new Thickness(20, 3, 20, 5);
+        var title = HintParts.Title();
+        title.Margin = new Thickness(20, 3, 20, 0);
         var after = mistake.After.Trim();
         var fix = row("Check", after.Length > 0 ? after : Text.Of("Remove"), Act.Fix);
         if (after.Length > 0) ((StackPanel)fix.Content).Children.OfType<TextBlock>().First().FontWeight = FontWeights.SemiBold;
-        var rows = Parts.Stack(kind, fix, Parts.Line(new Thickness(20, 5, 20, 5)));
+        var rows = Parts.Stack(title, kind, fix, Parts.Line(new Thickness(20, 5, 20, 5)));
         if (others > 0) rows.Children.Add(row("CheckAll", Text.Of("Fix All"), Act.FixAll));
         rows.Children.Add(row("Close", Text.Of("Ignore"), Act.Ignore));
         if (mistake.IsSpelling) rows.Children.Add(row("Plus", Text.Of("Learn Word"), Act.Learn));
@@ -43,13 +45,15 @@ internal sealed class MistakeHint : FloatingPanel
 
     public MistakeHint(Core.Mistake mistake, int others, Action open) : base(13, takesKeys: false)
     {
+        var title = HintParts.Title();
+        title.Margin = new Thickness(0, 0, 7, 0);
         var after = mistake.After.Trim();
         var wrong = Parts.Words(Short(mistake.Before.Trim()), 12, FontWeights.Medium, "Soft");
         wrong.TextDecorations = TextDecorations.Strikethrough;
         var arrow = Parts.Words("→", 12, color: "Soft");
         arrow.Margin = new Thickness(5, 0, 5, 0);
         var right = Parts.Words(after.Length > 0 ? Short(after) : Text.Of("Remove"), 12, FontWeights.Medium);
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { wrong, arrow, right } };
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, wrong, arrow, right } };
         if (others > 0)
         {
             var more = Parts.Words($"+{others}", 12, color: "Soft");

@@ -20,6 +20,9 @@ struct VersionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            SuggestionTitle()
+                .padding(.horizontal, 18)
+                .padding(.top, 11)
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(versions, id: \.self, content: row)
             }
@@ -147,8 +150,11 @@ struct ChatQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Suggest better ways to say it in \(app)?")
-                    .typeface(size: 13, weight: .semibold)
+                HStack(alignment: .top, spacing: 6) {
+                    LynkMark()
+                    Text("Suggest better ways to say it in \(app)?")
+                        .typeface(size: 13, weight: .semibold)
+                }
                 Text("When you pause, your message and the chat above go to \(service).")
                     .typeface(size: 12)
                     .foregroundStyle(.secondary)

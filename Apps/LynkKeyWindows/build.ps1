@@ -1,15 +1,19 @@
 # Builds Lynk Key for Windows (x64) from the shared core, and its installer.
 # Side effects: builds, network
 #
-# Usage: Apps/LynkKeyWindows/build.ps1 [-Version X.Y.Z]
+# Usage: Apps/LynkKeyWindows/build.ps1 [-Version X.Y.Z] [-Build N] [-UpdateKey KEY]
+#   -Build      the number updates are compared by; ten times the number of commits when left out.
+#   -UpdateKey  the public Ed25519 key of updates, only for a build that is released (D7,
+#               docs/internal/Releasing.md): without it the app neither checks for updates nor shows them.
 # Needs: Swift, Visual Studio 2022 with C++ and CMake, .NET SDK 10, Inno Setup 6.
 # Output, in build/windows: LynkKey-X.Y.Z-windows-x64.exe, stage/ (what it installs), cmake/ (the
 # typing test).
-param([string]$Version = '')
+param([string]$Version = '', [long]$Build = 0, [string]$UpdateKey = '')
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $root = (Resolve-Path "$here/../..").Path
 $out = "$root/build/windows"
+$feed = 'https://waynedevvn.github.io/LynkKey/windows-appcast.xml'
 $stage = "$out/stage"
 
 function Invoke-Tool {
@@ -21,6 +25,13 @@ function Invoke-Tool {
 if (-not $Version) {
     # The version of the Mac app, so that both say the same.
     $Version = [regex]::Match((Get-Content "$root/project.yml" -Raw), 'MARKETING_VERSION: (\S+)').Groups[1].Value
+}
+if (-not $Build) { $Build = 10 * [long](Invoke-Tool git -C $root rev-list --count HEAD) }
+$release = @()
+if ($UpdateKey) {
+    if ((Invoke-Tool git -C $root rev-parse --is-shallow-repository) -eq 'true') { throw 'A released build needs all commits, for its number' }
+    if ([Convert]::FromBase64String($UpdateKey).Length -ne 32) { throw 'UpdateKey is not a public Ed25519 key' }
+    $release = "-p:LynkKeyUpdateFeed=$feed", "-p:LynkKeyUpdateKey=$UpdateKey"
 }
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item "$stage/App", "$stage/Typing" -ItemType Directory -Force | Out-Null
@@ -37,7 +48,7 @@ Invoke-Tool cmake -S $here -B "$out/cmake" -A x64
 Invoke-Tool cmake --build "$out/cmake" --config Release
 
 # 3. The settings app
-Invoke-Tool dotnet publish "$here/App/LynkKey.csproj" -c Release --self-contained -o "$stage/App" "-p:Version=$Version"
+Invoke-Tool dotnet publish "$here/App/LynkKey.csproj" -c Release --self-contained -o "$stage/App" "-p:Version=$Version" "-p:LynkKeyBuildNumber=$Build" @release
 
 # 4. The libraries that the core needs, and theirs: a PC has neither Swift nor the C++ runtime.
 $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -property installationPath
@@ -64,5 +75,5 @@ Get-ChildItem "$stage/Typing" | Format-Table Name, Length | Out-String | Write-H
 
 # 5. The installer
 $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
-Invoke-Tool $iscc /Qp "/DVersion=$Version" "/DStage=$stage" "/DOutput=$out" "$here/Installer/LynkKey.iss"
-Write-Host "Built $out/LynkKey-$Version-windows-x64.exe"
+Invoke-Tool $iscc /Qp "/DVersion=$Version" "/DBuild=$Build" "/DStage=$stage" "/DOutput=$out" "$here/Installer/LynkKey.iss"
+Write-Host "Built $out/LynkKey-$Version-windows-x64.exe, build $Build"

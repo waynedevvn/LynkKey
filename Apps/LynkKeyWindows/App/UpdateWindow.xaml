@@ -1,0 +1,27 @@
+<l:PlainWindow x:Class="LynkKey.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:LynkKey"
+        Title="{l:Say Updates}" Width="500" WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="20,8,20,20">
+        <DockPanel>
+            <Image Source="/AppIcon.ico" Width="52" Height="52" VerticalAlignment="Top" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="Detail" Style="{StaticResource Detail}" FontSize="12.5" Margin="0,3,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <Border x:Name="NotesCard" Style="{StaticResource CardStyle}" Margin="0,16,0,0" Padding="14,10,6,12">
+            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Notes" Margin="0,0,8,0"/></ScrollViewer>
+        </Border>
+        <ProgressBar x:Name="Progress" Maximum="1" Margin="0,18,0,0" AutomationProperties.Name="{l:Say Downloading…}"/>
+        <DockPanel Margin="0,18,0,0">
+            <Button Style="{StaticResource Foot}" x:Name="Skip" DockPanel.Dock="Left" Content="{l:Say Skip This Version}" Click="SkipUpdate"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <l:Spinner x:Name="Works" Margin="0,0,10,0"/>
+                <Button Style="{StaticResource Foot}" x:Name="Leaving" Click="End"/>
+                <Button x:Name="Act" Style="{StaticResource MainFoot}" Margin="8,0,0,0" Click="Go"/>
+            </StackPanel>
+        </DockPanel>
+    </StackPanel>
+</l:PlainWindow>

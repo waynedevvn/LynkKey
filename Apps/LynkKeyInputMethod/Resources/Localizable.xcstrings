@@ -235,6 +235,22 @@
         }
       }
     },
+    "Lynk suggests:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk suggests:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk gợi ý:"
+          }
+        }
+      }
+    },
     "No" : {
       "localizations" : {
         "en" : {

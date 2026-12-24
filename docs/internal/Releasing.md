@@ -33,9 +33,20 @@ flowchart LR
 
 **Bản chính thức** là tag `vX.Y.Z` đặt vào đúng commit của beta cuối. Bản này không dựng lại mà lấy nguyên DMG của beta đó và bỏ thẻ kênh `beta` khỏi mục của nó trong appcast (`promote-release.sh`).
 
+## Bản Windows
+
+Bản Windows phát cùng tag với bản macOS và dùng cùng khoá Sparkle. Chưa bản Windows nào được phát hành.
+
+1. Trên máy Windows, ở đúng commit của tag và với đủ lịch sử git, chạy `Apps/LynkKeyWindows/build.ps1 -Version X.Y.Z -UpdateKey <khoá công khai>`. Khoá công khai là kết quả của `$B/generate_keys --account lynkkey -p`. Không có `-UpdateKey` thì ra bản phát triển, bản đó không tự cập nhật.
+2. Chép `LynkKey-X.Y.Z-windows-x64.exe` sang máy Mac giữ khoá, rồi chạy `scripts/release/windows-appcast.sh --tag vX.Y.Z-beta.N --installer <tệp>`. Script đọc số build trong bộ cài, ký bằng `sign_update` của Sparkle, kiểm lại chữ ký rồi ghi feed mới vào `build/release/windows-appcast.xml`.
+3. Tải bộ cài lên bản phát hành của tag trên GitHub, giữ nguyên tên tệp.
+4. Khi bộ cài đã có địa chỉ công khai, chép feed vào `updates/windows-appcast.xml`, commit, đẩy lên main rồi chạy lại `scripts/release/publish.sh` với tag macOS công bố gần nhất. Script đó đẩy cả thư mục `updates/` lên `gh-pages`.
+
+Bản chính thức không dựng lại: `windows-appcast.sh --tag vX.Y.Z-beta.N --promote` bỏ thẻ kênh `beta` khỏi mục của beta cuối, rồi làm tiếp ý 4.
+
 ## Số build
 
-`CFBundleVersion` là mười lần số commit của HEAD, và Sparkle so bản bằng số này. Sửa gấp từ một nhánh cũ thì đặt `--build-number` vào khoảng trống giữa hai mốc.
+`CFBundleVersion` là mười lần số commit của HEAD, và Sparkle so bản bằng số này. `build.ps1` tính số build của bản Windows theo cùng cách. Sửa gấp từ một nhánh cũ thì đặt `--build-number` vào khoảng trống giữa hai mốc.
 
 ## Khi một bản bị hỏng
 

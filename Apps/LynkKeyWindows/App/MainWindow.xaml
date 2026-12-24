@@ -222,9 +222,31 @@
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say Help}"/>
                     <Border Style="{StaticResource CardStyle}">
-                        <l:SettingRow x:Name="VersionRow">
-                            <Button Content="{l:Say Source Code on GitHub}" Click="OpenSource"/>
-                        </l:SettingRow>
+                        <StackPanel>
+                            <StackPanel x:Name="UpdateRows" Visibility="Collapsed">
+                                <l:SettingRow x:Name="UpdateRow" Title="{l:Say Updates}">
+                                    <Button x:Name="CheckUpdates" Content="{l:Say Check for Updates…}"/>
+                                </l:SettingRow>
+                                <Border Style="{StaticResource LineStyle}"/>
+                                <l:SettingRow Title="{l:Say Automatically check for updates}">
+                                    <CheckBox x:Name="AutomaticUpdates" AutomationProperties.Name="{l:Say Automatically check for updates}"/>
+                                </l:SettingRow>
+                                <Border Style="{StaticResource LineStyle}"/>
+                                <StackPanel x:Name="EarlyRow">
+                                    <l:SettingRow Title="{l:Say Get early versions}">
+                                        <CheckBox x:Name="EarlyVersions" AutomationProperties.Name="{l:Say Get early versions}"/>
+                                    </l:SettingRow>
+                                    <Border Style="{StaticResource LineStyle}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <l:SettingRow Title="{l:Say Something wrong?}">
+                                <Button x:Name="ReportProblem" Content="{l:Say Report a Problem…}" Click="OpenReport"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow x:Name="VersionRow">
+                                <Button Content="{l:Say Source Code on GitHub}" Click="OpenSource"/>
+                            </l:SettingRow>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </Grid>

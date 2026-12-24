@@ -31,6 +31,7 @@ internal static class Pictures
             var kind = $"{(isDark ? "dark" : "light")}-{language}";
             var page = Page(isDark, out var place);
             Tabs(name => Path.Combine(folder, $"settings-{name}-{kind}.png"));
+            Windows(name => Path.Combine(folder, $"window-{name}-{kind}.png"));
             if (language == "vi") Panels(place, name => Path.Combine(folder, $"panel-{name}-{kind}.png"));
             page.Close();
         }
@@ -90,6 +91,61 @@ internal static class Pictures
         window.ShowForm(null);
         save("service");
         window.CloseWithoutSaving();
+    }
+
+    /// <summary>Updates as in a released build, which this one need not be.</summary>
+    internal static Updates SampleUpdates()
+    {
+        var updates = new Updates(new UpdateSource(new Uri("https://localhost/"), []), new UpdateChoices(null), 0, "");
+        updates.Choices.StableExists = true;
+        updates.Choices.LastCheck = DateTime.Today.AddHours(9.7);
+        return updates;
+    }
+
+    internal static readonly Update SampleUpdate = new(13320, "0.2.0", "beta", new Uri("https://localhost/"), 1, [],
+        "<h3>Có gì mới</h3><ul><li>Báo lỗi ngay trong Lynk Key.</li><li>Bôi đen ở dòng trống để viết mới, hoặc làm việc trên chữ vừa sao chép.</li></ul>"
+        + "<h3>What's new</h3><ul><li>Report a problem from Lynk Key.</li><li>Write on a blank line, or work on the text you copied.</li></ul>");
+
+    /// <summary>The windows beside the settings, and the rows that lead to them.</summary>
+    private static void Windows(Func<string, string> path)
+    {
+        void save(Window window, string name)
+        {
+            window.Topmost = true;
+            window.Show();
+            Wait(0.5);
+            Save(new Rect(window.Left * Scale, window.Top * Scale, window.ActualWidth * Scale, window.ActualHeight * Scale), 24, path(name));
+        }
+        var own = Updates.Shared;
+        Updates.Shared = SampleUpdates();
+        var settings = new MainWindow();
+        settings.Fill(Settings.Of("{}"));
+        settings.Open("advanced");
+        save(settings, "released");
+        settings.CloseWithoutSaving();
+        var update = new UpdateWindow(Updates.Shared);
+        update.ShowOffer(SampleUpdate);
+        save(update, "update");
+        update.ShowDownload(0.4);
+        save(update, "update-download");
+        update.ShowProblem("The update was not installed", new UpdateException(UpdateException.Untrusted), null);
+        save(update, "update-refused");
+        update.ShowNewest();
+        save(update, "update-newest");
+        update.Close();
+        Updates.Shared = own;
+
+        var notepad = new ReportedApp("Notepad", "11.2409.9.0", "");
+        var report = new ReportWindow(Settings.Of("{}"), true);
+        report.Show(new ReportFacts("Windows 11 24H2 (26100.2314)", [notepad], notepad,
+            Text.Of("Once, on %@", Text.Of("%@ at %@", "10/12", "14:02")) + " · 0xc0000005, LynkKeyTextService.dll"));
+        save(report, "report");
+        report.Fill("tieengs Vieetj", "tieng Việt", "tiếng Việt", true);
+        save(report, "report-opened");
+        report.Fill("tieengs Vieetj", new string('ộ', 400), "tiếng Việt", false);
+        report.Ask(true);
+        save(report, "report-discard");
+        report.Discard();
     }
 
     private static void Panels(Rect place, Func<string, string> path)

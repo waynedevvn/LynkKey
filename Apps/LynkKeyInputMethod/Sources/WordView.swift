@@ -15,6 +15,9 @@ struct WordView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !applied {
+                SuggestionTitle()
+                    .padding(.horizontal, 12)
+                    .padding(.top, 3)
                 (mistake.isSpelling ? Text("Spelling") : Text("Grammar or wrong word"))
                     .typeface(size: 11)
                     .foregroundStyle(.secondary)

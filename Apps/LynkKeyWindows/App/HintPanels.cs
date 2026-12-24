@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace LynkKey;
 
@@ -9,6 +10,31 @@ namespace LynkKey;
 /// Mac.</summary>
 internal static class HintParts
 {
+    /// <summary>Tells whose panel this is: it comes by itself, over another app.</summary>
+    public static StackPanel Title()
+    {
+        var mark = Mark();
+        mark.Margin = new Thickness(0, 0, 5, 0);
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { mark, Parts.Words(Text.Of("Lynk suggests:"), 11.5, color: "Soft") },
+        };
+    }
+
+    /// <summary>The app's icon, as small as a letter.</summary>
+    public static Image Mark()
+    {
+        var mark = new Image
+        {
+            Source = Icon, Width = 15, Height = 15, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false,
+        };
+        RenderOptions.SetBitmapScalingMode(mark, BitmapScalingMode.HighQuality);
+        return mark;
+    }
+
+    private static readonly BitmapFrame Icon = BitmapFrame.Create(new Uri("pack://application:,,,/AppIcon.ico"));
+
     /// <summary>The name of a key, drawn as one.</summary>
     public static Border Key(string name)
     {
@@ -45,7 +71,9 @@ internal sealed class NextWordsPanel : FloatingPanel
     /// <param name="hasTab">Tab is Lynk Key's while this is shown.</param>
     public NextWordsPanel(string words, bool hasTab, Action take) : base(13, takesKeys: false)
     {
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { Parts.Words(words) } };
+        var title = HintParts.Title();
+        title.Margin = new Thickness(0, 0, 7, 0);
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, Parts.Words(words) } };
         if (hasTab)
         {
             var key = HintParts.Key("Tab");
@@ -82,7 +110,9 @@ internal sealed class VersionsPanel : FloatingPanel
         var foot = Parts.Sides(
             Quiet(hasKeys ? HintParts.Key("Esc") : null, Text.Of("Skip"), skip), Quiet(bell, Text.Of("Turn Off"), turnOff));
         foot.Margin = new Thickness(7, 5, 7, 5);
-        var all = Parts.Stack(rows, Parts.Line(default), foot);
+        var title = HintParts.Title();
+        title.Margin = new Thickness(18, 11, 18, 0);
+        var all = Parts.Stack(title, rows, Parts.Line(default), foot);
         all.Width = Wide;
         Inside = all;
     }
@@ -146,8 +176,14 @@ internal sealed class ChatQuestionPanel : FloatingPanel
             Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
             Children = { no, HintParts.Round(Text.Of("Turn On"), 24, isMain: true, () => answer(true)) },
         };
-        var all = Parts.Stack(
-            HintParts.Wrapped(Text.Of("Suggest better ways to say it in %@?", app), 13, FontWeights.SemiBold), note, buttons);
+        var mark = HintParts.Mark();
+        (mark.Margin, mark.VerticalAlignment) = (new Thickness(0, 1, 6, 0), VerticalAlignment.Top);
+        DockPanel.SetDock(mark, Dock.Left);
+        var title = new DockPanel
+        {
+            Children = { mark, HintParts.Wrapped(Text.Of("Suggest better ways to say it in %@?", app), 13, FontWeights.SemiBold) },
+        };
+        var all = Parts.Stack(title, note, buttons);
         (all.Width, all.Margin) = (292, new Thickness(14));
         Inside = all;
     }
