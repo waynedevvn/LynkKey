@@ -41,7 +41,7 @@
                         <StackPanel>
                             <DockPanel Style="{StaticResource FormRow}">
                                 <TextBlock Style="{StaticResource Label}" Text="{l:Say App}"/>
-                                <ComboBox x:Name="Apps" HorizontalAlignment="Left" MinWidth="230" MaxWidth="420" AutomationProperties.Name="{l:Say App}"/>
+                                <ComboBox x:Name="Apps" HorizontalAlignment="Left" MaxWidth="420" AutomationProperties.Name="{l:Say App}"/>
                             </DockPanel>
                             <Border Style="{StaticResource LineStyle}"/>
                             <DockPanel Style="{StaticResource FormRow}">

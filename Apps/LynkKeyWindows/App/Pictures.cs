@@ -20,15 +20,17 @@ internal static class Pictures
         ["id"] = "a", ["name"] = "DeepSeek", ["address"] = "https://api.deepseek.com", ["model"] = "deepseek-flash",
     };
 
-    public static void Take(string folder)
+    /// <param name="kinds">As in `light-vi`; all when empty.</param>
+    public static void Take(string folder, string[] kinds)
     {
         Directory.CreateDirectory(folder);
         foreach (var (isDark, language) in new[] { (false, "vi"), (true, "vi"), (false, "en") })
         {
+            var kind = $"{(isDark ? "dark" : "light")}-{language}";
+            if (kinds.Length > 0 && !kinds.Contains(kind)) continue;
             Palette.Forced = isDark;
             Palette.Use();
             Text.Language = language;
-            var kind = $"{(isDark ? "dark" : "light")}-{language}";
             var page = Page(isDark, out var place);
             Tabs(name => Path.Combine(folder, $"settings-{name}-{kind}.png"));
             Windows(name => Path.Combine(folder, $"window-{name}-{kind}.png"));

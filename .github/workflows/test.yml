@@ -186,7 +186,7 @@ jobs:
             find build/DerivedData.noindex/Build/Products/Debug -name "AppIcon*"
             kill $settings
           fi
-          film panels 58 "$app/Library/Input Methods/LynkKeyInputMethod.app/Contents/MacOS/LynkKeyInputMethod" --capture-panels
+          film panels 78 "$app/Library/Input Methods/LynkKeyInputMethod.app/Contents/MacOS/LynkKeyInputMethod" --capture-panels
           film reading 20 "$app/Library/Helpers/LynkKeyRefine.app/Contents/MacOS/LynkKeyRefine" --capture-reading
           ls -la build/pictures
       - uses: actions/upload-artifact@v4

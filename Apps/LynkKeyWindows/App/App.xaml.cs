@@ -64,9 +64,9 @@ public partial class App : Application
             Shutdown(Settings.Forget() ? 0 : 1);
             return;
         }
-        if (e.Args is ["--capture", var folder])
+        if (e.Args is ["--capture", var folder, .. var kinds])
         {
-            Pictures.Take(folder);
+            Pictures.Take(folder, kinds);
             Shutdown(0);
             return;
         }

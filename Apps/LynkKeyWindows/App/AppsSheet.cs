@@ -53,7 +53,7 @@ internal sealed class AppsSheet : Border
         var hint = Parts.Words(Text.Of("Open an app to see it here."), 12, color: "Soft");
         hint.Margin = new Thickness(10, 0, 0, 0);
         var done = new Button { Content = Text.Of("Done"), IsDefault = true };
-        done.SetResourceReference(StyleProperty, "Main");
+        done.SetResourceReference(StyleProperty, "MainFoot");
         done.Click += (_, _) => Done?.Invoke();
         var foot = Parts.Sides(hint, done);
         foot.Margin = new Thickness(0, 18, 0, 0);

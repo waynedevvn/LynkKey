@@ -113,7 +113,51 @@
                 await wait(1.8)
                 popover.close(atOnce: true)
             }
+            await showHints(at: place, mode)
             page.close()
+        }
+
+        /// What comes by itself when the user pauses.
+        private static func showHints(at place: CGRect, _ mode: String) async {
+            let mistake = Mistake(location: 0, before: "sem", after: "xem", isSpelling: true)
+            let caret = CGPoint(x: place.maxX, y: place.minY)
+            say("next-words-\(mode)")
+            let hint = FloatingPanel(WritingHintView(suggestion: "trước thứ Sáu") {})
+            hint.show(at: caret, lineHeight: place.height)
+            await wait(1.4)
+            say("mistake-\(mode)")
+            hint.show(
+                WritingHintView(mistake: mistake, others: 1) {}, at: caret,
+                lineHeight: place.height)
+            await wait(1.4)
+            hint.hide()
+            await wait(0.5)
+
+            say("versions-\(mode)")
+            let versions = FloatingPanel(
+                VersionsView(versions: [
+                    "Em gửi báo cáo rồi, chị xem giúp em nhé.",
+                    "Báo cáo em gửi rồi ạ, chị xem giúp em.",
+                ]) { _ in })
+            versions.show(at: caret, lineHeight: place.height)
+            await wait(1.6)
+            versions.hide()
+            await wait(0.5)
+
+            say("chat-question-\(mode)")
+            let question = FloatingPanel(
+                ChatQuestionView(app: "Zalo", service: "DeepSeek") { _ in })
+            question.show(at: caret, lineHeight: place.height)
+            await wait(1.4)
+            question.hide()
+            await wait(0.5)
+
+            say("word-\(mode)")
+            let word = AnchoredPopover()
+            word.show(
+                WordView(mistake: mistake, applied: false, others: 1) { _ in }, at: place)
+            await wait(1.4)
+            word.close(atOnce: true)
         }
 
         private static func result(
