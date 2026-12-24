@@ -105,20 +105,90 @@ menu.addEventListener("keydown", (event) => {
 });
 after.querySelector("button").addEventListener("click", () => use());
 
-// The message in a chat and the ways to say it: a prepared example too.
-const [mine, ways, again] = [".mine", ".ways", ".again"].map((name) => document.querySelector(name));
+// The message in a chat and the ways to say it: ↑ and ↓ light another one, as in the app.
+const [talk, mine, ways, again] = [".talk", ".mine", ".ways", ".again"].map((name) => document.querySelector(name));
+const versions = [...ways.querySelectorAll("li button")];
+function light(index) {
+  versions.forEach((one, place) => {
+    one.setAttribute("aria-current", String(place === index));
+    one.tabIndex = place === index ? 0 : -1;
+  });
+}
 function say(version) {
   mine.textContent = version ?? mine.dataset.draft;
   mine.classList.toggle("sent", Boolean(version));
   ways.hidden = Boolean(version);
   again.hidden = !version;
-  (version ? again : ways.querySelector("button")).focus({ preventScroll: true });
+  light(0);
+  (version ? again : versions[0]).focus({ preventScroll: true });
 }
+light(0);
 ways.addEventListener("click", (event) => {
-  const way = event.target.closest("button");
+  const way = event.target.closest("li button");
   if (way) say(way.querySelector("span").textContent);
 });
+talk.addEventListener("keydown", (event) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (!step || ways.hidden) return;
+  event.preventDefault();
+  const now = versions.findIndex((one) => one.getAttribute("aria-current") === "true");
+  const next = Math.min(Math.max(now + step, 0), versions.length - 1);
+  light(next);
+  versions[next].focus({ preventScroll: true });
+});
 again.addEventListener("click", () => say());
+
+// What a selected text says, by its kind. Tabs after Lucian UX/UI Prompt #039 · MIT License
+// (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
+const tabList = document.querySelector(".tabs");
+const [tabs, pill] = [[...tabList.querySelectorAll("[role=tab]")], tabList.querySelector(".pill")];
+let kind = 0;
+function movePill(isAnimated) {
+  const tab = tabs[kind];
+  if (!isAnimated) pill.style.transition = "none";
+  pill.style.setProperty("--x", `${tab.offsetLeft}px`);
+  pill.style.setProperty("--y", `${tab.offsetTop - 5}px`);
+  pill.style.setProperty("--w", `${tab.offsetWidth}px`);
+  if (!isAnimated) {
+    void pill.offsetWidth;
+    pill.style.transition = "";
+  }
+}
+function show(index, hasFocus) {
+  kind = index;
+  tabs.forEach((tab, place) => {
+    const isShown = place === index;
+    tab.setAttribute("aria-selected", String(isShown));
+    tab.tabIndex = isShown ? 0 : -1;
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    panel.hidden = !isShown;
+    if (isShown) panel.querySelector(".answer").classList.add("opens");
+  });
+  if (hasFocus) tabs[index].focus();
+  movePill(true);
+}
+tabs.forEach((tab, index) => tab.addEventListener("click", () => show(index)));
+tabList.addEventListener("keydown", (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  show((kind + step + tabs.length) % tabs.length, true);
+});
+movePill(false);
+new ResizeObserver(() => movePill(false)).observe(tabList);
+
+for (const button of document.querySelectorAll("[data-copy]"))
+  button.addEventListener("click", async () => {
+    const answer = button.closest(".answer");
+    try {
+      await navigator.clipboard.writeText(answer.querySelector("[data-text]").textContent.trim());
+    } catch {
+      return;
+    }
+    const toast = answer.querySelector(".toast");
+    toast.classList.add("shown");
+    setTimeout(() => toast.classList.remove("shown"), 1600);
+  });
 
 // The newest build, from the feed the app itself reads. Without it the buttons open the list of
 // builds.

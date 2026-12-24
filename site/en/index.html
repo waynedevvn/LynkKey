@@ -3,33 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lynk Key: a Vietnamese keyboard for Mac</title>
-  <meta name="description" content="A free Vietnamese input method for Mac. Marks in the right place, and mistakes fixed, rewritten or translated right where you write.">
+  <title>Lynk Key: type Vietnamese on your Mac</title>
+  <meta name="description" content="A free Vietnamese keyboard for Mac. It gets the marks right, suggests better ways to say it in chats, and translates the text you select.">
   <link rel="canonical" href="https://lynkkey.e18.us/en/">
   <link rel="alternate" hreflang="vi" href="https://lynkkey.e18.us/">
   <link rel="alternate" hreflang="en" href="https://lynkkey.e18.us/en/">
-  <meta property="og:title" content="Lynk Key: a Vietnamese keyboard for Mac">
-  <meta property="og:description" content="A free Vietnamese input method for Mac. Marks in the right place, and mistakes fixed, rewritten or translated right where you write.">
+  <meta property="og:title" content="Lynk Key: type Vietnamese on your Mac">
+  <meta property="og:description" content="A free Vietnamese keyboard for Mac. It gets the marks right, suggests better ways to say it in chats, and translates the text you select.">
   <meta property="og:image" content="https://lynkkey.e18.us/assets/share.png">
   <meta property="og:url" content="https://lynkkey.e18.us/en/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#4636e0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#3527bd" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <script type="module" src="/assets/page.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="wrap top">
-    <a class="brand" href="/en/"><img src="/assets/icon.svg" width="34" height="34" alt="">Lynk Key</a>
-    <a href="/" lang="vi" hreflang="vi">Tiếng Việt</a>
-    <a href="https://github.com/waynedevvn/LynkKey">GitHub</a>
-  </header>
-  <main id="main">
-    <div class="wrap hero">
-      <h1>Type Vietnamese.<br>Write it better.</h1>
-      <p class="lead">A Mac keyboard that puts every mark where it belongs, and fixes, improves or translates your text right where you write.</p>
+  <div class="hero">
+    <header class="wrap top">
+      <a class="brand" href="/en/"><img src="/assets/icon.svg" width="36" height="36" alt="">Lynk Key</a>
+      <a href="/" lang="vi" hreflang="vi">Tiếng Việt</a>
+      <a href="https://github.com/waynedevvn/LynkKey">GitHub</a>
+    </header>
+    <div class="wrap">
+      <h1>Every mark in its place.</h1>
+      <p class="lead">Lynk Key is a free Vietnamese keyboard for Mac. It gets the marks right, and when you want it to, it fixes mistakes, suggests a better sentence or translates, right where you read or write.</p>
       <p class="get"><a class="button" href="https://github.com/waynedevvn/LynkKey/releases" data-download>Download for Mac</a> <span>Free. A beta, for macOS 14 or later.</span></p>
       <div class="try">
         <label for="try">Try Telex right here</label>
@@ -37,71 +37,94 @@
         <ul class="keys" aria-hidden="true"></ul>
       </div>
     </div>
+  </div>
+  <main id="main">
+    <section class="wrap pair">
+      <div>
+        <h2>Your words, said better.</h2>
+        <p class="lead">Pause while you chat, and Lynk offers a few ways to say that very message, in step with the conversation and in your own tone. It never answers for you.</p>
+        <p class="note">A prepared example: click one, or use the ↑ ↓ keys. This part needs an AI service you connect yourself.</p>
+      </div>
+      <div class="talk" role="group" aria-label="Example of chat suggestions">
+        <p class="them">great. tom might join, is that ok? also can you book the table?</p>
+        <p class="mine" data-draft="yes tom ok, i will booking table">yes tom ok, i will booking table</p>
+        <div class="panel ways">
+          <p class="says"><img src="/assets/icon.svg" alt="">Lynk polishes:</p>
+          <ul><li><button type="button"><span>yes, tom is ok, i’ll book the table</span><kbd>Tab</kbd></button></li><li><button type="button"><span>yep, tom’s fine, i’ll book the table</span><kbd>Tab</kbd></button></li><li><button type="button"><span>yes of course tom can join, i’ll book the table</span><kbd>Tab</kbd></button></li></ul>
+          <p class="foot"><kbd>↑↓</kbd>Choose</p>
+        </div>
+        <button class="again" type="button" hidden>Try Again</button>
+      </div>
+    </section>
 
     <section class="wrap">
-      <h2>Select, click, done.</h2>
-      <p class="lead">A blue button appears beside the text you select, in most apps. The new text takes its place, and one click brings yours back.</p>
+      <h2>Select it, get it.</h2>
+      <p class="lead">Select text in a chat, on a web page or in an email, then click the button beside it. Lynk sees what kind of text it is and tells you first what you need to know. For a picture, draw a box around the text.</p>
+      <div class="tabs" role="tablist" aria-label="Kind of text"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tab-message" aria-controls="read-message" aria-selected="true">Message</button><button type="button" role="tab" id="tab-menu" aria-controls="read-menu" aria-selected="false">Menu</button><button type="button" role="tab" id="tab-offer" aria-controls="read-offer" aria-selected="false">Offer</button><button type="button" role="tab" id="tab-article" aria-controls="read-article" aria-selected="false">Article</button></div>
+      <div class="read" id="read-message" role="tabpanel" aria-labelledby="tab-message">
+        <p class="source" lang="vi"><mark>ê t trễ tầm 15p nha, kẹt xe quá trời. gọi giùm t ly bạc xỉu với, lát t ck lại</mark><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></span></p>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk passes it on:<button class="tool" type="button" data-copy aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><h3>In short</h3><ul class="points"><li>About 15 minutes late because of traffic</li><li>Wants you to order a bạc xỉu</li></ul><h3>Translation</h3><p>Hey, I’ll be about 15 minutes late, the traffic is crazy. Can you order me a bạc xỉu? I’ll send you the money after.</p><h3>Worth knowing</h3><p><strong>bạc xỉu</strong> milk with a little coffee, over ice</p><p><strong>ck</strong> short for chuyển khoản, a bank transfer</p></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Copied</p></div>
+      </div>
+      <div class="read" id="read-menu" role="tabpanel" aria-labelledby="tab-menu" hidden>
+        <p class="source" lang="vi"><mark>Bún chả Hà Nội  65k
+Chả giò rế  45k
+Cà phê muối  35k
+Phụ thu cuối tuần 10%</mark><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></span></p>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk reads the menu:<button class="tool" type="button" data-copy aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><dl><div class="dish"><dt>Bún chả Hà Nội</dt><dd>Grilled pork with noodles, herbs and dipping sauce</dd><dd class="price">65k</dd></div><div class="dish"><dt>Chả giò rế</dt><dd>Fried spring rolls in a crisp net of rice paper</dd><dd class="price">45k</dd></div><div class="dish"><dt>Cà phê muối</dt><dd>Coffee under salted cream</dd><dd class="price">35k</dd></div></dl><h3>Note</h3><ul class="points"><li>10% is added on weekends</li></ul></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Copied</p></div>
+      </div>
+      <div class="read" id="read-offer" role="tabpanel" aria-labelledby="tab-offer" hidden>
+        <p class="source" lang="vi"><mark>Cho thuê phòng 20m2 Bình Thạnh, có ban công, 4tr5/tháng, cọc 1 tháng. Điện 3k5, nước 100k/người. Giờ giấc tự do, không chung chủ.</mark><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></span></p>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk weighs the offer:<button class="tool" type="button" data-copy aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><h3>In short</h3><ul class="points"><li>4.5 million a month, one month as deposit</li><li>Electricity 3,500 a unit, water 100,000 a person</li><li>Come and go freely, the owner lives elsewhere</li><li>Worth asking: how long the contract is</li></ul><h3>Translation</h3><p>A 20 m² room for rent in Bình Thạnh, with a balcony. 4.5 million a month, one month’s deposit. Electricity 3,500, water 100,000 a person. No curfew, and you don’t live with the owner.</p></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Copied</p></div>
+      </div>
+      <div class="read" id="read-article" role="tabpanel" aria-labelledby="tab-article" hidden>
+        <p class="source" lang="vi"><mark>Từ tháng 3, thành phố cấm ô tô trên tuyến đường ven sông vào mỗi Chủ nhật. Đợt thử năm ngoái giúp giảm một phần ba tiếng ồn và tăng gấp đôi số người đi bộ.</mark><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></span></p>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk sums it up:<button class="tool" type="button" data-copy aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><h3>In short</h3><ul class="points"><li>No cars on the riverside road on Sundays, from March</li><li>A trial last year cut noise by a third</li><li>Twice as many people walked there</li></ul><h3>Translation</h3><p>From March, the city bans cars from the riverside road every Sunday. A trial last year cut noise by a third and doubled the number of people walking.</p></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Copied</p></div>
+      </div>
+      <p class="note">All examples are prepared. Explanations need an AI service. Without one, macOS 26 still translates, on your Mac.</p>
+    </section>
+
+    <section class="wrap">
+      <h2>Fix it where it stands.</h2>
+      <p class="lead">Select what you have just written and pick a job. The new text takes its place, and one click brings yours back.</p>
       <div class="fix">
-        <p class="fix-text">Hi Lan, <mark>I send you the december report. Please check it and tell me if something need to change.</mark><button class="spark" type="button" aria-label="Fix or translate this text" aria-haspopup="menu" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.800.8-6.200 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></button></p>
-        <div class="menu" role="menu">
+        <p class="fix-text">Hi Lan, <mark>I send you the december report. Please check it and tell me if something need to change.</mark><button class="spark" type="button" aria-label="Fix or translate this text" aria-haspopup="menu" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></button></p>
+        <div class="panel menu" role="menu">
           <button type="button" role="menuitem" data-done="3 mistakes fixed" data-result="I sent you the December report. Please check it and tell me if something needs to change.">Fix Mistakes</button>
-          <button type="button" role="menuitem" data-done="Rewritten" data-result="here is the December report. Let me know if anything needs changing.">Improve Writing</button>
+          <button type="button" role="menuitem" data-done="Rewritten" data-result="here is the December report. Let me know if anything needs changing.">Make It Better</button>
           <button type="button" role="menuitem" data-done="Translated" data-result="mình gửi bạn báo cáo tháng 12. Bạn xem giúp mình và báo nếu cần chỉnh gì nhé.">Translate to Vietnamese</button>
         </div>
         <p class="after" role="status" hidden><span></span><button type="button">Undo</button></p>
       </div>
-      <p class="note">This is a prepared example. Fixing mistakes runs on the AI built into your Mac, on macOS 26 or later. Rewriting and translating need an AI service you connect yourself, such as DeepSeek, OpenAI, Claude or Gemini.</p>
+      <p class="note">A prepared example. Fixing mistakes runs on the AI built into your Mac, on macOS 26 or later. Rewriting and translating need an AI service you connect yourself, such as DeepSeek, OpenAI, Claude or Gemini.</p>
     </section>
 
-    <section class="wrap split chat">
-      <div>
-        <h2>Your words, said better.</h2>
-        <p class="lead">Pause while you chat, and Lynk suggests a few ways to say that very message, in step with the conversation and in your own tone.</p>
-        <p class="note">Needs an AI service you connect yourself. Your message and the chat on the screen are sent to it.</p>
-      </div>
-      <div class="talk">
-        <p class="them">Great. Tom might join, is that ok? also can you book the table?</p>
-        <div class="draft" role="group" aria-label="Example of chat suggestions">
-          <p class="mine" data-draft="yes tom ok, i will booking table for">yes tom ok, i will booking table for</p>
-          <div class="ways">
-            <button type="button"><span>yes tom is ok, i’ll book the table</span><kbd>Tab</kbd></button>
-            <button type="button"><span>yep tom’s fine, i’ll book the table</span></button>
-            <button type="button"><span>yes of course tom can join, i’ll book the table for us</span></button>
-          </div>
-          <button class="again" type="button" hidden>Try Again</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="band">
-      <div class="wrap window">
+    <div class="tint">
+      <div class="wrap pair window">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="/assets/window-en-dark.webp">
-          <img src="/assets/window-en-light.webp" width="1124" height="1576" loading="lazy" alt="The Lynk Key window: the typing method, and switches for writing and reading">
+          <img src="/assets/window-en-light.webp" width="1124" height="1576" loading="lazy" alt="The Lynk Key window: the typing method, and switches for writing">
         </picture>
         <div>
-          <h2>Everything in one window.</h2>
+          <h2>Just type.</h2>
           <dl class="facts">
-          <div><dt>Telex, VNI and Simple Telex</dt><dd>Marks land on the right vowel, in the new style (hoà) or the old one (hòa).</dd></div>
-          <div><dt>English in the middle of a sentence</dt><dd>“Meeting” stays “meeting”, with no keyboard to switch.</dd></div>
-          <div><dt>Forgot a mark? Add it later</dt><dd>Put the cursor after the word and type the mark key.</dd></div>
-          <div><dt>Stretched words keep their marks</dt><dd>“chờiiii ơiiii” comes out as you mean it.</dd></div>
-          <div><dt>Help while you write</dt><dd>Mistakes are pointed out at once. The next words appear dimmed; press Tab to take them.</dd></div>
+            <div><dt>Telex, VNI and Simple Telex</dt><dd>Marks land on the right vowel, in the new style (hoà) or the old one (hòa).</dd></div>
+            <div><dt>English in the middle of a sentence</dt><dd>“Meeting” stays “meeting”, with no keyboard to switch.</dd></div>
+            <div><dt>Forgot a mark? Add it later</dt><dd>Put the cursor after the word and type the mark key.</dd></div>
+            <div><dt>Stretched words keep their marks</dt><dd>“chờiiii ơiiii” comes out as you mean it.</dd></div>
+            <div><dt>Misspelled words are underlined</dt><dd>Click one to see the right word.</dd></div>
           </dl>
         </div>
       </div>
     </div>
 
-    <section class="wrap split">
-      <div>
-        <h2>Translate what you read.</h2>
-        <p class="lead">Select text in most apps and click the button beside it. For a picture, draw a box around the text.</p>
-      </div>
-      <dl class="facts">
-          <div><dt>Messages</dt><dd>A translation, with the slang explained.</dd></div>
-          <div><dt>Menus</dt><dd>What each dish is, its price, and any extra charge.</dd></div>
-          <div><dt>Offers</dt><dd>The condition, the terms, and what to ask about.</dd></div>
-          <div><dt>Articles</dt><dd>The main points first, then the translation.</dd></div>
+    <section class="wrap">
+      <h2>Where does your text go?</h2>
+      <dl class="where">
+        <div><dt>When you type</dt><dd>It stays on your Mac. The part of Lynk that types has no access to the network.</dd></div>
+        <div><dt>When spelling is checked</dt><dd>It stays on your Mac. Lynk compares it with dictionaries already there.</dd></div>
+        <div><dt>When you ask to translate or rewrite</dt><dd>The text you chose goes to the AI service you connected, only when you click.</dd></div>
+        <div><dt>When Lynk suggests in a chat</dt><dd>It asks first in each app. If you agree, your message and the chat on the screen go to that service.</dd></div>
+        <div><dt>About you</dt><dd>Lynk does not track how you use your Mac.</dd></div>
       </dl>
     </section>
 
@@ -118,15 +141,17 @@
       <h2>Questions</h2>
       <div class="asks">
         <details><summary>Why does macOS warn that it can see what I type?</summary><p>macOS says so for every input method you add, because each of them has to receive your keys.</p></details>
-        <details><summary>Does it cost anything?</summary><p>No. If you connect an AI service of your own, you pay that service at its own price.</p></details>
-        <details><summary>Does it work in Google Docs?</summary><p>Yes. Typing works as usual. What the AI wrote is pasted with ⌘V.</p></details>
+        <details><summary>Why does Lynk ask for the Accessibility permission?</summary><p>To show the translate button beside text you select, to follow the conversation when it suggests in a chat, and to know whether the page in front is Google Docs. Without it, typing works as usual.</p></details>
+        <details><summary>Does it cost anything?</summary><p>No. If you connect an AI service, you pay that service at its own price.</p></details>
+        <details><summary>Does it work in Google Docs?</summary><p>Yes. The word you are typing is underlined there, as Google Docs needs that to get the marks right. You read what the AI wrote first, then press ⌘V.</p></details>
         <details><summary>I already use another Vietnamese app.</summary><p>Turn it off first, so marks aren’t typed twice. Lynk reminds you during setup.</p></details>
+        <details><summary>Is there a Windows version?</summary><p>Not yet. It is in the works.</p></details>
         <details><summary>How do I remove it?</summary><p>Open Lynk, go to Advanced and click Uninstall.</p></details>
       </div>
     </section>
 
     <section class="wrap end">
-      <h2>Try it today.</h2>
+      <h2>Type a sentence.</h2>
       <p class="get"><a class="button" href="https://github.com/waynedevvn/LynkKey/releases" data-download>Download for Mac</a> <span>Free. A beta, for macOS 14 or later.</span></p>
     </section>
   </main>
