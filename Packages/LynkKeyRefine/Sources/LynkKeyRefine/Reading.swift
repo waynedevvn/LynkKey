@@ -19,6 +19,10 @@ public struct Reading: Equatable, Sendable {
     public struct Term: Equatable, Sendable, Decodable {
         public var term: String
         public var meaning: String
+
+        public init(term: String, meaning: String) {
+            (self.term, self.meaning) = (term, meaning)
+        }
     }
 
     public var kind: Kind
