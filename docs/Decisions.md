@@ -727,6 +727,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - Trang chủ là https://lynkkey.e18.us, tiếng Việt ở `/`, tiếng Anh ở `/en/`. Mã nằm ở `site/`: HTML, CSS và JavaScript tĩnh, không bước dựng, không phông hay mã của bên thứ ba, không theo dõi người xem.
 - Phần nổi bật là ô gõ thử Telex. `site/assets/telex.js` là bản nhỏ của engine cho từng từ; `site/tests/telex.sh` so nó với engine thật trên mọi âm tiết.
 - Nút tải đọc appcast (D7 (Cập nhật và loại bản dựng)) để trỏ vào bản mới nhất, nên phát hành không phải sửa trang.
+- Trang có giao diện sáng và tối, theo hệ thống của người xem cho tới khi họ bấm nút đổi ở đầu trang (`theme.js`). Màu nằm ở chữ của ô gõ thử và ở nền mềm dưới mỗi bảng; nền trang, chữ và nút tải không có màu.
 - Mỗi mục có một bảng của Lynk bấm được ngay trên trang (gợi ý khi chat, dịch theo loại chữ, sửa lỗi), cùng tên và câu chữ với app. Bảng trong app đổi thì sửa cả ở trang.
 - Trang có mục "Chữ của bạn đi đâu?" nói chữ nào ở lại trên máy và chữ nào được gửi đi, theo N2, D46 và D48.
 - Trang chỉ nói điều app làm được (N5), và ghi rõ ví dụ nào dựng sẵn.
