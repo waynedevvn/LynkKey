@@ -76,6 +76,7 @@ $service = Start-Job {
         $asked = [IO.StreamReader]::new($call.Request.InputStream, [Text.Encoding]::UTF8).ReadToEnd()
         # What was read in a picture; the test looks for it.
         $isPicture = $asked -match 'ferry'
+        [IO.File]::WriteAllText("$using:out/last asked.txt", $asked)
         if ($isPicture) { [IO.File]::AppendAllText("$using:out/asked.txt", "$asked`n") }
         $said = if ($isPicture) { '{\"kind\":\"text\",\"translation\":\"T\u00e0u r\u1eddi b\u1ebfn\"}' }
             elseif ($asked -cmatch 'SENTENCE: (?<sentence>[^"\\]+)') { "$($Matches.sentence) t\u1edbi mai" }
@@ -159,7 +160,17 @@ Write-Host "Small letters ended with $code; languages, then text:"
 Get-Content "$env:TEMP/picture.txt" -Encoding utf8 -ErrorAction Ignore | Out-Host
 Remove-Item "$out/asked.txt" -ErrorAction Ignore
 Test-Step 'reads an area drawn on the screen' {
-    (Test-Typing 'area') -and (-not $canRead -or (Wait-Asked))
+    Remove-Item "$out/last asked.txt" -ErrorAction Ignore
+    $isDrawn = Test-Typing 'area'
+    if ($isDrawn -and (-not $canRead -or (Wait-Asked))) { return $true }
+    # What was read instead, if anything, and what the panel says.
+    $asked = Get-Content "$out/last asked.txt" -Raw -ErrorAction Ignore
+    Write-Host "Last asked: $(if ($asked) { $asked.Substring([Math]::Max(0, $asked.Length - 300)) } else { 'nothing' })"
+    Save-Screen 'the area'
+    $null = Invoke-App "$app/LynkKey.exe" '--picture-text', "`"$out/pictures/wrong/the area.png`""
+    Write-Host 'On the screen:'
+    Get-Content "$env:TEMP/picture.txt" -Encoding utf8 -ErrorAction Ignore | Out-Host
+    $false
 }
 $kept = "$env:LOCALAPPDATA/Lynk Key/settings.json"
 $settings = Get-Content $kept -Raw | ConvertFrom-Json -AsHashtable
