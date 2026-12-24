@@ -35,6 +35,7 @@ internal sealed class Desk : IDisposable
     }
 
     private readonly SelectionWatch _watch = new();
+    private readonly WritingWatch _writing;
     private readonly DispatcherTimer _glance = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private SelectionButton? _button;
     private DateTime _buttonEnds;
@@ -51,6 +52,7 @@ internal sealed class Desk : IDisposable
 
     public Desk()
     {
+        _writing = new WritingWatch(_watch);
         _watch.MaySelect += Selected;
         _watch.Pressed += place => { if (_button?.IsMouseOver != true) HideButton(); };
         _glance.Tick += (_, _) =>
@@ -63,7 +65,11 @@ internal sealed class Desk : IDisposable
         };
     }
 
-    public void Dispose() => _watch.Dispose();
+    public void Dispose()
+    {
+        _writing.Dispose();
+        _watch.Dispose();
+    }
 
     // MARK: - The button
 

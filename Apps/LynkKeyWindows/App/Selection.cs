@@ -23,6 +23,7 @@ public static partial class Selection
     {
         [FieldOffset(0)] public uint Type;
         [FieldOffset(8)] public ushort Key;
+        [FieldOffset(10)] public ushort Character;
         [FieldOffset(12)] public uint Flags;
     }
 
@@ -157,6 +158,22 @@ public static partial class Selection
     [LibraryImport("user32.dll")]
     private static partial short GetAsyncKeyState(int key);
     private static bool IsDown(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
+
+    /// <summary>Types `text` into the app in front as it is, whatever keyboard is in use, leaving the
+    /// clipboard alone. Return would send a message, so a text with lines is refused.</summary>
+    public static async Task<bool> TypeAsync(IntPtr app, string text)
+    {
+        if (text.Length == 0 || text.AsSpan().ContainsAny('\n', '\r')) return false;
+        await ReleaseKeysAsync();
+        if (GetForegroundWindow() != app) return false;
+        const uint isCharacter = 4;
+        var inputs = text.SelectMany(one => new KeyInput[]
+        {
+            new() { Type = 1, Character = one, Flags = isCharacter },
+            new() { Type = 1, Character = one, Flags = isCharacter | IsUp },
+        }).ToArray();
+        return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>()) == inputs.Length;
+    }
 
     /// <summary>`key` with Ctrl.</summary>
     private static void Press(ushort key, uint flags = 0)

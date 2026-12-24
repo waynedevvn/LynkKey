@@ -85,7 +85,7 @@ internal sealed record SelectedText(Rect Place, bool? IsWritten)
         return place;
     }
 
-    private static bool? IsWrittenIn(AutomationElement field, TextPatternRange range)
+    internal static bool? IsWrittenIn(AutomationElement field, TextPatternRange range)
     {
         if (range.GetAttributeValue(TextPattern.IsReadOnlyAttribute) is bool isRead) return !isRead;
         if (field.TryGetCurrentPattern(ValuePattern.Pattern, out var value))
