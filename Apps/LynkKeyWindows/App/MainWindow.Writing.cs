@@ -71,7 +71,7 @@ public partial class MainWindow
             chip.Click += (_, _) => KeepWords([.. _settings.OwnWords.Where(one => one != word)]);
             OwnWords.Children.Add(chip);
         }
-        WordsBox.Visibility = OwnWords.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        WordsLine.Visibility = WordsBox.Visibility = OwnWords.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void KeepWords(string[] words)

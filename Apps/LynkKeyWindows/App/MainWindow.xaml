@@ -154,6 +154,7 @@
                             <ScrollViewer x:Name="WordsBox" MaxHeight="96" Margin="0,0,0,8" VerticalScrollBarVisibility="Auto">
                                 <WrapPanel x:Name="OwnWords"/>
                             </ScrollViewer>
+                            <Border x:Name="WordsLine" Style="{StaticResource LineStyle}" Margin="0,0,0,10"/>
                             <TextBox x:Name="NewWord" Tag="{l:Say For example: Lynk Key}" KeyDown="LearnWord" AutomationProperties.Name="{l:Say New word}"/>
                         </StackPanel>
                     </Border>
