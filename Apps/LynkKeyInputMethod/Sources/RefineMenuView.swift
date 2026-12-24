@@ -135,9 +135,7 @@ struct OtherWordsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Other Words")
-                .typeface(size: 11)
-                .foregroundStyle(.secondary)
+            HintTitle("Lynk finds other words:")
                 .padding(.horizontal, 12)
                 .padding(.top, 3)
                 .padding(.bottom, 5)
@@ -168,6 +166,7 @@ struct ReaderCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            HintTitle("Lynk reads it back:")
             ForEach(view.parts, id: \.part) { part, text in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: part.symbol)

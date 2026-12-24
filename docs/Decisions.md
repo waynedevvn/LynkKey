@@ -260,6 +260,7 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 - **Kính chỉ ở lớp điều khiển:** app không đặt Liquid Glass vào phần nội dung, theo HIG mục Materials. Bảng nổi cạnh chữ dùng vật liệu của popover hệ thống.
 - **Màu:** app chỉ dùng màu hệ thống. Thứ đang bật mang màu nhấn người dùng chọn trong macOS. Nút, công tắc và nền không có dải màu; dải màu chỉ có ở biểu tượng app (D25 (Nhận diện)) và ở lượt sáng chạy qua chữ khi AI đang viết.
 - **Chữ:** nhãn nói kết quả người dùng nhận được, dòng phụ dài nhất một câu ngắn.
+- **Bảng nổi của Lynk mở đầu bằng biểu tượng app và câu "Lynk …:"** nói Lynk đang làm gì (`HintTitle`), vì bảng đứng trên app khác và người dùng cần biết bảng của ai. Thao tác app nào cũng có (sao chép, đóng, hoàn tác, làm lại, thử lại) là icon tròn cùng cỡ, có tên khi rê chuột (`PanelTool`). Lựa chọn riêng của Lynk viết bằng chữ.
 - Thay đổi giao diện được duyệt trên ảnh chụp của app thật trước khi commit.
 
 **Vì sao:** thành phần của hệ thống tự đúng khi macOS đổi, và người dùng đã biết cách dùng chúng. Ít thẻ và ít lựa chọn vì phần lớn tuỳ chọn đã đúng sẵn.

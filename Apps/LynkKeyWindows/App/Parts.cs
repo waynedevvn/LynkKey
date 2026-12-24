@@ -88,12 +88,18 @@ internal static class Parts
         return row;
     }
 
-    public static Button Close(Action act)
+    /// <summary>What every app has, as an icon alone: copy, close, undo, redo, try again (PanelTool on the Mac).
+    /// What only Lynk Key has is written out in words instead.</summary>
+    /// <param name="name">Of a string.</param>
+    public static Button Tool(string kind, string name, Action act)
     {
-        var button = Lit(Icon("Close", 11, null, 3), 11, act, Text.Of("Close"));
-        (button.Width, button.Height, button.Opacity) = (22, 22, 0.65);
+        var button = Lit(Icon(kind, 13, null, 2.4), 12, act, Text.Of(name));
+        (button.Width, button.Height, button.Opacity) = (24, 24, 0.65);
+        button.VerticalAlignment = VerticalAlignment.Center;
         return button;
     }
+
+    public static Button Close(Action act) => Tool("Close", "Close", act);
 
     public static Border Line(Thickness margin)
     {
@@ -105,9 +111,14 @@ internal static class Parts
     /// <summary>Copies `text`, and says so.</summary>
     public static Button CopyButton(string text)
     {
-        var button = new Button { Content = Text.Of("Copy"), VerticalAlignment = VerticalAlignment.Center };
-        button.SetResourceReference(FrameworkElement.StyleProperty, "Link");
-        button.Click += (_, _) => { if (Selection.Copy(text)) button.Content = Text.Of("Copied"); };
+        Button button = null!;
+        button = Tool("Copy", "Copy", () =>
+        {
+            if (!Selection.Copy(text)) return;
+            button.Content = Icon("Check", 13, null, 2.4);
+            button.ToolTip = Text.Of("Copied");
+            AutomationProperties.SetName(button, Text.Of("Copied"));
+        });
         return button;
     }
 

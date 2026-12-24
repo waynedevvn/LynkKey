@@ -266,6 +266,40 @@
         }
       }
     },
+    "Lynk finds other words:" : {
+      "comment" : "Title of the panel with other words for the selected ones.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk finds other words:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk tìm chữ hay:"
+          }
+        }
+      }
+    },
+    "Lynk reads it back:" : {
+      "comment" : "Title of the panel that tells how a reader would take the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk reads it back:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk đọc thử:"
+          }
+        }
+      }
+    },
     "Lynk tidies spelling:" : {
       "localizations" : {
         "en" : {

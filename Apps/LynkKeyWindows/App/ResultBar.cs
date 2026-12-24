@@ -78,10 +78,8 @@ internal sealed class ResultBar : FloatingPanel
         if (fixes is null && !isOriginal) buttons.Add(Again());
         if (fixes is not 0)
         {
-            var swap = Small(Text.Of(isOriginal ? "Redo" : "Undo"), () => Swaps?.Invoke());
-            swap.SetResourceReference(BackgroundProperty, "Fill");
-            swap.FontWeight = FontWeights.Medium;
-            buttons.Add(swap);
+            var swap = isOriginal ? "Redo" : "Undo";
+            buttons.Add(Parts.Tool(swap, swap, () => Swaps?.Invoke()));
         }
         Show(icon, title, fixes is 0 ? 2 : 8, [.. buttons]);
     }
@@ -93,12 +91,7 @@ internal sealed class ResultBar : FloatingPanel
     /// <summary>The next keys are the user's.</summary>
     public void ShowHint(string hint) => Show(Parts.Icon("Copied", 15), hint, 12);
 
-    private Button Again()
-    {
-        var button = Parts.Lit(Parts.Icon("Rewrite", 15), 11, () => AsksAgain?.Invoke(), Text.Of("Try Again"));
-        (button.Width, button.Height) = (24, 22);
-        return button;
-    }
+    private Button Again() => Parts.Tool("Again", "Try Again", () => AsksAgain?.Invoke());
 
     private static Button Small(string title, Action act)
     {

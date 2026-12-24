@@ -72,29 +72,6 @@ private enum TurningArrow {
     }
 }
 
-/// Lights up under the pointer. The numbers are those of the system's Writing Tools.
-struct LitButtonStyle: ButtonStyle {
-    let corner: CGFloat
-    var resting = 0.0
-    @State private var isOver = false
-    @Environment(\.colorScheme) private var scheme
-
-    func makeBody(configuration: Configuration) -> some View {
-        // Glass washes a tint of `.primary` out.
-        let ink = scheme == .dark ? Color.white : .black
-        let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
-        configuration.label
-            .background(
-                shape.fill(
-                    ink.opacity(
-                        configuration.isPressed ? resting + 0.1 : isOver ? resting + 0.05 : resting)
-                )
-            )
-            .contentShape(shape)
-            .onHover { isOver = $0 }
-    }
-}
-
 /// One line of a panel: an icon and what it does.
 struct PanelRow<Glyph: View>: View {
     let title: Text

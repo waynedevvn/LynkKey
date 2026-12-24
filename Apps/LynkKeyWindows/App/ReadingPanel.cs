@@ -14,7 +14,7 @@ internal sealed class ReadingPanel : FloatingPanel
 
     private readonly string _settings;
     private string _text;
-    private readonly TextBlock _title = Parts.Words("", 13.5, FontWeights.SemiBold);
+    private readonly TextBlock _title = Parts.Words("", 11.5, color: "Soft");
     private readonly ContentControl _copy = new() { Focusable = false, Margin = new Thickness(0, 0, 8, 0) };
     private readonly ContentControl _body = new() { Focusable = false };
     /// <summary>Only the newest request may show its answer.</summary>
@@ -25,8 +25,8 @@ internal sealed class ReadingPanel : FloatingPanel
     private ReadingPanel(string settings, string text) : base(16, takesKeys: true)
     {
         (_settings, _text) = (settings, text.Trim());
-        var icon = Parts.Icon("Translate", 17);
-        icon.Margin = new Thickness(0, 0, 8, 0);
+        var icon = HintParts.Mark();
+        icon.Margin = new Thickness(0, 0, 5, 0);
         DockPanel.SetDock(icon, Dock.Left);
         var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { _copy, Parts.Close(Leave) } };
         var header = Parts.Sides(_title, right);
@@ -44,7 +44,7 @@ internal sealed class ReadingPanel : FloatingPanel
     public static ReadingPanel ToRead(string settings, string text)
     {
         var panel = new ReadingPanel(settings, text);
-        panel._title.Text = Text.Of("Translation");
+        panel._title.Text = Text.Of("Lynk translates:");
         if (panel._text.Length == 0) panel.Offer(Text.Of("Select some text first."));
         else panel.Loaded += async (_, _) => await panel.ReadAsync();
         return panel;
@@ -55,7 +55,7 @@ internal sealed class ReadingPanel : FloatingPanel
     public static ReadingPanel ToRead(string settings, Func<byte[]> picture, bool isCopied = false)
     {
         var panel = new ReadingPanel(settings, "");
-        panel._title.Text = Text.Of("Translation");
+        panel._title.Text = Text.Of("Lynk translates:");
         panel.Loaded += async (_, _) =>
         {
             panel.ShowWorking();
@@ -83,7 +83,7 @@ internal sealed class ReadingPanel : FloatingPanel
     public static ReadingPanel OfNothing()
     {
         var panel = new ReadingPanel("", "");
-        panel._title.Text = Text.Of("Translation");
+        panel._title.Text = Text.Of("Lynk translates:");
         panel.Offer(Text.Of(Nothing));
         return panel;
     }
@@ -187,7 +187,8 @@ internal sealed class ReadingPanel : FloatingPanel
     {
         _title.Text = Text.Of(reading.Kind switch
         {
-            "message" => "Message", "menu" => "Menu", "listing" => "Offer", "article" => "Article", _ => "Translation",
+            "message" => "Lynk passes it on:", "menu" => "Lynk reads the menu:", "listing" => "Lynk weighs the offer:",
+            "article" => "Lynk sums it up:", _ => "Lynk translates:",
         });
         _copy.Content = Parts.CopyButton(plain);
         var parts = new List<UIElement>();

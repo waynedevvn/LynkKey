@@ -69,24 +69,14 @@ struct ResultBarView: View {
                 }
             }
             if canAskAgain {
-                round(LynkGlyph(.rewrite, size: 15), Text("Try Again"), .again)
+                PanelTool(.again, Text("Try Again")) { act(.again) }
             }
             if case .shown(let changes, let original) = stage, action != .correct || changes > 0 {
-                Button {
+                PanelTool(original ? .redo : .undo, Text(original ? "Redo" : "Undo")) {
                     act(.swap)
-                } label: {
-                    Text(original ? "Redo" : "Undo")
-                        .typeface(size: 12, weight: .medium)
-                        .padding(.horizontal, 10)
-                        .frame(height: 22)
                 }
-                .buttonStyle(LitButtonStyle(corner: 11, resting: 0.09))
             }
-            round(
-                Image(systemName: "xmark").font(.system(size: 9.5, weight: .bold)), Text("Close"),
-                .close
-            )
-            .opacity(0.65)
+            PanelTool(.close, Text("Close")) { act(.close) }
         }
         .padding(.trailing, 5)
         .foregroundStyle(PanelInk.text)
@@ -138,16 +128,5 @@ struct ResultBarView: View {
         case .failed(.failed), .failed(.offline): true
         default: false
         }
-    }
-
-    private func round(_ glyph: some View, _ name: Text, _ what: Act) -> some View {
-        Button {
-            act(what)
-        } label: {
-            glyph.frame(width: 22, height: 22)
-        }
-        .buttonStyle(LitButtonStyle(corner: 11))
-        .help(name)
-        .accessibilityLabel(name)
     }
 }

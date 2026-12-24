@@ -11,7 +11,6 @@ struct ReadingView: View {
     @Bindable var desk: ReadingDesk
     let close: () -> Void
     let addAI: () -> Void
-    @State private var hasCopied = false
     @State private var downloads = false
     @FocusState private var isAnswering: Bool
     static let width: CGFloat = 400
@@ -59,36 +58,22 @@ struct ReadingView: View {
     }
 
     private var title: LocalizedStringKey {
-        guard case .read(let result, _) = desk.state else { return "Translation" }
+        guard case .read(let result, _) = desk.state else { return "Lynk translates:" }
         return switch result.kind {
-        case .message: "Message"
-        case .menu: "Menu"
-        case .listing: "Offer"
-        case .article: "Article"
-        case .text: "Translation"
+        case .message: "Lynk passes it on:"
+        case .menu: "Lynk reads the menu:"
+        case .listing: "Lynk weighs the offer:"
+        case .article: "Lynk sums it up:"
+        case .text: "Lynk translates:"
         }
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
-            LynkGlyph(.translate, size: 17)
-            Text(title).typeface(.headline)
+        HStack(spacing: 4) {
+            HintTitle(title)
             Spacer()
-            if case .read(let result, _) = desk.state {
-                Button(hasCopied ? "Copied" : "Copy") {
-                    Clipboard.put(result.plain)
-                    hasCopied = true
-                }
-                .buttonStyle(.borderless)
-                .onChange(of: desk.state) { hasCopied = false }
-            }
-            Button(action: close) {
-                Image(systemName: "xmark").font(.system(size: 11, weight: .semibold))
-                    .frame(width: 22, height: 22).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .accessibilityLabel(Text("Close"))
+            if case .read(let result, _) = desk.state { CopyButton(text: result.plain) }
+            PanelTool(.close, Text("Close"), action: close)
         }
         .padding(.leading, 18)
         .padding(.trailing, 12)
@@ -196,7 +181,7 @@ struct ReadingView: View {
             }
             switch desk.answer {
             case .written(let text):
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .top) {
                     Text(verbatim: text).textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 10)
@@ -228,11 +213,10 @@ private struct CopyButton: View {
     @State private var hasCopied = false
 
     var body: some View {
-        Button(hasCopied ? "Copied" : "Copy") {
+        PanelTool(hasCopied ? .copied : .copy, Text(hasCopied ? "Copied" : "Copy")) {
             Clipboard.put(text)
             hasCopied = true
         }
-        .buttonStyle(.borderless)
         .onChange(of: text) { hasCopied = false }
     }
 }

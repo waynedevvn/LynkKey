@@ -50,23 +50,6 @@
         }
       }
     },
-    "Article" : {
-      "comment" : "Title of the panel: a news article.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Article"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bài viết"
-          }
-        }
-      }
-    },
     "Ask Again" : {
       "localizations" : {
         "en" : {
@@ -247,36 +230,87 @@
         }
       }
     },
-    "Menu" : {
-      "comment" : "Title of the panel: a menu of dishes and drinks.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menu"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thực đơn"
-          }
-        }
-      }
-    },
-    "Message" : {
+    "Lynk passes it on:" : {
       "comment" : "Title of the panel about a selected text: a chat message.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message"
+            "value" : "Lynk passes it on:"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tin nhắn"
+            "value" : "Lynk chuyển lời:"
+          }
+        }
+      }
+    },
+    "Lynk reads the menu:" : {
+      "comment" : "Title of the panel about a selected text: a menu of food.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk reads the menu:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk đọc thực đơn:"
+          }
+        }
+      }
+    },
+    "Lynk sums it up:" : {
+      "comment" : "Title of the panel about a selected text: an article.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk sums it up:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk tóm ý:"
+          }
+        }
+      }
+    },
+    "Lynk translates:" : {
+      "comment" : "Title of the panel about a selected text: any text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk translates:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk chuyển ngữ:"
+          }
+        }
+      }
+    },
+    "Lynk weighs the offer:" : {
+      "comment" : "Title of the panel about a selected text: something for sale.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk weighs the offer:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk xem giúp món hàng:"
           }
         }
       }
@@ -309,23 +343,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Để sau"
-          }
-        }
-      }
-    },
-    "Offer" : {
-      "comment" : "Title of the panel: something for sale or rent.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offer"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tin rao bán"
           }
         }
       }

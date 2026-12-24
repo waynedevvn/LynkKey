@@ -1,37 +1,10 @@
 import LynkKeyShared
 import SwiftUI
 
-/// Tells whose panel this is, and what Lynk does in it: it comes by itself, over another app.
-struct HintTitle: View {
-    let words: LocalizedStringKey
-    init(_ words: LocalizedStringKey) { self.words = words }
-
+extension HintTitle {
     /// For a mistake.
     init(correcting mistake: Mistake) {
         self.init(mistake.isSpelling ? "Lynk tidies spelling:" : "Lynk refines wording:")
-    }
-
-    var body: some View {
-        HStack(spacing: 5) {
-            LynkMark()
-            Text(words).typeface(size: 11.5).foregroundStyle(.secondary)
-        }
-    }
-}
-
-/// The app's icon, as small as a letter.
-struct LynkMark: View {
-    /// Straight from the file: the icon service of macOS may not answer, and typing would wait.
-    private static let icon: NSImage =
-        Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
-        .flatMap(NSImage.init(contentsOf:)) ?? NSImage()
-
-    var body: some View {
-        Image(nsImage: Self.icon)
-            .resizable()
-            .interpolation(.high)
-            .frame(width: 15, height: 15)
-            .accessibilityHidden(true)
     }
 }
 

@@ -204,7 +204,7 @@ internal sealed class WordsPanel : FloatingPanel
 {
     public WordsPanel(IEnumerable<string> words, Action<string> choose) : base(PanelSkin.Bubble, takesKeys: true)
     {
-        var title = Parts.Words(Text.Of("Other Words"), 11, color: "Soft");
+        var title = HintParts.Title("Lynk finds other words:");
         title.Margin = new Thickness(12, 3, 12, 5);
         var rows = Parts.Stack(title);
         (rows.Margin, rows.MinWidth, rows.MaxWidth) = (new Thickness(8), 150, 320);
@@ -233,6 +233,9 @@ internal sealed class ReaderPanel : FloatingPanel
     public ReaderPanel(IEnumerable<Core.Line> view) : base(PanelSkin.Bubble, takesKeys: true)
     {
         var parts = new StackPanel { Width = 268, Margin = new Thickness(16, 16, 16, 4) };
+        var name = HintParts.Title("Lynk reads it back:");
+        name.Margin = new Thickness(0, 0, 0, 12);
+        parts.Children.Add(name);
         foreach (var part in view)
         {
             var (title, glyph, color) = part.Name switch
