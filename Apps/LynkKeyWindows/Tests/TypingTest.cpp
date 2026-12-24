@@ -584,11 +584,6 @@ void expectKeysFree(const char* when) {
     }
 }
 
-void hints() {
-    const PROCESS_INFORMATION process = start(L"notepad.exe");
-    HWND window = waitForWindow(L"Notepad", L"");
-    HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
-    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
 // The window of the underlines, which clicks go through.
 HWND underlines() {
     for (HWND panel : panels())
@@ -618,6 +613,61 @@ void mistakes() {
     const PROCESS_INFORMATION process = start(L"notepad.exe");
     HWND window = waitForWindow(L"Notepad", L"");
     HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
+    if (!field || !bringToFront(window)) {
+        printf("FAIL Notepad did not open\n");
+        ++failures;
+        return;
+    }
+    // The window of this test is always on top, and lies over the text.
+    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
+    bringToFront(window);
+    setClipboard(kKept);
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(kWrong));
+    const int end = lstrlenW(kWrong);
+    SendMessageW(field, EM_SETSEL, end, end);
+    pump(500);
+    // Only after a key is the text looked at.
+    type(" ", 40);
+    // The word list is read at the first look.
+    for (int i = 0; i < 100 && !underlines(); ++i) pump(100);
+    const LRESULT word = SendMessageW(field, EM_POSFROMCHAR, 5, 0);
+    POINT place = {GET_X_LPARAM(word) + 2, GET_Y_LPARAM(word) + 8};
+    ClientToScreen(field, &place);
+    HWND lines = underlines();
+    RECT all = {};
+    if (lines) GetWindowRect(lines, &all);
+    report("Underline", "under the wrong word", PtInRect(&all, place) ? L"yes" : L"no", L"yes");
+    if (!lines) listWindows();
+    SetCursorPos(place.x, place.y);
+    INPUT clicks[2] = {};
+    clicks[0].type = clicks[1].type = INPUT_MOUSE;
+    clicks[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+    clicks[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+    SendInput(2, clicks, sizeof(INPUT));
+    pump(1500);
+    DWORD from = 0, to = 0;
+    SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
+    report("Notepad", "gets the click", from == to && from > 3 && from < 8 ? L"yes" : L"no", L"yes");
+    const bool isPressed = press(L"gửi");
+    if (!isPressed) listWindows();
+    report("Panel", "has the right word", isPressed ? L"yes" : L"no", L"yes");
+    pump(2500);
+    std::wstring text(64, 0);
+    text.resize(SendMessageW(field, WM_GETTEXT, 64, reinterpret_cast<LPARAM>(text.data())));
+    report("Notepad", "the right word", text, kRight);
+    SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
+    report("Caret", "back where it was", std::to_wstring(from), std::to_wstring(lstrlenW(kRight)));
+    report("Clipboard", "as before", clipboard(), kKept);
+    report("Underline", "gone", hasPanel() ? L"no" : L"yes", L"yes");
+    if (hasPanel()) listWindows();
+    TerminateProcess(process.hProcess, 0);
+}
+
+void hints() {
+    const PROCESS_INFORMATION process = start(L"notepad.exe");
+    HWND window = waitForWindow(L"Notepad", L"");
+    HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
+    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
     if (!field || !bringToFront(window)) {
         printf("FAIL Notepad did not open\n");
         ++failures;
@@ -687,51 +737,6 @@ void chat(HWND window) {
     pump(1500);
     report("Chat", "Tab takes the first", textOf(field), L"Mai em nghỉ nha chị");
     expectKeysFree("after Tab");
-}
-
-    // The window of this test is always on top, and lies over the text.
-    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
-    bringToFront(window);
-    setClipboard(kKept);
-    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(kWrong));
-    const int end = lstrlenW(kWrong);
-    SendMessageW(field, EM_SETSEL, end, end);
-    pump(500);
-    // Only after a key is the text looked at.
-    type(" ", 40);
-    // The word list is read at the first look.
-    for (int i = 0; i < 100 && !underlines(); ++i) pump(100);
-    const LRESULT word = SendMessageW(field, EM_POSFROMCHAR, 5, 0);
-    POINT place = {GET_X_LPARAM(word) + 2, GET_Y_LPARAM(word) + 8};
-    ClientToScreen(field, &place);
-    HWND lines = underlines();
-    RECT all = {};
-    if (lines) GetWindowRect(lines, &all);
-    report("Underline", "under the wrong word", PtInRect(&all, place) ? L"yes" : L"no", L"yes");
-    if (!lines) listWindows();
-    SetCursorPos(place.x, place.y);
-    INPUT clicks[2] = {};
-    clicks[0].type = clicks[1].type = INPUT_MOUSE;
-    clicks[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
-    clicks[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
-    SendInput(2, clicks, sizeof(INPUT));
-    pump(1500);
-    DWORD from = 0, to = 0;
-    SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
-    report("Notepad", "gets the click", from == to && from > 3 && from < 8 ? L"yes" : L"no", L"yes");
-    const bool isPressed = press(L"gửi");
-    if (!isPressed) listWindows();
-    report("Panel", "has the right word", isPressed ? L"yes" : L"no", L"yes");
-    pump(2500);
-    std::wstring text(64, 0);
-    text.resize(SendMessageW(field, WM_GETTEXT, 64, reinterpret_cast<LPARAM>(text.data())));
-    report("Notepad", "the right word", text, kRight);
-    SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
-    report("Caret", "back where it was", std::to_wstring(from), std::to_wstring(lstrlenW(kRight)));
-    report("Clipboard", "as before", clipboard(), kKept);
-    report("Underline", "gone", hasPanel() ? L"no" : L"yes", L"yes");
-    if (hasPanel()) listWindows();
-    TerminateProcess(process.hProcess, 0);
 }
 
 // The page puts what it has in its title, which is the window's.

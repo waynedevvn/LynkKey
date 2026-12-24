@@ -26,7 +26,10 @@ internal sealed class TrayPanel : FloatingPanel
         method.SetResourceReference(Segments.PartColorProperty, "PanelText");
         method.PartPadding = new Thickness(4, 0, 4, 0);
         AutomationProperties.SetName(method, Text.Of("Typing method"));
-        method.Offer(("Telex", "telex"), ("VNI", "vni"), (Text.Of("Simple Telex"), "simpleTelex"));
+        // Simple Telex is for few and is chosen in the settings; one who uses it still sees what is on.
+        if (_settings.TypingMethod == "simpleTelex")
+            method.Offer(("Telex", "telex"), ("VNI", "vni"), (Text.Of("Simple Telex"), "simpleTelex"));
+        else method.Offer(("Telex", "telex"), ("VNI", "vni"));
         method.Value = _settings.TypingMethod;
         method.SelectionChanged += (_, _) => Keep(() => _settings.TypingMethod = method.Value);
 

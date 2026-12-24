@@ -400,7 +400,13 @@ struct MenuBarView: View {
                     get: { settings.typingMethod },
                     set: { method in state.change { $0.typingMethod = method } })
             ) {
-                ForEach(LynkKeySettings.TypingMethod.allCases, id: \.self) { $0.menuTitle.tag($0) }
+                // Simple Telex is for few and is chosen in the settings; one who uses it still sees
+                // what is on.
+                ForEach(
+                    LynkKeySettings.TypingMethod.allCases.filter {
+                        $0 != .simpleTelex || settings.typingMethod == .simpleTelex
+                    }, id: \.self
+                ) { $0.menuTitle.tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
