@@ -179,7 +179,7 @@ public sealed class Glyph : FrameworkElement
         // In place of the system's symbols on the Mac.
         ["Close"] = ("M 6 6 L 18 18 M 18 6 L 6 18", ""),
         ["Next"] = ("M 9 5 L 16 12 L 9 19", ""),
-        ["Open"] = ("M 5 9 L 12 16 L 19 9", ""),
+        ["Choices"] = ("M 6 9 L 12 3 L 18 9 M 6 15 L 12 21 L 18 15", ""),
         ["Minimize"] = ("M 5 12 L 19 12", ""),
         ["Up"] = ("M 12 19 L 12 5.5 M 6 11.4 L 12 5.4 L 18 11.4", ""),
         ["Check"] = ("M 5 12.6 L 10 17.4 L 19 7", ""),

@@ -28,12 +28,12 @@
         <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
         <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="Margin" Value="0,2,0,0"/>
+        <Setter Property="Margin" Value="0,3,0,1"/>
     </Style>
     <Style x:Key="Section" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Margin" Value="10,24,10,8"/>
+        <Setter Property="Margin" Value="10,30,10,12"/>
     </Style>
 
     <!-- MARK: Cards of rows -->
@@ -52,7 +52,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="l:SettingRow">
-                    <DockPanel MinHeight="{TemplateBinding MinHeight}" Margin="0,8">
+                    <DockPanel MinHeight="{TemplateBinding MinHeight}" Margin="0,10">
                         <Border x:Name="Tile" Width="28" Height="28" CornerRadius="7" Margin="0,0,10,0"
                                 Background="{TemplateBinding TileColor}">
                             <l:Glyph Kind="{TemplateBinding Kind}" Width="18" Height="18" Foreground="White"/>
@@ -74,7 +74,7 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="MinHeight" Value="18"/>
     </Style>
     <Style TargetType="l:Keycap">
         <Setter Property="Focusable" Value="False"/>
@@ -98,11 +98,13 @@
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
         <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="Height" Value="25"/>
+        <Setter Property="Height" Value="24"/>
+        <!-- The radius of its corners. -->
+        <Setter Property="Tag"><Setter.Value><CornerRadius>6</CornerRadius></Setter.Value></Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Shape" CornerRadius="6" Background="{DynamicResource Control}"
+                    <Border x:Name="Shape" CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource Control}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -139,8 +141,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border CornerRadius="6" Background="{DynamicResource Accent}"/>
-                        <Border x:Name="Shade" CornerRadius="6" Background="Black" Opacity="0"/>
+                        <Border CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource Accent}"/>
+                        <Border x:Name="Shade" CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Background="Black" Opacity="0"/>
                         <ContentPresenter Margin="{TemplateBinding Padding}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
@@ -156,6 +158,17 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+    <!-- At the foot of a sheet. -->
+    <Style TargetType="Button" x:Key="Foot" BasedOn="{StaticResource Push}">
+        <Setter Property="Tag"><Setter.Value><CornerRadius>14</CornerRadius></Setter.Value></Setter>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Padding" Value="14,0"/>
+    </Style>
+    <Style TargetType="Button" x:Key="MainFoot" BasedOn="{StaticResource Main}">
+        <Setter Property="Tag"><Setter.Value><CornerRadius>14</CornerRadius></Setter.Value></Setter>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Padding" Value="14,0"/>
     </Style>
     <!-- Words only, in the accent colour. -->
     <Style TargetType="Button" x:Key="Link">
@@ -213,10 +226,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Grid Width="38" Height="18">
-                        <Border CornerRadius="9" Background="{DynamicResource ControlDown}"/>
-                        <Border x:Name="On" CornerRadius="9" Background="{DynamicResource Accent}" Opacity="0"/>
-                        <Border Width="22" Height="14" CornerRadius="7" Margin="2" HorizontalAlignment="Left"
+                    <Grid Width="36" Height="16">
+                        <Border CornerRadius="8" Background="{DynamicResource ControlDown}"/>
+                        <Border x:Name="On" CornerRadius="8" Background="{DynamicResource Accent}" Opacity="0"/>
+                        <Border Width="21" Height="12" CornerRadius="6" Margin="2" HorizontalAlignment="Left"
                                 Background="{DynamicResource Knob}">
                             <Border.RenderTransform><TranslateTransform x:Name="Place"/></Border.RenderTransform>
                         </Border>
@@ -229,7 +242,7 @@
                                         <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"
                                                          To="1" Duration="0:0:0.18"/>
                                         <DoubleAnimation Storyboard.TargetName="Place" Storyboard.TargetProperty="X"
-                                                         To="12" Duration="0:0:0.22">
+                                                         To="11" Duration="0:0:0.22">
                                             <DoubleAnimation.EasingFunction><CubicEase/></DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
@@ -277,12 +290,12 @@
     <Style TargetType="l:Segments">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource Segment}"/>
-        <Setter Property="Height" Value="25"/>
+        <Setter Property="Height" Value="24"/>
         <Setter Property="Background" Value="{DynamicResource Control}"/>
         <Setter Property="PillColor" Value="{DynamicResource Accent}"/>
         <Setter Property="PartColor" Value="{DynamicResource Text}"/>
         <Setter Property="ChosenColor" Value="White"/>
-        <Setter Property="PartPadding" Value="12,0"/>
+        <Setter Property="PartPadding" Value="10,0"/>
         <Setter Property="Corner" Value="6"/>
         <Setter Property="ItemsPanel">
             <Setter.Value><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></Setter.Value>
@@ -317,10 +330,11 @@
                 <ControlTemplate TargetType="TextBox">
                     <Grid Background="{TemplateBinding Background}">
                         <TextBlock x:Name="Hint" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="2,0" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource Soft}" TextWrapping="Wrap" IsHitTestVisible="False"
                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                    TextAlignment="{TemplateBinding TextAlignment}" Visibility="Collapsed"/>
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        <!-- The text keeps 2 px to itself at both ends. -->
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="-2,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
@@ -337,7 +351,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
                     <Grid Background="Transparent">
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="-2,0" VerticalAlignment="Center"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -368,29 +382,32 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- As the Mac's in a form: the words and a round mark, no wider than they are. -->
     <Style TargetType="ComboBox">
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource Option}"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
-        <Setter Property="Height" Value="25"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="MaxWidth" Value="260"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
+                        <DockPanel IsHitTestVisible="False" Margin="0,0,3,0">
+                            <Border x:Name="Round" DockPanel.Dock="Right" Width="18" Height="18" CornerRadius="9" Margin="12,0,0,0"
+                                    Background="{DynamicResource Control}">
+                                <l:Glyph Kind="Choices" Width="12" Height="12" Weight="3"/>
+                            </Border>
+                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
+                        </DockPanel>
                         <ToggleButton Focusable="False" ClickMode="Press"
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
-                                <ControlTemplate TargetType="ToggleButton">
-                                    <Border CornerRadius="6" Background="{DynamicResource Control}"/>
-                                </ControlTemplate>
+                                <ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <DockPanel IsHitTestVisible="False" Margin="11,0,8,0">
-                            <l:Glyph DockPanel.Dock="Right" Kind="Open" Width="11" Height="11" Weight="3" Margin="8,1,0,0"/>
-                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
-                        </DockPanel>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" PopupAnimation="Fade"
-                               IsOpen="{TemplateBinding IsDropDownOpen}" HorizontalOffset="-10" VerticalOffset="-6">
+                               IsOpen="{TemplateBinding IsDropDownOpen}" HorizontalOffset="-43" VerticalOffset="-6">
                             <Border Margin="10" CornerRadius="10" Padding="5" Background="{DynamicResource Sheet}"
                                     BorderBrush="{DynamicResource Line}" BorderThickness="1"
                                     MinWidth="{TemplateBinding ActualWidth}" TextElement.Foreground="{DynamicResource Text}">
@@ -401,6 +418,11 @@
                             </Border>
                         </Popup>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Round" Property="Background" Value="{DynamicResource ControlOver}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

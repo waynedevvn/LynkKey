@@ -53,16 +53,16 @@
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <l:SettingRow Title="{l:Say Typing method}">
-                                <l:Segments x:Name="Method" Width="326" PartPadding="4,0" AutomationProperties.Name="{l:Say Typing method}"/>
+                                <l:Segments x:Name="Method" AutomationProperties.Name="{l:Say Typing method}"/>
                             </l:SettingRow>
                             <Border Style="{StaticResource LineStyle}"/>
-                            <DockPanel MinHeight="28" Margin="0,8">
+                            <DockPanel MinHeight="18" Margin="0,10">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                     <l:Spinner x:Name="TryWorks" Margin="10,0,0,0" Visibility="Collapsed"/>
                                     <TextBlock x:Name="TryNote" Style="{StaticResource Detail}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                     <Button x:Name="Correct" Margin="10,0,0,0" Click="CorrectTry"/>
                                 </StackPanel>
-                                <TextBox x:Name="Try" Tag="{l:Say Try typing here…}" TextWrapping="Wrap" MaxHeight="72" Margin="-2,0,0,0"
+                                <TextBox x:Name="Try" Tag="{l:Say Try typing here…}" TextWrapping="Wrap" MaxHeight="72"
                                          AutomationProperties.Name="{l:Say Try typing here…}"/>
                             </DockPanel>
                         </StackPanel>
@@ -94,15 +94,15 @@
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <StackPanel x:Name="Services"/>
-                            <Button x:Name="AddService" HorizontalAlignment="Right" Margin="0,8" Content="{l:Say Add a Service…}"
+                            <Button x:Name="AddService" HorizontalAlignment="Right" Margin="0,10" Content="{l:Say Add a Service…}"
                                     Click="OpenForm"/>
                         </StackPanel>
                     </Border>
                     <TextBlock x:Name="ServiceNote" Style="{StaticResource Detail}" Margin="10,7,10,0"/>
-                    <TextBlock Style="{StaticResource Section}" Margin="10,24,10,0" Text="{l:Say My writing style (optional)}"/>
-                    <TextBlock Style="{StaticResource Detail}" Margin="10,2,10,8"
+                    <TextBlock Style="{StaticResource Section}" Margin="10,30,10,0" Text="{l:Say My writing style (optional)}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="10,3,10,11"
                                Text="{l:Say The AI writes this way when it rewrites or drafts for you.}"/>
-                    <Border Style="{StaticResource CardStyle}" Padding="8,9">
+                    <Border Style="{StaticResource CardStyle}" Padding="10">
                         <TextBox x:Name="Voice" Tag="{l:Say For example: short\, friendly\, no exclamation marks}" MinHeight="38" MaxHeight="110"
                                  TextWrapping="Wrap" AcceptsReturn="True" MaxLength="1500" VerticalContentAlignment="Top"
                                  VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Say My writing style (optional)}"/>
@@ -111,8 +111,8 @@
 
                 <!-- MARK: Shortcuts -->
                 <StackPanel x:Name="Shortcuts" Visibility="Collapsed">
-                    <TextBlock Style="{StaticResource Section}" Margin="10,20,10,2" Text="{l:Say Shortcuts}"/>
-                    <TextBlock Foreground="{DynamicResource Soft}" FontSize="12" Margin="10,0,10,8"
+                    <TextBlock Style="{StaticResource Section}" Margin="10,20,10,0" Text="{l:Say Shortcuts}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="10,3,10,11"
                                Text="{l:Say Click one\, then press the new keys. Delete turns it off.}"/>
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
@@ -136,11 +136,11 @@
 
                 <!-- MARK: Advanced -->
                 <StackPanel x:Name="More" Visibility="Collapsed">
-                    <TextBlock Style="{StaticResource Section}" Margin="10,20,10,8" Text="{l:Say Typing}"/>
+                    <TextBlock Style="{StaticResource Section}" Margin="10,20,10,12" Text="{l:Say Typing}"/>
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <l:SettingRow Title="{l:Say Place tone marks}">
-                                <l:Segments x:Name="Tone" Width="130" AutomationProperties.Name="{l:Say Place tone marks}"/>
+                                <l:Segments x:Name="Tone" AutomationProperties.Name="{l:Say Place tone marks}"/>
                             </l:SettingRow>
                             <Border Style="{StaticResource LineStyle}"/>
                             <l:SettingRow x:Name="FreeRow" Title="{l:Say Mark keys anywhere in the word}">
@@ -156,14 +156,14 @@
                             </l:SettingRow>
                             <Border Style="{StaticResource LineStyle}"/>
                             <l:SettingRow Title="{l:Say Extra consonants}">
-                                <ComboBox x:Name="Consonants" Width="170" AutomationProperties.Name="{l:Say Extra consonants}"/>
+                                <ComboBox x:Name="Consonants" AutomationProperties.Name="{l:Say Extra consonants}"/>
                             </l:SettingRow>
                         </StackPanel>
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say Appearance}"/>
                     <Border Style="{StaticResource CardStyle}">
                         <l:SettingRow Title="{l:Say Font}" Detail="{l:Say Only in Lynk Key’s own windows.}">
-                            <ComboBox x:Name="Face" Width="200" AutomationProperties.Name="{l:Say Font}"/>
+                            <ComboBox x:Name="Face" AutomationProperties.Name="{l:Say Font}"/>
                         </l:SettingRow>
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say Help}"/>
@@ -186,7 +186,7 @@
                         <StackPanel>
                             <StackPanel x:Name="PresetRow">
                                 <l:SettingRow Title="{l:Say Service}">
-                                    <ComboBox x:Name="Preset" Width="230" SelectionChanged="ChoosePreset" AutomationProperties.Name="{l:Say Service}"/>
+                                    <ComboBox x:Name="Preset" SelectionChanged="ChoosePreset" AutomationProperties.Name="{l:Say Service}"/>
                                 </l:SettingRow>
                                 <Border Style="{StaticResource LineStyle}"/>
                             </StackPanel>
@@ -202,7 +202,7 @@
                             <Border Style="{StaticResource LineStyle}"/>
                             <l:SettingRow Title="{l:Say API key}">
                                 <Grid Width="290">
-                                    <TextBlock x:Name="KeyHint" Foreground="{DynamicResource Soft}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                                    <TextBlock x:Name="KeyHint" Foreground="{DynamicResource Soft}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                     <PasswordBox x:Name="ServiceKey" HorizontalContentAlignment="Right" PasswordChanged="ShowKeyHint" AutomationProperties.Name="{l:Say API key}"/>
                                 </Grid>
                             </l:SettingRow>
@@ -218,11 +218,11 @@
                         <TextBlock x:Name="FormProblemText" FontSize="12" TextWrapping="Wrap" MaxWidth="360" AutomationProperties.LiveSetting="Polite"/>
                     </StackPanel>
                     <DockPanel Margin="0,18,0,0">
-                        <Button x:Name="RemoveButton" DockPanel.Dock="Left" Content="{l:Say Remove}" Click="RemoveService"/>
+                        <Button x:Name="RemoveButton" Style="{StaticResource Foot}" DockPanel.Dock="Left" Content="{l:Say Remove}" Click="RemoveService"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <l:Spinner x:Name="FormWorks" Margin="0,0,10,0" Visibility="Collapsed"/>
-                            <Button Content="{l:Say Cancel}" Margin="0,0,8,0" Click="CancelForm"/>
-                            <Button x:Name="Connect" Style="{StaticResource Main}" Click="SaveService"/>
+                            <Button Style="{StaticResource Foot}" Content="{l:Say Cancel}" Margin="0,0,8,0" Click="CancelForm"/>
+                            <Button x:Name="Connect" Style="{StaticResource MainFoot}" Click="SaveService"/>
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
