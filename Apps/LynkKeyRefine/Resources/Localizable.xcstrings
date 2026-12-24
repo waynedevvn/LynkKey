@@ -34,6 +34,22 @@
         }
       }
     },
+    "Already on?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already on?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã bật rồi?"
+          }
+        }
+      }
+    },
     "Article" : {
       "comment" : "Title of the panel: a news article.",
       "localizations" : {
@@ -47,6 +63,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bài viết"
+          }
+        }
+      }
+    },
+    "Ask Again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xin lại quyền"
           }
         }
       }

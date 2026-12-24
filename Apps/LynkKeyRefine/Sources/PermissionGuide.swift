@@ -51,6 +51,14 @@ final class PermissionGuide {
         step = .turnOn
     }
 
+    /// The switch is on and does nothing (`Permission.forget`): puts this build in the list instead.
+    func startOver() {
+        Task {
+            await permission.forget()
+            openSettings()
+        }
+    }
+
     func cancel() { end(false) }
 
     private func complete() {
@@ -226,6 +234,11 @@ private struct PermissionGuideView: View {
                     .typeface(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("Already on?").foregroundStyle(.secondary)
+                Button("Ask Again") { guide.startOver() }.buttonStyle(.link)
+            }
+            .typeface(.callout)
         }
     }
 

@@ -29,6 +29,20 @@ enum Permission: Sendable {
         }
     }
 
+    /// Forgets what the user has said about Lynk Key. macOS ties a permission to the signature of the
+    /// app: that of another build stays in the list, switched on, and does not count for this one.
+    func forget() async {
+        guard let id = Bundle.main.bundleIdentifier else { return }
+        let service = self == .screen ? "ScreenCapture" : "Accessibility"
+        await Task.detached {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+            process.arguments = ["reset", service, id]
+            guard (try? process.run()) != nil else { return }
+            process.waitUntilExit()
+        }.value
+    }
+
     var settings: URL {
         let page = self == .screen ? "Privacy_ScreenCapture" : "Privacy_Accessibility"
         return URL(
