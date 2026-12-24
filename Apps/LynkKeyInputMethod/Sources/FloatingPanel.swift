@@ -1,4 +1,5 @@
 import AppKit
+import LynkKeyShared
 import Observation
 import SwiftUI
 
@@ -138,6 +139,10 @@ final class FloatingPanel<Content: View> {
     }
 }
 
+extension ChosenTypeface {
+    static let shared = ChosenTypeface(store: SettingsStore.inputMethod)
+}
+
 /// Has the keyboard only while `keys` is set.
 private final class KeyPanel: NSPanel {
     var keys: ((NSEvent) -> Void)?
@@ -190,6 +195,7 @@ struct PanelMoving<Content: View>: View {
 
     var body: some View {
         content
+            .rootTypeface(ChosenTypeface.shared.typeface)
             .scaleEffect(motion.isShown ? 1 : motion.small, anchor: motion.anchor)
             .opacity(motion.isShown ? 1 : 0)
     }

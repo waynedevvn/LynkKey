@@ -72,7 +72,7 @@ struct ReadingView: View {
     private var header: some View {
         HStack(spacing: 8) {
             LynkGlyph(.translate, size: 17)
-            Text(title).font(.headline)
+            Text(title).typeface(.headline)
             Spacer()
             if case .read(let result, _) = desk.state {
                 Button(hasCopied ? "Copied" : "Copy") {
@@ -116,7 +116,8 @@ struct ReadingView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(verbatim: item.name).fontWeight(.medium)
-                                Text(verbatim: item.meaning).font(.callout)
+                                    .chosenTypeface(.body, weight: .medium)
+                                Text(verbatim: item.meaning).typeface(.callout)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
@@ -153,7 +154,7 @@ struct ReadingView: View {
                             + Text(verbatim: "  " + term.meaning).foregroundStyle(.secondary)
                     }
                 }
-                .font(.callout)
+                .typeface(.callout)
             }
         }
         .textSelection(.enabled)
@@ -162,7 +163,7 @@ struct ReadingView: View {
     }
 
     private func small(_ text: LocalizedStringKey) -> some View {
-        Text(text).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+        Text(text).typeface(.subheadline, weight: .medium).foregroundStyle(.secondary)
     }
 
     /// The user says what to answer in their language; it is written in the sender's.

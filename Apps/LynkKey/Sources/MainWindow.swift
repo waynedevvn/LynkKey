@@ -150,7 +150,7 @@ struct HomeTab: View {
                 if isWorking {
                     ProgressView().controlSize(.small)
                 } else if let note {
-                    Text(note).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                    Text(note).typeface(.callout).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Button(text.isEmpty ? "Try an Example" : "Correct") { Task { await correct() } }
                     .disabled(isWorking)
@@ -161,7 +161,7 @@ struct HomeTab: View {
                     .resizable()
                     .frame(width: 56, height: 56)
                     .accessibilityHidden(true)
-                Text(verbatim: "Lynk Key").font(.title2.weight(.semibold))
+                Text(verbatim: "Lynk Key").typeface(.title2, weight: .semibold)
                 Subtitle(Text("Type Vietnamese and write better")).fontWeight(.regular)
             }
             .frame(maxWidth: .infinity)
@@ -169,7 +169,7 @@ struct HomeTab: View {
         }
         .onChange(of: text) { if !isWorking { note = nil } }
 
-        Section("While you write") {
+        Section {
             SwitchRow(
                 tile: Tile(.mistakes, .green), title: Text("Point out my mistakes"),
                 detail: Text("Underlined as you write. Click a word to correct it."),
@@ -186,9 +186,11 @@ struct HomeTab: View {
                 tile: Tile(.selection, .purple), title: Text("Help with selected text"),
                 detail: Text("Click the button beside it."),
                 isOn: $model.settings.aiRefine)
+        } header: {
+            Text("While you write").chosenTypeface(.headline)
         }
 
-        Section("While you read") {
+        Section {
             SwitchRow(
                 tile: Tile(.translate, .orange), title: Text("Translate what I select"),
                 detail: Text("Click the button beside it. In any app."),
@@ -208,6 +210,8 @@ struct HomeTab: View {
                     ServiceHelper.tell(.readScreen)
                 }
             }
+        } header: {
+            Text("While you read").chosenTypeface(.headline)
         }
 
         Section {
@@ -305,10 +309,10 @@ struct AdvancedTab: View {
                 ForEach(LynkKeySettings.Advanced.allCases, id: \.self) { Self.name($0).tag($0) }
             }
         } header: {
-            Text("Typing")
+            Text("Typing").chosenTypeface(.headline)
         }
 
-        Section("On this Mac") {
+        Section {
             SwitchRow(
                 title: Text("One icon in the menu bar"), detail: Text("Hides the one of macOS."),
                 isOn: $model.settings.ownMenuBarIcon)
@@ -324,10 +328,14 @@ struct AdvancedTab: View {
                     Button("Remove") { model.settings.removeRule(for: rule.bundleID) }
                 }
             }
+        } header: {
+            Text("On this Mac").chosenTypeface(.headline)
         }
         .sheet(isPresented: $isAddingRule) { AddAppRuleSheet() }
 
-        Section("Help") {
+        AppearanceSection()
+
+        Section {
             if let updates {
                 @Bindable var updates = updates
                 SettingRow(
@@ -348,6 +356,8 @@ struct AdvancedTab: View {
                 Button("Uninstall…") { actions?.confirmUninstall(in: NSApp.keyWindow) }
                     .disabled(actions == nil || actions?.isUninstalling == true)
             }
+        } header: {
+            Text("Help").chosenTypeface(.headline)
         }
     }
 
@@ -357,5 +367,52 @@ struct AdvancedTab: View {
         case .consonantShortcuts: Text("f → ph, g → ng…")
         case .allowZFWJ: Text("Keep z, f, w, j")
         }
+    }
+}
+
+/// The typeface of Lynk Key's own windows (D25).
+private struct AppearanceSection: View {
+    @Environment(SettingsModel.self) private var model
+    /// Empty until they are found.
+    @State private var offered: [String] = []
+
+    var body: some View {
+        @Bindable var model = model
+        let current = model.settings.installedTypeface
+        Section {
+            SettingRow(
+                title: Text("Font"), detail: Text("Only in Lynk Key’s own windows.")
+            ) {
+                Picker("Font", selection: $model.settings.installedTypeface) {
+                    Text("System Font").tag("")
+                    Divider()
+                    ForEach(TypefaceChoice.listed(offered, current: current), id: \.self) {
+                        Text(verbatim: $0).tag($0)
+                    }
+                }
+                .labelsHidden()
+                .frame(maxWidth: 200, alignment: .trailing)
+            }
+            .task { offered = await Task.detached { Typeface.offered() }.value }
+        } header: {
+            Text("Appearance").chosenTypeface(.headline)
+        }
+    }
+}
+
+extension LynkKeySettings {
+    /// `typeface`, or empty when it is no longer on this Mac: what the windows show.
+    fileprivate var installedTypeface: String {
+        get { Typeface(named: typeface).family ?? "" }
+        set { typeface = newValue }
+    }
+}
+
+/// Sets the typeface chosen in the settings, where a window of the app begins.
+struct FollowsTypeface: ViewModifier {
+    @Environment(SettingsModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content.rootTypeface(Typeface(named: model.settings.typeface))
     }
 }

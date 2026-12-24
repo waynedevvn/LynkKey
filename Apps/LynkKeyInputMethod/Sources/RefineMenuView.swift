@@ -33,7 +33,7 @@ struct RefineMenuView: View {
             ForEach(offer.first, id: \.self, content: row)
             if offer.replies, offer.words == 0 {
                 Text("The text you copied")
-                    .font(.system(size: 11))
+                    .typeface(size: 11)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 5)
@@ -49,7 +49,7 @@ struct RefineMenuView: View {
                 ForEach(offer.more, id: \.self, content: row)
                 if offer.replies { reply }
                 Text("\(offer.words) words")
-                    .font(.system(size: 11))
+                    .typeface(size: 11)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
@@ -73,7 +73,7 @@ struct RefineMenuView: View {
             choose(.addService)
         } label: {
             Text("Add AI to rewrite and translate…")
-                .font(.system(size: 11))
+                .typeface(size: 11)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
@@ -117,7 +117,7 @@ struct RefineMenuView: View {
                 .accessibilityLabel(Text("Your Request"))
             }
         }
-        .font(.system(size: 13))
+        .typeface(size: 13)
         .lineLimit(1)
         .padding(.leading, 10)
         .padding(.trailing, 6)
@@ -136,7 +136,7 @@ struct OtherWordsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Other Words")
-                .font(.system(size: 11))
+                .typeface(size: 11)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 12)
                 .padding(.top, 3)
@@ -146,7 +146,7 @@ struct OtherWordsView: View {
                     choose(word)
                 } label: {
                     Text(verbatim: word)
-                        .font(.system(size: 13, weight: .medium))
+                        .typeface(size: 13, weight: .medium)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 12)
@@ -176,10 +176,10 @@ struct ReaderCardView: View {
                         .frame(width: 18)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(part.title)
-                            .font(.system(size: 11))
+                            .typeface(size: 11)
                             .foregroundStyle(.secondary)
                         Text(verbatim: text)
-                            .font(.system(size: 13))
+                            .typeface(size: 13)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

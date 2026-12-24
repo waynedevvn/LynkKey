@@ -53,7 +53,7 @@ struct ResultBarView: View {
         HStack(spacing: 4) {
             HStack(spacing: 6) {
                 icon.font(.system(size: 13, weight: .medium)).frame(width: 16)
-                title.font(.system(size: 13, weight: .medium)).lineLimit(1)
+                title.typeface(size: 13, weight: .medium).lineLimit(1)
             }
             .padding(.leading, 11)
             .padding(.trailing, 5)
@@ -62,7 +62,7 @@ struct ResultBarView: View {
                     Button {
                         act(.change(next))
                     } label: {
-                        Text(next.asChange).font(.system(size: 12)).padding(.horizontal, 9)
+                        Text(next.asChange).typeface(size: 12).padding(.horizontal, 9)
                             .frame(height: 22)
                     }
                     .buttonStyle(LitButtonStyle(corner: 11))
@@ -76,7 +76,7 @@ struct ResultBarView: View {
                     act(.swap)
                 } label: {
                     Text(original ? "Redo" : "Undo")
-                        .font(.system(size: 12, weight: .medium))
+                        .typeface(size: 12, weight: .medium)
                         .padding(.horizontal, 10)
                         .frame(height: 22)
                 }

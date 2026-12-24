@@ -91,6 +91,7 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
     private func rootView(_ draft: ReportDraft) -> AnyView {
         var view = AnyView(
             ReportView(draft: draft) { [weak self] in self?.window?.performClose(nil) }
+                .modifier(FollowsTypeface())
                 .environment(model))
         #if DEBUG
             view = AnyView(view.environment(\.layoutProbe, DebugCapture.probe))
@@ -207,7 +208,7 @@ struct ReportView: View {
         text += AttributedString(" ")
         text += link
         return Text(text)
-            .font(.body)
+            .typeface(.body)
             .fontWeight(.regular)
             .foregroundStyle(.primary)
             .fixedSize(horizontal: false, vertical: true)
@@ -223,6 +224,7 @@ struct ReportView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Can’t select Lynk in an app?")
                     .fontWeight(.semibold)
+                    .chosenTypeface(.body, weight: .semibold)
                 Subtitle(Self.logOutHint(logOut: ui.logOut))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -283,7 +285,7 @@ struct ReportView: View {
             }
         } header: {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Example")
+                Text("Example").chosenTypeface(.headline)
                 Subtitle(
                     Text(
                         "A short stretch where it happened: the keys you pressed, the text that came out and the text that should have come out."
@@ -332,7 +334,7 @@ struct ReportView: View {
                 .accessibilityElement(children: .combine)
             }
         } header: {
-            Text("Lynk’s Errors on This Mac")
+            Text("Lynk’s Errors on This Mac").chosenTypeface(.headline)
         } footer: {
             Subtitle(
                 Text(
@@ -478,7 +480,7 @@ struct ReportView: View {
                 )
             }
         }
-        .font(.callout)
+        .typeface(.callout)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
         // Capture check (h): the line of each state shows.

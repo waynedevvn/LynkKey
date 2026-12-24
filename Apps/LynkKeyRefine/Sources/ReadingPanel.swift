@@ -41,7 +41,7 @@ final class ReadingPanel: NSObject, NSWindowDelegate {
                     self?.close()
                     addAI()
                 }
-            ))
+            ).followsTypeface())
         host.sizingOptions = .preferredContentSize
         // The hidden title bar would add its height.
         host.safeAreaRegions = []
@@ -106,5 +106,20 @@ final class ReadingPanel: NSObject, NSWindowDelegate {
         override func cancelOperation(_ sender: Any?) {
             (delegate as? ReadingPanel)?.close()
         }
+    }
+}
+
+extension ChosenTypeface {
+    fileprivate static let shared = ChosenTypeface(store: SettingsStore.appGroup())
+}
+
+extension View {
+    /// The typeface chosen in the settings, where a window of this process begins.
+    func followsTypeface() -> some View { modifier(FollowsTypeface()) }
+}
+
+private struct FollowsTypeface: ViewModifier {
+    func body(content: Content) -> some View {
+        content.rootTypeface(ChosenTypeface.shared.typeface)
     }
 }

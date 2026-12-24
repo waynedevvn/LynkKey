@@ -33,7 +33,7 @@ struct Subtitle: View {
 
     var body: some View {
         text
-            .font(.subheadline)
+            .typeface(.subheadline)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -48,7 +48,7 @@ struct SectionHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            title
+            title.chosenTypeface(.headline)
             Subtitle(description)
                 .fontWeight(.regular)
         }
@@ -81,7 +81,7 @@ struct Hint: View {
 
     var body: some View {
         text
-            .font(.system(size: 12))
+            .typeface(size: 12)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -120,18 +120,23 @@ struct Chip: View {
     }
 
     var body: some View {
-        text
-            .font(
-                .system(
-                    size: fontSize, weight: emphasized ? .semibold : .regular,
-                    design: monospaced ? .monospaced : .default)
-            )
+        label
             .foregroundStyle(foreground)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 9)
             .frame(height: height)
             .background(background, in: Capsule())
+    }
+
+    /// The keys of an example stay monospaced in every typeface.
+    @ViewBuilder private var label: some View {
+        let weight: Font.Weight = emphasized ? .semibold : .regular
+        if monospaced {
+            text.font(.system(size: fontSize, weight: weight, design: .monospaced))
+        } else {
+            text.typeface(size: fontSize, weight: weight)
+        }
     }
 
     private var onSelection: Bool { prominence == .increased }
@@ -150,7 +155,7 @@ struct Chip: View {
 struct NewBadge: View {
     var body: some View {
         Text("New")
-            .font(.system(size: 11, weight: .semibold))
+            .typeface(size: 11, weight: .semibold)
             .foregroundStyle(Color(nsColor: .alternateSelectedControlTextColor))
             .padding(.horizontal, 7)
             .padding(.vertical, 1)
@@ -376,6 +381,7 @@ private func noticeBanner<Leading: View, Buttons: View>(
             VStack(alignment: .leading, spacing: 2) {
                 title
                     .fontWeight(.semibold)
+                    .chosenTypeface(.body, weight: .semibold)
                     .foregroundStyle(.primary)
                 Subtitle(hint)
             }

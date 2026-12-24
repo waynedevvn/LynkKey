@@ -21,7 +21,7 @@ struct WritingHintView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityLabel(Text(verbatim: "Tab"))
                 }
-                .font(.system(size: 13))
+                .typeface(size: 13)
                 .modifier(Chip())
             }
             if let mistake {
@@ -40,7 +40,7 @@ struct WritingHintView: View {
                             Text(verbatim: "+\(others)").foregroundStyle(.secondary)
                         }
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .typeface(size: 12, weight: .medium)
                     .modifier(Chip())
                     .contentShape(Capsule())
                 }

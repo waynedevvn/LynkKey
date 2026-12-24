@@ -418,7 +418,7 @@ struct MenuBarView: View {
                     Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.tertiary)
                 }
-                .font(.system(size: 13, weight: .medium))
+                .typeface(size: 13, weight: .medium)
                 .padding(.horizontal, 14)
                 .frame(height: 40)
                 .background(Self.fill, in: Capsule())
@@ -442,7 +442,7 @@ struct MenuBarView: View {
         } label: {
             HStack(spacing: 8) {
                 LynkGlyph(glyph, size: 17)
-                Text(name).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
+                Text(name).typeface(size: 12.5, weight: .medium).lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
             .padding(.horizontal, 11)
@@ -469,7 +469,7 @@ struct MenuBarView: View {
                             ? AnyShapeStyle(.tint)
                             : AnyShapeStyle(.primary.opacity(0.1)),
                         in: Circle())
-                Text(verbatim: name).font(.system(size: 13, weight: .semibold))
+                Text(verbatim: name).typeface(size: 13, weight: .semibold)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10)
@@ -496,7 +496,7 @@ struct MenuBarView: View {
                             ? AnyShapeStyle(.tint)
                             : AnyShapeStyle(.primary.opacity(0.1)),
                         in: Circle())
-                Text(name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                Text(name).typeface(size: 11, weight: .medium).lineLimit(1)
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())

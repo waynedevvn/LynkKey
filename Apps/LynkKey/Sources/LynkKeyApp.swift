@@ -124,6 +124,7 @@ struct LynkKeyApp: App {
     var body: some Scene {
         Window(Text("Lynk Key Settings"), id: SettingsScene.id) {
             MainWindow(tab: LynkKeyApp.initialTab)
+                .modifier(FollowsTypeface())
                 .environment(model)
                 .environment(inputSource)
                 .environment(\.inputMethodActions, actions)
@@ -158,6 +159,7 @@ struct LynkKeyApp: App {
 
         Window(Text("Set Up Lynk Key"), id: OnboardingScene.id) {
             OnboardingWindow()
+                .modifier(FollowsTypeface())
                 .environment(onboarding)
                 .environment(model)
                 .environment(\.inputMethodActions, actions)

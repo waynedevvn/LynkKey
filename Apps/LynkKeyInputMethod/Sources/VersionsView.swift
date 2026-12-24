@@ -54,7 +54,7 @@ struct VersionsView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(verbatim: version)
-                    .font(.system(size: 13.5, weight: isFirst ? .medium : .regular))
+                    .typeface(size: 13.5, weight: isFirst ? .medium : .regular)
                     .lineSpacing(2)
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
@@ -78,7 +78,7 @@ struct VersionsView: View {
             act(what)
         } label: {
             HStack(spacing: 6) { label }
-                .font(.system(size: 11.5))
+                .typeface(size: 11.5)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
                 .frame(height: 24)
@@ -118,14 +118,14 @@ struct ChatsAreOffView: View {
                 .frame(width: 32, height: 32)
                 .background(.primary.opacity(0.09), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text("Chat suggestions are off").font(.system(size: 13, weight: .semibold))
+                Text("Chat suggestions are off").typeface(size: 13, weight: .semibold)
                 Text(hasIcon ? "Click this icon to turn them on." : "Turn them on in Lynk Key.")
-                    .font(.system(size: 11.5))
+                    .typeface(size: 11.5)
                     .foregroundStyle(.secondary)
             }
             .fixedSize()
             Button(action: turnOn) {
-                Text("Turn On").font(.system(size: 12, weight: .medium))
+                Text("Turn On").typeface(size: 12, weight: .medium)
                     .padding(.horizontal, 11)
                     .frame(height: 26)
             }
@@ -148,9 +148,9 @@ struct ChatQuestionView: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Suggest better ways to say it in \(app)?")
-                    .font(.system(size: 13, weight: .semibold))
+                    .typeface(size: 13, weight: .semibold)
                 Text("When you pause, your message and the chat above go to \(service).")
-                    .font(.system(size: 12))
+                    .typeface(size: 12)
                     .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -172,7 +172,7 @@ struct ChatQuestionView: View {
         Button {
             answer(isMain)
         } label: {
-            Text(title).font(.system(size: 12, weight: .medium)).padding(.horizontal, 12)
+            Text(title).typeface(size: 12, weight: .medium).padding(.horizontal, 12)
                 .frame(height: 24)
         }
         .buttonStyle(LitButtonStyle(corner: 12, resting: isMain ? 0.16 : 0.07))

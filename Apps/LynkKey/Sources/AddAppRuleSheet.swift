@@ -46,7 +46,7 @@ struct AddAppRuleSheet: View {
             // (`SheetSearchField`).
             HStack {
                 (purpose == .rule ? Text("Add App Rule") : Text("Add App"))
-                    .font(.headline)
+                    .typeface(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 SheetSearchField(text: $query, prompt: String(localized: "Search Applications"))

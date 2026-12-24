@@ -42,11 +42,14 @@
             on.ownWords = ["Lynk Key", "deploy", "Zalo"]
             let none = LynkKeySettings(
                 aiRefine: true, checkSpelling: true, checkGrammar: true, suggestNext: true)
+            var serif = on
+            serif.typeface = "Times New Roman"
             let states: [(String, MainWindow.Tab, LynkKeySettings, Bool)] = [
                 ("1-home", .home, none, false), ("2-home-service", .home, on, false),
                 ("3-ai", .ai, none, false), ("4-ai-add", .ai, none, true),
                 ("5-ai-service", .ai, on, false), ("6-shortcuts", .shortcuts, on, false),
                 ("7-advanced", .advanced, on, false),
+                ("8-advanced-font", .advanced, serif, false),
             ]
             for (name, tab, settings, adds) in states {
                 for appearance in [NSAppearance.Name.aqua, .darkAqua] {
@@ -59,7 +62,7 @@
                         if adds { ServiceForm(service: nil) } else { MainWindow(tab: tab) }
                     }
                     let host = NSHostingController(
-                        rootView: page.environment(model)
+                        rootView: page.modifier(FollowsTypeface()).environment(model)
                             // The window is never key here, and would be drawn faded.
                             .environment(\.controlActiveState, .key)
                             .environment(InputSourceStatus(fixed: true, english: true)))
