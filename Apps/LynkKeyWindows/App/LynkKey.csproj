@@ -26,6 +26,8 @@
     <EmbeddedResource Include="..\..\LynkKeyRefine\Resources\Localizable.xcstrings" LogicalName="refine.xcstrings" />
     <EmbeddedResource Include="Localizable.xcstrings" LogicalName="windows.xcstrings" />
     <Resource Include="AppIcon.ico" />
+    <Resource Include="Fonts\*.otf" />
+    <None Include="Fonts\Inter-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="Inter-LICENSE.txt" />
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
   </ItemGroup>

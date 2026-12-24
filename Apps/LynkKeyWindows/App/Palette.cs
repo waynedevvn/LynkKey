@@ -69,7 +69,7 @@ public static class Palette
         var accent = Forced is null
             ? isDark ? SystemColors.AccentColorLight1 : SystemColors.AccentColor
             : isDark ? Color.FromRgb(0x3B, 0x82, 0xFF) : Color.FromRgb(0x2F, 0x72, 0xF0);
-        return accent.A == 0 ? Color.FromRgb(0x2F, 0x72, 0xF0) : accent;
+        return accent.A == 0 ? Color.FromRgb(0x09, 0x76, 0xF9) : accent;
     }
 
     private static void Set(string name, Color color, double share = 1)

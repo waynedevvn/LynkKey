@@ -450,7 +450,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 ### D25. Nhận diện
 
 - Biểu tượng là một phím trắng khoét chữ L với dấu sắc, trên nền chuyển từ xanh trời sang tím. Mọi bản dùng chung một biểu tượng.
-- App dùng phông và màu của hệ thống (D9). Biểu tượng cho các việc viết là bộ riêng (`LynkGlyph`), một nét đều với một điểm nhấn theo màu nhấn của macOS.
+- App dùng phông và màu của hệ thống (D9). Riêng bản Windows mang theo phông Inter (giấy phép OFL 1.1) để hai bản trông như nhau, vì phông của macOS chỉ được dùng trên hệ điều hành của Apple. Biểu tượng cho các việc viết là bộ riêng (`LynkGlyph`), một nét đều với một điểm nhấn theo màu nhấn của macOS.
 - **Dòng phiên bản cho biết loại bản** (D7): bản phát hành ghi số build ("Lynk Key 1.3.0 (6520)"), bản phát triển ghi commit ("Lynk Key 1.0.0 (a1b2c3d)"), bản Debug ghi thêm "Debug". Báo lỗi điền sẵn (D8) ghi cả hai. `scripts/dev/lynkkey-version.sh` in commit và cấu hình của từng bản đã cài.
 - Bundle ID (D37) và tên không đổi theo loại bản, vì đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS.
 
