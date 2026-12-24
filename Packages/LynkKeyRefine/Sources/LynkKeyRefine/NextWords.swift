@@ -48,11 +48,10 @@ enum NextWords {
     }
 
     /// What `reply` adds to `sentence`, short enough to read at a glance; nil when `reply` is not
-    /// that sentence written on.
+    /// that sentence written on, or what it adds makes no sense on its own.
     static func added(by reply: String, to sentence: String) -> String? {
-        let quotes = CharacterSet(charactersIn: "\"“”`")
         let words = (reply.split(whereSeparator: \.isNewline).first ?? "")
-            .trimmingCharacters(in: .whitespaces.union(quotes))
+            .trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: quotes)))
             .split(whereSeparator: \.isWhitespace).map(String.init)
         let written = sentence.split(separator: " ").map { folded($0) }
         let copied = words.prefix(written.count).map { folded($0) }
@@ -61,8 +60,37 @@ enum NextWords {
         guard copied.last == written.last, copied.count == written.count,
             changed <= written.count / 4
         else { return nil }
-        let shown = shortened(Array(words.dropFirst(written.count)))
-        return shown.contains(where: \.isLetter) ? shown : nil
+        let shown = finished(shortened(Array(words.dropFirst(written.count))))
+        return shown.contains(where: \.isLetter) && isSensible(shown, after: sentence) ? shown : nil
+    }
+
+    private static let quotes = "\"“”„«»`"
+
+    /// Without the words at the end that only lead to others: a phrase that stops at one says
+    /// nothing.
+    private static func finished(_ text: String) -> String {
+        var words = text.split(separator: " ")
+        while let last = words.last, leading.contains(last.lowercased()) { words.removeLast() }
+        return words.joined(separator: " ")
+    }
+
+    /// Words that hardly ever end a phrase.
+    private static let leading: Set<String> = [
+        "là", "đã", "đang", "sẽ", "của", "những", "các", "rất", "bởi", "như", "và", "để", "hoặc",
+        "nhưng", "vì", "nên", "nếu",
+        "the", "a", "an", "of", "and", "or", "but", "because", "if",
+    ]
+
+    /// False for words the author is made to quote, half a bracket, and what they have just written
+    /// said again.
+    private static func isSensible(_ text: String, after sentence: String) -> Bool {
+        if text.contains(where: { quotes.contains($0) }) { return false }
+        for (open, close) in [("(", ")"), ("[", "]"), ("{", "}")]
+        where text.components(separatedBy: open).count != text.components(separatedBy: close).count {
+            return false
+        }
+        // One word may be said twice, as "từ từ".
+        return !text.contains(" ") || !" \(sentence) ".lowercased().contains(" \(text.lowercased()) ")
     }
 
     /// Ends where a reader would pause, never in the middle of a phrase.

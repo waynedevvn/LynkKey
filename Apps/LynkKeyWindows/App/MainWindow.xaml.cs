@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,6 +24,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UninstallButton.IsEnabled = Uninstaller() is not null;
         Tabs.Offer(
             (Text.Of("Home"), "home"), (Text.Of("Writing with AI"), "ai"), (Text.Of("Shortcuts"), "shortcuts"),
             (Text.Of("Advanced"), "advanced"));
@@ -116,6 +118,16 @@ public partial class MainWindow : Window
     }
 
     private void OpenSource(object sender, RoutedEventArgs e) => Browse(Source);
+    /// <summary>It asks before it removes anything, and closes Lynk Key itself.</summary>
+    private void Uninstall(object sender, RoutedEventArgs e)
+    {
+        if (Uninstaller() is { } file) Browse(file);
+    }
+
+    /// <summary>The one the installer left beside the app; null in a build that was not installed.</summary>
+    internal static string? Uninstaller() =>
+        Directory.EnumerateFiles(AppContext.BaseDirectory, "unins*.exe").Max();
+
     private void OpenReport(object sender, RoutedEventArgs e) => ReportWindow.Open();
 
     // MARK: - Updates (D7)

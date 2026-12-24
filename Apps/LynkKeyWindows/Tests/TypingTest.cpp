@@ -648,6 +648,19 @@ void mistakes() {
     DWORD from = 0, to = 0;
     SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
     report("Notepad", "gets the click", from == to && from > 3 && from < 8 ? L"yes" : L"no", L"yes");
+    // Another word is clicked, then the wrong one again.
+    const LRESULT other = SendMessageW(field, EM_POSFROMCHAR, 13, 0);
+    POINT elsewhere = {GET_X_LPARAM(other) + 2, GET_Y_LPARAM(other) + 8};
+    ClientToScreen(field, &elsewhere);
+    SetCursorPos(elsewhere.x, elsewhere.y);
+    SendInput(2, clicks, sizeof(INPUT));
+    pump(3000);
+    lines = underlines();
+    if (lines) GetWindowRect(lines, &all);
+    report("Underline", "stays after a click on another word", lines && PtInRect(&all, place) ? L"yes" : L"no", L"yes");
+    SetCursorPos(place.x, place.y);
+    SendInput(2, clicks, sizeof(INPUT));
+    pump(1500);
     const bool isPressed = press(L"gửi");
     if (!isPressed) listWindows();
     report("Panel", "has the right word", isPressed ? L"yes" : L"no", L"yes");

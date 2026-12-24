@@ -55,6 +55,8 @@ final class LynkKeyInputController: IMKInputController {
     /// Whether this app tells where a word is; nil until asked.
     private var tellsPlaces: Bool?
     private var trail = CaretTrail()
+    /// The one before the field was last left: some apps leave and enter it within a click.
+    private var leftTrail = CaretTrail()
     private var typedLetter = false
     /// Modifiers held, for `noteSelectingKeys`.
     private var hadCommand = false
@@ -290,6 +292,7 @@ final class LynkKeyInputController: IMKInputController {
         // ⌘Tab leaves with ⌘ down and comes back with it: its release here selects nothing.
         (hadCommand, hadShift, movedWithShift) = (false, false, false)
         tellsPlaces = nil
+        if !trail.isEmpty { leftTrail = trail }
         trail.clear()
         session.reset(sender: sender)
         unseenShortcut.reset()
@@ -725,6 +728,9 @@ final class LynkKeyInputController: IMKInputController {
         else { return nil }
         var list = list
         list.verify(TimedClient(client))
+        // The marked words are where they were, so it is the same field.
+        if trail.isEmpty, !list.marks.isEmpty { trail = leftTrail }
+        leftTrail.clear()
         let window = Self.frontWindow() ?? .infinite
         let places = list.marks.compactMap { mark -> (id: UUID, rects: [CGRect])? in
             let rects = lines(of: mark.range, in: client).filter { window.contains($0) }
@@ -861,7 +867,10 @@ final class LynkKeyInputController: IMKInputController {
 
     /// The words are elsewhere on the screen: scrolled, or the window moved.
     @MainActor
-    func placesMoved() { trail.clear() }
+    func placesMoved() {
+        trail.clear()
+        leftTrail.clear()
+    }
 
     /// Where the caret is on the screen, or the bottom left of the app's window when the app does
     /// not tell.

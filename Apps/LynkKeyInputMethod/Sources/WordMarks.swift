@@ -146,6 +146,11 @@ enum WordMarks {
         }
     }
 
+    /// Where the button went down.
+    private static var pressed = CGPoint.zero
+    /// A hand shakes this far during a click, in points.
+    private static let slack: CGFloat = 4
+
     private static func mouse(_ type: NSEvent.EventType, clicks: Int) {
         switch type {
         case .leftMouseUp:
@@ -162,8 +167,15 @@ enum WordMarks {
                 refresh(after: 0.1)
             }
         case .leftMouseDown:
+            pressed = NSEvent.mouseLocation
             popover.close()
         default:
+            let pointer = NSEvent.mouseLocation
+            if type == .leftMouseDragged,
+                hypot(pointer.x - pressed.x, pointer.y - pressed.y) <= slack
+            {
+                return
+            }
             // Scrolled, or the window dragged: the words are elsewhere.
             guard !list.marks.isEmpty else { return }
             controller?.placesMoved()

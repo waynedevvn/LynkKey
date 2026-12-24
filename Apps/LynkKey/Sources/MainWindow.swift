@@ -354,6 +354,9 @@ struct AdvancedTab: View {
                 Button("Report a Problem…") { ReportWindowController.show(model: model) }
             }
             SettingRow(title: Text(verbatim: AppVersion.nameAndVersion)) {
+                Button("Source Code on GitHub") { NSWorkspace.shared.open(AboutPanel.sourceURL) }
+            }
+            SettingRow(title: Text("No longer need Lynk Key?")) {
                 Button("Uninstall…") { actions?.confirmUninstall(in: NSApp.keyWindow) }
                     .disabled(actions == nil || actions?.isUninstalling == true)
             }

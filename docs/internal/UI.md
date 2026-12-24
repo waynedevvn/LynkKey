@@ -136,7 +136,7 @@ Cửa sổ có ba thẻ trên thanh công cụ (D9). Banner, khi có, đứng đ
 - "Có ứng dụng gõ sai chữ?" mở sheet chọn app để gạch chân khi gõ (D13 (Gạch chân là đường lui cuối cùng)). App đã chọn nằm ngay dưới, mỗi app có nút xoá. App trong danh sách tương thích mang nhãn "Đề xuất" trong sheet; Lynk Key không lưu gì trước khi người dùng bấm "Thêm".
 - "Phông chữ" đổi phông của cửa sổ và bảng của Lynk Key ngay lúc chọn (D25 (Nhận diện) nêu phần không đổi). Danh sách bắt đầu bằng "Phông hệ thống", rồi tới các phông trên máy có đủ chữ "ađơữặỗ".
 - Phần cập nhật chỉ có ở bản phát hành (D7 (Cập nhật và loại bản dựng)): lần kiểm tra cuối và nút kiểm tra. "Nhận bản thử sớm" chỉ hiện khi đã có bản chính thức để chọn. Cửa sổ tải và cài là của Sparkle.
-- Dòng cuối là phiên bản (D25) và nút gỡ (mục "Gỡ cài đặt").
+- Hai dòng cuối là phiên bản (D25) kèm nút mở mã nguồn trên GitHub, rồi "Không dùng Lynk Key nữa?" kèm nút gỡ (mục "Gỡ cài đặt"). Trên Windows nút gỡ mở chương trình gỡ mà bộ cài để lại, chương trình đó tự hỏi lại trước khi gỡ.
 
 ### Thanh menu của app
 

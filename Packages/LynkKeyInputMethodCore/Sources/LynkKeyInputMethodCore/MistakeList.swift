@@ -32,9 +32,11 @@ public struct MistakeList: Equatable {
         marks = marks.suffix(Self.most)
     }
 
-    /// Drops the marks whose words the app no longer shows.
+    /// Drops the marks whose words the app no longer shows. Those it does not tell stay.
     public mutating func verify(_ client: some InPlaceClient) {
-        marks.removeAll { !Self.holds($0, client) }
+        let shown = marks.map { Self.shows($0, client) }
+        let tellsAny = !shown.contains(nil) || Self.tellsCaret(client)
+        marks = zip(marks, shown).filter { $0.1 ?? tellsAny }.map(\.0)
     }
 
     /// Text is about to change at `position`: only what is before it stays in place.
@@ -46,18 +48,19 @@ public struct MistakeList: Equatable {
     /// were sent, whatever the app still says it holds.
     public mutating func returned(caretAt caret: Int) { edit(at: caret) }
 
-    /// Whether the app still shows the last mark; one call to it.
+    /// Whether the app still shows the last mark; mostly one call to it.
     public func stands(in client: some InPlaceClient) -> Bool {
-        marks.last.map { Self.holds($0, client) } ?? true
+        marks.last.map { Self.shows($0, client) ?? Self.tellsCaret(client) } ?? true
     }
 
     /// Corrects mark `id` in the app and moves the later ones; false, with nothing sent, when the
-    /// app shows other words there.
+    /// app shows other words there. A mark whose words the app does not tell stays.
     @discardableResult
     public mutating func fix(_ id: UUID, in client: some InPlaceClient) -> Bool {
         guard let index = marks.firstIndex(where: { $0.id == id }) else { return false }
+        guard let isShown = Self.shows(marks[index], client) else { return false }
         let mark = marks.remove(at: index)
-        guard Self.holds(mark, client) else { return false }
+        guard isShown else { return false }
         client.insertText(mark.mistake.after, replacementRange: mark.range)
         let end = mark.range.location + mark.range.length
         let shift = mark.mistake.after.utf16.count - mark.range.length
@@ -77,8 +80,19 @@ public struct MistakeList: Equatable {
     public mutating func remove(_ id: UUID) { marks.removeAll { $0.id == id } }
     public mutating func removeAll() { marks = [] }
 
-    private static func holds(_ mark: Mark, _ client: some InPlaceClient) -> Bool {
-        guard let shown = client.text(in: mark.range) else { return false }
-        return shown.utf16.elementsEqual(mark.mistake.before.utf16)
+    /// Nil when the app does not tell: Chromium tells only the text around the caret, so a click
+    /// far away hides the words from Lynk Key though they still stand.
+    private static func shows(_ mark: Mark, _ client: some InPlaceClient) -> Bool? {
+        client.text(in: mark.range)?.utf16.elementsEqual(mark.mistake.before.utf16)
+    }
+
+    /// Whether there is text beside the caret. An emptied field has none.
+    private static func tellsCaret(_ client: some InPlaceClient) -> Bool {
+        let selected = client.selectedRange()
+        guard selected.location != NSNotFound else { return false }
+        return [selected.location - 1, selected.location].contains { place in
+            place >= 0
+                && client.text(in: NSRange(location: place, length: 1))?.isEmpty == false
+        }
     }
 }

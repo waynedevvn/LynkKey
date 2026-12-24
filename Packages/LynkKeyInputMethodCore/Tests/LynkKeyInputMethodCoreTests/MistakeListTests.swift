@@ -57,6 +57,40 @@ struct MistakeListTests {
         #expect(list.marks.isEmpty)
     }
 
+    /// Tells only the text near the caret, as Chromium does.
+    private struct NearDocument: InPlaceClient {
+        let document: FakeDocument
+        let caret: Int
+        func selectedRange() -> NSRange { NSRange(location: caret, length: 0) }
+        func text(in range: NSRange) -> String? {
+            range.location >= caret - 8 && range.location + range.length <= caret + 8
+                ? document.text(in: range) : nil
+        }
+        func insertText(_ text: String, replacementRange: NSRange) {
+            document.insertText(text, replacementRange: replacementRange)
+        }
+        func pause(_: TimeInterval) {}
+        var waitClock: TimeInterval { 0 }
+    }
+
+    @Test("words the app does not tell after a click elsewhere stay, and are not changed unseen")
+    func untold() {
+        let document = FakeDocument(text)
+        var list = list()
+        // Beside "sem": the other two are too far.
+        let near = NearDocument(document: document, caret: 10)
+        #expect(list.stands(in: near))
+        list.verify(near)
+        #expect(list.marks.count == 3)
+        list.fixAll(in: near)
+        #expect(document.text == "xong\nchị xem nào giúp, có gì sai sốt em sữa")
+        #expect(list.marks.map(\.mistake.before) == ["sốt", "sữa"])
+        let emptied = NearDocument(document: FakeDocument(""), caret: 0)
+        #expect(!list.stands(in: emptied))
+        list.verify(emptied)
+        #expect(list.marks.isEmpty)
+    }
+
     @Test("a new paragraph keeps the marks before it; an edit keeps those before the caret")
     func paragraphs() {
         var list = list()

@@ -58,5 +58,7 @@ public struct CaretTrail: Equatable {
         return lines
     }
 
+    public var isEmpty: Bool { notes.isEmpty }
+
     public mutating func clear() { notes = [] }
 }

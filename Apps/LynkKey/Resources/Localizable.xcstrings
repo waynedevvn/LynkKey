@@ -1988,6 +1988,23 @@
         }
       }
     },
+    "No longer need Lynk Key?" : {
+      "comment" : "Settings, Advanced, Help: the row of the “Uninstall…” button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer need Lynk Key?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng Lynk Key nữa?"
+          }
+        }
+      }
+    },
     "No Underline" : {
       "comment" : "App rule option: type in place, no underline (D5).",
       "localizations" : {

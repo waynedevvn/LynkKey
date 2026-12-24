@@ -259,6 +259,10 @@
                             <l:SettingRow x:Name="VersionRow">
                                 <Button Content="{l:Say Source Code on GitHub}" Click="OpenSource"/>
                             </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say No longer need Lynk Key?}">
+                                <Button x:Name="UninstallButton" Content="{l:Say Uninstall…}" Click="Uninstall"/>
+                            </l:SettingRow>
                         </StackPanel>
                     </Border>
                 </StackPanel>

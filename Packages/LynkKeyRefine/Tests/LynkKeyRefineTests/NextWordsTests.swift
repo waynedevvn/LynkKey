@@ -36,6 +36,22 @@ struct NextWordsTests {
         #expect(NextWords.added(by: "Bạn nhờ giúp em nhé", to: "Anh xem giúp em") == nil)
     }
 
+    @Test("what makes no sense on its own is not shown")
+    func senseless() {
+        func added(_ rest: String, to text: String = "từ tiếp theo đang thiếu") -> String? {
+            NextWords.added(by: "\(text) \(rest)", to: text)
+        }
+        #expect(added("là \"đã\"") == nil)
+        #expect(added("là “đã”") == nil)
+        #expect(added("là đã") == nil)
+        #expect(added("hợp lý và") == "hợp lý")
+        #expect(added("hợp lý (theo tôi") == nil)
+        #expect(added("từ tiếp theo") == nil)
+        #expect(added("thiếu") == "thiếu")
+        #expect(added("hợp lý lắm") == "hợp lý lắm")
+        #expect(added("your help with", to: "Thanks for") == "your help with")
+    }
+
     @Test("long ones end where a reader would pause")
     func short() {
         func added(_ rest: String) -> String? { NextWords.added(by: "a b \(rest)", to: "a b") }
