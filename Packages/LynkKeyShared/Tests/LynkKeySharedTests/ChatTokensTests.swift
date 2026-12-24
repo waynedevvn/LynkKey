@@ -1,7 +1,12 @@
-import Foundation
 import Testing
 
 @testable import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("Mentions in a chat message (D48)")
 struct ChatTokensTests {
@@ -11,9 +16,9 @@ struct ChatTokensTests {
     /// Makes the edits one after the other, as an app does.
     private func result(_ old: String, _ new: String) -> String? {
         ChatTokens.edits(from: old, to: new).map { edits in
-            let text = NSMutableString(string: old)
-            for edit in edits { text.replaceCharacters(in: edit.range, with: edit.text) }
-            return text as String
+            var text = old
+            for edit in edits { text.replace(edit.range, with: edit.text) }
+            return text
         }
     }
 

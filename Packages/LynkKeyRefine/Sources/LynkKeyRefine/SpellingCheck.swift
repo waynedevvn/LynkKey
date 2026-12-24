@@ -1,4 +1,10 @@
-import Foundation
+import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The languages a word may be in.
 public enum SpellingLanguage: String, Sendable {
@@ -41,7 +47,7 @@ public enum SpellingCheck {
         let english = dictionary.misspelled(in: text, .english)
         let vietnameseText = hasMarks(text)
         return dictionary.misspelled(in: text, .vietnamese).compactMap { range in
-            let word = (text as NSString).substring(with: range)
+            let word = text.at(range)
             guard !isStretched(word) else { return nil }
             let marked = hasMarks(word)
             if marked {
@@ -79,12 +85,12 @@ public enum SpellingCheck {
     public static func answer(
         for text: String, caret: Int?, using dictionary: some SpellingDictionary
     ) -> RefineAnswer {
-        let fixed = NSMutableString(string: text)
+        var fixed = text
         for mistake in mistakes(in: text, using: dictionary).reversed()
         where caret != mistake.range.location + mistake.range.length {
-            fixed.replaceCharacters(in: mistake.range, with: mistake.suggestion)
+            fixed.replace(mistake.range, with: mistake.suggestion)
         }
-        return RefineAnswer(text: fixed as String)
+        return RefineAnswer(text: fixed)
     }
 
     /// The words a Vietnamese writer mixes `word` up with, the commonest first: hỏi for ngã, then

@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// How a reader would take a text (D46): the AI answers in lines that begin with a part's name.
 public struct ReaderView: Equatable, Sendable {

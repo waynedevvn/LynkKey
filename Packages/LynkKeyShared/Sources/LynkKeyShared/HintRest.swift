@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// When suggestions leave the writer alone: after Esc for the rest of that message, and after one
 /// was taken until more is written.

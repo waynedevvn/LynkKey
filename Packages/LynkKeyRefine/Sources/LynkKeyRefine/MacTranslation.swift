@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 #if canImport(NaturalLanguage)
     import NaturalLanguage
@@ -59,8 +64,10 @@ public enum MacTranslation {
     }
 }
 
-extension RefineLanguage {
-    public var locale: Locale.Language {
-        .init(identifier: self == .vietnamese ? "vi" : "en")
+#if canImport(Translation)
+    extension RefineLanguage {
+        public var locale: Locale.Language {
+            .init(identifier: self == .vietnamese ? "vi" : "en")
+        }
     }
-}
+#endif

@@ -1,7 +1,12 @@
-import Foundation
 import Testing
 
 @testable import LynkKeyService
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("What Windows reads in a picture (D47)")
 struct PictureReadingsTests {

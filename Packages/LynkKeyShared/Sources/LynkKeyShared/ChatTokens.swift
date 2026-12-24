@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// What Discord tells of a mention, a channel or an emoji of its own in the message being written:
 /// a code such as `<@123456789012345678>` where the user sees a name. Text put over the code takes

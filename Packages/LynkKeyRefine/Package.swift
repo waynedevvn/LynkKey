@@ -20,7 +20,14 @@ let package = Package(
     ],
     dependencies: [.package(path: "../LynkKeyShared")],
     targets: [
-        .target(name: "LynkKeyRefine", dependencies: ["LynkKeyShared"], exclude: macOnly),
+        .target(
+            name: "LynkKeyRefine",
+            dependencies: [
+                "LynkKeyShared", .target(name: "CWinHTTP", condition: .when(platforms: [.windows])),
+            ], exclude: macOnly),
+        .target(
+            name: "CWinHTTP",
+            linkerSettings: [.linkedLibrary("winhttp", .when(platforms: [.windows]))]),
         .testTarget(
             name: "LynkKeyRefineTests", dependencies: ["LynkKeyRefine", "LynkKeyShared"],
             exclude: macOnly),

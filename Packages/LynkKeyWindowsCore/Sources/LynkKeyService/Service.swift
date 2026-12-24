@@ -1,7 +1,12 @@
-import Foundation
 import LynkKeyRefine
 import LynkKeyShared
 import LynkKeyWindowsCore
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// What the settings app asks of the shared core. Requests, replies and settings are JSON, so that
 /// a new setting or action needs no new function.

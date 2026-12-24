@@ -1,4 +1,10 @@
-import Foundation
+import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The conversation a window shows above the field the user writes in (D48).
 public struct Conversation: Equatable, Sendable {
@@ -80,8 +86,7 @@ public struct Conversation: Equatable, Sendable {
     }
 
     private static func isSame(_ shown: String, _ name: String) -> Bool {
-        let loosely: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
-        return !name.isEmpty && shown.compare(name, options: loosely) == .orderedSame
+        !name.isEmpty && shown.lowercased().withoutMarks == name.lowercased().withoutMarks
     }
 
     /// Pieces that stand on one line are one text: pages cut it at every link and emoji.

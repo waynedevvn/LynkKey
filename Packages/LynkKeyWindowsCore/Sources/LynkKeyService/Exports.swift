@@ -3,11 +3,17 @@
 // `lks_ai_service` on wait for an AI service or the word list, so they are not for the thread of a
 // window.
 
-import Foundation
 import LynkKeyEngine
 import LynkKeyRefine
 import LynkKeyShared
 import LynkKeyWindowsCore
+
+#if canImport(FoundationEssentials)
+    import Dispatch
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 struct NoKeys: KeyStoring {
     func key(for service: AIService) -> String? { nil }

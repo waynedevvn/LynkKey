@@ -1,4 +1,10 @@
-import Foundation
+import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The text in a picture, read on this computer: the picture is sent nowhere.
 public enum PictureText {

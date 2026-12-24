@@ -1,7 +1,12 @@
-import Foundation
 import Testing
 
 @testable import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("LynkKeySettings coding")
 struct LynkKeySettingsCodingTests {

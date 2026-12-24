@@ -1,8 +1,13 @@
-import Foundation
 import LynkKeyShared
 import Testing
 
 @testable import LynkKeyRefine
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("Reading a text of someone else (D47)")
 struct ReadingTests {

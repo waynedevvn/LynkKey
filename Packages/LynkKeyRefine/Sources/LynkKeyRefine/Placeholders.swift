@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// Lines such as "[Your name]", which AI puts under a letter although told not to.
 enum Placeholders {

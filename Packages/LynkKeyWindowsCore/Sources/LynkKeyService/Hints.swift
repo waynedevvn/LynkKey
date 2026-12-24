@@ -1,6 +1,11 @@
-import Foundation
 import LynkKeyRefine
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The next words (D46) and other ways to say a chat message (D48), asked for when the user pauses.
 /// No AI runs on the PC itself, so both ask the service, and only where the user let it read.

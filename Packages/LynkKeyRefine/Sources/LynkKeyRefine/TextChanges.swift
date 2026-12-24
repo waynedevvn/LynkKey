@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The differences between a text and its corrected version, each of which the user takes or
 /// refuses. Compared here rather than taken from the answer, so refusing every change always
@@ -133,8 +138,7 @@ public struct TextChanges: Equatable, Sendable {
             func letters(_ text: String) -> [Character] {
                 Array(
                     text.trimmingCharacters(in: .whitespaces).lowercased()
-                        .folding(options: .diacriticInsensitive, locale: nil)
-                        .replacingOccurrences(of: "đ", with: "d")
+                        .withoutMarks.replacing("đ", with: "d")
                         .filter { $0 != "'" && $0 != "’" })
             }
             let (before, after) = (letters(change.before), letters(change.after))

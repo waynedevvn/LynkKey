@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The apps Lynk Key labels "Suggested" on the Apps page (D13), shipped inside the host app and
 /// updated with it (D7). The input method never reads it: underlining follows only the
@@ -89,13 +93,15 @@ public struct CompatibilityList: Sendable, Codable, Equatable {
         return decode(data)
     }
 
-    /// File name of the copy bundled with the host app.
-    public static let resourceName = "CompatibilityList"
+    #if !canImport(FoundationEssentials)
+        /// File name of the copy bundled with the host app.
+        public static let resourceName = "CompatibilityList"
 
-    /// The copy bundled in `bundle` (the host app), or the empty list.
-    public static func bundled(in bundle: Bundle = .main) -> CompatibilityList {
-        load(from: bundle.url(forResource: resourceName, withExtension: "json"))
-    }
+        /// The copy bundled in `bundle` (the host app), or the empty list.
+        public static func bundled(in bundle: Bundle = .main) -> CompatibilityList {
+            load(from: bundle.url(forResource: resourceName, withExtension: "json"))
+        }
+    #endif
 
     /// Bundle IDs suggested for underlining, in list order, without duplicates.
     public var suggestedBundleIDs: [String] {

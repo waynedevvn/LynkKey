@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The AI services that need only a key. Any other that answers like OpenAI is added by its address.
 public enum ServicePreset: String, CaseIterable, Identifiable, Sendable {

@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The request sent for an action: fixed instructions, and the text as JSON data.
 public enum RefinePrompt {

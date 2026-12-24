@@ -1,4 +1,10 @@
-import Foundation
+import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The next few words while writing (D46). The AI writes out the whole sentence instead of only
 /// what comes next: a model asked for the next words answers the text as if it were a message, and
@@ -118,6 +124,6 @@ enum NextWords {
     ]
 
     private static func folded(_ word: some StringProtocol) -> String {
-        word.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        word.lowercased().withoutMarks
     }
 }

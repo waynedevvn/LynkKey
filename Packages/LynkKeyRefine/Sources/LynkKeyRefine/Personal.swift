@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// What the user told Lynk Key about their writing (D46).
 public struct Personal: Sendable {

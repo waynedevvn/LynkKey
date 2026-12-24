@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The web browsers, and the pages in them that keep their text from input methods.
 public enum BrowserPages {

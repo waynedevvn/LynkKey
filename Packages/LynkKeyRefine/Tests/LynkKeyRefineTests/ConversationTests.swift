@@ -1,7 +1,13 @@
-import Foundation
+import LynkKeyShared
 import Testing
 
 @testable import LynkKeyRefine
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("The conversation above the field (D48)")
 struct ConversationTests {

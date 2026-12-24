@@ -1,7 +1,12 @@
-import Foundation
 import Testing
 
 @testable import LynkKeyRefine
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("Phrases a word list doubts")
 struct PhraseBookTests {

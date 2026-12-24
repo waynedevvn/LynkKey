@@ -1,8 +1,13 @@
-import Foundation
 import LynkKeyShared
 import Testing
 
 @testable import LynkKeyRefine
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("Which corrections are told while the user writes (D46)")
 struct WorthTellingTests {

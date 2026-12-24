@@ -1,5 +1,11 @@
-import Foundation
 import LynkKeyRefine
+import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// What the text recognition of Windows found in one picture. It reads one language at a time and
 /// does not say which one fits, so it reads once for each language it has.

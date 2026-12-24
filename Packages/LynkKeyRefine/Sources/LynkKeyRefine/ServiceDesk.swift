@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// Answers what the Settings window asks about the AI services (`AIServiceRequest`).
 public struct ServiceDesk: Sendable {

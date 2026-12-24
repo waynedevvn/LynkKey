@@ -1,7 +1,12 @@
-import Foundation
 import Testing
 
 @testable import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The input method decodes the settings at every activation and at every change
 /// notification, which any process can post: loading many app rules must stay cheap.

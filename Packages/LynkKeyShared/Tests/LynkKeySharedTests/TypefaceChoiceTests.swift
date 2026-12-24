@@ -22,14 +22,17 @@ struct TypefaceChoiceTests {
         }
     }
 
-    @Test(
-        "families with the Vietnamese letters are offered once each, in order, without hidden ones")
-    func offered() {
-        let offered = TypefaceChoice.offered(
-            ["Verdana", "arial", ".SF NS", "Symbol", "Georgia", "arial"],
-            writesVietnamese: { $0 != "Symbol" })
-        #expect(offered == ["arial", "Georgia", "Verdana"])
-    }
+    #if canImport(Darwin)
+        @Test(
+            "families with the Vietnamese letters are offered once each, in order, without hidden ones"
+        )
+        func offered() {
+            let offered = TypefaceChoice.offered(
+                ["Verdana", "arial", ".SF NS", "Symbol", "Georgia", "arial"],
+                writesVietnamese: { $0 != "Symbol" })
+            #expect(offered == ["arial", "Georgia", "Verdana"])
+        }
+    #endif
 
     @Test("the one in use is in the list before the others are found, and when it lacks letters")
     func listed() {

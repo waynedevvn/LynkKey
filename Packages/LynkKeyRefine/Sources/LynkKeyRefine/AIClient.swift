@@ -1,8 +1,9 @@
-import Foundation
 import LynkKeyShared
 
-#if canImport(FoundationNetworking)
-    import FoundationNetworking
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
 #endif
 
 public enum RefineError: Error, Equatable, Sendable {
@@ -18,23 +19,12 @@ public enum RefineError: Error, Equatable, Sendable {
 /// Talks to an AI service: the chat completions of OpenAI, which DeepSeek, Claude, Gemini,
 /// OpenRouter and most others answer too. Keeps no cookie, cache or other trace on the Mac.
 public struct AIClient: Sendable {
-    private let session: URLSession
+    private let web: Web
     private let effort = Effort()
 
-    public init(timeout: Duration = .seconds(60)) {
-        self.init(timeout: timeout, protocols: nil)
-    }
+    public init(timeout: Duration = .seconds(60)) { web = Web(timeout: timeout) }
 
-    /// - Parameter protocols: answer in place of the network, in tests.
-    init(timeout: Duration = .seconds(60), protocols: [AnyClass]?) {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = Double(timeout.components.seconds)
-        configuration.httpCookieStorage = nil
-        configuration.urlCache = nil
-        if let protocols { configuration.protocolClasses = protocols }
-        session = URLSession(
-            configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
-    }
+    init(_ web: Web) { self.web = web }
 
     /// The service's answer to `message`.
     func ask(
@@ -82,28 +72,7 @@ public struct AIClient: Sendable {
         _ path: String, _ service: AIService, key: String, body: Data?
     ) async throws(RefineError) -> (Data, Int) {
         guard let url = service.url?.appending(path: path) else { throw .failed }
-        var request = URLRequest(url: url)
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        if let body {
-            request.httpMethod = "POST"
-            request.httpBody = body
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        }
-        do {
-            let (data, response) = try await session.data(for: request)
-            return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
-        } catch let error as URLError {
-            switch error.code {
-            case .cancelled: throw .cancelled
-            case .timedOut: throw .timedOut
-            case .notConnectedToInternet, .cannotFindHost, .cannotConnectToHost,
-                .networkConnectionLost, .dnsLookupFailed:
-                throw .offline
-            default: throw .failed
-            }
-        } catch {
-            throw Task.isCancelled ? .cancelled : .failed
-        }
+        return try await web.send(to: url, key: key, body: body)
     }
 
     private static func check(_ status: Int, _ data: Data) throws(RefineError) {
@@ -137,14 +106,6 @@ public struct AIClient: Sendable {
             else { return }
             known[name(service)] = index + 1
         }
-    }
-
-    /// A redirect could take the text and the key to another server.
-    private final class NoRedirects: NSObject, URLSessionTaskDelegate {
-        func urlSession(
-            _ session: URLSession, task: URLSessionTask,
-            willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest
-        ) async -> URLRequest? { nil }
     }
 
     // MARK: - Messages

@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// Which corrections of a text are worth stopping its writer for (D46).
 public struct WorthTelling: Sendable {
@@ -21,7 +26,7 @@ public struct WorthTelling: Sendable {
         TextChanges(from: text, to: corrected).mistakes.map { mistake in
             var mistake = mistake
             let place = NSRange(location: mistake.location, length: mistake.length)
-            mistake.isSpelling = misspelled.contains { NSIntersectionRange($0, place).length > 0 }
+            mistake.isSpelling = misspelled.contains { $0.overlaps(place) }
             return mistake
         }.filter { isWorthTelling($0, in: text) }
     }

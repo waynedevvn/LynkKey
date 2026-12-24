@@ -1,13 +1,18 @@
-import Foundation
 import Testing
 
 @testable import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("A mouse gesture that selects text (D46)")
 struct SelectionGestureTests {
     private func gesture(to x: CGFloat, _ y: CGFloat = 0, clicks: Int = 1) -> Bool {
         var gesture = SelectionGesture()
-        gesture.mouseDown(at: .zero)
+        gesture.mouseDown(at: CGPoint(x: 0, y: 0))
         return gesture.mouseUp(at: CGPoint(x: x, y: y), clickCount: clicks)
     }
 
@@ -25,7 +30,7 @@ struct SelectionGestureTests {
     func releaseAlone() {
         var gesture = SelectionGesture()
         let alone = gesture.mouseUp(at: CGPoint(x: 90, y: 0), clickCount: 1)
-        gesture.mouseDown(at: .zero)
+        gesture.mouseDown(at: CGPoint(x: 0, y: 0))
         _ = gesture.mouseUp(at: CGPoint(x: 90, y: 0), clickCount: 1)
         let again = gesture.mouseUp(at: CGPoint(x: 200, y: 0), clickCount: 1)
         #expect(!alone && !again)

@@ -1,4 +1,10 @@
-import Foundation
+import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// A long text in pieces of whole sentences, corrected side by side: each takes about as long as
 /// one sentence, and a sentence that has not changed is not asked about again.

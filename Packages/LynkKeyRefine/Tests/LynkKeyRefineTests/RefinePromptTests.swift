@@ -1,8 +1,13 @@
-import Foundation
 import LynkKeyShared
 import Testing
 
 @testable import LynkKeyRefine
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("What Lynk asks")
 struct RefinePromptTests {

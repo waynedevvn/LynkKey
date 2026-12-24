@@ -1,7 +1,12 @@
-import Foundation
 import Testing
 
 @testable import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("Shortcuts the user can change (D47)")
 struct KeyShortcutTests {

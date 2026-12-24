@@ -1,8 +1,13 @@
-import Foundation
 import LynkKeyShared
 import Testing
 
 @testable import LynkKeyService
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("What the settings app on Windows asks")
 struct ServiceTests {

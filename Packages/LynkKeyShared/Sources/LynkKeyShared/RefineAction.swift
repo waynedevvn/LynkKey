@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 #if canImport(NaturalLanguage)
     import NaturalLanguage
@@ -76,7 +80,7 @@ extension RefineLanguage {
             .split { !$0.isLetter }.map(String.init)
         let known = words.count {
             vietnameseWords.contains($0)
-                || vietnameseWords.contains($0.folding(options: .diacriticInsensitive, locale: nil))
+                || vietnameseWords.contains($0.withoutMarks)
         }
         return known >= (words.count > 3 ? 2 : 1)
     }

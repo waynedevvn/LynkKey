@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// A text someone else wrote, told to the user in their language: what kind of text it is decides
 /// what is worth saying about it (D47).

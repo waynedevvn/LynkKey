@@ -1,5 +1,5 @@
 #if os(Windows)
-    import Foundation
+    import FoundationEssentials
     import LynkKeyRefine
     import LynkKeyShared
     import WinSDK

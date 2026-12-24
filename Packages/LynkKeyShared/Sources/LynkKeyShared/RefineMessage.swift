@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// Why an AI service gave no answer; a text is the service's name.
 public enum RefineProblem: Codable, Equatable, Sendable {

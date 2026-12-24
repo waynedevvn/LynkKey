@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// The text the user is writing and what surrounds it, which decides meaning and tone.
 public struct RefineInput: Codable, Equatable, Sendable {

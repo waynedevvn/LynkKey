@@ -1,4 +1,8 @@
-import Foundation
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// An AI service the user added (D46). Its key is not here: only the refine helper keeps it, in the
 /// Keychain (`AIServiceRequest`).

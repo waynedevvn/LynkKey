@@ -1,5 +1,10 @@
-import Foundation
 import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// Vietnamese from the word list Lynk Key ships, for a system without a Vietnamese dictionary, and
 /// English from the dictionary of that system.
@@ -119,7 +124,7 @@ extension WordListDictionary: SpellingDictionary {
     public func guesses(
         for range: NSRange, in text: String, _ language: SpellingLanguage
     ) -> [String] {
-        let word = (text as NSString).substring(with: range)
+        let word = text.at(range)
         guard language == .vietnamese else {
             if SpellingCheck.hasMarks(text), word.count < Self.shortestEnglish { return [] }
             return answers[language.rawValue]?[word] ?? []

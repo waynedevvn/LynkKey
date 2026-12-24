@@ -1,4 +1,10 @@
-import Foundation
+import LynkKeyShared
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 /// Two words side by side that no dictionary has, and the set phrase they sound like: "tựu
 /// chung" and "tựu trung". People write such words so often that an AI tool takes them for right.
@@ -25,7 +31,7 @@ public struct PhraseDoubt: Equatable, Hashable, Sendable {
                 let place = NSRange(location: location, length: change.before.utf16.count)
                 location = place.upperBound
                 if change.before.lowercased() != change.after.lowercased(),
-                    phrases.contains(where: { NSIntersectionRange($0, place).length > 0 })
+                    phrases.contains(where: { $0.overlaps(place) })
                 {
                     changes.toggle(change.id)
                 }
@@ -36,10 +42,17 @@ public struct PhraseDoubt: Equatable, Hashable, Sendable {
 
     /// `text` with the set phrase in place of what was written.
     func corrected(in text: String) -> String {
-        text.replacingOccurrences(
-            of:
-                "(?<![\\p{L}\\p{M}])\(NSRegularExpression.escapedPattern(for: written))(?![\\p{L}\\p{M}])",
-            with: NSRegularExpression.escapedTemplate(for: phrase), options: .regularExpression)
+        var corrected = ""
+        var start = text.startIndex
+        for place in text.ranges(of: written) {
+            // Not within a longer word.
+            guard text[..<place.lowerBound].last?.isLetter != true,
+                text[place.upperBound...].first?.isLetter != true
+            else { continue }
+            corrected += text[start..<place.lowerBound] + phrase
+            start = place.upperBound
+        }
+        return corrected + text[start...]
     }
 }
 
@@ -195,8 +208,7 @@ public struct PhraseBook: Sendable {
     var unmarked: Set<String> { Set(syllables.keys.map { Self.unmarked($0.letters) }) }
 
     static func unmarked(_ word: some StringProtocol) -> String {
-        word.lowercased().folding(options: .diacriticInsensitive, locale: nil)
-            .replacingOccurrences(of: "đ", with: "d")
+        word.lowercased().withoutMarks.replacing("đ", with: "d")
     }
 
     // MARK: - Syllables

@@ -1,8 +1,13 @@
-import Foundation
 import LynkKeyShared
 import Testing
 
 @testable import LynkKeyService
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("Hints while writing on Windows (D46, D48)")
 struct HintsTests {

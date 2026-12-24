@@ -1,7 +1,13 @@
-import Foundation
+import LynkKeyShared
 import Testing
 
 @testable import LynkKeyRefine
+
+#if canImport(FoundationEssentials)
+    import FoundationEssentials
+#else
+    import Foundation
+#endif
 
 @Suite("Spelling with the word list of Lynk Key and the dictionary of the system (D46)")
 struct WordListDictionaryTests {
@@ -93,6 +99,6 @@ struct WordListDictionaryTests {
         let dictionary = WordListDictionary(Self.words, answers: english)
         let text = "👍  chị\r\nsem “gữi”"
         let ranges = SpellingCheck.mistakes(in: text, using: dictionary).map(\.range)
-        #expect(ranges.map { (text as NSString).substring(with: $0) } == ["sem", "gữi"])
+        #expect(ranges.map { text.at($0) } == ["sem", "gữi"])
     }
 }
