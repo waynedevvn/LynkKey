@@ -133,6 +133,54 @@
         }
       }
     },
+    "Lynk continues:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk continues:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk viết tiếp:"
+          }
+        }
+      }
+    },
+    "Lynk fixes spelling:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk fixes spelling:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk sửa chính tả:"
+          }
+        }
+      }
+    },
+    "Lynk fixes wording:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk fixes wording:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk sửa câu chữ:"
+          }
+        }
+      }
+    },
     "Lynk Settings…" : {
       "comment" : "Input menu: opens the Lynk Key app (Settings window).",
       "localizations" : {
@@ -184,23 +232,6 @@
         }
       }
     },
-    "Grammar or wrong word" : {
-      "comment" : "Click on an underlined word: the kind of mistake.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grammar or wrong word"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ngữ pháp hoặc sai từ"
-          }
-        }
-      }
-    },
     "Ignore" : {
       "comment" : "Click on an underlined word.",
       "localizations" : {
@@ -235,18 +266,18 @@
         }
       }
     },
-    "Lynk suggests:" : {
+    "Lynk would say:" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk suggests:"
+            "value" : "Lynk would say:"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk gợi ý:"
+            "value" : "Lynk gợi ý cách viết:"
           }
         }
       }
@@ -448,23 +479,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telex đơn giản"
-          }
-        }
-      }
-    },
-    "Spelling" : {
-      "comment" : "Click on an underlined word: the kind of mistake.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spelling"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chính tả"
           }
         }
       }

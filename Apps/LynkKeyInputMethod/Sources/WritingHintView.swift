@@ -1,12 +1,20 @@
 import LynkKeyShared
 import SwiftUI
 
-/// Tells whose panel this is: it comes by itself, over another app.
-struct SuggestionTitle: View {
+/// Tells whose panel this is, and what Lynk does in it: it comes by itself, over another app.
+struct HintTitle: View {
+    let words: LocalizedStringKey
+    init(_ words: LocalizedStringKey) { self.words = words }
+
+    /// For a mistake.
+    init(correcting mistake: Mistake) {
+        self.init(mistake.isSpelling ? "Lynk fixes spelling:" : "Lynk fixes wording:")
+    }
+
     var body: some View {
         HStack(spacing: 5) {
             LynkMark()
-            Text("Lynk suggests:").typeface(size: 11.5).foregroundStyle(.secondary)
+            Text(words).typeface(size: 11.5).foregroundStyle(.secondary)
         }
     }
 }
@@ -35,7 +43,7 @@ struct WritingHintView: View {
         HStack(spacing: 6) {
             if let suggestion {
                 HStack(spacing: 7) {
-                    SuggestionTitle()
+                    HintTitle("Lynk continues:")
                     Text(verbatim: suggestion)
                         .lineLimit(1)
                     Image(systemName: "arrow.right.to.line")
@@ -49,7 +57,9 @@ struct WritingHintView: View {
             if let mistake {
                 Button(action: open) {
                     HStack(spacing: 5) {
-                        if suggestion == nil { SuggestionTitle().padding(.trailing, 2) }
+                        if suggestion == nil {
+                            HintTitle(correcting: mistake).padding(.trailing, 2)
+                        }
                         Text(verbatim: Self.short(mistake.before)).foregroundStyle(.secondary)
                             .strikethrough()
                         Image(systemName: "arrow.right").font(.system(size: 9, weight: .bold))

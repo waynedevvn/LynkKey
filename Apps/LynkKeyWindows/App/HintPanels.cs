@@ -10,15 +10,19 @@ namespace LynkKey;
 /// Mac.</summary>
 internal static class HintParts
 {
-    /// <summary>Tells whose panel this is: it comes by itself, over another app.</summary>
-    public static StackPanel Title()
+    /// <summary>For a mistake.</summary>
+    public static StackPanel Title(Core.Mistake mistake) =>
+        Title(mistake.IsSpelling ? "Lynk fixes spelling:" : "Lynk fixes wording:");
+
+    /// <summary>Tells whose panel this is, and what Lynk does in it: it comes by itself, over another app.</summary>
+    public static StackPanel Title(string words)
     {
         var mark = Mark();
         mark.Margin = new Thickness(0, 0, 5, 0);
         return new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Children = { mark, Parts.Words(Text.Of("Lynk suggests:"), 11.5, color: "Soft") },
+            Children = { mark, Parts.Words(Text.Of(words), 11.5, color: "Soft") },
         };
     }
 
@@ -71,7 +75,7 @@ internal sealed class NextWordsPanel : FloatingPanel
     /// <param name="hasTab">Tab is Lynk Key's while this is shown.</param>
     public NextWordsPanel(string words, bool hasTab, Action take) : base(13, takesKeys: false)
     {
-        var title = HintParts.Title();
+        var title = HintParts.Title("Lynk continues:");
         title.Margin = new Thickness(0, 0, 7, 0);
         var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, Parts.Words(words) } };
         if (hasTab)
@@ -110,7 +114,7 @@ internal sealed class VersionsPanel : FloatingPanel
         var foot = Parts.Sides(
             Quiet(hasKeys ? HintParts.Key("Esc") : null, Text.Of("Skip"), skip), Quiet(bell, Text.Of("Turn Off"), turnOff));
         foot.Margin = new Thickness(7, 5, 7, 5);
-        var title = HintParts.Title();
+        var title = HintParts.Title("Lynk would say:");
         title.Margin = new Thickness(18, 11, 18, 0);
         var all = Parts.Stack(title, rows, Parts.Line(default), foot);
         all.Width = Wide;

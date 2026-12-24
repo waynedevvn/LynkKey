@@ -20,7 +20,7 @@ struct VersionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SuggestionTitle()
+            HintTitle("Lynk would say:")
                 .padding(.horizontal, 18)
                 .padding(.top, 11)
             VStack(alignment: .leading, spacing: 3) {
