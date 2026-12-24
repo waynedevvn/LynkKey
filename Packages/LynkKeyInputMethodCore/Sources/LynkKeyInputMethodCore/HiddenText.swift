@@ -9,7 +9,8 @@ public enum HiddenText {
     static func looksHidden(_ selected: NSRange, in client: some InPlaceClient) -> Bool {
         switch (selected.location, selected.length) {
         case (1, 0), (0, 1): true
-        case (0, 0): client.text(in: NSRange(location: 0, length: 1))?.isEmpty ?? true
+        case (0, 0):
+            client.mayBePage && (client.text(in: NSRange(location: 0, length: 1))?.isEmpty ?? true)
         default: false
         }
     }

@@ -104,6 +104,7 @@ final class SessionDocument: InPlaceClient, MarkedTextClient {
     let document: FakeDocument
     private(set) var marked = ""
     var onInsert: (() -> Void)?
+    var mayBePage = true
 
     init(_ text: String = "") { document = FakeDocument(text) }
 

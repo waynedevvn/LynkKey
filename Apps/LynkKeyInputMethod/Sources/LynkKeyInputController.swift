@@ -1254,6 +1254,13 @@ final class TimedClient: MarkedTextClient, InPlaceClient {
         return range
     }
 
+    /// The fields of Chromium itself take no attributes for marked text and its pages take some
+    /// (`validAttributesForMarkedText` in `BridgedContentView` and `RenderWidgetHostViewCocoa`).
+    var mayBePage: Bool {
+        let attributes: [Any]? = client.validAttributesForMarkedText()
+        return attributes?.isEmpty != true
+    }
+
     func text(in range: NSRange) -> String? {
         let start = PerfLog.now()
         let signpost = PerfLog.signposter.beginInterval("attributedSubstring")

@@ -15,8 +15,12 @@ public protocol InPlaceClient {
     /// `selectedRange` asked right after a replacement to classify the field
     /// (`FieldReplacement`), so a client can time it apart from the key's own ask.
     func selectedRangeAfterReplacement() -> NSRange
+    /// False in a field that a browser draws itself, such as the address bar of Chrome: no page is
+    /// there that could hide its text (`HiddenText`).
+    var mayBePage: Bool { get }
 }
 
 extension InPlaceClient {
     public func selectedRangeAfterReplacement() -> NSRange { selectedRange() }
+    public var mayBePage: Bool { true }
 }

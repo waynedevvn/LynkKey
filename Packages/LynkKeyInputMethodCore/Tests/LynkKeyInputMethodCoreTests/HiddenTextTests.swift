@@ -25,6 +25,16 @@ struct HiddenTextTests {
         #expect(host.current?.text == "gữi thư")
     }
 
+    @Test("the empty address bar of the browser: no marked text")
+    func addressBar() {
+        let host = browser("")
+        host.current!.mayBePage = false
+        host.type("sao")
+        #expect(host.current?.marked == "" && !host.session.hidesText)
+        host.type(" theer")
+        #expect(host.current?.text == "sao thể")
+    }
+
     @Test("a page that does not give it back stays with marked text")
     func hidden() {
         let host = browser("")
