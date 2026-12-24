@@ -1,5 +1,6 @@
 # Installs a build and checks its icon by the clock: that it tells the language in place of Windows, that
-# a click opens and closes its panel, and that Windows has its own indicator back afterwards.
+# a click opens and closes its panel, and that Windows has its own indicator back afterwards. Then that
+# Win+Space goes between two keyboards only, also after Lynk Key was uninstalled and installed again.
 # Side effects: installs, takes the screen, changes the keyboards of this account
 #
 # Usage: Apps/LynkKeyWindows/check-icon.ps1 -Setup FILE    (on a PC nobody is typing on)
@@ -17,6 +18,7 @@ using System; using System.Runtime.InteropServices; using System.Text;
 public static class Win {
     [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, IntPtr e);
     delegate bool Each(IntPtr w, IntPtr i);
     [DllImport("user32.dll")] static extern bool EnumWindows(Each e, IntPtr i);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
@@ -27,6 +29,10 @@ public static class Win {
         EnumWindows((w, i) => { uint p; GetWindowThreadProcessId(w, out p); var t = new StringBuilder(64); GetWindowTextW(w, t, 64);
             if (p == process && IsWindowVisible(w) && t.ToString() == "Lynk Key") found = true; return !found; }, IntPtr.Zero);
         return found;
+    }
+    public static void WinSpace() {
+        foreach (var key in new[] { new[] { 0x5B, 0 }, new[] { 0x20, 0 }, new[] { 0x20, 2 }, new[] { 0x5B, 2 } }) {
+            keybd_event((byte)key[0], 0, (uint)key[1], IntPtr.Zero); System.Threading.Thread.Sleep(60); }
     }
     // The time in milliseconds until the panel is there, or gone; -1 when that never comes.
     public static int Click(int x, int y, int hold, uint process, bool opens) {
@@ -62,8 +68,22 @@ function Get-Icon {
         if ($one.Current.Name -like 'Lynk Key*' -and $one.Current.ControlType -eq [Windows.Automation.ControlType]::Button) { return $one }
     }
 }
-(Start-Process $Setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$out/install.log" -PassThru -Wait).ExitCode | Write-Host
-Start-Process $app '--turn-on' -Wait
+function Install {
+    (Start-Process $Setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$out/install.log`"" -PassThru -Wait).ExitCode | Write-Host
+}
+# V and E by turns, in the app in front.
+function Test-Switching([string]$when) {
+    $notepad = Start-Process notepad -PassThru
+    Start-Sleep 4
+    $seen = foreach ($turn in 0..6) {
+        if ($turn) { [Win]::WinSpace(); Start-Sleep 2 }
+        switch ((Start-Process $app '--language' -PassThru -Wait).ExitCode) { 0 { 'V' } 1 { 'E' } default { '?' } }
+    }
+    Report "Win+Space changes between two keyboards $when" ((-join $seen) -in 'VEVEVEV', 'EVEVEVE') (-join $seen)
+    Stop-Process -Name notepad -Force -ErrorAction Ignore
+}
+
+Install
 Start-Sleep 3
 Save-Screen '1 before'
 Report 'Windows has its indicator' (-not (Test-OldBar))
@@ -72,9 +92,6 @@ Start-Sleep 12
 Save-Screen '2 with Lynk Key'
 Start-Process $app '--keyboards' -Wait
 Get-Content "$env:TEMP/keyboards.txt" | Out-Host
-Write-Host "Runs: $(-not $process.HasExited)"
-Get-ChildItem 'HKCU:/Control Panel/NotifyIconSettings' -ErrorAction Ignore | ForEach-Object {
-    $one = Get-ItemProperty $_.PSPath; Write-Host "$($one.ExecutablePath) promoted $($one.IsPromoted)" }
 $icon = Get-Icon
 Report 'the icon is in sight' ($null -ne $icon -or -not $isWindows11) $icon.Current.Name
 Report 'one of the two tells the language' ((Test-OldBar) -eq $isWindows11)
@@ -89,12 +106,15 @@ if ($icon) {
         Report "the next one closes it" ($time -ge 0) "after $time ms"
     }
 }
-if ($isWindows11) {
-    # The uninstaller ends the app by force, and has to give back the indicator.
-    $process.Kill(); Start-Sleep 1
-    Start-Process "$env:ProgramFiles/Lynk Key/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
-    Start-Sleep 5
-    Save-Screen '4 after'
-    Report 'Windows has its indicator back' (-not (Test-OldBar))
-}
+Test-Switching 'once installed'
+# The uninstaller ends the app by force, and has to give back the indicator.
+$process.Kill(); Start-Sleep 1
+Start-Process "$env:ProgramFiles/Lynk Key/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+Start-Sleep 5
+Save-Screen '4 after'
+Report 'Windows has its indicator back' (-not (Test-OldBar))
+Install
+$null = Start-Process $app '--background' -PassThru
+Start-Sleep 8
+Test-Switching 'once installed again'
 exit [Math]::Min($wrong, 1)

@@ -1,5 +1,5 @@
 # Tests and builds Lynk Key for macOS and for Windows from the one shared core (D1). The builds are
-# unsigned, for trying out. It holds no secret and releases nothing (D6).
+# unsigned. It holds no secret and releases nothing (D6).
 name: Test
 
 # By hand, or when a pull request is merged into main. Not at each push: a run takes two machines
@@ -12,6 +12,10 @@ on:
         type: choice
         options: [tests, windows tests, windows quick, mac pictures]
         default: tests
+      update_key:
+        description: "Of a Windows build to release: the public key of updates (docs/internal/Releasing.md)"
+        type: string
+        default: ""
   pull_request:
     types: [closed]
     branches: [main]
@@ -69,7 +73,9 @@ jobs:
         id: build
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: Apps/LynkKeyWindows/build.ps1
+        env:
+          UPDATE_KEY: ${{ inputs.update_key }}
+        run: Apps/LynkKeyWindows/build.ps1 -UpdateKey "$env:UPDATE_KEY"
       - name: Install it, type with it, uninstall it
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh

@@ -116,6 +116,7 @@ public partial class App : Application
         var settings = Settings.Load();
         settings.WriteOptions();
         Typefaces.Use(Typefaces.Current(settings.Typeface));
+        Keyboards.RemoveSpares();
         AddIcon();
         _desk = new Desk();
         _desk.AddsService += AddService;

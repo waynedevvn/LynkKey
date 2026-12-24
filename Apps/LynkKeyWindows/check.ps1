@@ -237,10 +237,36 @@ Test-Step 'updates over a version in use, without a restart' {
     $code = Invoke-App "$out/update/LynkKey-$version-windows-x64.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RESTARTEXITCODE=3010', "/LOG=$out/update.log" 300
     Write-Host "Ended with $code; the old version is still there: $(Test-Path $library)"
     $code -eq 0 -and (Test-Path $library) -and
-        (Get-ItemProperty "$class\InprocServer32").'(default)' -like '*.99999999\*'
+        (Get-ItemProperty "$class\InprocServer32").'(default)' -like '*.99999999-*'
+}
+# Keeps the text service loaded, as every open app does.
+function Start-User {
+    $library = (Get-ItemProperty "$class\InprocServer32").'(default)'
+    $user = Start-Job { [Runtime.InteropServices.NativeLibrary]::Load($using:library); Start-Sleep 900 }
+    while (-not (Receive-Job $user -Keep) -and $user.State -eq 'Running') { Start-Sleep 1 }
+    $user
+}
+$users = @()
+Test-Step 'installs the same build again while it is in use, without a restart' {
+    $script:users += Start-User
+    $code = Invoke-App "$out/update/LynkKey-$(Get-Installed)-windows-x64.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RESTARTEXITCODE=3010', "/LOG=$out/again.log" 300
+    Write-Host "Ended with $code"
+    $code -eq 0 -and (Test-Path (Get-ItemProperty "$class\InprocServer32").'(default)')
+}
+Test-Step 'installs right after it was uninstalled while in use, without a restart' {
+    $script:users += Start-User
+    $setup = "$out/update/LynkKey-$(Get-Installed)-windows-x64.exe"
+    $gone = Invoke-App "$app/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' 300
+    for ($i = 0; $i -lt 60 -and (Test-Path "$app/LynkKey.exe"); $i++) { Start-Sleep 1 }
+    Start-Sleep 3
+    $code = Invoke-App $setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RESTARTEXITCODE=3010', "/LOG=$out/after.log" 300
+    Write-Host "Ended with $gone and $code"
+    $code -eq 0 -and (Test-Path "$app/LynkKey.exe") -and (Test-Path (Get-ItemProperty "$class\InprocServer32").'(default)') -and
+        (Test-Path "$env:PUBLIC/Desktop/Lynk Key.lnk") -and (Test-Path "$env:ProgramData/Microsoft/Windows/Start Menu/Programs/Lynk Key.lnk") -and
+        (Invoke-App "$app/LynkKey.exe" '--turn-on') -eq 0
 }
 Test-Step 'types with the update' { Test-Typing @() }
-Remove-Job $user -Force
+Remove-Job $user, $users[0], $users[1] -Force
 
 # Updates (D7): the app and installer as they are released, but with a feed on this PC and a key made
 # here, which nothing but these two builds knows.

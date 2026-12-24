@@ -8,7 +8,6 @@ internal enum Tongue { Vietnamese, English, Other }
 internal static partial class InputSources
 {
     private const int Vietnamese = 0x042A, English = 0x09;
-    private const uint OwnKeys = 0x0409042A;
     private const uint TextService = 1, Layout = 2, IsEnabled = 2;
     // For the whole session, whatever language the app in front has now.
     private const uint ForSession = 0x20000000, AnyLanguage = 0x4;
@@ -144,8 +143,6 @@ internal static partial class InputSources
         {
             if ((one.Flags & IsEnabled) == 0 || one.Category != Keyboard) continue;
             if (one.Type == TextService && one.Service == Service) ours++;
-            // The keys that Lynk Key itself stands on (kKeyboardLayout in Module.cpp).
-            else if (one.Type == Layout && (uint)one.Layout.ToInt64() == OwnKeys) continue;
             else if (one.Type == Layout && one.Language != Vietnamese) plain++;
             else return false;
         }

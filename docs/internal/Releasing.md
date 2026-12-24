@@ -2,7 +2,7 @@
 
 Tài liệu này cho người phát hành: một bản Lynk Key đi từ tag git tới DMG và bản cập nhật Sparkle ra sao. Quyết định liên quan là D6 (Phát hành) và D7 (Cập nhật và loại bản dựng).
 
-Mọi bước chạy trên máy của người phát hành. GitHub Actions chỉ chạy test, dựng bản thử không ký và không giữ khoá nào (D6), nên không bí mật nào rời khỏi máy.
+Mọi bước chạy trên máy của người phát hành. GitHub Actions chỉ chạy test, dựng bản không ký và không giữ khoá nào (D6), nên không bí mật nào rời khỏi máy.
 
 ```mermaid
 flowchart LR
@@ -35,10 +35,10 @@ flowchart LR
 
 ## Bản Windows
 
-Bản Windows phát cùng tag với bản macOS và dùng cùng khoá Sparkle. Chưa bản Windows nào được phát hành.
+Bản Windows dùng cùng khoá Sparkle và cùng dãy tag với bản macOS. Một tag có thể chỉ có bản Windows; khi đó `appcast.xml` của bản macOS giữ nguyên.
 
-1. Trên máy Windows, ở đúng commit của tag và với đủ lịch sử git, chạy `Apps/LynkKeyWindows/build.ps1 -Version X.Y.Z -UpdateKey <khoá công khai>`. Khoá công khai là kết quả của `$B/generate_keys --account lynkkey -p`. Không có `-UpdateKey` thì ra bản phát triển, bản đó không tự cập nhật.
-2. Chép `LynkKey-X.Y.Z-windows-x64.exe` sang máy Mac giữ khoá, rồi chạy `scripts/release/windows-appcast.sh --tag vX.Y.Z-beta.N --installer <tệp>`. Script đọc số build trong bộ cài, ký bằng `sign_update` của Sparkle, kiểm lại chữ ký rồi ghi feed mới vào `build/release/windows-appcast.xml`.
+1. Đẩy tag, rồi cho GitHub Actions dựng và thử ở đúng tag đó: `gh workflow run test.yml --ref vX.Y.Z-beta.N -f what="windows tests" -f update_key=<khoá công khai>`. Khoá công khai là kết quả của `$B/generate_keys --account lynkkey -p`. Không có khoá thì ra bản phát triển, bản đó không tự cập nhật. Trên một máy Windows thì chạy `Apps/LynkKeyWindows/build.ps1 -UpdateKey <khoá công khai>` với đủ lịch sử git.
+2. Lượt chạy đạt thì tải `LynkKey-X.Y.Z-windows-x64.exe` về máy Mac giữ khoá (`gh run download`), rồi chạy `scripts/release/windows-appcast.sh --tag vX.Y.Z-beta.N --installer <tệp>`. Script đọc số build trong bộ cài, ký bằng `sign_update` của Sparkle, kiểm lại chữ ký rồi ghi feed mới vào `build/release/windows-appcast.xml`.
 3. Tải bộ cài lên bản phát hành của tag trên GitHub, giữ nguyên tên tệp.
 4. Khi bộ cài đã có địa chỉ công khai, chép feed vào `updates/windows-appcast.xml`, commit, đẩy lên main rồi chạy lại `scripts/release/publish.sh` với tag macOS công bố gần nhất. Script đó đẩy cả thư mục `updates/` lên `gh-pages`.
 

@@ -90,7 +90,9 @@ public class FloatingPanel : Window
         }
         (_all.RenderTransform, _all.Opacity) = (_size, 0);
         Content = _all;
-        SizeChanged += (_, _) => Place();
+        // Windows makes no window narrower than about 136 pixels; a small panel stays as small as it is.
+        (_all.HorizontalAlignment, _all.VerticalAlignment) = (HorizontalAlignment.Left, VerticalAlignment.Top);
+        _all.SizeChanged += (_, _) => Place();
         PreviewKeyDown += (_, press) =>
         {
             if (press.Key != Key.Escape) return;
@@ -171,10 +173,10 @@ public class FloatingPanel : Window
 
     private void Place()
     {
-        if (_screen is null || ActualWidth == 0) return;
+        if (_screen is null || _all.ActualWidth == 0) return;
         var area = _screen.WorkingArea;
         var room = Room * _scale;
-        var (width, height) = (ActualWidth * _scale - 2 * room, ActualHeight * _scale - 2 * room);
+        var (width, height) = (_all.ActualWidth * _scale - 2 * room, _all.ActualHeight * _scale - 2 * room);
         double inset = (PanelSkin.Bubble + PanelSkin.Base / 2) * _scale, gap = 2 * _scale, away = 8 * _scale;
         double within(double value, double size, double low, double high) => Math.Max(low, Math.Min(value, high - size));
         var isBelow = _anchor.Bottom + Tallest * _scale <= area.Bottom || _anchor.Top - area.Top < Tallest * _scale;

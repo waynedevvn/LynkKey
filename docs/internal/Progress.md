@@ -10,7 +10,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở [`Road
 
 - M11: bốn lỗi ở nhịp người gõ đã sửa và đo đúng trên app thật: Safari `arrow-edit` khi trang bận, WebStorm khôi phục ở Enter lần đầu, Zed Return và Sublime Tab ([`Compatibility.md`](Compatibility.md) mục 5.1, 5.9, 5.13). Ở Chrome, Lynk Key giữ chữ sau phím tắt ⌘ tới bản sao ⌘ nhả; lỗi còn lại của Chrome đều là mức 3. Tiếp theo là đo việc mở 1 và 5 để sửa hay xếp mức. Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
 - Lỗi gõ xếp mức theo D13 ý "Mức của lỗi gõ": M11 giữ lỗi mức 1 và 2; lỗi mức 3 (Chrome ở 1 và 10 ms, Chrome khi trang treo) nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11. Nhịp 1 và 10 ms là phép thử phím dồn, không phải tốc độ gõ thật (người gõ tiếng Việt đã đo có p10 là 77 ms, mục 4 cùng file), nên lỗi ở đó không là lý do gắn nhãn gạch chân.
-- M13 (Bản Windows) chạy song song, đã có bộ gõ, app cài đặt, bảng AI, báo lỗi và gợi ý khi viết, dịch ảnh, tự cập nhật (tắt tới khi có khoá ký) và bộ cài; GitHub Actions cài và gõ thử khi được chạy bằng tay hoặc khi gộp pull request vào `main`. Tiếp theo là gõ thử trên một máy Windows thật và duyệt giao diện ([`Roadmap.md`](Roadmap.md) mục M13).
+- M13 (Bản Windows) chạy song song, đã có bộ gõ, app cài đặt, bảng AI, báo lỗi và gợi ý khi viết, dịch ảnh, tự cập nhật và bộ cài, và đã có bản beta đầu tiên; GitHub Actions cài và gõ thử khi được chạy bằng tay hoặc khi gộp pull request vào `main`. Tiếp theo là sửa lỗi người dùng báo và gạch chân ở thanh địa chỉ ([`Roadmap.md`](Roadmap.md) mục M13).
 
 ## Việc mở
 

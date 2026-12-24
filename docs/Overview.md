@@ -4,18 +4,18 @@ Trang này cho người mới tới Lynk Key: Lynk Key là gì, đang ở đâu,
 
 ## Lynk Key là gì
 
-Lynk Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3) cho macOS. Bản Windows đang làm, dùng chung lõi Swift với bản macOS (D1). Lynk Key cài vào macOS như một bàn phím và thay chữ tại chỗ qua InputMethodKit, không giả lập phím Backspace. Engine viết từ đầu bằng Swift.
+Lynk Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3) cho macOS và Windows, dùng chung một lõi Swift (D1). Lynk Key cài vào macOS như một bàn phím và thay chữ tại chỗ qua InputMethodKit; trên Windows nó là một bộ gõ của Text Services Framework. Cả hai không giả lập phím Backspace. Engine viết từ đầu bằng Swift.
 
 ## Đang ở đâu
 
-- Lynk Key tách ra từ bộ gõ Dấu ngày 23/12/2026 và chưa có bản phát hành nào (D24).
+- Lynk Key tách ra từ bộ gõ Dấu ngày 23/12/2026 (D24) và đang ở giai đoạn beta, trên cả Mac lẫn Windows.
 - Engine, bộ gõ, app Cài đặt, onboarding, cài và gỡ đã xong từ dự án gốc. Lynk Key thêm phần viết cùng AI (D46), app Cài đặt mới và gõ trong terminal (D43).
-- Bản cập nhật sẽ đến từ GitHub (D6, D7).
+- Bản cập nhật đến từ GitHub (D6, D7).
 
 ## Tiếp theo
 
 - Đo phần viết cùng AI với từng dịch vụ thật và ghi số vào D46.
-- Lấy chứng chỉ Developer ID, đặt khoá ký trên GitHub rồi phát hành bản beta đầu tiên ([`Releasing.md`](internal/Releasing.md)).
+- Lấy chứng chỉ ký mã cho bản Windows ([`Roadmap.md`](internal/Roadmap.md) mục M13).
 - Google Docs còn gõ sai khi thay tại chỗ vì trang báo sai vị trí con trỏ. Đây là giới hạn đã biết.
 
 ## Quyết định chính

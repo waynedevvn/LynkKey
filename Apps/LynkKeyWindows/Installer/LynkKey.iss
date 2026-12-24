@@ -37,24 +37,26 @@ CloseApplicationsFilter=LynkKey.exe,LynkKeyService.dll
 RestartApplications=no
 
 [Tasks]
+Name: desktop; Description: "Put an icon on the desktop"
 Name: startup; Description: "Start with Windows, for the shortcuts Ctrl+Shift+R, D and S"
 
 [InstallDelete]
-; What older versions left; files that an app still has open stay until the next update.
-Type: filesandordirs; Name: "{app}\Typing"
+; Not the folder Typing (LeaveOldFolders): Setup refuses to start while Windows waits for a restart to
+; delete a file in a folder that is named here.
 Type: files; Name: "{app}\*.dll"
 Type: files; Name: "{app}\*.json"
 
 [Files]
 Source: "{#Stage}\App\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "{#Stage}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
-; A folder for each build, as betas share a version: an update goes in beside the one that open apps
-; use, without a restart.
-Source: "{#Stage}\Typing\*"; Excludes: "LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}.{#Build}"; Flags: ignoreversion restartreplace uninsrestartdelete
-Source: "{#Stage}\Typing\LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Version}.{#Build}"; Flags: ignoreversion restartreplace uninsrestartdelete regserver
+; A new folder each time: every open app has these files loaded, and what goes in beside them needs no
+; restart, be it an update, the same build again, or an installation right after an uninstallation.
+Source: "{#Stage}\Typing\*"; Excludes: "LynkKeyTextService.dll"; DestDir: "{app}\Typing\{code:TypingFolder}"; Flags: ignoreversion
+Source: "{#Stage}\Typing\LynkKeyTextService.dll"; DestDir: "{app}\Typing\{code:TypingFolder}"; Flags: ignoreversion regserver
 
 [Icons]
 Name: "{autoprograms}\Lynk Key"; Filename: "{app}\LynkKey.exe"
+Name: "{autodesktop}\Lynk Key"; Filename: "{app}\LynkKey.exe"; Tasks: desktop
 
 [Registry]
 ; The app keeps this for each user, who can change it in the settings.
@@ -68,14 +70,12 @@ Root: HKLM; Subkey: "{#PictureMenu}\command"; ValueType: string; ValueData: """{
 [Run]
 ; Compiled for this PC now rather than at each start, which makes it start and open its panels faster.
 Filename: "{dotnet4064}\ngen.exe"; Parameters: "install ""{app}\LynkKey.exe"" /nologo /silent"; Flags: runhidden
+; An input method that is installed is wanted: into the keyboard list of who installs it.
+Filename: "{app}\LynkKey.exe"; Parameters: "--turn-on"; Flags: runasoriginaluser; Check: not IsUpdate
 Filename: "{app}\LynkKey.exe"; Parameters: "--at-login on"; Tasks: startup; Flags: runasoriginaluser; Check: not IsUpdate
 Filename: "{app}\LynkKey.exe"; Description: "Open Lynk Key"; Flags: postinstall nowait skipifsilent runasoriginaluser
 ; An update is silent and opens Lynk Key again.
 Filename: "{app}\LynkKey.exe"; Flags: nowait runasoriginaluser; Check: IsUpdate
-
-[UninstallDelete]
-; The folders of versions that open apps still used at an update.
-Type: filesandordirs; Name: "{app}\Typing"
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM LynkKey.exe"; Flags: runhidden; RunOnceId: Quit
@@ -92,6 +92,67 @@ begin
     Result := 'Translate Picture with Lynk';
 end;
 
+var
+  Folder: String;
+
+function TypingFolder(Param: String): String;
+begin
+  if Folder = '' then
+    Folder := '{#Version}.{#Build}-' + GetDateTimeString('yyyymmddhhnnss', #0, #0);
+  Result := Folder;
+end;
+
+function MoveFileEx(Existing: String; New, Flags: Cardinal): Boolean;
+  external 'MoveFileExW@kernel32.dll stdcall';
+
+{ Deletes a folder. What an open app still has loaded goes when Windows starts the next time, and nobody
+  is asked to restart for it. }
+procedure Leave(Path: String);
+var
+  Found: TFindRec;
+begin
+  DelTree(Path, True, True, True);
+  if not DirExists(Path) then
+    Exit;
+  if FindFirst(Path + '\*', Found) then
+  try
+    repeat
+      if Found.Attributes and FILE_ATTRIBUTE_DIRECTORY = 0 then
+        MoveFileEx(Path + '\' + Found.Name, 0, 4)
+      else if (Found.Name <> '.') and (Found.Name <> '..') then
+        Leave(Path + '\' + Found.Name);
+    until not FindNext(Found);
+  finally
+    FindClose(Found);
+  end;
+  MoveFileEx(Path, 0, 4);
+end;
+
+{ Those of the versions before. }
+procedure LeaveOldFolders;
+var
+  Found: TFindRec;
+  Typing: String;
+begin
+  Typing := ExpandConstant('{app}\Typing');
+  if not FindFirst(Typing + '\*', Found) then
+    Exit;
+  try
+    repeat
+      if (Found.Name <> '.') and (Found.Name <> '..') and (Found.Name <> TypingFolder('')) then
+        Leave(Typing + '\' + Found.Name);
+    until not FindNext(Found);
+  finally
+    FindClose(Found);
+  end;
+end;
+
+procedure CurStepChanged(Step: TSetupStep);
+begin
+  if Step = ssPostInstall then
+    LeaveOldFolders;
+end;
+
 function IsUpdate: Boolean;
 begin
   Result := ExpandConstant('{param:UPDATE|0}') = '1';
@@ -101,6 +162,12 @@ procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Code: Integer;
 begin
+  if Step = usPostUninstall then
+  begin
+    Leave(ExpandConstant('{app}\Typing'));
+    if not RemoveDir(ExpandConstant('{app}')) then
+      MoveFileEx(ExpandConstant('{app}'), 0, 4);
+  end;
   if (Step <> usUninstall) or UninstallSilent then
     Exit;
   if MsgBox('Also delete the Lynk Key settings of ' + GetUserNameString + ' and the key of the AI service?',

@@ -14,7 +14,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [N3](#n3-ít-lời-gọi-vào-ứng-dụng-đích) | Ít lời gọi vào ứng dụng đích | Mỗi phím gọi `insertText` tối đa một lần, trừ phím kết thúc lần giữ chữ sau phím tắt. Lynk Key chỉ hỏi vị trí hay đọc chữ trong các trường hợp được nêu. |
 | [N4](#n4-không-tự-đổi-cài-đặt-hệ-thống) | Không tự đổi cài đặt hệ thống | Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó. |
 | [N5](#n5-chỉ-hứa-điều-đã-kiểm-chứng) | Chỉ hứa điều đã kiểm chứng | Mọi chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng. |
-| [D1](#d1-nền-tảng) | Nền tảng | Lynk Key chạy trên macOS 14 trở lên và Windows (đang làm), chung một lõi Swift, vỏ riêng cho từng hệ điều hành. |
+| [D1](#d1-nền-tảng) | Nền tảng | Lynk Key chạy trên macOS 14 trở lên và Windows 10, 11 bản 64-bit, chung một lõi Swift, vỏ riêng cho từng hệ điều hành. |
 | [D2](#d2-chuyển-việtanh) | Chuyển Việt/Anh | Lynk Key có chế độ tiếng Việt, và chế độ tiếng Anh cho phím đi thẳng để dùng được phần viết cùng AI. |
 | [D3](#d3-không-macro-chỉ-unicode-dựng-sẵn) | Không macro, chỉ Unicode dựng sẵn | Lynk Key không làm macro, bảng mã cũ hay công cụ chuyển mã và chỉ xuất NFC. |
 | [D4](#d4-từ-nước-ngoài) | Từ nước ngoài | Từ không phải âm tiết hợp lệ được khôi phục khi kết thúc từ. Lynk Key không dùng từ điển. |
@@ -112,6 +112,7 @@ Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 
 - Lynk Key chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó ("Bật Lynk", "Gỡ cài đặt"). Việc đổi luôn có Hoàn tác hoặc xác nhận. Việc bật vẫn do người dùng xác nhận trong hộp thoại của macOS.
 - Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
+- Trên Windows, bước cài là lúc người dùng yêu cầu: bộ cài thêm Lynk Key vào danh sách bàn phím, và Lynk Key gỡ bàn phím thừa mà Windows nạp kèm (D2). Việc ẩn ENG và VIE có công tắc và được trả lại khi Lynk Key thoát.
 - Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
 - Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
 - Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, cho nút dịch và phần gợi ý khi chat (D48 (Xem ứng dụng khác)). Có quyền đó thì app phụ còn cho bộ gõ biết trang nào phải gạch chân (D13). Gõ chữ vẫn chạy đủ khi người dùng từ chối.
@@ -124,7 +125,7 @@ Chữ hiển thị cho người dùng phải là lời hứa đã kiểm chứng
 
 ### D1. Nền tảng
 
-Lynk Key chạy trên macOS và Windows từ một repo và một lõi Swift chung. Bản Windows đang làm và chưa phát hành. Lynk Key không làm bản cho Linux hay web.
+Lynk Key chạy trên macOS và Windows từ một repo và một lõi Swift chung. Lynk Key không làm bản cho Linux hay web.
 
 - **Lõi chung** gồm luật gõ (`LynkKeyEngine`), cài đặt (`LynkKeyShared`) và phần hỏi AI (`LynkKeyRefine`). Mã cần framework của Apple nằm trong thư mục `Mac` của từng gói và chỉ build trên macOS. Test của lõi chạy trên cả hai hệ điều hành.
 - **Vỏ riêng** gồm lớp nối với hệ điều hành và giao diện. Trên macOS là InputMethodKit và SwiftUI. Trên Windows là Text Services Framework và WPF, không dùng hook bàn phím kèm Backspace giả. Từ đang gõ là một composition không gạch chân, nằm ngay trong chữ của app. Hai bản dùng chung chuỗi giao diện (D41).
@@ -133,7 +134,7 @@ Lynk Key chạy trên macOS và Windows từ một repo và một lõi Swift chu
 - **Bản Windows nhẹ như bản Mac.** App chạy trên .NET Framework 4.7.2, có sẵn từ Windows 10 1809, nên bộ cài không mang theo .NET. Lõi Swift trên Windows chỉ dùng `FoundationEssentials`, vì Foundation đầy đủ kéo theo khoảng 40 MB dữ liệu ngôn ngữ mà Lynk Key không cần. Phần thiếu được viết bù trong repo (`Compat.cs`, `SmallFoundation.swift`).
 - Hai bản cùng một số phiên bản. Tính năng nào hệ điều hành không có thì bản đó nói rõ là không có (N5).
 - Bản macOS cần macOS 14 trở lên và là binary universal (Apple silicon và Intel).
-- Lynk Key mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14, macOS 26 hay Windows tới khi kiểm (N5).
+- Lynk Key mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14 hay macOS 26 tới khi kiểm (N5). Bản Windows được kiểm trên máy của GitHub Actions chạy Windows Server 2022 và 2025, cùng nền với Windows 10 và 11.
 
 **Hệ quả đã chấp nhận:** đổi giao diện hay lớp nối với hệ điều hành phải làm ở từng bản. AI của máy (D46) dựa vào Apple Intelligence nên bản Windows không có; gợi ý từ tiếp theo trên Windows vì vậy chỉ chạy trong app người dùng đã cho dịch vụ AI đọc. Bản Windows chỉ có cho máy x64 và không gõ được trong app 32-bit.
 
@@ -147,6 +148,7 @@ Lynk Key chạy trên macOS và Windows từ một repo và một lõi Swift chu
 - Chỉ báo dưới con trỏ do hệ thống hiển thị (N1 (Không làm lại việc hệ thống đã có)).
 - **Chỉ một biểu tượng trên thanh menu.** macOS vẽ menu nguồn đầu vào và không cho bộ gõ đặt bảng riêng ở đó. Lynk Key chạy thì ẩn menu đó và đặt biểu tượng cùng bảng của mình vào chỗ ấy, không cần người dùng bật. Menu của macOS trở lại khi Lynk Key thoát, bị gỡ hay lúc đăng xuất, và khi người dùng chuyển sang bộ gõ khác có lệnh riêng trong menu đó. Vì vậy thanh menu không bao giờ thiếu cả hai. Công tắc ở thẻ "Nâng cao", hay việc người dùng tự bật lại menu trong System Settings, giữ menu của macOS (N4).
 - **Chỉ một chỗ báo ngôn ngữ trên Windows.** Windows đã có ENG và VIE cạnh đồng hồ. Trên Windows 11, khi biểu tượng Lynk hiện ra ngoài thì nó mang chữ V hay E, và Lynk Key ẩn ENG và VIE (`SystemIndicator`). Chúng trở lại khi Lynk Key thoát, bị gỡ, khi người dùng cất biểu tượng Lynk sau mũi tên hay còn dùng bộ gõ khác. Người dùng bật lại chúng trong Settings thì Lynk Key không ẩn nữa; thẻ "Nâng cao" cũng có công tắc. Lynk Key tự đưa biểu tượng của mình ra ngoài đúng một lần, vì Windows 11 cất mọi biểu tượng mới. Windows 10 không cho biết biểu tượng nào đang hiện, nên ở đó ENG và VIE giữ nguyên và biểu tượng là hình của app.
+- **Win + Space chỉ qua lại giữa hai bàn phím.** Cài xong thì Lynk Key đã ở trong danh sách bàn phím của người cài. Windows tự nạp thêm một bàn phím tiếng Việt không gõ được dấu cho một ngôn ngữ mới thêm, và không hiện nó trong Settings; Lynk Key gỡ bàn phím thừa đó (`Keyboards.RemoveSpares`), trừ khi người dùng tự chọn một bàn phím tiếng Việt.
 - **Mở Lynk Key thì Lynk Key được chọn.** Khi bàn phím khác đang được chọn, mở app hay bảng trên thanh menu sẽ chọn nguồn Lynk dùng gần nhất, lần đầu là Tiếng Việt. Không có bước này thì mọi công tắc trông như hỏng.
 - **Bảng của biểu tượng chỉ có Telex và VNI.** Telex đơn giản (D29) ít người dùng nên chọn ở trang chính của cửa sổ cài đặt. Ai đang dùng nó thì bảng có thêm nút đó, để bảng luôn cho biết kiểu gõ đang bật.
 - **Nút thoát ở bảng của biểu tượng** có trên cả hai bản. Trên macOS, thoát cũng chọn bàn phím thường của người dùng, vì macOS chạy lại bộ gõ khi nguồn Lynk còn được chọn. Chọn lại nguồn Lynk hay mở app thì Lynk Key chạy lại. Trên Windows, bộ gõ nằm trong từng app nên vẫn gõ được sau khi thoát; phím tắt, gợi ý và biểu tượng thì không còn.
@@ -195,8 +197,8 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 
 ### D6. Phát hành
 
-- Phát hành ở GitHub Releases của repo, dạng DMG. Không lên Mac App Store (D37), không có cask Homebrew.
-- **Ký:** bản phát hành ký Developer ID và app được notarize, trên máy của người phát hành; GitHub Actions chỉ chạy test và dựng bản thử không ký của cả macOS lẫn Windows, không giữ khoá và không phát hành. Thiếu khoá ký thì quy trình chỉ dựng bản không ký để kiểm, không tạo bản phát hành.
+- Phát hành ở GitHub Releases của repo, dạng DMG cho Mac và bộ cài `.exe` cho Windows. Không lên Mac App Store (D37), không có cask Homebrew.
+- **Ký:** bản phát hành ký Developer ID và app được notarize, trên máy của người phát hành; GitHub Actions chỉ chạy test và dựng bản không ký của cả macOS lẫn Windows, không giữ khoá và không phát hành. Bộ cài Windows của bản phát hành dựng ở đó, từ đúng commit của tag; máy của người phát hành ký feed của nó bằng khoá Sparkle. Bản Windows chưa có chứng chỉ ký mã, nên Windows cảnh báo ở lần mở đầu; trang tải nói rõ điều đó. Thiếu khoá ký thì quy trình chỉ dựng bản không ký để kiểm, không tạo bản phát hành.
 - DMG có file `checksums.json` ghi SHA-256 của mọi bản đã công bố.
 
 **Vì sao:** bản chưa notarize bị Gatekeeper chặn ở lần mở đầu.

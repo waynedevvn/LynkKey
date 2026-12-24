@@ -16,10 +16,6 @@ namespace {
 constexpr WCHAR kName[] = L"Lynk – Tiếng Việt";
 constexpr WCHAR kClassKey[] = L"Software\\Classes\\CLSID\\{EBB686E6-1601-4278-AF89-DF31DE88DBA2}";
 
-// The US keys in the Vietnamese language. The Vietnamese layout of Windows has ă, â and ê on the
-// digits, which are keys of VNI, and passwords are typed without Lynk Key.
-const HKL kKeyboardLayout = reinterpret_cast<HKL>(static_cast<ULONG_PTR>(0x0409042A));
-
 class Factory final : public IClassFactory {
 public:
     STDMETHODIMP QueryInterface(REFIID id, void** object) override {
@@ -95,7 +91,9 @@ HRESULT registerService(const WCHAR* path) {
     if (FAILED(result)) return result;
     result = profiles->RegisterProfile(
         kTextServiceClass, kLanguage, kProfile, kName, lstrlenW(kName), path, lstrlenW(path), 0,
-        kKeyboardLayout, 0, TRUE, 0);
+        // No layout of its own: Windows would put it in the user's list as one more Vietnamese keyboard,
+        // which types no marks. `onUSKeyboard` sees to the digits instead.
+        nullptr, 0, TRUE, 0);
     profiles->Release();
     if (FAILED(result)) return result;
 

@@ -31,7 +31,10 @@ internal sealed class SelectionButton : FloatingPanel
             }
             : new Glyph { Kind = "Translate", Foreground = Brushes.White, Weight = 2.4, Width = 15, Height = 15 };
         var name = Text.Of(isWritten ? "Help with selected text" : "Translate what I select");
-        var button = Parts.Lit(new Grid { Width = Size, Height = Size, Children = { disc, mark } }, Size / 2, act, name);
+        var light = new Ellipse { Fill = Brushes.White, Opacity = 0 };
+        var button = Parts.Lit(new Grid { Width = Size, Height = Size, Children = { disc, light, mark } }, Size / 2, act, name);
+        button.MouseEnter += (_, _) => light.Opacity = 0.16;
+        button.MouseLeave += (_, _) => light.Opacity = 0;
         Inside = button;
         HasSkin = false;
     }
