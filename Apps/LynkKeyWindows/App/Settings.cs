@@ -100,6 +100,8 @@ public sealed class Settings
     public bool AiRefine { get => IsOn("aiRefine"); set => _values["aiRefine"] = value; }
     /// <summary>The button of selected text also stands beside text that is only read.</summary>
     public bool OffersAnywhere { get => IsOn("offersAnywhere"); set => _values["offersAnywhere"] = value; }
+    /// <summary>The one chosen for Lynk Key's windows; empty for the usual one (`Typefaces`).</summary>
+    public string Typeface { get => Word("typeface"); set => _values["typeface"] = value; }
     public string Voice { get => Word("voice"); set => _values["voice"] = value; }
 
     /// <summary>The keys for `job`; null when the user turned them off.</summary>

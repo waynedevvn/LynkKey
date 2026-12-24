@@ -4,7 +4,7 @@
         xmlns:l="clr-namespace:LynkKey"
         Title="Lynk Key" Width="560" SizeToContent="Height" MinHeight="420" ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen" Icon="/AppIcon.ico" FontSize="13" UseLayoutRounding="True"
-        FontFamily="{StaticResource Font}" Background="{DynamicResource Page}" Foreground="{DynamicResource Text}">
+        FontFamily="{DynamicResource Font}" Background="{DynamicResource Page}" Foreground="{DynamicResource Text}">
     <!-- The tabs stand in the title bar, as on the Mac; Windows keeps the frame, its shadow and corners. -->
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="52" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0"
@@ -159,6 +159,12 @@
                                 <ComboBox x:Name="Consonants" Width="170" AutomationProperties.Name="{l:Say Extra consonants}"/>
                             </l:SettingRow>
                         </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Text="{l:Say Appearance}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <l:SettingRow Title="{l:Say Font}" Detail="{l:Say Only in Lynk Key’s own windows.}">
+                            <ComboBox x:Name="Face" Width="200" AutomationProperties.Name="{l:Say Font}"/>
+                        </l:SettingRow>
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say Help}"/>
                     <Border Style="{StaticResource CardStyle}">

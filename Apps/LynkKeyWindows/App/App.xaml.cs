@@ -72,7 +72,9 @@ public partial class App : Application
             _show, (_, _) => Dispatcher.BeginInvoke(ShowSettings), null, Timeout.Infinite, false);
 
         // Written on the first run too, so that the text service has them.
-        Settings.Load().WriteOptions();
+        var settings = Settings.Load();
+        settings.WriteOptions();
+        Typefaces.Use(Typefaces.Current(settings.Typeface));
         AddIcon();
         _desk = new Desk();
         _desk.AddsService += AddService;

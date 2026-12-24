@@ -82,6 +82,14 @@ struct LynkKeySettingsCodingTests {
         #expect(!json.contains("\"mode\""))
     }
 
+    @Test("the typeface is kept; a wrong one falls back to the usual")
+    func typeface() throws {
+        let chosen = LynkKeySettings(typeface: "Avenir Next")
+        let json = String(decoding: try JSONEncoder().encode(chosen), as: UTF8.self)
+        #expect(try decode(json) == chosen)
+        #expect(try decode(#"{"typeface":7}"#).typeface.isEmpty)
+    }
+
     /// Their own keys are tested in `KeyShortcutTests`.
     private func shortcuts() throws -> String {
         let encoder = JSONEncoder()
@@ -101,7 +109,7 @@ struct LynkKeySettingsCodingTests {
                 "freeMarking":true,"offersAnywhere":true,"ownMenuBarIcon":true,"ownWords":[],"refusedApps":[],\
                 "shortcuts":\(try shortcuts()),"suggestNext":true,\
                 "suggestVersions":true,\
-                "tonePlacement":"modern",\
+                "tonePlacement":"modern","typeface":"",\
                 "typingMethod":"telex","voice":""}
                 """)
     }

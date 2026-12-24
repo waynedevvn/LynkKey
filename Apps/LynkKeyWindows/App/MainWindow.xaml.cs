@@ -40,6 +40,14 @@ public partial class MainWindow : Window
         Fill();
         foreach (var part in new[] { Method, Tone }) part.SelectionChanged += (_, _) => Keep();
         Consonants.SelectionChanged += (_, _) => Keep();
+        OfferTypefaces();
+        Face.SelectionChanged += (_, _) =>
+        {
+            if (Face.SelectedItem is not string name) return;
+            _settings.Typeface = name;
+            _settings.Save();
+            Typefaces.Use(name);
+        };
         foreach (var part in new[] { Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
         Voice.LostFocus += (_, _) => Keep();
         foreach (var field in ShortcutFields) field.Chosen = keys => KeepKeys(field.Job, keys);
@@ -121,6 +129,19 @@ public partial class MainWindow : Window
         _settings.Voice = Voice.Text;
         _settings.Save();
         ShowFree();
+    }
+
+    /// <summary>The one in use at once, the others when they are found.</summary>
+    private async void OfferTypefaces()
+    {
+        var current = Typefaces.Current(_settings.Typeface);
+        Face.Items.Add(current);
+        Face.SelectedIndex = 0;
+        var all = await Task.Run(Typefaces.All);
+        // The one chosen stays where it is in the list, as taking it out would choose nothing.
+        var place = Math.Max(Array.IndexOf(all, current), 0);
+        for (var index = 0; index < all.Length; index++)
+            if (all[index] != current) Face.Items.Insert(index < place ? index : Face.Items.Count, all[index]);
     }
 
     // MARK: - Shortcuts

@@ -35,6 +35,13 @@ internal static class SelfCheck
             var name = face?.Win32FamilyNames.Values.FirstOrDefault() ?? "";
             Expect("typeface", "True", (name.StartsWith("Inter") || name.StartsWith("SF Pro")).ToString());
             Expect("place of the typeface", "pack", name.StartsWith("SF Pro") ? "pack" : face?.FontUri.Scheme ?? "");
+            var other = Typefaces.All().FirstOrDefault(one => one != Typefaces.Own) ?? "none";
+            new System.Windows.Media.Typeface(Typefaces.Family(other), default, default, default)
+                .TryGetGlyphTypeface(out var chosen);
+            Expect("another typeface", "True", (chosen?.FontUri.Scheme == "file").ToString());
+            new System.Windows.Media.Typeface(Typefaces.Family(Typefaces.Own), default, default, default)
+                .TryGetGlyphTypeface(out var own);
+            Expect("own typeface", "pack", own?.FontUri.Scheme ?? "");
             foreach (var language in new[] { "en", "vi" })
             {
                 Text.Language = language;
