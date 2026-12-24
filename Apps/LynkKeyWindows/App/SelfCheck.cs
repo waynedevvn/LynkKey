@@ -28,6 +28,13 @@ internal static class SelfCheck
             var answer = Task.Run(
                 () => Core.WriteAsync(settings.Json, "correct", "xin chao")).GetAwaiter().GetResult();
             Expect("no service", Text.Of("Add an AI service in Lynk Settings"), answer.Problem ?? "");
+            // The typeface Lynk Key brings, or the Mac's own when it is installed.
+            var family = (System.Windows.Media.FontFamily)System.Windows.Application.Current.FindResource("Font");
+            new System.Windows.Media.Typeface(family, default, System.Windows.FontWeights.Medium, default)
+                .TryGetGlyphTypeface(out var face);
+            var name = face?.Win32FamilyNames.Values.FirstOrDefault() ?? "";
+            Expect("typeface", "True", (name.StartsWith("Inter") || name.StartsWith("SF Pro")).ToString());
+            Expect("place of the typeface", "pack", name.StartsWith("SF Pro") ? "pack" : face?.FontUri.Scheme ?? "");
             foreach (var language in new[] { "en", "vi" })
             {
                 Text.Language = language;
