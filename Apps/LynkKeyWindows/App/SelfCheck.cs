@@ -3,8 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace LynkKey;
 
-/// <summary>What the build runs on the finished app: `LynkKey.exe --check` and
-/// `--connect address key`.</summary>
+/// <summary>What the build runs on the finished app, such as `LynkKey.exe --check`.</summary>
 internal static class SelfCheck
 {
     /// <summary>Whether the core beside the app answers, and every text of the windows has both
@@ -58,6 +57,19 @@ internal static class SelfCheck
         Task.Run(() => SelectedText.FindAsync()).GetAwaiter().GetResult() is { } text
             ? text.IsWritten switch { true => 0, false => 2, null => 3 } : 1;
 
+    /// <summary>`LynkKey.exe --picture-text file`: writes the text Windows reads in a picture to picture.txt in
+    /// the temporary folder, after a line with the languages it can read. Ends with the outcome.</summary>
+    public static int PictureText(string file)
+    {
+        var (outcome, text) = Task.Run(
+            () => PictureReader.ReadAsync(() => File.ReadAllBytes(file))).GetAwaiter().GetResult();
+        string languages;
+        try { languages = string.Join(" ", PictureReader.Languages().Select(one => one.LanguageTag)); }
+        catch (Exception error) { languages = error.ToString().ReplaceLineEndings(" "); }
+        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "picture.txt"), [languages, text]);
+        return (int)outcome;
+    }
+
     /// <summary>Every panel once, for its texts and its parts.</summary>
     private static void Panels()
     {
@@ -87,6 +99,7 @@ internal static class SelfCheck
         foreach (var kind in new[] { "message", "menu", "listing", "article", "text" })
             _ = ReadingPanel.ToShow(new Core.Reading(kind, "a", ["a"], [new("a", "a", "1")], [new("a", "a", null)]));
         ReadingPanel.ToRead("{}", "").ShowProblems();
+        _ = ReadingPanel.OfNothing();
     }
 
     /// <summary>Connects the service that check.ps1 plays, as the window does.</summary>

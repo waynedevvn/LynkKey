@@ -12,7 +12,7 @@ internal sealed class TrayPanel : FloatingPanel
 
     private readonly Settings _settings = Settings.Load();
 
-    public event Action? OpensSettings, ReadsCopied, Quits;
+    public event Action? OpensSettings, ReadsArea, ReadsCopied, Quits;
 
     public TrayPanel(bool? isVietnamese, bool hasEnglish) : base(24, takesKeys: true)
     {
@@ -34,8 +34,9 @@ internal sealed class TrayPanel : FloatingPanel
         var group = new Border { CornerRadius = new CornerRadius(18), Padding = new Thickness(4, 12, 4, 12), Child = switches };
         group.SetResourceReference(Border.BackgroundProperty, "Fill");
 
-        var copied = Capsule(Labelled("Copied", Text.Of("Copied Text")), 42, () => { ReadsCopied?.Invoke(); Leave(); });
-        AutomationProperties.SetName(copied, Text.Of("Copied Text"));
+        var translations = Pair(
+            Translation("Area", "Translate Area", () => ReadsArea?.Invoke()),
+            Translation("Copied", "Copied Text", () => ReadsCopied?.Invoke()));
 
         var service = _settings.Service?["name"]?.GetValue<string>();
         var chevron = Parts.Icon("Next", 11, null, 3);
@@ -55,7 +56,7 @@ internal sealed class TrayPanel : FloatingPanel
         quit.ToolTip = Text.Of("Quit Lynk Key");
         quit.Margin = new Thickness(10, 0, 0, 0);
 
-        var all = Parts.Stack(languages, method, group, copied, Parts.Sides(settings, quit));
+        var all = Parts.Stack(languages, method, group, translations, Parts.Sides(settings, quit));
         foreach (var part in all.Children.OfType<FrameworkElement>().Skip(1)) part.Margin = new Thickness(0, 10, 0, 0);
         (all.Width, all.Margin) = (Wide - 24, new Thickness(12));
         Inside = all;
@@ -84,6 +85,16 @@ internal sealed class TrayPanel : FloatingPanel
         var words = Parts.Words(title, 13, FontWeights.Medium);
         (words.Margin, words.MaxWidth) = (new Thickness(9, 0, 0, 0), 150);
         return new StackPanel { Orientation = Orientation.Horizontal, Children = { Parts.Icon(kind, 17), words } };
+    }
+
+    private Button Translation(string kind, string key, Action read)
+    {
+        var words = Parts.Words(Text.Of(key), 12.5, FontWeights.Medium);
+        words.Margin = new Thickness(8, 0, 0, 0);
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { Parts.Icon(kind, 17), words } };
+        var button = Capsule(line, 42, () => { read(); Leave(); });
+        AutomationProperties.SetName(button, Text.Of(key));
+        return button;
     }
 
     private static Button Capsule(UIElement content, double height, Action act)

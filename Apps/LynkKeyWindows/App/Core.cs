@@ -23,6 +23,8 @@ public static partial class Core
     private static partial IntPtr lks_ai_service(string request);
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     private static partial IntPtr lks_write(string json, string job);
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_picture_text(string readings);
     [LibraryImport(Library)]
     private static partial void lks_free(IntPtr text);
 
@@ -47,6 +49,12 @@ public static partial class Core
         public bool LacksService { get; init; }
     }
 
+    /// <summary>One line found in a picture, in pixels.</summary>
+    public sealed record PictureLine(string[] Words, double X, double Y, double Width, double Height);
+
+    /// <param name="Language">The tag of the language it was read in.</param>
+    public sealed record PictureReading(string Language, PictureLine[] Lines);
+
     private static string Take(IntPtr text)
     {
         try { return Marshal.PtrToStringUTF8(text) ?? ""; }
@@ -70,6 +78,10 @@ public static partial class Core
 
     public static Preset[] Presets() =>
         JsonSerializer.Deserialize<Preset[]>(Take(lks_presets()), JsonSerializerOptions.Web)!;
+
+    /// <summary>The text as a person reads it, from the reading in the language of the picture.</summary>
+    public static string PictureText(int width, int height, IEnumerable<PictureReading> readings) =>
+        Take(lks_picture_text(JsonSerializer.Serialize(new { width, height, readings }, JsonSerializerOptions.Web)));
 
     /// <summary>Tries a service with `key`, or else the key kept, and keeps both when it works; gives the service as it
     /// works, or what to tell the user.</summary>

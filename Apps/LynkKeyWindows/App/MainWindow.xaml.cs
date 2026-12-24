@@ -85,8 +85,17 @@ public partial class MainWindow : Window
         if (_settings.Service is null) ShowForm(null);
     }
 
-    private static void Browse(string page) =>
+    internal static void Browse(string page) =>
         Process.Start(new ProcessStartInfo(page) { UseShellExecute = true })?.Dispose();
+
+    /// <summary>The user wants an area of the screen translated; this window is out of its way.</summary>
+    public event Action? ChoosesArea;
+
+    private void ChooseArea(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+        ChoosesArea?.Invoke();
+    }
 
     private void OpenSource(object sender, RoutedEventArgs e) => Browse(Source);
 
@@ -125,7 +134,7 @@ public partial class MainWindow : Window
 
     // MARK: - Shortcuts
 
-    private ShortcutField[] ShortcutFields => [HelpKeys, TranslateKeys];
+    private ShortcutField[] ShortcutFields => [HelpKeys, TranslateKeys, AreaKeys];
 
     private void ShowKeys()
     {

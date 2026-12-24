@@ -13,6 +13,7 @@ public partial class App : Application
     private EventWaitHandle? _show;
     private Forms.NotifyIcon? _icon;
     private HotKeys? _hotKeys;
+    private OtherInstance? _pictures;
     private MainWindow? _window;
     private Desk? _desk;
     private TrayPanel? _panel;
@@ -36,6 +37,11 @@ public partial class App : Application
         if (e.Args is ["--selected"])
         {
             Shutdown(SelfCheck.Selected());
+            return;
+        }
+        if (e.Args is ["--picture-text", var file])
+        {
+            Shutdown(SelfCheck.PictureText(file));
             return;
         }
         if (e.Args is ["--connect", var address, var key])
@@ -62,9 +68,12 @@ public partial class App : Application
 
         _instance = new Mutex(true, InstanceName, out var isFirst);
         _show = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show");
+        // From the menu of a picture in File Explorer.
+        var picture = e.Args is ["--picture", var path] ? path : null;
         if (!isFirst)
         {
-            _show.Set();
+            if (picture is null) _show.Set();
+            else OtherInstance.Send(picture);
             Shutdown();
             return;
         }
@@ -79,14 +88,18 @@ public partial class App : Application
         _hotKeys = new HotKeys();
         _hotKeys.Add("help", () => { if (Settings.Load().AiRefine) _desk.OpenMenu(); });
         _hotKeys.Add("translate", () => _desk.Read());
+        _hotKeys.Add("area", () => _desk.ReadArea());
         HotKeys.Update();
-        if (e.Args is not ["--background"]) ShowSettings();
+        _pictures = new OtherInstance(_desk.ReadPicture);
+        if (picture is not null) _desk.ReadPicture(picture);
+        else if (e.Args is not ["--background"]) ShowSettings();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _icon?.Dispose();
         _hotKeys?.Dispose();
+        _pictures?.Dispose();
         _desk?.Dispose();
         base.OnExit(e);
     }
@@ -114,6 +127,7 @@ public partial class App : Application
         // Asked before the panel is in front.
         var panel = new TrayPanel(InputSources.IsVietnamese(), InputSources.HasEnglish());
         panel.OpensSettings += ShowSettings;
+        panel.ReadsArea += () => _desk?.ReadArea(isCovered: true);
         panel.ReadsCopied += () => _desk?.ReadCopied();
         panel.Quits += Shutdown;
         panel.Leaves += () => _panelClosed = DateTime.UtcNow;
@@ -133,6 +147,7 @@ public partial class App : Application
         if (_window is null)
         {
             _window = new MainWindow();
+            _window.ChoosesArea += () => _desk?.ReadArea(isCovered: true);
             _window.Closed += (_, _) => _window = null;
         }
         _window.Show();

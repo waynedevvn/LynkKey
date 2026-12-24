@@ -6,6 +6,7 @@ namespace LynkKey;
 public static class Tiles
 {
     public static Brush Purple { get; } = Of(0xC0, 0x3F, 0xD8);
+    public static Brush Pink { get; } = Of(0xF0, 0x4A, 0x6E);
     public static Brush Orange { get; } = Of(0xF7, 0x8F, 0x1E);
     public static Brush Green { get; } = Of(0x4F, 0xBF, 0x5B);
     public static Brush Yellow { get; } = Of(0xE8, 0xB4, 0x0B);
