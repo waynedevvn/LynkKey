@@ -58,6 +58,9 @@ final class LynkKeyInputController: IMKInputController {
     /// The one before the field was last left: some apps leave and enter it within a click.
     private var leftTrail = CaretTrail()
     private var typedLetter = false
+    /// In a terminal; `isCounting` while a look at the counts is due.
+    private var unseenInput = UnseenInput()
+    private var isCounting = false
     /// Modifiers held, for `noteSelectingKeys`.
     private var hadCommand = false
     private var hadShift = false
@@ -103,6 +106,8 @@ final class LynkKeyInputController: IMKInputController {
                 outsideKey { [weak self] in _ = self?.session.reset(sender: sender) }
                 return false
             }
+            // The word goes on whatever this tells, but the key counts as seen.
+            if session.terminal { _ = unseenInput.key(at: event.timestamp, Self.counts()) }
             return session.keyWhileBusy(route(event), sender: sender)
         }
         #if DEBUG
@@ -124,6 +129,7 @@ final class LynkKeyInputController: IMKInputController {
         // D18: IMK may pass nil or odd events (seen from the Emoji palette).
         guard let event else { return false }
         if event.type == .keyDown {
+            if session.terminal { noteUnseen(before: event, sender: sender) }
             if settings.aiRefine, isActive, !session.terminal {
                 nonisolated(unsafe) let controller = self
                 _ = onMain(.refine) { SelectionButton.keyDown(in: controller) }
@@ -298,6 +304,7 @@ final class LynkKeyInputController: IMKInputController {
         if !trail.isEmpty { leftTrail = trail }
         trail.clear()
         session.reset(sender: sender)
+        unseenInput = UnseenInput()
         unseenShortcut.reset()
         activatedAt = ProcessInfo.processInfo.systemUptime
         // The source this activation is for: a change notification compares with it.
@@ -598,6 +605,48 @@ final class LynkKeyInputController: IMKInputController {
             session.pageMayChange()
             if let id = value as? String { passesKeys = InputMode.passesKeys(id) }
         }
+    }
+
+    // MARK: - What a terminal does not pass on (D43)
+
+    /// Forgets the word and the line when a click or a key went past the input method.
+    private func noteUnseen(before event: NSEvent, sender: Any?) {
+        if unseenInput.key(at: event.timestamp, Self.counts()) {
+            session.reset(sender: sender)
+            perf.note("terminal-unseen-input", app: clientApp)
+        }
+        if !isCounting { count(after: UnseenInput.settle) }
+    }
+
+    /// Looks at the counts once the keys have rested.
+    private func count(after wait: TimeInterval) {
+        isCounting = true
+        let target = WeakController(self)
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+            guard let controller = target.controller else { return }
+            controller.isCounting = false
+            let now = ProcessInfo.processInfo.systemUptime
+            if let left = controller.unseenInput.rested(Self.counts(), at: now), controller.isActive
+            {
+                controller.count(after: left)
+            }
+        }
+    }
+
+    /// How many, not which: macOS asks for no permission.
+    private static func counts() -> UnseenInput.Reading {
+        let state = CGEventSourceStateID.combinedSessionState
+        var (start, since) = (0.0, 0.0)
+        // Read again when this process was held up between the two clocks.
+        for _ in 0..<3 {
+            start = ProcessInfo.processInfo.systemUptime
+            since = CGEventSource.secondsSinceLastEventType(state, eventType: .keyDown)
+            if ProcessInfo.processInfo.systemUptime - start < 0.000_3 { break }
+        }
+        return UnseenInput.Reading(
+            keys: CGEventSource.counterForEventType(state, eventType: .keyDown),
+            clicks: CGEventSource.counterForEventType(state, eventType: .leftMouseDown),
+            lastKey: start - since)
     }
 
     // MARK: - Refine panel (D46)

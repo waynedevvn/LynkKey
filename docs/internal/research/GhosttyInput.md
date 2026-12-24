@@ -21,7 +21,7 @@ Các ý dưới đây đọc từ mã Ghostty (`SurfaceView_AppKit.swift`, `Stri
 - **Ghostty tự vẽ chữ gạch chân.** Ghostty vẽ chữ đang soạn đè tại con trỏ, có gạch chân, bất kể thuộc tính bộ gõ gửi. `setMarkedText` cũng bỏ qua vùng thay.
 - **Ghostty nuốt phần lớn phím đi sau khi bộ gõ chốt chữ gạch chân.** Khi bộ gõ chốt chữ rồi để phím đi tiếp, AppKit gọi `doCommand(by:)`, còn Ghostty bỏ qua lệnh đó. Ghostty chỉ gửi lại ↑ ↓ → (và ← có phím bổ trợ). Return, Tab, Esc, ← thường và ⌃C bị nuốt (`shouldReplayCommittedPreeditKey`).
 - **Chữ chốt kèm `\r` đi nguyên xuống pty.** Ca này xảy ra khi đang có chữ gạch chân, còn bộ gõ đưa chữ chốt kèm `\r` trong một `insertText` lúc Ghostty xử lý Return rồi báo đã xử lý phím. Nhánh chốt chữ gạch chân chỉ bỏ chuỗi gồm đúng một ký tự điều khiển (`shouldSuppressComposingControlInput`), nên `\r` đưa riêng thì bị bỏ. Ý này chỉ đọc từ mã, chưa đo.
-- **⌫ tới bộ gõ, còn phím tắt menu và bấm chuột thì không.** `keyDown` luôn gọi `interpretKeyEvents`, nên ⌫ tới bộ gõ. Phím tắt menu của Ghostty không tới bộ gõ. Bấm chuột cũng không tới, vì `mouseDown` không gọi `handleEvent`. Với Lynk Key, ý về bấm chuột là suy luận, chưa kiểm chứng.
+- **⌫ tới bộ gõ, còn phím tắt menu và bấm chuột thì không.** `keyDown` luôn gọi `interpretKeyEvents`, nên ⌫ tới bộ gõ. Phím tắt menu của Ghostty không tới bộ gõ. Bấm chuột cũng không tới, vì `mouseDown` không gọi `handleEvent`. Với Lynk Key, ý về bấm chuột là suy luận, chưa kiểm chứng. Lynk Key nhận ra cả hai qua bộ đếm của macOS (D43, `UnseenInput`).
 - **Vùng bôi đen chỉ ảnh hưởng phím đầu.** Ghostty mặc định bỏ bôi đen khi gõ (`selection-clear-on-typing`), nên theo mã, vùng bôi đen bằng chuột chỉ ảnh hưởng phím đầu.
 
 ## 2. Lynk Key trong Ghostty

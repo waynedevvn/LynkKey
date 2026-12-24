@@ -694,6 +694,7 @@ Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùn
   - Chương trình nhận ký tự xoá như phím thường (vim ở chế độ lệnh, less) sẽ hiểu sai. Terminal không cho đọc chữ, nên D20 chạy trên dòng Lynk Key nhớ từ lần Return, phím tắt hay phím di chuyển gần nhất: ⌫ lùi vào từ trước thì gõ tiếp từ đó ("gi␣⌫f" ra "gì"). Từ gõ trước lần nhớ đó thì không thêm dấu được.
 
 - **Warp mang nhãn "Đề xuất"** (D13); Ghostty còn giữ nhãn tới khi đo xong cách gửi ký tự xoá. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo.
+- **Bấm chuột và phím tắt menu trong terminal** không tới bộ gõ, nên sau đó dòng Lynk Key nhớ có thể là dòng của khung khác hay của chữ đã đổi, và chữ mới ra thô cho tới dấu cách. Lynk Key so số lần bấm phím và bấm chuột mà macOS đếm với số phím nó nhận (`UnseenInput`); có lần nào đi qua mà nó không thấy thì nó quên từ và dòng đang nhớ. macOS chỉ cho biết bao nhiêu lần và lúc nào, không cho biết phím nào. Số phím chỉ so sau một lần ngừng gõ 0,4 giây, vì khi gõ dồn bộ đếm cập nhật theo cụm ([`UnseenEdits.md`](internal/research/UnseenEdits.md)).
 - **App mà terminal chỉ là một ô** (VS Code, Cursor, app Claude, WebStorm) không được gắn nhãn vì terminal, vì bật gạch chân cho cả app thì mọi ô mất D20 chỉ để chữa một ô.
 
 **Hệ quả đã chấp nhận:** không bật gạch chân thì chữ trong các ô này sai từ đầu tới cuối. Ở Ghostty và Warp có gạch chân, Return nhấn ngay sau từ đang gạch chân bị nuốt; đây là lỗi của hai app đó và Telex của Apple cũng bị. Gạch chân không có D20 (D13).
