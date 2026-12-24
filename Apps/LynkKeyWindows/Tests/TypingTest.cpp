@@ -442,7 +442,11 @@ void help() {
     WCHAR under[64] = L"";
     GetClassNameW(WindowFromPoint(place), under, 64);
     report("Pointer", "over the text", under, L"Edit");
-    SendInput(4, clicks, sizeof(INPUT));
+    // As far apart as a hand's: the first click still ends the word being typed.
+    for (INPUT& one : clicks) {
+        SendInput(1, &one, sizeof(INPUT));
+        pump(60);
+    }
     pump(2500);
     DWORD from = 0, to = 0;
     SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
