@@ -39,7 +39,7 @@
             <Grid Margin="20,0,20,24">
                 <!-- MARK: Home -->
                 <StackPanel x:Name="Home">
-                    <Image Source="/AppIcon.ico" Width="58" Height="58" Margin="0,26,0,10" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Image Source="/AppIcon.ico" Width="46" Height="46" Margin="0,26,0,10" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="Lynk Key" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                     <TextBlock Style="{StaticResource Detail}" HorizontalAlignment="Center" Margin="0,4,0,20"
                                Text="{l:Say Type Vietnamese and write better}"/>
