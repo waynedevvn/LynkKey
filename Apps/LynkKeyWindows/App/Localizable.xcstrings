@@ -18,6 +18,108 @@
         }
       }
     },
+    "A new version of Lynk Key is out" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new version of Lynk Key is out"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã có bản Lynk Key mới"
+          }
+        }
+      }
+    },
+    "Checking for updates…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking for updates…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kiểm tra bản mới…"
+          }
+        }
+      }
+    },
+    "Couldn’t check for updates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check for updates"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa kiểm tra được bản mới"
+          }
+        }
+      }
+    },
+    "Downloading…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải…"
+          }
+        }
+      }
+    },
+    "Install Update" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Update"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài bản mới"
+          }
+        }
+      }
+    },
+    "Installing…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang cài…"
+          }
+        }
+      }
+    },
     "Kept by Windows" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -35,6 +137,91 @@
         }
       }
     },
+    "Later" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để sau"
+          }
+        }
+      }
+    },
+    "Lynk can’t reach the update page. Check your connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk can’t reach the update page. Check your connection and try again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk không mở được trang cập nhật. Bạn kiểm tra mạng rồi thử lại nhé."
+          }
+        }
+      }
+    },
+    "Lynk can’t read the update page. Try again later." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk can’t read the update page. Try again later."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk không đọc được trang cập nhật. Bạn thử lại sau nhé."
+          }
+        }
+      }
+    },
+    "Lynk can’t save the update on this PC." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk can’t save the update on this PC."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk không lưu được bản mới vào máy này."
+          }
+        }
+      }
+    },
+    "Lynk is in the keyboard list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk is in the keyboard list"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk có trong danh sách bàn phím"
+          }
+        }
+      }
+    },
     "Lynk is in your keyboard list. Press Win + Space to choose it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -48,6 +235,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lynk đã có trong danh sách bàn phím. Nhấn Win + Space để chọn."
+          }
+        }
+      }
+    },
+    "Lynk is not in the keyboard list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk is not in the keyboard list"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk không có trong danh sách bàn phím"
+          }
+        }
+      }
+    },
+    "Lynk quit unexpectedly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk quit unexpectedly"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk thoát đột ngột"
+          }
+        }
+      }
+    },
+    "Lynk’s Errors on This PC" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk’s Errors on This PC"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỗi của Lynk trên máy này"
           }
         }
       }
@@ -103,6 +341,91 @@
         }
       }
     },
+    "Skip This Version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip This Version"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua bản này"
+          }
+        }
+      }
+    },
+    "The downloaded file is not the one Lynk released, so it was not installed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded file is not the one Lynk released, so it was not installed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp tải về không đúng là tệp Lynk phát hành nên Lynk không cài."
+          }
+        }
+      }
+    },
+    "The installation did not finish." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The installation did not finish."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa cài xong."
+          }
+        }
+      }
+    },
+    "The update was not installed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update was not installed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa cài bản mới"
+          }
+        }
+      }
+    },
+    "This report is too long for GitHub to fill in. When opening GitHub, Lynk copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This report is too long for GitHub to fill in. When opening GitHub, Lynk copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Lynk sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi."
+          }
+        }
+      }
+    },
     "Use Ctrl or Alt, and one more" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -133,6 +456,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ứng dụng khác đang dùng"
+          }
+        }
+      }
+    },
+    "Version %@ (%lld). You have %@ (%lld). Windows asks before it installs, then Lynk Key opens again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ (%lld). You have %@ (%lld). Windows asks before it installs, then Lynk Key opens again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản %@ (%lld). Bạn đang dùng bản %@ (%lld). Windows hỏi trước khi cài, sau đó Lynk Key mở lại."
+          }
+        }
+      }
+    },
+    "You have the newest version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have the newest version"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đang dùng bản mới nhất"
           }
         }
       }

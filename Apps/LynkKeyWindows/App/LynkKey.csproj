@@ -20,11 +20,23 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Checks the signature of an update: .NET has no Ed25519. MIT licence. -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" GeneratePathProperty="true" />
+    <None Include="$(PkgBouncyCastle_Cryptography)/LICENSE.md" Link="BouncyCastle-LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Given by build.ps1 (Build.cs). Without a feed and a key this build does not update itself (D7). -->
+  <ItemGroup>
+    <AssemblyMetadata Include="BuildNumber" Value="$(LynkKeyBuildNumber)" />
+    <AssemblyMetadata Include="UpdateFeed" Value="$(LynkKeyUpdateFeed)" />
+    <AssemblyMetadata Include="UpdateKey" Value="$(LynkKeyUpdateKey)" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Both apps say the same things in the same words (D41). -->
     <EmbeddedResource Include="..\..\LynkKey\Resources\Localizable.xcstrings" LogicalName="app.xcstrings" />
     <EmbeddedResource Include="..\..\LynkKeyInputMethod\Resources\Localizable.xcstrings" LogicalName="input-method.xcstrings" />
     <EmbeddedResource Include="..\..\LynkKeyRefine\Resources\Localizable.xcstrings" LogicalName="refine.xcstrings" />
     <EmbeddedResource Include="Localizable.xcstrings" LogicalName="windows.xcstrings" />
+    <EmbeddedResource Include="..\..\..\.github\ISSUE_TEMPLATE\windows-problem.yml" LogicalName="windows-problem.yml" />
     <Resource Include="AppIcon.ico" />
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />

@@ -304,6 +304,35 @@
 
     <!-- MARK: Fields -->
 
+    <!-- With an edge of its own, for a form that is written from the left. -->
+    <Style TargetType="TextBox" x:Key="Box">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Edge" CornerRadius="6" Background="{DynamicResource Page}" BorderBrush="{DynamicResource ControlDown}"
+                            BorderThickness="1" Padding="6,0">
+                        <Grid>
+                            <TextBlock x:Name="Hint" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Foreground="{DynamicResource Faint}" Margin="2,0" IsHitTestVisible="False"
+                                       VerticalAlignment="Center" Visibility="Collapsed"/>
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>
         <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
@@ -398,6 +427,63 @@
                                 </ScrollViewer>
                             </Border>
                         </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- MARK: Windows beside the settings -->
+
+    <Style TargetType="l:PlainWindow">
+        <Setter Property="FontFamily" Value="{StaticResource Font}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="SizeToContent" Value="Height"/>
+        <Setter Property="ResizeMode" Value="CanMinimize"/>
+        <Setter Property="Icon" Value="/AppIcon.ico"/>
+        <Setter Property="Background" Value="{DynamicResource Page}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0"
+                              UseAeroCaptionButtons="False"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="l:PlainWindow">
+                    <Border Background="{TemplateBinding Background}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Height="40">
+                                <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                    <Button Style="{StaticResource LitStyle}" Width="28" Height="28" Focusable="False"
+                                            Command="{x:Static SystemCommands.MinimizeWindowCommand}" AutomationProperties.Name="{l:Say Hide}">
+                                        <l:Glyph Kind="Minimize" Width="13" Height="13"/>
+                                    </Button>
+                                    <Button Style="{StaticResource LitStyle}" Width="28" Height="28" Focusable="False"
+                                            Command="{x:Static SystemCommands.CloseWindowCommand}" AutomationProperties.Name="{l:Say Close}">
+                                        <l:Glyph Kind="Close" Width="13" Height="13"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                            <AdornerDecorator><ContentPresenter/></AdornerDecorator>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ProgressBar">
+        <Setter Property="Height" Value="6"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource ControlDown}"/>
+                        <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource Accent}" HorizontalAlignment="Left"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

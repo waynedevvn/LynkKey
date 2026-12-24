@@ -1,0 +1,107 @@
+<l:PlainWindow x:Class="LynkKey.ReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:LynkKey"
+        Title="{l:Say Report a Typing Problem}" Width="640" WindowStartupLocation="CenterScreen">
+    <l:PlainWindow.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Width" Value="116"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="FormRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,8"/>
+            <Setter Property="MinHeight" Value="26"/>
+        </Style>
+    </l:PlainWindow.Resources>
+    <Grid>
+        <DockPanel x:Name="Page">
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,12">
+                <StackPanel>
+                    <DockPanel x:Name="Status" Margin="0,0,0,10" Visibility="Collapsed">
+                        <l:Glyph x:Name="StatusSign" Width="15" Height="15" Weight="2.4" VerticalAlignment="Top" Margin="0,1,8,0"/>
+                        <TextBlock x:Name="StatusText" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Left" x:Name="CopyReport" Content="{l:Say Copy Report}" Click="Copy"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="Again" Content="{l:Say Reopen on GitHub}" Click="Send" Margin="0,0,8,0" Visibility="Collapsed"/>
+                            <Button x:Name="Done" Style="{StaticResource Main}" Content="{l:Say Close}" Click="End" Visibility="Collapsed"/>
+                            <Button x:Name="SendReport" Style="{StaticResource Main}" Click="Send"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="20,8,20,20">
+                    <TextBlock TextWrapping="Wrap" Margin="10,0,10,4"
+                               Text="{l:Say When you open GitHub\, Lynk sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.}"/>
+                    <Button Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="10,0,10,12" Content="{l:Say See reports others have filed}" Click="OpenIssues"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Style="{StaticResource Label}" Text="{l:Say App}"/>
+                                <ComboBox x:Name="Apps" HorizontalAlignment="Left" MinWidth="230" MaxWidth="420" AutomationProperties.Name="{l:Say App}"/>
+                            </DockPanel>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Style="{StaticResource Label}" Text="{l:Say Website}"/>
+                                <TextBox x:Name="Website" Style="{StaticResource Box}" Tag="{l:Say Optional}" AutomationProperties.Name="{l:Say Website}"/>
+                            </DockPanel>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Style="{StaticResource Label}" Text="{l:Say Problem}"/>
+                                <l:Segments x:Name="Kind" PartPadding="4,0" AutomationProperties.Name="{l:Say Problem}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Margin="10,20,10,0" Text="{l:Say Example}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="10,2,10,8"
+                               Text="{l:Say A short stretch where it happened: the keys you pressed\, the text that came out and the text that should have come out.}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Style="{StaticResource Label}" Text="{l:Say Keys typed}"/>
+                                <TextBox x:Name="Keys" Style="{StaticResource Box}" Tag="tieengs Vieetj" FontFamily="Consolas" AutomationProperties.Name="{l:Say Keys typed}"/>
+                            </DockPanel>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Style="{StaticResource Label}" Text="{l:Say Text that came out}"/>
+                                <TextBox x:Name="Got" Style="{StaticResource Box}" AutomationProperties.Name="{l:Say Text that came out}"/>
+                            </DockPanel>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <DockPanel Style="{StaticResource FormRow}">
+                                <TextBlock Style="{StaticResource Label}" Text="{l:Say Correct text}"/>
+                                <TextBox x:Name="Expected" Style="{StaticResource Box}" AutomationProperties.Name="{l:Say Correct text}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel x:Name="CrashPart" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource Section}" Margin="10,20,10,8" Text="{l:Say Lynk’s Errors on This PC}"/>
+                        <Border Style="{StaticResource CardStyle}">
+                            <l:SettingRow x:Name="CrashRow" Title="{l:Say Lynk quit unexpectedly}">
+                                <CheckBox x:Name="SendsCrashes" IsChecked="True" AutomationProperties.Name="{l:Say Lynk quit unexpectedly}"/>
+                            </l:SettingRow>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="Included" Style="{StaticResource Detail}" Margin="10,10,10,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- MARK: Before what the user wrote is lost -->
+        <Border x:Name="Veil" Background="#59000000" Visibility="Collapsed">
+            <Border Width="380" VerticalAlignment="Center" CornerRadius="14" Background="{DynamicResource Sheet}" Padding="20">
+                <StackPanel KeyboardNavigation.TabNavigation="Cycle">
+                    <TextBlock Text="{l:Say Discard this report?}" FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="0,6,0,18"
+                               Text="{l:Say You haven’t opened this report on GitHub. If you close the window\, what you wrote will be lost.}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="{l:Say Discard}" Click="Discard" Margin="0,0,8,0"/>
+                        <Button x:Name="KeepWriting" Style="{StaticResource Main}" Content="{l:Say Keep Writing}" Click="Keep"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</l:PlainWindow>

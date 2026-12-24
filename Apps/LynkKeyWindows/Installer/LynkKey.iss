@@ -1,9 +1,17 @@
 ; The installer of Lynk Key for Windows, made by build.ps1:
-;   ISCC /DVersion=X.Y.Z /DStage=folder /DOutput=folder LynkKey.iss
+;   ISCC /DVersion=X.Y.Z /DBuild=N /DStage=folder /DOutput=folder LynkKey.iss
+#ifndef Build
+  #define Build "0"
+#endif
+
 [Setup]
 AppId={{5D0B1C52-6E5C-4C0F-9E4B-0C1D5B7E9A33}
 AppName=Lynk Key
 AppVersion={#Version}
+; Signed together with the file, so an update knows by it which build it holds (Updates.cs).
+VersionInfoVersion={#Version}
+VersionInfoProductName=Lynk Key
+VersionInfoProductTextVersion={#Version}.{#Build}
 AppPublisherURL=https://github.com/waynedevvn/LynkKey
 DefaultDirName={autopf}\Lynk Key
 DisableProgramGroupPage=yes
@@ -49,6 +57,8 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\LynkKey.exe"; Description: "Open Lynk Key"; Flags: postinstall nowait skipifsilent runasoriginaluser
+; An update is silent and opens Lynk Key again.
+Filename: "{app}\LynkKey.exe"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [UninstallDelete]
 ; The folders of versions that open apps still used at an update.
@@ -59,6 +69,11 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM LynkKey.exe"; Flags: runhidd
 Filename: "{app}\LynkKey.exe"; Parameters: "--turn-off"; RunOnceId: TurnOff
 
 [Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Code: Integer;

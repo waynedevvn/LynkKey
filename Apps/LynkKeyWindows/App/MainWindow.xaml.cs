@@ -33,7 +33,7 @@ public partial class MainWindow : Window
             Consonants.Items.Add(new Choice(Text.Of(name), value));
         foreach (var preset in _presets) Preset.Items.Add(new Choice(preset.Name, preset.Address));
         Preset.Items.Add(new Choice(Text.Of("Other"), ""));
-        VersionRow.Title = $"Lynk Key {typeof(App).Assembly.GetName().Version?.ToString(3)}";
+        VersionRow.Title = Build.Name;
 
         Tabs.SelectionChanged += (_, _) => ShowTab();
         Tabs.Value = "home";
@@ -51,6 +51,7 @@ public partial class MainWindow : Window
             press.Handled = true;
             CloseForm();
         };
+        FollowUpdates();
         // The panel of the icon changes the same settings, and Windows the list of keyboards.
         Activated += (_, _) => { if (!Veil.IsVisible && Palette.Forced is null) Fill(); };
     }
@@ -85,10 +86,42 @@ public partial class MainWindow : Window
         if (_settings.Service is null) ShowForm(null);
     }
 
-    private static void Browse(string page) =>
-        Process.Start(new ProcessStartInfo(page) { UseShellExecute = true })?.Dispose();
+    /// <summary>False when no browser takes the page.</summary>
+    internal static bool Browse(string page)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(page) { UseShellExecute = true })?.Dispose();
+            return true;
+        }
+        catch (System.ComponentModel.Win32Exception) { return false; }
+    }
 
     private void OpenSource(object sender, RoutedEventArgs e) => Browse(Source);
+    private void OpenReport(object sender, RoutedEventArgs e) => ReportWindow.Open();
+
+    // MARK: - Updates (D7)
+
+    /// <summary>The rows are there only in a build that updates itself (N5).</summary>
+    private void FollowUpdates()
+    {
+        if (Updates.Shared is not { } updates) return;
+        void show()
+        {
+            UpdateRow.Detail = Updates.LastCheckLine(updates.Choices.LastCheck, DateTime.Now);
+            CheckUpdates.IsEnabled = !updates.IsBusy;
+            AutomaticUpdates.IsChecked = updates.Choices.IsAutomatic;
+            EarlyVersions.IsChecked = updates.Choices.GetsEarly != false;
+            EarlyRow.Visibility = updates.Choices.StableExists ? Visibility.Visible : Visibility.Collapsed;
+        }
+        UpdateRows.Visibility = Visibility.Visible;
+        CheckUpdates.Click += (_, _) => UpdateWindow.Check();
+        AutomaticUpdates.Click += (_, _) => updates.Choices.IsAutomatic = AutomaticUpdates.IsChecked == true;
+        EarlyVersions.Click += (_, _) => updates.Choices.GetsEarly = EarlyVersions.IsChecked == true;
+        updates.Changed += show;
+        Closed += (_, _) => updates.Changed -= show;
+        show();
+    }
 
     // MARK: - Settings
 

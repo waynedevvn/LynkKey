@@ -1,0 +1,63 @@
+# The issue that "Báo lỗi…" of the Windows app opens, prefilled (D8: reports only go through a GitHub
+# issue the user reviews and sends). The app fills each field through a URL query parameter named
+# after the field's `id` (Fields in Apps/LynkKeyWindows/App/ProblemReport.cs); `LynkKey.exe --check`
+# compares both lists.
+name: Lỗi trên Windows / Problem on Windows
+description: Lynk Key gõ sai chữ trên Windows / Lynk Key types the wrong text on Windows
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Báo lỗi trên GitHub là công khai. Đừng ghi thông tin riêng tư.
+        Reports on GitHub are public. Don't include private information.
+  - type: input
+    id: app
+    attributes:
+      label: Ứng dụng / App
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Phiên bản ứng dụng / App version
+  - type: input
+    id: website
+    attributes:
+      label: Trang web (không bắt buộc) / Website (optional)
+  - type: input
+    id: problem
+    attributes:
+      label: Lỗi gặp phải / Problem
+      description: Mất chữ, Lặp chữ, Sai dấu, Khác / Missing Text, Repeated Text, Wrong Marks, Other
+    validations:
+      required: true
+  - type: input
+    id: keys
+    attributes:
+      label: Phím đã gõ / Keys typed
+      description: Các phím đã bấm, ví dụ "tieengs Vieetj". / The keys you pressed, e.g. "tieengs Vieetj".
+  - type: input
+    id: got
+    attributes:
+      label: Chữ hiện ra / Text that came out
+  - type: input
+    id: expected
+    attributes:
+      label: Chữ đúng / Correct text
+  - type: input
+    id: windows
+    attributes:
+      label: Phiên bản Windows / Windows version
+  - type: input
+    id: lynkkey-version
+    attributes:
+      label: Phiên bản Lynk Key / Lynk Key version
+  - type: input
+    id: settings
+    attributes:
+      label: Cài đặt gõ / Typing settings
+  - type: input
+    id: lynkkey-crashes
+    attributes:
+      label: Lynk Key thoát đột ngột / Lynk Key quit unexpectedly

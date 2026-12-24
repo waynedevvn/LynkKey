@@ -225,6 +225,12 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
   - **Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên, không dựng lại.** Tag `v1.3.0` đặt vào đúng commit của beta cuối. Muốn sửa gì sau beta cuối thì phát thêm một beta.
   - Beta đầu tiên là tag `v0.1.0-beta.1`, số hiển thị "0.1.0".
 - Tính năng mới có thể nằm sau công tắc "Thử nghiệm" trong bản chính thức như một cài đặt cục bộ. Tính năng đó được kiểm chéo với các tính năng cùng tác động lên một đầu vào như mọi tính năng khác.
+- **Trên Windows** app theo cùng các luật trên, trừ các điểm sau:
+  - App tự tải feed, kiểm và chạy bộ cài thay cho Sparkle, với cửa sổ theo giao diện của Lynk Key. WinSparkle không có kênh và chỉ có cửa sổ của riêng nó.
+  - Feed là `windows-appcast.xml` ở cùng chỗ với appcast của macOS, cùng dạng và ký bằng cùng khoá.
+  - App chạy nền từ lúc mở máy, nên app kiểm tra khi người dùng mở cửa sổ Lynk Key, không kiểm tra lúc chạy nền.
+  - App chỉ nhận địa chỉ https và chỉ cài khi chữ ký đúng với cả tệp, tệp là bộ cài của Lynk Key và số build ghi trong tệp vừa khớp feed vừa cao hơn bản đang chạy. Feed không có chữ ký riêng, nên số build phải nằm trong phần đã ký để không ai đưa lại được một bản cũ.
+  - Windows hỏi quyền quản trị một lần ở mỗi lần cài. Người dùng từ chối thì bản đang chạy giữ nguyên.
 - Lynk Key không phát hành dần theo số liệu, không có cờ tính năng điều khiển từ xa và không dùng TestFlight.
 
 **Hệ quả đã chấp nhận:** nếu người dùng chọn cài rồi thoát Lynk Key (⌘Q) trước khi cài xong, Sparkle cài lúc thoát mà không mở lại Lynk Key. Bộ gõ cũ chạy tới lần mở Lynk Key sau. Lynk Key không thêm mã cho trường hợp này.
@@ -235,7 +241,7 @@ Lynk Key dùng một quy tắc duy nhất cho từ nước ngoài.
 
 - Lynk Key không có telemetry. Báo lỗi chỉ đi qua GitHub issue điền sẵn, người dùng xem lại trước khi gửi. Không có đường email, vì Lynk Key chưa có địa chỉ nhận báo lỗi.
 - Lynk Key không tự gửi nội dung người dùng đã gõ. Ngoại lệ duy nhất là phần viết cùng AI (D46), tắt mặc định: đoạn chữ người dùng yêu cầu gửi, và đoạn đang viết trong những app họ đã bật cho ngữ pháp và gợi ý từ.
-- Log chẩn đoán dùng `os.Logger` và nằm trên máy.
+- Log chẩn đoán dùng `os.Logger` và nằm trên máy. Bản Windows không ghi log. Báo lỗi trên Windows chỉ kèm lần thoát đột ngột gần nhất của Lynk Key mà Windows đã ghi, không nêu tên ứng dụng thoát cùng nó; cửa sổ hiện dòng đó và người dùng tắt được.
 - Bản Release không ghi gì theo từng phím, kể cả bản ghi không có chữ. Nhật ký từng phím chỉ có ở bản Debug và chỉ bật bằng khoá `LynkKeyPerfLog`.
 - Log của bộ gõ ở bản Release không ghi app nào đang gõ hay gõ lúc nào, kể cả bundle ID theo từng lần kích hoạt và kể cả ở mức riêng tư (`.private`). Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Lynk Key (khởi chạy, thoát, nạp cài đặt, mở app chủ) và lỗi của chính Lynk Key.
 - Lỗi của chính Lynk Key ghi ở cả bản Release. Lỗi có thể lặp ở mỗi phím hay mỗi lần kích hoạt chỉ ghi một lần mỗi tiến trình, để giờ của dòng log không thành giờ gõ.
