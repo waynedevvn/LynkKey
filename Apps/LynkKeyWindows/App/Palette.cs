@@ -33,7 +33,7 @@ public static class Palette
         var ink = dark ? Colors.White : Colors.Black;
         Set("Page", dark ? Color.FromRgb(0x24, 0x28, 0x2A) : Colors.White);
         Set("Text", ink, dark ? 0.9 : 0.85);
-        Set("Soft", ink, dark ? 0.55 : 0.5);
+        Set("Soft", ink, dark ? 0.42 : 0.52);
         Set("Faint", ink, 0.3);
         Set("Card", ink, dark ? 0.035 : 0.034);
         Set("Line", ink, dark ? 0.08 : 0.07);
@@ -47,7 +47,7 @@ public static class Palette
         Set("Knob", dark ? Color.FromRgb(0xE4, 0xEC, 0xFA) : Colors.White);
         Set("Sheet", dark ? Color.FromRgb(0x2E, 0x32, 0x34) : Colors.White);
         // Of the panels, which stand on a blurred picture of what is behind them.
-        Set("PanelText", ink, dark ? 0.9 : 0.78);
+        Set("PanelText", ink, dark ? 0.9 : 0.87);
         Set("PanelLine", ink, dark ? 0.16 : 0.13);
         Set("PanelShade", dark ? Color.FromRgb(0x1E, 0x20, 0x22) : Colors.White, dark ? 0.76 : 0.72);
         Set("PanelEdge", Colors.Black, dark ? 0.7 : 0.2);

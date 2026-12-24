@@ -33,6 +33,11 @@ public partial class App : Application
             Shutdown(SelfCheck.Switch());
             return;
         }
+        if (e.Args is ["--selected"])
+        {
+            Shutdown(SelfCheck.Selected());
+            return;
+        }
         if (e.Args is ["--connect", var address, var key])
         {
             Shutdown(SelfCheck.Connect(address, key));

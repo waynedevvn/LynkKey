@@ -348,6 +348,36 @@ bool press(const WCHAR* name) {
     return false;
 }
 
+// What is on the screen, for a wrong result.
+void listWindows() {
+    printf("In front: %p\n", static_cast<void*>(GetForegroundWindow()));
+    EnumWindows(
+        [](HWND window, LPARAM) -> BOOL {
+            WCHAR name[128] = L"", title[128] = L"";
+            GetClassNameW(window, name, 128);
+            GetWindowTextW(window, title, 128);
+            RECT place = {};
+            GetWindowRect(window, &place);
+            if (IsWindowVisible(window))
+                printf("  %p %s \"%s\" %ld,%ld %ld,%ld\n", static_cast<void*>(window), utf8(name).c_str(),
+                       utf8(title).c_str(), place.left, place.top, place.right, place.bottom);
+            return TRUE;
+        },
+        0);
+}
+
+// The exit status of the installed app.
+DWORD run(const WCHAR* option) {
+    WCHAR programs[MAX_PATH];
+    GetEnvironmentVariableW(L"ProgramFiles", programs, MAX_PATH);
+    const PROCESS_INFORMATION app =
+        start(L"\"" + std::wstring(programs) + L"\\Lynk Key\\LynkKey.exe\" " + option);
+    DWORD status = 99;
+    WaitForSingleObject(app.hProcess, 20000);
+    GetExitCodeProcess(app.hProcess, &status);
+    return status;
+}
+
 void help() {
     const PROCESS_INFORMATION process = start(L"notepad.exe");
     HWND window = waitForWindow(L"Notepad", L"");
@@ -405,9 +435,17 @@ void help() {
         clicks[i].type = INPUT_MOUSE;
         clicks[i].mi.dwFlags = i % 2 ? MOUSEEVENTF_LEFTUP : MOUSEEVENTF_LEFTDOWN;
     }
+    WCHAR under[64] = L"";
+    GetClassNameW(WindowFromPoint(place), under, 64);
+    report("Pointer", "over the text", under, L"Edit");
     SendInput(4, clicks, sizeof(INPUT));
     pump(2500);
+    DWORD from = 0, to = 0;
+    SendMessageW(field, EM_GETSEL, reinterpret_cast<WPARAM>(&from), reinterpret_cast<LPARAM>(&to));
+    report("Notepad", "a word is selected", to > from ? L"yes" : L"no", L"yes");
+    if (!hasPanel() || GetForegroundWindow() != window) listWindows();
     report("Button", "beside a word selected with the mouse", hasPanel() ? L"yes" : L"no", L"yes");
+    report("App", "told of the selection", std::to_wstring(run(L"--selected")), L"0");
     report("Notepad", "still in front", GetForegroundWindow() == window ? L"yes" : L"no", L"yes");
     TerminateProcess(process.hProcess, 0);
 }

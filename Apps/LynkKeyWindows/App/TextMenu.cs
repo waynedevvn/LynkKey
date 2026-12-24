@@ -68,8 +68,7 @@ internal sealed class TextMenu : FloatingPanel
 
     public TextMenu(Core.Offer offer) : base(PanelSkin.Bubble, takesKeys: true)
     {
-        Width = 259 + 2 * Room;
-        var rows = new StackPanel { Margin = new Thickness(0, 14, 0, 14) };
+        var rows = new StackPanel { Width = 259, Margin = new Thickness(0, 14, 0, 14) };
         if (offer.First.Length == 0)
         {
             rows.Children.Add(Parts.Row(

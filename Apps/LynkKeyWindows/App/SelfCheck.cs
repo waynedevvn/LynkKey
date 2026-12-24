@@ -52,6 +52,12 @@ internal static class SelfCheck
         return InputSources.IsVietnamese() == false ? 0 : 5;
     }
 
+    /// <summary>`LynkKey.exe --selected`: 0 when the app in front tells of selected text the user can
+    /// change, 1 when it tells of none, 2 when the text is only read, 3 when it does not say.</summary>
+    public static int Selected() =>
+        Task.Run(SelectedText.FindAsync).GetAwaiter().GetResult() is { } text
+            ? text.IsWritten switch { true => 0, false => 2, null => 3 } : 1;
+
     /// <summary>Every panel once, for its texts and its parts.</summary>
     private static void Panels()
     {

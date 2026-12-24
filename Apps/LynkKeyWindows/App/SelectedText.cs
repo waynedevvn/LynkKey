@@ -30,17 +30,26 @@ internal sealed record SelectedText(Rect Place, bool? IsWritten)
             if (!field.TryGetCurrentPattern(TextPattern.Pattern, out var pattern)) return null;
             var ranges = ((TextPattern)pattern).GetSelection();
             if (ranges.Length == 0 || string.IsNullOrWhiteSpace(ranges[0].GetText(200))) return null;
-            var place = Rect.Empty;
-            foreach (var line in ranges[0].GetBoundingRectangles())
-                if (line is { Width: > 0, Height: > 0 }) place.Union(line);
-            return new SelectedText(place, IsWrittenIn(field, ranges[0]));
+            return new SelectedText(PlaceOf(ranges[0]), IsWrittenIn(field, ranges[0]));
         }
-        // The app, or the field, went away meanwhile.
-        catch (Exception error) when (error is ElementNotAvailableException or InvalidOperationException
-            or System.Runtime.InteropServices.COMException or ArgumentException or TimeoutException)
+        // The app went away, or answered wrongly: whatever it does wrong comes out as some error here.
+        catch (Exception)
         {
             return null;
         }
+    }
+
+    private static Rect PlaceOf(TextPatternRange range)
+    {
+        var place = Rect.Empty;
+        try
+        {
+            foreach (var line in range.GetBoundingRectangles())
+                if (line is { Width: > 0, Height: > 0 }) place.Union(line);
+        }
+        // Some apps tell the text and not where it is.
+        catch (Exception) { return Rect.Empty; }
+        return place;
     }
 
     private static bool? IsWrittenIn(AutomationElement field, TextPatternRange range)

@@ -16,6 +16,10 @@
             }
             let folder = URL(fileURLWithPath: arguments[index + 1])
             NSApplication.shared.setActivationPolicy(.accessory)
+            // Straight from the file: some machines have no answer from the icon service of macOS.
+            if let icon = Bundle.main.url(forResource: "AppIcon", withExtension: "icns") {
+                NSApplication.shared.applicationIconImage = NSImage(contentsOf: icon)
+            }
             Task {
                 await capture(to: folder)
                 exit(0)
@@ -41,8 +45,8 @@
             let states: [(String, MainWindow.Tab, LynkKeySettings, Bool)] = [
                 ("1-home", .home, none, false), ("2-home-service", .home, on, false),
                 ("3-ai", .ai, none, false), ("4-ai-add", .ai, none, true),
-                ("5-ai-service", .ai, on, false), ("6-advanced", .advanced, on, false),
-                ("7-shortcuts", .shortcuts, on, false),
+                ("5-ai-service", .ai, on, false), ("6-shortcuts", .shortcuts, on, false),
+                ("7-advanced", .advanced, on, false),
             ]
             for (name, tab, settings, adds) in states {
                 for appearance in [NSAppearance.Name.aqua, .darkAqua] {
