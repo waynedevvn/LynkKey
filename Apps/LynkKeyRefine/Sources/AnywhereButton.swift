@@ -13,15 +13,20 @@ final class AnywhereButton {
     private var app: pid_t = 0
     /// Where the mouse went down, and whether its pointer was the one for text, there or at the end.
     private var press = (place: CGPoint.zero, isOverText: false)
+    /// Since the text was selected, in points.
+    private var scrolled: CGFloat = 0
     /// Tells the latest gesture from the checks still waiting for an older one.
     private var generation = 0
     private let read: () -> Void
 
     /// When the app may tell the selection, in seconds after the mouse went up; the late ones are
     /// for an app asked for the first time.
-    private static let checks: [TimeInterval] = [0.12, 0.45, 1.2, 2.4]
-    /// The check from which an app that tells nothing is taken to stay so.
-    private static let patience = 1
+    private static let checks: [TimeInterval] = [0.05, 0.12, 0.45, 1.2, 2.4]
+    /// The check from which a place told is the new one: an app may still tell the last at first.
+    private static let settled = 1
+    /// A finger resting on the trackpad scrolls a little; the text has moved away after this much,
+    /// in points.
+    private static let mostScroll: CGFloat = 12
     /// The button leaves by itself after this long.
     private static let life: TimeInterval = 6
     /// Taller selections are more than one line.
@@ -37,8 +42,16 @@ final class AnywhereButton {
         monitor = NSEvent.addGlobalMonitorForEvents(
             matching: [.leftMouseDown, .leftMouseUp, .scrollWheel, .rightMouseDown]
         ) { [weak self] event in
-            let (type, clicks) = (event.type, event.clickCount)
-            MainActor.assumeIsolated { self?.mouse(type, clicks) }
+            let type = event.type
+            if type == .scrollWheel {
+                // A wheel counts lines.
+                let scale: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 12
+                let way = (abs(event.scrollingDeltaX) + abs(event.scrollingDeltaY)) * scale
+                MainActor.assumeIsolated { self?.scroll(way) }
+            } else {
+                let clicks = event.clickCount
+                MainActor.assumeIsolated { self?.mouse(type, clicks) }
+            }
         }
         followFrontApp()
     }
@@ -71,6 +84,11 @@ final class AnywhereButton {
         hide()
     }
 
+    private func scroll(_ way: CGFloat) {
+        scrolled += way
+        if scrolled > Self.mostScroll { hide() }
+    }
+
     private func mouse(_ type: NSEvent.EventType, _ clicks: Int) {
         let point = NSEvent.mouseLocation
         guard type == .leftMouseUp else {
@@ -87,6 +105,7 @@ final class AnywhereButton {
             let front = NSWorkspace.shared.frontmostApplication, front != .current
         else { return }
         app = front.processIdentifier
+        scrolled = 0
         // A drag may begin beside the text.
         if !press.isOverText { press.isOverText = Self.isPointerForText }
         check(0, at: point, generation)
@@ -103,10 +122,9 @@ final class AnywhereButton {
             }.value
             guard number == generation else { return }
             switch found {
-            case .at(let place): show(beside: place, pointer)
-            case .untold where press.isOverText && index >= Self.patience:
-                show(beside: nil, pointer)
-            case .untold, .none: check(index + 1, at: pointer, number)
+            case .at(let place) where index >= Self.settled: show(beside: place, pointer)
+            case .untold where press.isOverText: show(beside: nil, pointer)
+            case .at, .untold, .none: check(index + 1, at: pointer, number)
             }
         }
     }
