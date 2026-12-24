@@ -6,8 +6,8 @@ namespace LynkKey;
 public static partial class Keyboards
 {
     // From TextService/Globals.h.
-    private const string Service = "{EBB686E6-1601-4278-AF89-DF31DE88DBA2}";
-    private const string Profile = "{9E5CD55F-66F1-45DF-984D-2697800516D6}";
+    internal const string Service = "{EBB686E6-1601-4278-AF89-DF31DE88DBA2}";
+    internal const string Profile = "{9E5CD55F-66F1-45DF-984D-2697800516D6}";
 
     [LibraryImport("input.dll", StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]

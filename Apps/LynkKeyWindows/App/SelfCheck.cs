@@ -1,13 +1,10 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace LynkKey;
 
-/// <summary>What the build runs on the finished app: `LynkKey.exe --check`,
-/// `--connect address key` and `--capture folder`.</summary>
+/// <summary>What the build runs on the finished app: `LynkKey.exe --check` and
+/// `--connect address key`.</summary>
 internal static class SelfCheck
 {
     /// <summary>Whether the core beside the app answers, and every text of the windows has both
@@ -35,13 +32,53 @@ internal static class SelfCheck
             {
                 Text.Language = language;
                 _ = new MainWindow();
-                _ = new WritingWindow(IntPtr.Zero, "a", false);
+                Panels();
             }
             wrong.AddRange(Text.Missing.Select(key => $"no text for \"{key}\""));
         }
         catch (Exception error) { wrong.Add(error.ToString()); }
         File.WriteAllLines(Path.Combine(Path.GetTempPath(), "check.txt"), wrong);
         return wrong.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>`LynkKey.exe --switch`: changes to Vietnamese and to English as the panel of the icon
+    /// does. Ends with 0, or with the step that failed.</summary>
+    public static int Switch()
+    {
+        if (InputSources.IsOn() != true) return 1;
+        if (!InputSources.UseVietnamese()) return 2;
+        if (InputSources.IsVietnamese() != true) return 3;
+        if (!InputSources.UseEnglish()) return 4;
+        return InputSources.IsVietnamese() == false ? 0 : 5;
+    }
+
+    /// <summary>Every panel once, for its texts and its parts.</summary>
+    private static void Panels()
+    {
+        _ = new TrayPanel(null, false);
+        string[] actions =
+        [
+            "correct", "clarify", "natural", "shorten", "formal", "friendly", "expand", "summarize", "keyPoints",
+            "compose", "otherWords", "readerView", "english", "vietnamese",
+        ];
+        _ = new TextMenu(new Core.Offer(actions, actions, 2));
+        _ = new TextMenu(new Core.Offer([], [], 0));
+        _ = new WordsPanel(["a"], _ => { });
+        _ = new ReaderPanel([new("tone", "a", null), new("takeaway", "a", null), new("unclear", "a", null), new("better", "a", null)]);
+        _ = new SelectionButton(true, () => { });
+        _ = new SelectionButton(false, () => { });
+        var bar = new ResultBar();
+        bar.ShowWorking();
+        bar.ShowDone("correct", 0, [], false);
+        bar.ShowDone("correct", 1, [], false);
+        bar.ShowDone("clarify", null, ["shorten", "friendly", "formal", "keyPoints"], false);
+        bar.ShowDone("clarify", null, [], true);
+        bar.ShowNotice("a");
+        foreach (var text in new[] { "Select the text first", "Ready. Press Ctrl+V to replace", "The text has changed" })
+            _ = Text.Of(text);
+        foreach (var kind in new[] { "message", "menu", "listing", "article", "text" })
+            _ = ReadingPanel.ToShow(new Core.Reading(kind, "a", ["a"], [new("a", "a", "1")], [new("a", "a", null)]));
+        ReadingPanel.ToRead("{}", "").ShowProblems();
     }
 
     /// <summary>Connects the service that check.ps1 plays, as the window does.</summary>
@@ -57,52 +94,5 @@ internal static class SelfCheck
         settings.Use(saved);
         settings.Save();
         return 0;
-    }
-
-    public static void Capture(string folder)
-    {
-        Directory.CreateDirectory(folder);
-        foreach (var language in new[] { "vi", "en" })
-        {
-            Text.Language = language;
-            var window = new MainWindow();
-            window.Show();
-            for (var tab = 0; tab < window.Tabs.Items.Count; tab++)
-            {
-                window.Tabs.SelectedIndex = tab;
-                Save(window, Path.Combine(folder, $"settings-{tab + 1}-{language}.png"));
-            }
-            window.Close();
-            var writing = new WritingWindow(IntPtr.Zero, "Tôi sem file rồi", false);
-            writing.Show();
-            Save(writing, Path.Combine(folder, $"writing-{language}.png"));
-            writing.Close();
-        }
-    }
-
-    private static void Save(Window window, string path)
-    {
-        // Lets the bindings, the layout and the fade-ins of the theme end.
-        var frame = new System.Windows.Threading.DispatcherFrame();
-        _ = Task.Delay(500).ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);
-        System.Windows.Threading.Dispatcher.PushFrame(frame);
-        var content = (FrameworkElement)window.Content;
-        var (width, height) = (content.ActualWidth + 40, content.ActualHeight + 40);
-        const double scale = 2;
-        var picture = new RenderTargetBitmap(
-            (int)(width * scale), (int)(height * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-        var page = new DrawingVisual();
-        using (var drawing = page.RenderOpen())
-        {
-            drawing.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
-            drawing.DrawRectangle(
-                new VisualBrush(content) { Stretch = Stretch.None }, null,
-                new Rect(20, 20, content.ActualWidth, content.ActualHeight));
-        }
-        picture.Render(page);
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(picture));
-        using var file = File.Create(path);
-        encoder.Save(file);
     }
 }

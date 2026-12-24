@@ -16,4 +16,4 @@ add_library(LynkKeyTextService SHARED
 target_link_libraries(LynkKeyTextService PRIVATE uuid ole32 oleaut32 advapi32 user32)
 
 add_executable(TypingTest Tests/TypingTest.cpp)
-target_link_libraries(TypingTest PRIVATE uuid ole32 user32)
+target_link_libraries(TypingTest PRIVATE uuid ole32 oleaut32 user32 uiautomationcore)

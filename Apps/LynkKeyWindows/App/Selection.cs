@@ -10,7 +10,7 @@ namespace LynkKey;
 public static partial class Selection
 {
     // Copies with Insert: Ctrl+C stops the program running in a terminal.
-    private const ushort KeyInsert = 0x2D, KeyV = 0x56, KeyControl = 0x11;
+    private const ushort KeyInsert = 0x2D, KeyV = 0x56, KeyZ = 0x5A, KeyControl = 0x11;
     private const uint IsExtended = 1, IsUp = 2;
 
     /// <summary>INPUT of 64-bit Windows with a key in it; the mouse input it can also hold is
@@ -44,42 +44,84 @@ public static partial class Selection
     }
 
     /// <summary>Empty when nothing is selected or the app does not copy.</summary>
-    public static async Task<string> ReadAsync()
+    /// <param name="patience">For the app to copy, in milliseconds.</param>
+    public static async Task<string> ReadAsync(int patience = 1000)
     {
         await ReleaseKeysAsync();
         // What cannot be given back is not taken.
         if (Keep() is not { } kept) return "";
         var before = GetClipboardSequenceNumber();
         Press(KeyInsert, IsExtended);
-        for (var wait = 0; wait < 66 && GetClipboardSequenceNumber() == before; wait++)
+        for (var wait = 0; wait < patience / 15 && GetClipboardSequenceNumber() == before; wait++)
             await Task.Delay(15);
         if (GetClipboardSequenceNumber() == before) return "";
         await Task.Delay(20);
-        var text = Try(() => Clipboard.ContainsText() ? Clipboard.GetText() : "") ?? "";
+        var text = Copied();
         Restore(kept);
         return text;
     }
 
-    /// <summary>Puts `text` in place of the selection of `app`; false when that app cannot come back to
-    /// the front.</summary>
-    public static async Task<bool> ReplaceAsync(IntPtr app, string text)
+    public enum Outcome
     {
+        Replaced,
+        /// <summary>The selection is not the one that was read, or the app cannot come to the front.</summary>
+        Moved,
+        /// <summary>The app kept its text.</summary>
+        OnlyRead,
+    }
+
+    public static bool GiveFront(IntPtr app) => SetForegroundWindow(app);
+
+    private static async Task<bool> BringBackAsync(IntPtr app)
+    {
+        if (GetForegroundWindow() == app) return true;
         if (!SetForegroundWindow(app)) return false;
         await Task.Delay(120);
-        if (GetForegroundWindow() != app) return false;
-        await ReleaseKeysAsync();
-        if (Keep() is not { } kept) return false;
+        return GetForegroundWindow() == app;
+    }
+
+    /// <summary>Puts `text` in place of the selection of `app`, if that is still `original`.</summary>
+    /// <param name="isSure">The app said that its text can be changed.</param>
+    /// <param name="placed">Called as soon as the app has the new text.</param>
+    public static async Task<Outcome> ReplaceAsync(
+        IntPtr app, string original, string text, bool isSure, Action placed)
+    {
+        if (!await BringBackAsync(app) || !IsSame(await ReadAsync(), original)) return Outcome.Moved;
+        if (Keep() is not { } kept) return Outcome.Moved;
         var answer = new DataObject(DataFormats.UnicodeText, text);
         KeepOutOfHistory(answer);
-        if (!Put(answer)) return false;
+        if (!Put(answer)) return Outcome.Moved;
         var put = GetClipboardSequenceNumber();
         Press(KeyV);
+        await Task.Delay(150);
+        if (isSure) placed();
         // The app reads the clipboard only once it handles the key.
-        await Task.Delay(1000);
+        await Task.Delay(850);
         // What the user copied meanwhile is theirs.
         if (GetClipboardSequenceNumber() == put) Restore(kept);
+        if (isSure) return Outcome.Replaced;
+        if (GetForegroundWindow() == app && !IsSame(text, original) && IsSame(await ReadAsync(250), original))
+            return Outcome.OnlyRead;
+        placed();
+        return Outcome.Replaced;
+    }
+
+    /// <summary>The app's own undo; false when it cannot come to the front.</summary>
+    public static async Task<bool> UndoAsync(IntPtr app)
+    {
+        if (!await BringBackAsync(app)) return false;
+        await ReleaseKeysAsync();
+        Press(KeyZ);
+        await Task.Delay(150);
         return true;
     }
+
+    /// <summary>Apps write the end of a line in different ways.</summary>
+    private static bool IsSame(string one, string other) =>
+        one.ReplaceLineEndings("\n").Trim('\n') == other.ReplaceLineEndings("\n").Trim('\n');
+
+    /// <summary>The text on the clipboard; empty when there is none.</summary>
+    public static string Copied() => Try(() => Clipboard.ContainsText() ? Clipboard.GetText() : "") ?? "";
 
     public static bool Copy(string text) => Put(new DataObject(DataFormats.UnicodeText, text));
 
@@ -99,7 +141,7 @@ public static partial class Selection
     /// <summary>The shortcut's own keys would mix with the ones sent.</summary>
     private static async Task ReleaseKeysAsync()
     {
-        Key[] keys = [Key.LeftCtrl, Key.RightCtrl, Key.LeftShift, Key.RightShift, Key.R, Key.D, Key.Enter];
+        Key[] keys = [Key.LeftCtrl, Key.RightCtrl, Key.LeftShift, Key.RightShift, Key.R, Key.D, Key.Z, Key.V, Key.Enter];
         for (var wait = 0; wait < 60 && keys.Any(IsDown); wait++) await Task.Delay(15);
     }
 

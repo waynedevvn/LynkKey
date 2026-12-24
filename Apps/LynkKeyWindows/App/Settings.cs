@@ -51,8 +51,8 @@ public sealed class Settings
         [
             () =>
             {
-                if (Load().Service?["id"]?.GetValue<string>() is { } id)
-                    Task.Run(() => Core.RemoveServiceAsync(id)).GetAwaiter().GetResult();
+                foreach (var one in Load().Services)
+                    Task.Run(() => Core.RemoveServiceAsync(Id(one))).GetAwaiter().GetResult();
             },
             () =>
             {
@@ -97,23 +97,35 @@ public sealed class Settings
         set => _values["addMarksToTypedWords"] = value;
     }
     public bool AiRefine { get => IsOn("aiRefine"); set => _values["aiRefine"] = value; }
+    /// <summary>The button of selected text also stands beside text that is only read.</summary>
+    public bool OffersAnywhere { get => IsOn("offersAnywhere"); set => _values["offersAnywhere"] = value; }
     public string Voice { get => Word("voice"); set => _values["voice"] = value; }
 
-    /// <summary>The AI service in use; null when there is none.</summary>
-    public JsonObject? Service
+    /// <summary>The AI services the user added.</summary>
+    public IEnumerable<JsonObject> Services => _values["aiServices"]!.AsArray().OfType<JsonObject>();
+
+    /// <summary>The one in use; null when there is none.</summary>
+    public JsonObject? Service => Services.FirstOrDefault(one => Id(one) == _values["aiServiceID"]?.GetValue<string>());
+
+    public static string Id(JsonObject service) => service["id"]?.GetValue<string>() ?? "";
+
+    /// <summary>Uses `service`, new or changed.</summary>
+    public void Use(JsonObject service)
     {
-        get
-        {
-            var id = _values["aiServiceID"]?.GetValue<string>();
-            return _values["aiServices"]!.AsArray().OfType<JsonObject>()
-                .FirstOrDefault(one => one["id"]?.GetValue<string>() == id);
-        }
+        var all = Services.Select(one => (JsonObject)one.DeepClone()).ToList();
+        var place = all.FindIndex(one => Id(one) == Id(service));
+        if (place < 0) all.Add((JsonObject)service.DeepClone());
+        else all[place] = (JsonObject)service.DeepClone();
+        _values["aiServices"] = new JsonArray([.. all]);
+        _values["aiServiceID"] = Id(service);
     }
 
-    /// <summary>Uses `service`, and only it; null for none.</summary>
-    public void Use(JsonObject? service)
+    /// <summary>Forgets a service; the first of the others is used when it was the one in use.</summary>
+    public void Remove(string id)
     {
-        _values["aiServices"] = service is null ? [] : new JsonArray(service.DeepClone());
-        _values["aiServiceID"] = service?["id"]?.GetValue<string>();
+        var wasUsed = Service is { } used && Id(used) == id;
+        var left = Services.Where(one => Id(one) != id).Select(one => one.DeepClone()).ToArray();
+        _values["aiServices"] = new JsonArray(left);
+        if (wasUsed) _values["aiServiceID"] = left.Length > 0 ? Id((JsonObject)left[0]) : null;
     }
 }

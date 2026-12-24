@@ -150,7 +150,8 @@ jobs:
   # uses this machine, so its screen may be taken.
   mac-pictures:
     if: ${{ inputs.what == 'mac pictures' }}
-    runs-on: macos-26
+    # The arm64 machines are often all taken.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

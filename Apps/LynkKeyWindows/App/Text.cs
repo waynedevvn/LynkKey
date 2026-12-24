@@ -38,7 +38,7 @@ public static partial class Text
     private static Dictionary<string, Dictionary<string, string>> Load()
     {
         var all = new Dictionary<string, Dictionary<string, string>>();
-        foreach (var name in new[] { "input-method", "app", "windows" })
+        foreach (var name in new[] { "refine", "input-method", "app", "windows" })
         {
             using var stream = typeof(Text).Assembly.GetManifestResourceStream(name + ".xcstrings")!;
             using var catalog = JsonDocument.Parse(stream);

@@ -18,23 +18,6 @@
         }
       }
     },
-    "Copy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sao chép"
-          }
-        }
-      }
-    },
     "Lynk is in your keyboard list. Press Win + Space to choose it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -69,36 +52,53 @@
         }
       }
     },
-    "Replace" : {
+    "Ready. Press Ctrl+V to replace" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace"
+            "value" : "Ready. Press Ctrl+V to replace"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thay"
+            "value" : "Đã xong. Nhấn Ctrl+V để thay"
           }
         }
       }
     },
-    "Select text in any app, then press Ctrl+Shift+R to improve it or Ctrl+Shift+D to translate it." : {
+    "Kept by Windows" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select text in any app, then press Ctrl+Shift+R to improve it or Ctrl+Shift+D to translate it."
+            "value" : "Kept by Windows"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bôi đen chữ ở bất kỳ ứng dụng nào, rồi nhấn Ctrl+Shift+R để sửa hoặc Ctrl+Shift+D để dịch."
+            "value" : "Do Windows quản lý"
+          }
+        }
+      }
+    },
+    "On" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật"
           }
         }
       }

@@ -10,13 +10,20 @@
 #include <msctf.h>
 #include <richedit.h>
 #include <stdio.h>
+#include <uiautomation.h>
+
+#include <windowsx.h>
+#include <wrl/client.h>
 
 #include <string>
+#include <vector>
 
 #include "../TextService/Globals.h"
 
 // From the library's Module.cpp, which this program does not link.
 HINSTANCE module = nullptr;
+
+using Microsoft::WRL::ComPtr;
 
 namespace {
 
@@ -299,6 +306,48 @@ std::wstring clipboard() {
     return text;
 }
 
+const WCHAR kAsked[] = L"Tôi sem file rồi";
+
+// The panels of Lynk Key that do not take the keyboard: the bar and the button.
+std::vector<HWND> panels() {
+    std::vector<HWND> found;
+    EnumWindows(
+        [](HWND window, LPARAM info) -> BOOL {
+            WCHAR title[64] = L"";
+            GetWindowTextW(window, title, 64);
+            if (IsWindowVisible(window) && wcscmp(title, L"Lynk Key") == 0 &&
+                GetWindowLongW(window, GWL_EXSTYLE) & WS_EX_NOACTIVATE)
+                reinterpret_cast<std::vector<HWND>*>(info)->push_back(window);
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&found));
+    return found;
+}
+
+bool hasPanel() { return !panels().empty(); }
+
+// Presses a button of the bar as a screen reader does, in the English app.
+bool press(const WCHAR* name) {
+    ComPtr<IUIAutomation> automation;
+    if (FAILED(CoCreateInstance(CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&automation))))
+        return false;
+    VARIANT value = {};
+    value.vt = VT_BSTR;
+    value.bstrVal = SysAllocString(name);
+    ComPtr<IUIAutomationCondition> isNamed;
+    automation->CreatePropertyCondition(UIA_NamePropertyId, value, &isNamed);
+    VariantClear(&value);
+    for (HWND panel : panels()) {
+        ComPtr<IUIAutomationElement> all, button;
+        ComPtr<IUIAutomationInvokePattern> action;
+        if (SUCCEEDED(automation->ElementFromHandle(panel, &all)) &&
+            SUCCEEDED(all->FindFirst(TreeScope_Descendants, isNamed.Get(), &button)) && button &&
+            SUCCEEDED(button->GetCurrentPatternAs(UIA_InvokePatternId, IID_PPV_ARGS(&action))) && action)
+            return SUCCEEDED(action->Invoke());
+    }
+    return false;
+}
+
 void help() {
     const PROCESS_INFORMATION process = start(L"notepad.exe");
     HWND window = waitForWindow(L"Notepad", L"");
@@ -309,7 +358,7 @@ void help() {
         return;
     }
     setClipboard(kKept);
-    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"Tôi sem file rồi"));
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(kAsked));
     SendMessageW(field, EM_SETSEL, 0, -1);
     INPUT inputs[6] = {};
     const WORD keys[] = {VK_CONTROL, VK_SHIFT, 'R', 'R', VK_SHIFT, VK_CONTROL};
@@ -324,15 +373,42 @@ void help() {
     WCHAR title[64] = L"";
     GetWindowTextW(GetForegroundWindow(), title, 64);
     report("Window in front", "Ctrl+Shift+R", title, L"Lynk Key");
-    // The request, then "Replace", which has the focus once the answer is there.
+    const auto text = [field] {
+        std::wstring text(64, 0);
+        text.resize(
+            SendMessageW(field, WM_GETTEXT, 64, reinterpret_cast<LPARAM>(text.data())));
+        return text;
+    };
+    // The request; the answer then takes the place of the text.
     type("abc\n", 40);
     pump(4000);
-    type("\n", 40);
-    pump(2500);
-    std::wstring text(64, 0);
-    text.resize(SendMessageW(field, WM_GETTEXT, 64, reinterpret_cast<LPARAM>(text.data())));
-    report("Notepad", "the answer in place of the selection", text, kAnswer);
+    report("Notepad", "the answer in place of the selection", text(), kAnswer);
     report("Clipboard", "as before", clipboard(), kKept);
+    report("Bar", "Undo is there", press(L"Undo") ? L"yes" : L"no", L"yes");
+    pump(1500);
+    report("Notepad", "Undo", text(), kAsked);
+    report("Bar", "Redo is there", press(L"Redo") ? L"yes" : L"no", L"yes");
+    pump(3000);
+    report("Notepad", "Redo", text(), kAnswer);
+
+    // The bar goes when the user types; a double click on a word shows the button.
+    SendMessageW(field, EM_SETSEL, 0, 0);
+    type("x", 40);
+    pump(1500);
+    report("Bar", "gone after a key", hasPanel() ? L"no" : L"yes", L"yes");
+    const LRESULT word = SendMessageW(field, EM_POSFROMCHAR, 3, 0);
+    POINT place = {GET_X_LPARAM(word) + 4, GET_Y_LPARAM(word) + 6};
+    ClientToScreen(field, &place);
+    SetCursorPos(place.x, place.y);
+    INPUT clicks[4] = {};
+    for (int i = 0; i < 4; ++i) {
+        clicks[i].type = INPUT_MOUSE;
+        clicks[i].mi.dwFlags = i % 2 ? MOUSEEVENTF_LEFTUP : MOUSEEVENTF_LEFTDOWN;
+    }
+    SendInput(4, clicks, sizeof(INPUT));
+    pump(2500);
+    report("Button", "beside a word selected with the mouse", hasPanel() ? L"yes" : L"no", L"yes");
+    report("Notepad", "still in front", GetForegroundWindow() == window ? L"yes" : L"no", L"yes");
     TerminateProcess(process.hProcess, 0);
 }
 

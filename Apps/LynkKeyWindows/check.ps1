@@ -44,6 +44,11 @@ Test-Step 'types Telex in a second program' { Test-Typing @() }
 Test-Step 'types in Notepad and Edge' { Test-Typing 'apps' }
 reg.exe add 'HKCU\Software\Lynk Key' /v TypingOptions /t REG_DWORD /d 0x80000099 /f | Out-Null
 Test-Step 'types VNI once the settings say so' { Test-Typing 'vni' }
+Test-Step 'switches Vietnamese and English' {
+    $code = Invoke-App "$app/LynkKey.exe" '--switch'
+    Write-Host "Ended with $code"
+    $code -eq 0
+}
 # An AI service that knows one key and one answer.
 $service = Start-Job {
     $server = [Net.HttpListener]::new()
@@ -78,7 +83,7 @@ Test-Step 'deletes the settings and the key when asked' {
 }
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
-        (Get-ChildItem "$out/pictures/*.png").Count -eq 8
+        (Get-ChildItem "$out/pictures/*.png").Count -eq 58
 }
 # An app that has the text service open during the update.
 $library = (Get-ItemProperty "$class\InprocServer32").'(default)'

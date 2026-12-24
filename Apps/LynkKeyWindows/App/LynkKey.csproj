@@ -10,8 +10,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- The Windows 11 look of WPF is still marked as a preview. -->
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <AssemblyName>LynkKey</AssemblyName>
     <RootNamespace>LynkKey</RootNamespace>
     <Product>Lynk Key</Product>
@@ -25,6 +23,7 @@
     <!-- Both apps say the same things in the same words (D41). -->
     <EmbeddedResource Include="..\..\LynkKey\Resources\Localizable.xcstrings" LogicalName="app.xcstrings" />
     <EmbeddedResource Include="..\..\LynkKeyInputMethod\Resources\Localizable.xcstrings" LogicalName="input-method.xcstrings" />
+    <EmbeddedResource Include="..\..\LynkKeyRefine\Resources\Localizable.xcstrings" LogicalName="refine.xcstrings" />
     <EmbeddedResource Include="Localizable.xcstrings" LogicalName="windows.xcstrings" />
     <Resource Include="AppIcon.ico" />
     <Using Remove="System.Windows.Forms" />

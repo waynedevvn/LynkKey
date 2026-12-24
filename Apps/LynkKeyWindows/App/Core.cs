@@ -15,6 +15,8 @@ public static partial class Core
     private static partial uint lks_options(string json);
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     private static partial IntPtr lks_preview(string json, string keys);
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr lks_offer(string json, string text);
     [LibraryImport(Library)]
     private static partial IntPtr lks_presets();
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
@@ -26,7 +28,22 @@ public static partial class Core
 
     public sealed record Preset(string Name, string Address, string[] Models, string KeyPage);
 
-    public sealed record Answer(string? Text, string[] Points, string[] Terms, string? Problem);
+    /// <summary>What the menu of a text offers, as names of actions; `First` is empty without a
+    /// service.</summary>
+    public sealed record Offer(string[] First, string[] More, int Words);
+
+    public sealed record Line(string Name, string Meaning, string? Price);
+
+    public sealed record Reading(string Kind, string Translation, string[] Points, Line[] Items, Line[] Terms);
+
+    /// <summary>`Service.Reply` of the core, with the problem in words.</summary>
+    public sealed record Answer(string? Text, int? Changes, Reading? Reading, string? Problem)
+    {
+        public string[] Next { get; init; } = [];
+        public string[] Words { get; init; } = [];
+        public Line[] View { get; init; } = [];
+        public bool LacksService { get; init; }
+    }
 
     private static string Take(IntPtr text)
     {
@@ -52,10 +69,10 @@ public static partial class Core
     public static Preset[] Presets() =>
         JsonSerializer.Deserialize<Preset[]>(Take(lks_presets()), JsonSerializerOptions.Web)!;
 
-    /// <summary>Tries a service with its key and keeps both when it works; gives the service as it
+    /// <summary>Tries a service with `key`, or else the key kept, and keeps both when it works; gives the service as it
     /// works, or what to tell the user.</summary>
     public static async Task<(JsonObject? Service, string? Problem)> SaveServiceAsync(
-        JsonObject service, string key, string[] models)
+        JsonObject service, string? key, string[] models)
     {
         var request = new JsonObject
         {
@@ -82,13 +99,20 @@ public static partial class Core
     {
         var job = new JsonObject { ["action"] = action, ["text"] = text, ["note"] = note }
             .ToJsonString();
-        var reply = JsonNode.Parse(await Task.Run(() => Take(lks_write(settings, job))))!;
-        string[] list(string name) =>
-            [.. (reply[name]?.AsArray() ?? []).Select(one => one!.GetValue<string>())];
+        var reply = JsonNode.Parse(await Task.Run(() => Take(lks_write(settings, job))))!.AsObject();
+        T? part<T>(string name) => reply[name].Deserialize<T>(JsonSerializerOptions.Web);
         return new Answer(
-            reply["text"]?.GetValue<string>(), list("points"), list("terms"),
-            reply["text"] is null ? Problem(reply["problem"]) : null);
+            part<string>("text"), part<int?>("changes"), part<Reading>("reading"),
+            reply.ContainsKey("problem") ? Problem(reply["problem"]) : null)
+        {
+            Next = part<string[]>("next") ?? [], Words = part<string[]>("words") ?? [],
+            View = part<Line[]>("view") ?? [],
+            LacksService = reply["problem"]?["noService"] is not null,
+        };
     }
+
+    public static Task<Offer> OfferAsync(string settings, string text) => Task.Run(
+        () => JsonSerializer.Deserialize<Offer>(Take(lks_offer(settings, text)), JsonSerializerOptions.Web)!);
 
     /// <summary>A `RefineProblem` in words.</summary>
     private static string Problem(JsonNode? problem)

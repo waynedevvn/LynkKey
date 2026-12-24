@@ -2,147 +2,304 @@ using System.Diagnostics;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace LynkKey;
 
+/// <summary>The one window, in the four tabs of the Mac app. It shows only what works on Windows.</summary>
 public partial class MainWindow : Window
 {
-    private sealed record Choice(string Name, string Value)
-    {
-        public override string ToString() => Name;
-    }
-
-    private static readonly string[] Examples = ["tooi yeeu tieengs Vieetj", "to6i ye6u tie6ng1 Vie6t5"];
+    private const string Example = "Em đã gữi báo cáo, chị sem giúp em nhé.";
+    private const string Source = "https://github.com/waynedevvn/LynkKey";
 
     private readonly Core.Preset[] _presets = Core.Presets();
     private Settings _settings = Settings.Load();
     private bool _isFilling = true;
+    /// <summary>The service the form is about; null for a new one.</summary>
+    private JsonObject? _edited;
 
     public MainWindow()
     {
         InitializeComponent();
-        Offer(Method, ("Telex", "telex"), ("Simple Telex", "simpleTelex"), ("VNI", "vni"));
-        Offer(Tone, ("Modern", "modern"), ("Classic", "classic"));
-        Offer(Consonants, ("Off", "off"), ("f → ph, g → ng…", "consonantShortcuts"), ("Keep z, f, w, j", "allowZFWJ"));
+        Tabs.Offer(
+            (Text.Of("Home"), "home"), (Text.Of("Writing with AI"), "ai"), (Text.Of("Shortcuts"), "shortcuts"),
+            (Text.Of("Advanced"), "advanced"));
+        Method.Offer(("Telex", "telex"), ("VNI", "vni"), (Text.Of("Simple Telex"), "simpleTelex"));
+        Tone.Offer(("hoà", "modern"), ("hòa", "classic"));
+        foreach (var (name, value) in new[] {
+            ("Off", "off"), ("f → ph, g → ng…", "consonantShortcuts"), ("Keep z, f, w, j", "allowZFWJ") })
+            Consonants.Items.Add(new Choice(Text.Of(name), value));
         foreach (var preset in _presets) Preset.Items.Add(new Choice(preset.Name, preset.Address));
         Preset.Items.Add(new Choice(Text.Of("Other"), ""));
-        Preset.SelectedIndex = 0;
-        Version.Text = $"Lynk Key {typeof(App).Assembly.GetName().Version?.ToString(3)}";
+        VersionRow.Title = $"Lynk Key {typeof(App).Assembly.GetName().Version?.ToString(3)}";
+
+        Tabs.SelectionChanged += (_, _) => ShowTab();
+        Tabs.Value = "home";
         Fill();
-        foreach (var box in new[] { Method, Tone, Consonants }) box.SelectionChanged += (_, _) => Keep();
-        foreach (var box in new[] { Refine, Restore, Free, Marks }) box.Click += (_, _) => Keep();
+        foreach (var part in new[] { Method, Tone }) part.SelectionChanged += (_, _) => Keep();
+        Consonants.SelectionChanged += (_, _) => Keep();
+        foreach (var part in new[] { Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
         Voice.LostFocus += (_, _) => Keep();
+        Try.TextChanged += (_, _) => { TryNote.Text = ""; ShowTry(); };
         Closing += (_, _) => Keep();
-        // Written on the first run too, so that the text service has them.
-        _settings.WriteOptions();
+        PreviewKeyDown += (_, press) =>
+        {
+            if (press.Key != Key.Escape || !Veil.IsVisible) return;
+            press.Handled = true;
+            CloseForm();
+        };
+        // The panel of the icon changes the same settings, and Windows the list of keyboards.
+        Activated += (_, _) => { if (!Veil.IsVisible && Palette.Forced is null) Fill(); };
     }
 
-    private static void Offer(ComboBox box, params (string Key, string Value)[] choices)
-    {
-        foreach (var (key, value) in choices) box.Items.Add(new Choice(Text.Of(key), value));
-    }
+    /// <summary>For the pictures of the window (`Pictures`).</summary>
+    internal static readonly string[] AllTabs = ["home", "ai", "shortcuts", "advanced"];
 
-    private static void Choose(ComboBox box, string value) =>
-        box.SelectedItem = box.Items.OfType<Choice>().FirstOrDefault(one => one.Value == value);
-
-    private static string Chosen(ComboBox box) => ((Choice)box.SelectedItem).Value;
-
-    private void Fill()
+    internal void CloseWithoutSaving()
     {
         _isFilling = true;
-        Choose(Method, _settings.TypingMethod);
-        Choose(Tone, _settings.TonePlacement);
-        Choose(Consonants, _settings.Advanced);
-        (Refine.IsChecked, Restore.IsChecked) = (_settings.AiRefine, _settings.AutoRestore);
-        (Free.IsChecked, Marks.IsChecked) = (_settings.FreeMarking, _settings.AddMarks);
-        Voice.Text = _settings.Voice;
+        Close();
+    }
+
+    internal void Open(string tab) => Tabs.Value = tab;
+
+    private void ShowTab()
+    {
+        foreach (var (name, page) in new[] { ("home", Home), ("ai", AI), ("shortcuts", Shortcuts), ("advanced", More) })
+        {
+            var isShown = Tabs.Value == name;
+            if (isShown && !page.IsVisible && IsLoaded && !Palette.MovesLess)
+                page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.18)));
+            page.Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private void Minimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void CloseWindow(object sender, RoutedEventArgs e) => Close();
+    private void OpenAI(object sender, RoutedEventArgs e)
+    {
+        Open("ai");
+        if (_settings.Service is null) ShowForm(null);
+    }
+
+    private static void Browse(string page) =>
+        Process.Start(new ProcessStartInfo(page) { UseShellExecute = true })?.Dispose();
+
+    private void OpenSource(object sender, RoutedEventArgs e) => Browse(Source);
+
+    // MARK: - Settings
+
+    internal void Fill(Settings? sample = null)
+    {
+        _isFilling = true;
+        _settings = sample ?? Settings.Load();
+        (Method.Value, Tone.Value) = (_settings.TypingMethod, _settings.TonePlacement);
+        Consonants.SelectedItem = Consonants.Items.OfType<Choice>().FirstOrDefault(one => one.Value == _settings.Advanced);
+        (Refine.IsChecked, Anywhere.IsChecked) = (_settings.AiRefine, _settings.OffersAnywhere);
+        (Restore.IsChecked, Free.IsChecked, Marks.IsChecked) = (_settings.AutoRestore, _settings.FreeMarking, _settings.AddMarks);
+        if (!Voice.IsKeyboardFocused) Voice.Text = _settings.Voice;
+        TurnOnCard.Visibility = InputSources.IsOn() == false ? Visibility.Visible : Visibility.Collapsed;
         _isFilling = false;
-        ShowExample();
-        ShowService();
+        ShowFree();
+        ShowServices();
+        ShowTry();
     }
 
     private void Keep()
     {
         if (_isFilling) return;
-        _settings.TypingMethod = Chosen(Method);
-        _settings.TonePlacement = Chosen(Tone);
-        _settings.Advanced = Chosen(Consonants);
-        (_settings.AiRefine, _settings.AutoRestore) = (Refine.IsChecked == true, Restore.IsChecked == true);
-        (_settings.FreeMarking, _settings.AddMarks) = (Free.IsChecked == true, Marks.IsChecked == true);
+        _settings.TypingMethod = Method.Value;
+        _settings.TonePlacement = Tone.Value;
+        _settings.Advanced = ((Choice)Consonants.SelectedItem).Value;
+        (_settings.AiRefine, _settings.OffersAnywhere) = (Refine.IsChecked == true, Anywhere.IsChecked == true);
+        (_settings.AutoRestore, _settings.FreeMarking) = (Restore.IsChecked == true, Free.IsChecked == true);
+        _settings.AddMarks = Marks.IsChecked == true;
         _settings.Voice = Voice.Text;
         _settings.Save();
-        ShowExample();
+        ShowFree();
     }
 
-    /// <summary>From the engine itself (N5).</summary>
-    private void ShowExample()
+    private void ShowFree() => FreeRow.Detail =
+        Text.Of("%@ gives %@.", _settings.TypingMethod == "vni" ? "tuong7" : "tuongw", "tương");
+
+    private void AddKeyboard(object sender, RoutedEventArgs e)
     {
-        var keys = Examples[_settings.TypingMethod == "vni" ? 1 : 0];
-        Example.Text = Text.Of("%@ gives %@.", keys, Core.Preview(_settings.Json, keys));
+        var isAdded = Keyboards.Add();
+        TurnOnRow.Detail = Text.Of(isAdded
+            ? "Lynk is in your keyboard list. Press Win + Space to choose it." : "Couldn’t Turn On Lynk");
+        if (isAdded) TurnOn.Visibility = Visibility.Collapsed;
     }
 
-    private void AddKeyboard(object sender, RoutedEventArgs e) =>
-        KeyboardNote.Text = Text.Of(Keyboards.Add()
-            ? "Lynk is in your keyboard list. Press Win + Space to choose it."
-            : "Couldn’t Turn On Lynk");
+    // MARK: - Try it
 
-    // MARK: - The AI service
+    private bool _isCorrecting;
 
-    private void ShowService()
+    /// <summary>Correcting needs a service; typing does not.</summary>
+    private void ShowTry()
     {
-        var service = _settings.Service;
-        ServiceState.Text =
-            service is null ? Text.Of("Add a Service") : Text.Of("Using %@", service["name"]!);
-        Disconnect.Visibility = service is null ? Visibility.Collapsed : Visibility.Visible;
+        Correct.Content = Text.Of(Try.Text.Length == 0 ? "Try an Example" : "Correct");
+        Correct.Visibility = _settings.Service is null ? Visibility.Collapsed : Visibility.Visible;
+        Correct.IsEnabled = !_isCorrecting;
+        TryWorks.Visibility = _isCorrecting ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private Core.Preset? ChosenPreset => Preset.SelectedIndex < _presets.Length ? _presets[Preset.SelectedIndex] : null;
+    private async void CorrectTry(object sender, RoutedEventArgs e)
+    {
+        if (Try.Text.Length == 0) Try.Text = Example;
+        var before = Try.Text;
+        _isCorrecting = true;
+        ShowTry();
+        var answer = await Core.WriteAsync(_settings.Json, "correct", before);
+        _isCorrecting = false;
+        if (answer.Text is { } after && Try.Text == before) Try.Text = after;
+        ShowTry();
+        TryNote.Text = answer.Problem
+            ?? (answer.Changes is > 0 and var count ? Text.Of("%lld fixed", count) : Text.Of("No mistakes"));
+    }
+
+    // MARK: - The AI services
+
+    private void ShowServices()
+    {
+        var used = _settings.Service;
+        ServiceRow.Title = used is null ? Text.Of("Add a Service") : Text.Of("Using %@", used["name"]!);
+        ChangeService.Content = Text.Of(used is null ? "Connect" : "Change…");
+        ServiceNote.Text = used is null
+            ? Text.Of("Corrects, rewrites, translates and writes for you.")
+            : Text.Of("%@ gets the text you ask about.", used["name"]!);
+        Services.Children.Clear();
+        foreach (var service in _settings.Services)
+        {
+            var isUsed = used is not null && Settings.Id(service) == Settings.Id(used);
+            var check = Parts.Icon("Check", 13, null, 3.2);
+            check.SetResourceReference(Glyph.ForegroundProperty, "Accent");
+            check.Opacity = isUsed ? 1 : 0;
+            check.Margin = new Thickness(0, 0, 9, 0);
+            DockPanel.SetDock(check, Dock.Left);
+            var name = service["name"]?.GetValue<string>() ?? "";
+            var row = new SettingRow
+            {
+                Title = name, Detail = service["model"]?.GetValue<string>() ?? "", Kind = "Service", TileColor = Tiles.Indigo,
+            };
+            // The whole row chooses it.
+            var choose = new Button { Content = new DockPanel { Children = { check, row } }, Tag = new CornerRadius(6) };
+            choose.SetResourceReference(StyleProperty, "LitStyle");
+            choose.SetResourceReference(ForegroundProperty, "Text");
+            choose.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            System.Windows.Automation.AutomationProperties.SetName(choose, name);
+            choose.Click += (_, _) => { _settings.Use(service); _settings.Save(); ShowServices(); };
+            var edit = new Button { Content = Text.Of("Edit…"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
+            edit.Click += (_, _) => ShowForm(service);
+            Services.Children.Add(Parts.Sides(choose, edit));
+            var line = new Border();
+            line.SetResourceReference(StyleProperty, "LineStyle");
+            Services.Children.Add(line);
+        }
+    }
+
+    private void OpenForm(object sender, RoutedEventArgs e) => ShowForm(null);
+
+    /// <summary>Address, key and model of a service. A known one fills in all but the key.</summary>
+    internal void ShowForm(JsonObject? service)
+    {
+        Open("ai");
+        _edited = service;
+        FormTitle.Text = Text.Of(service is null ? "Add a Service" : "Edit Service");
+        Connect.Content = Text.Of(service is null ? "Connect" : "Save");
+        PresetRow.Visibility = service is null ? Visibility.Visible : Visibility.Collapsed;
+        RemoveButton.Visibility = service is null ? Visibility.Collapsed : Visibility.Visible;
+        FormProblem.Visibility = Visibility.Collapsed;
+        ServiceKey.Clear();
+        ShowKeyHint(this, new RoutedEventArgs());
+        var address = service?["address"]?.GetValue<string>() ?? _presets[0].Address;
+        var known = Array.FindIndex(_presets, one => one.Address == address);
+        Preset.SelectedIndex = -1;
+        Preset.SelectedIndex = known >= 0 ? known : _presets.Length;
+        if (service is not null)
+        {
+            ServiceName.Text = service["name"]?.GetValue<string>() ?? "";
+            Address.Text = address;
+            Model.Text = service["model"]?.GetValue<string>() ?? "";
+        }
+        Veil.Visibility = Visibility.Visible;
+        Page.IsEnabled = false;
+        if (!Palette.MovesLess)
+        {
+            Veil.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.16)));
+            FormPlace.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-26, 0, TimeSpan.FromSeconds(0.24)) { EasingFunction = new CubicEase() });
+        }
+        ServiceKey.Focus();
+    }
+
+    private void CloseForm()
+    {
+        Veil.Visibility = Visibility.Collapsed;
+        Page.IsEnabled = true;
+        ServiceKey.Clear();
+    }
+
+    private void CancelForm(object sender, RoutedEventArgs e) => CloseForm();
+
+    private void ShowKeyHint(object sender, RoutedEventArgs e) => KeyHint.Text =
+        ServiceKey.Password.Length > 0 ? "" : Text.Of(_edited is null ? "Paste it here" : "Saved");
+
+    private Core.Preset? ChosenPreset =>
+        Preset.SelectedIndex >= 0 && Preset.SelectedIndex < _presets.Length ? _presets[Preset.SelectedIndex] : null;
 
     private void ChoosePreset(object sender, SelectionChangedEventArgs e)
     {
+        if (Preset.SelectedIndex < 0) return;
         var preset = ChosenPreset;
-        AddressRow.Visibility = preset is null ? Visibility.Visible : Visibility.Collapsed;
-        KeyLinkText.Text = preset is null ? "" : Text.Of("Get a key from %@", preset.Name);
-        ServiceNote.Text = preset is null ? "" : Text.Of("%@ gets the text you ask about.", preset.Name);
+        NameRow.Visibility = preset is null ? Visibility.Visible : Visibility.Collapsed;
+        ServiceName.Text = preset?.Name ?? "";
+        Address.Text = preset?.Address ?? "";
+        Model.Text = preset?.Models.FirstOrDefault() ?? "";
+        KeyLink.Content = preset is null ? "" : Text.Of("Get a key from %@", preset.Name);
+        KeyLink.Visibility = preset is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OpenKeyPage(object sender, RoutedEventArgs e)
     {
-        if (ChosenPreset is { } preset)
-            Process.Start(new ProcessStartInfo(preset.KeyPage) { UseShellExecute = true })?.Dispose();
+        if (ChosenPreset is { } preset) Browse(preset.KeyPage);
     }
 
     private async void SaveService(object sender, RoutedEventArgs e)
     {
-        var preset = ChosenPreset;
+        var name = ServiceName.Text.Trim();
         var service = new JsonObject
         {
-            ["id"] = _settings.Service?["id"]?.GetValue<string>() ?? Guid.NewGuid().ToString(),
-            ["name"] = preset?.Name ?? Text.Of("My service"),
-            ["address"] = preset?.Address ?? Address.Text,
-            ["model"] = "",
+            ["id"] = _edited is null ? Guid.NewGuid().ToString() : Settings.Id(_edited),
+            ["name"] = name.Length > 0 ? name : Text.Of("My service"),
+            ["address"] = Address.Text.Trim(),
+            ["model"] = Model.Text.Trim(),
         };
-        Connect.IsEnabled = false;
-        ServiceNote.Text = Text.Of("Working…");
-        var (saved, problem) = await Core.SaveServiceAsync(service, ServiceKey.Password, preset?.Models ?? []);
-        Connect.IsEnabled = true;
-        ServiceNote.Text = problem ?? Text.Of("Saved");
-        if (saved is null) return;
-        ServiceKey.Clear();
+        (Connect.IsEnabled, FormWorks.Visibility, FormProblem.Visibility) = (false, Visibility.Visible, Visibility.Collapsed);
+        var edited = _edited;
+        var (saved, problem) = await Core.SaveServiceAsync(
+            service, ServiceKey.Password.Length > 0 ? ServiceKey.Password : null, ChosenPreset?.Models ?? []);
+        (Connect.IsEnabled, FormWorks.Visibility) = (true, Visibility.Collapsed);
+        if (saved is null)
+        {
+            (FormProblemText.Text, FormProblem.Visibility) = (problem ?? "", Visibility.Visible);
+            return;
+        }
         _settings.Use(saved);
         _settings.Save();
-        ShowService();
+        ShowServices();
+        ShowTry();
+        if (_edited == edited) CloseForm();
     }
 
     private async void RemoveService(object sender, RoutedEventArgs e)
     {
-        if (_settings.Service?["id"]?.GetValue<string>() is not { } id) return;
-        _settings.Use(null);
+        if (_edited is not { } service) return;
+        CloseForm();
+        _settings.Remove(Settings.Id(service));
         _settings.Save();
-        ShowService();
-        await Core.RemoveServiceAsync(id);
+        ShowServices();
+        ShowTry();
+        await Core.RemoveServiceAsync(Settings.Id(service));
     }
-
-    /// <summary>For the pictures of the window (`SelfCheck.Capture`).</summary>
-    internal TabControl Tabs => (TabControl)Content;
 }

@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using Forms = System.Windows.Forms;
 
@@ -15,14 +14,23 @@ public partial class App : Application
     private Forms.NotifyIcon? _icon;
     private HotKeys? _hotKeys;
     private MainWindow? _window;
-    private WritingWindow? _writing;
+    private Desk? _desk;
+    private TrayPanel? _panel;
+    /// <summary>A click on the icon first closes the panel, which must not open it again.</summary>
+    private DateTime _panelClosed;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Palette.Follow();
         if (e.Args is ["--check"])
         {
             Shutdown(SelfCheck.Run());
+            return;
+        }
+        if (e.Args is ["--switch"])
+        {
+            Shutdown(SelfCheck.Switch());
             return;
         }
         if (e.Args is ["--connect", var address, var key])
@@ -42,7 +50,7 @@ public partial class App : Application
         }
         if (e.Args is ["--capture", var folder])
         {
-            SelfCheck.Capture(folder);
+            Pictures.Take(folder);
             Shutdown(0);
             return;
         }
@@ -58,11 +66,15 @@ public partial class App : Application
         ThreadPool.RegisterWaitForSingleObject(
             _show, (_, _) => Dispatcher.BeginInvoke(ShowSettings), null, Timeout.Infinite, false);
 
+        // Written on the first run too, so that the text service has them.
+        Settings.Load().WriteOptions();
         AddIcon();
+        _desk = new Desk();
+        _desk.AddsService += AddService;
         _hotKeys = new HotKeys();
         // Ctrl+Shift with the letters of the Mac's shortcuts.
-        _hotKeys.Add('R', () => Help(isReading: false));
-        _hotKeys.Add('D', () => Help(isReading: true));
+        _hotKeys.Add('R', () => { if (Settings.Load().AiRefine) _desk.OpenMenu(); });
+        _hotKeys.Add('D', () => { if (Settings.Load().OffersAnywhere) _desk.Read(); });
         if (e.Args is not ["--background"]) ShowSettings();
     }
 
@@ -70,27 +82,45 @@ public partial class App : Application
     {
         _icon?.Dispose();
         _hotKeys?.Dispose();
+        _desk?.Dispose();
         base.OnExit(e);
     }
 
     private void AddIcon()
     {
-        var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add(Text.Of("Lynk Settings…"), null, (_, _) => ShowSettings());
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add(Text.Of("Quit Lynk Key"), null, (_, _) => Shutdown());
         using var image = GetResourceStream(new Uri("pack://application:,,,/AppIcon.ico")).Stream;
         _icon = new Forms.NotifyIcon
         {
             Icon = new System.Drawing.Icon(image, Forms.SystemInformation.SmallIconSize),
             Text = "Lynk Key",
-            ContextMenuStrip = menu,
             Visible = true,
         };
-        _icon.MouseClick += (_, click) =>
+        _icon.MouseUp += (_, _) => TogglePanel();
+    }
+
+    /// <summary>Where the pointer is on the icon: Windows does not tell the place of the icon itself.</summary>
+    private void TogglePanel()
+    {
+        if (_panel is { IsOpen: true } || DateTime.UtcNow - _panelClosed < TimeSpan.FromMilliseconds(300))
         {
-            if (click.Button == Forms.MouseButtons.Left) ShowSettings();
-        };
+            _panel?.Leave();
+            return;
+        }
+        // Asked before the panel is in front.
+        var panel = new TrayPanel(InputSources.IsVietnamese(), InputSources.HasEnglish());
+        panel.OpensSettings += ShowSettings;
+        panel.ReadsCopied += () => _desk?.ReadCopied();
+        panel.Quits += Shutdown;
+        panel.Leaves += () => _panelClosed = DateTime.UtcNow;
+        _panel = panel;
+        var pointer = Forms.Cursor.Position;
+        panel.Open(new Rect(pointer.X, pointer.Y, 1, 1), Standing.Icon);
+    }
+
+    private void AddService()
+    {
+        ShowSettings();
+        _window?.ShowForm(null);
     }
 
     public void ShowSettings()
@@ -103,19 +133,5 @@ public partial class App : Application
         _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
         _window.Activate();
-    }
-
-    private async void Help(bool isReading)
-    {
-        if (!Settings.Load().AiRefine) return;
-        var app = Selection.ForegroundApp();
-        // Lynk Key's own windows have nothing to help with.
-        if (app == IntPtr.Zero || Selection.IsOwn(app)) return;
-        var text = await Selection.ReadAsync();
-        _writing?.Close();
-        _writing = new WritingWindow(app, text, isReading);
-        _writing.Closed += (sender, _) => { if (ReferenceEquals(sender, _writing)) _writing = null; };
-        _writing.Show();
-        _writing.Activate();
     }
 }

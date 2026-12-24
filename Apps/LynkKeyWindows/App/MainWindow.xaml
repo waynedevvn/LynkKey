@@ -2,109 +2,221 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:LynkKey"
-        Title="Lynk Key" Width="600" Height="640" MinWidth="520" MinHeight="480"
-        WindowStartupLocation="CenterScreen" Icon="/AppIcon.ico">
-    <Window.Resources>
-        <Style x:Key="Row" TargetType="DockPanel">
-            <Setter Property="Margin" Value="0,0,0,16"/>
-            <Setter Property="LastChildFill" Value="True"/>
-        </Style>
-        <Style x:Key="Note" TargetType="TextBlock">
-            <Setter Property="Opacity" Value="0.7"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-        </Style>
-        <Style x:Key="Label" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-        </Style>
-    </Window.Resources>
-    <TabControl Margin="16">
-        <TabItem Header="{l:Say Home}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="4,20,12,12">
-                    <TextBox x:Name="Try" Height="96" AcceptsReturn="True" TextWrapping="Wrap"
-                             AutomationProperties.Name="{l:Say Try typing}"/>
-                    <TextBlock x:Name="Example" Style="{StaticResource Note}" Margin="0,8,0,20"/>
-                    <DockPanel Style="{StaticResource Row}">
-                        <ComboBox x:Name="Method" DockPanel.Dock="Right" Width="190"
-                                  AutomationProperties.Name="{l:Say Typing method}"/>
-                        <TextBlock Style="{StaticResource Label}" Text="{l:Say Typing method}"/>
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource Row}">
-                        <Button x:Name="TurnOn" DockPanel.Dock="Right" Click="AddKeyboard"
-                                Content="{l:Say Turn On Lynk}"/>
-                        <StackPanel Margin="0,0,16,0">
-                            <TextBlock Style="{StaticResource Label}" Text="{l:Say Choose Lynk to type Vietnamese}"/>
-                            <TextBlock x:Name="KeyboardNote" Style="{StaticResource Note}"
-                                       Text="{l:Say Press Win + Space to switch between Lynk and an English keyboard.}"/>
+        Title="Lynk Key" Width="560" SizeToContent="Height" MinHeight="420" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Icon="/AppIcon.ico" FontSize="13" UseLayoutRounding="True"
+        FontFamily="{StaticResource Font}" Background="{DynamicResource Page}" Foreground="{DynamicResource Text}">
+    <!-- The tabs stand in the title bar, as on the Mac; Windows keeps the frame, its shadow and corners. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="52" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="All" Background="{DynamicResource Page}">
+        <DockPanel x:Name="Page">
+            <Grid DockPanel.Dock="Top" Height="52">
+                <Border Style="{StaticResource LineStyle}" VerticalAlignment="Bottom"/>
+                <l:Segments x:Name="Tabs" Height="36" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            WindowChrome.IsHitTestVisibleInChrome="True" Padding="4" PartPadding="13,0"
+                            Corner="18" PillCorner="14" Background="{DynamicResource TabBar}"
+                            BorderBrush="{DynamicResource TabBarEdge}" BorderThickness="1"
+                            PillColor="{DynamicResource Control}" ChosenColor="{DynamicResource Text}"
+                            AutomationProperties.Name="{l:Say Page}">
+                    <l:Segments.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                    </l:Segments.ItemsPanel>
+                </l:Segments>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource LitStyle}" Width="28" Height="28" Click="Minimize"
+                            AutomationProperties.Name="{l:Say Hide}">
+                        <l:Glyph Kind="Minimize" Width="13" Height="13"/>
+                    </Button>
+                    <Button Style="{StaticResource LitStyle}" Width="28" Height="28" Click="CloseWindow"
+                            AutomationProperties.Name="{l:Say Close}">
+                        <l:Glyph Kind="Close" Width="13" Height="13"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <Grid Margin="20,0,20,24">
+                <!-- MARK: Home -->
+                <StackPanel x:Name="Home">
+                    <Image Source="/AppIcon.ico" Width="58" Height="58" Margin="0,26,0,10" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="Lynk Key" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource Detail}" HorizontalAlignment="Center" Margin="0,4,0,20"
+                               Text="{l:Say Type Vietnamese and write better}"/>
+                    <Border x:Name="TurnOnCard" Style="{StaticResource CardStyle}" Margin="0,0,0,12" Visibility="Collapsed">
+                        <l:SettingRow Title="{l:Say Choose Lynk to type Vietnamese}" x:Name="TurnOnRow"
+                                      Detail="{l:Say Press Win + Space to switch between Lynk and an English keyboard.}"
+                                      Kind="Home" TileColor="{x:Static l:Tiles.Orange}">
+                            <Button x:Name="TurnOn" Style="{StaticResource Main}" Content="{l:Say Turn On Lynk}" Click="AddKeyboard"/>
+                        </l:SettingRow>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <l:SettingRow Title="{l:Say Typing method}">
+                                <l:Segments x:Name="Method" Width="326" PartPadding="4,0" AutomationProperties.Name="{l:Say Typing method}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <DockPanel MinHeight="28" Margin="0,8">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <l:Spinner x:Name="TryWorks" Margin="10,0,0,0" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="TryNote" Style="{StaticResource Detail}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                    <Button x:Name="Correct" Margin="10,0,0,0" Click="CorrectTry"/>
+                                </StackPanel>
+                                <TextBox x:Name="Try" Tag="{l:Say Try typing here…}" TextWrapping="Wrap" MaxHeight="72" Margin="-2,0,0,0"
+                                         AutomationProperties.Name="{l:Say Try typing here…}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Text="{l:Say While you write}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <l:SettingRow Title="{l:Say Help with selected text}" Detail="{l:Say Click the button beside it.}"
+                                      Kind="Selection" TileColor="{x:Static l:Tiles.Purple}">
+                            <CheckBox x:Name="Refine" AutomationProperties.Name="{l:Say Help with selected text}"/>
+                        </l:SettingRow>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Text="{l:Say While you read}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <l:SettingRow Title="{l:Say Translate what I select}" Detail="{l:Say Click the button beside it.}"
+                                      Kind="Translate" TileColor="{x:Static l:Tiles.Orange}">
+                            <CheckBox x:Name="Anywhere" AutomationProperties.Name="{l:Say Translate what I select}"/>
+                        </l:SettingRow>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
+                        <l:SettingRow x:Name="ServiceRow" Detail="{l:Say Corrects\, rewrites\, translates and writes for you.}"
+                                      Kind="Service" TileColor="{x:Static l:Tiles.Indigo}">
+                            <Button x:Name="ChangeService" Click="OpenAI"/>
+                        </l:SettingRow>
+                    </Border>
+                </StackPanel>
+
+                <!-- MARK: Writing with AI -->
+                <StackPanel x:Name="AI" Visibility="Collapsed" Margin="0,20,0,0">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <StackPanel x:Name="Services"/>
+                            <Button x:Name="AddService" HorizontalAlignment="Right" Margin="0,8" Content="{l:Say Add a Service…}"
+                                    Click="OpenForm"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="ServiceNote" Style="{StaticResource Detail}" Margin="10,7,10,0"/>
+                    <TextBlock Style="{StaticResource Section}" Margin="10,24,10,0" Text="{l:Say My writing style (optional)}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="10,2,10,8"
+                               Text="{l:Say The AI writes this way when it rewrites or drafts for you.}"/>
+                    <Border Style="{StaticResource CardStyle}" Padding="8,9">
+                        <TextBox x:Name="Voice" Tag="{l:Say For example: short\, friendly\, no exclamation marks}" MinHeight="38" MaxHeight="110"
+                                 TextWrapping="Wrap" AcceptsReturn="True" MaxLength="1500" VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Say My writing style (optional)}"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- MARK: Shortcuts -->
+                <StackPanel x:Name="Shortcuts" Visibility="Collapsed" Margin="0,20,0,0">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <l:SettingRow Title="{l:Say Help with selected text}" Kind="Selection" TileColor="{x:Static l:Tiles.Purple}">
+                                <StackPanel Orientation="Horizontal"><l:Keycap Content="Ctrl"/><l:Keycap Content="Shift"/><l:Keycap Content="R"/></StackPanel>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Translate what I select}" Kind="Translate" TileColor="{x:Static l:Tiles.Orange}">
+                                <StackPanel Orientation="Horizontal"><l:Keycap Content="Ctrl"/><l:Keycap Content="Shift"/><l:Keycap Content="D"/></StackPanel>
+                            </l:SettingRow>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Text="{l:Say Kept by Windows}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <l:SettingRow Title="{l:Say Switch Vietnamese and English}" Kind="Key" TileColor="{x:Static l:Tiles.Gray}">
+                            <StackPanel Orientation="Horizontal"><l:Keycap Content="Win"/><l:Keycap Content="Space"/></StackPanel>
+                        </l:SettingRow>
+                    </Border>
+                </StackPanel>
+
+                <!-- MARK: Advanced -->
+                <StackPanel x:Name="More" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Section}" Margin="10,20,10,8" Text="{l:Say Typing}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <l:SettingRow Title="{l:Say Place tone marks}">
+                                <l:Segments x:Name="Tone" Width="130" AutomationProperties.Name="{l:Say Place tone marks}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow x:Name="FreeRow" Title="{l:Say Mark keys anywhere in the word}">
+                                <CheckBox x:Name="Free" AutomationProperties.Name="{l:Say Mark keys anywhere in the word}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Leave foreign words as typed}" Detail="{l:Say English words keep their letters.}">
+                                <CheckBox x:Name="Restore" AutomationProperties.Name="{l:Say Leave foreign words as typed}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Add marks to a finished word}" Detail="{l:Say Put the cursor after it and type the mark.}">
+                                <CheckBox x:Name="Marks" AutomationProperties.Name="{l:Say Add marks to a finished word}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Extra consonants}">
+                                <ComboBox x:Name="Consonants" Width="170" AutomationProperties.Name="{l:Say Extra consonants}"/>
+                            </l:SettingRow>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Text="{l:Say Help}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <l:SettingRow x:Name="VersionRow">
+                            <Button Content="{l:Say Source Code on GitHub}" Click="OpenSource"/>
+                        </l:SettingRow>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+
+        <!-- MARK: A service, over the page -->
+        <Border x:Name="Veil" Background="#59000000" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Border Width="440" VerticalAlignment="Center" CornerRadius="14" Background="{DynamicResource Sheet}" Padding="20">
+                <Border.RenderTransform><TranslateTransform x:Name="FormPlace"/></Border.RenderTransform>
+                <StackPanel KeyboardNavigation.TabNavigation="Cycle">
+                    <TextBlock x:Name="FormTitle" FontWeight="SemiBold" Margin="10,0,10,10"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <StackPanel x:Name="PresetRow">
+                                <l:SettingRow Title="{l:Say Service}">
+                                    <ComboBox x:Name="Preset" Width="230" SelectionChanged="ChoosePreset" AutomationProperties.Name="{l:Say Service}"/>
+                                </l:SettingRow>
+                                <Border Style="{StaticResource LineStyle}"/>
+                            </StackPanel>
+                            <StackPanel x:Name="NameRow">
+                                <l:SettingRow Title="{l:Say Name}">
+                                    <TextBox x:Name="ServiceName" Width="230" Tag="{l:Say My service}" TextAlignment="Right" AutomationProperties.Name="{l:Say Name}"/>
+                                </l:SettingRow>
+                                <Border Style="{StaticResource LineStyle}"/>
+                            </StackPanel>
+                            <l:SettingRow Title="URL">
+                                <TextBox x:Name="Address" Width="290" Tag="https://api.example.com/v1" TextAlignment="Right" AutomationProperties.Name="{l:Say Address}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say API key}">
+                                <Grid Width="290">
+                                    <TextBlock x:Name="KeyHint" Foreground="{DynamicResource Soft}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                                    <PasswordBox x:Name="ServiceKey" HorizontalContentAlignment="Right" PasswordChanged="ShowKeyHint" AutomationProperties.Name="{l:Say API key}"/>
+                                </Grid>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Model}">
+                                <TextBox x:Name="Model" Width="290" Tag="{l:Say Chosen for you}" TextAlignment="Right" AutomationProperties.Name="{l:Say Model}"/>
+                            </l:SettingRow>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="KeyLink" Style="{StaticResource Link}" Margin="10,9,10,0" HorizontalAlignment="Left" FontSize="12" Click="OpenKeyPage"/>
+                    <StackPanel x:Name="FormProblem" Orientation="Horizontal" Margin="10,9,10,0" Visibility="Collapsed">
+                        <l:Glyph Kind="Mark" Width="14" Height="14" Weight="3" Foreground="{x:Static l:Tiles.Orange}" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="FormProblemText" FontSize="12" TextWrapping="Wrap" MaxWidth="360" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                    <DockPanel Margin="0,18,0,0">
+                        <Button x:Name="RemoveButton" DockPanel.Dock="Left" Content="{l:Say Remove}" Click="RemoveService"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <l:Spinner x:Name="FormWorks" Margin="0,0,10,0" Visibility="Collapsed"/>
+                            <Button Content="{l:Say Cancel}" Margin="0,0,8,0" Click="CancelForm"/>
+                            <Button x:Name="Connect" Style="{StaticResource Main}" Click="SaveService"/>
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
-            </ScrollViewer>
-        </TabItem>
-        <TabItem Header="{l:Say Writing with AI}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="4,20,12,12">
-                    <TextBlock x:Name="ServiceState" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBlock Style="{StaticResource Note}" Margin="0,0,0,16"
-                               Text="{l:Say Corrects\, rewrites\, translates and writes for you.}"/>
-                    <DockPanel Style="{StaticResource Row}">
-                        <ComboBox x:Name="Preset" DockPanel.Dock="Right" Width="260"
-                                  SelectionChanged="ChoosePreset" AutomationProperties.Name="{l:Say Service}"/>
-                        <TextBlock Style="{StaticResource Label}" Text="{l:Say Service}"/>
-                    </DockPanel>
-                    <DockPanel x:Name="AddressRow" Style="{StaticResource Row}">
-                        <TextBox x:Name="Address" DockPanel.Dock="Right" Width="260"
-                                 AutomationProperties.Name="{l:Say Address}"/>
-                        <TextBlock Style="{StaticResource Label}" Text="{l:Say Address}"/>
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource Row}">
-                        <PasswordBox x:Name="ServiceKey" DockPanel.Dock="Right" Width="260"
-                                     AutomationProperties.Name="{l:Say API key}"/>
-                        <TextBlock Style="{StaticResource Label}">
-                            <Run Text="{l:Say API key}"/>
-                            <Hyperlink x:Name="KeyLink" Click="OpenKeyPage"><Run x:Name="KeyLinkText"/></Hyperlink>
-                        </TextBlock>
-                    </DockPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,24">
-                        <TextBlock x:Name="ServiceNote" Style="{StaticResource Note}" MaxWidth="280"
-                                   VerticalAlignment="Center" Margin="0,0,12,0"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                        <Button x:Name="Disconnect" Click="RemoveService" Content="{l:Say Remove}" Margin="0,0,8,0"/>
-                        <Button x:Name="Connect" Click="SaveService" Content="{l:Say Connect}"
-                                Style="{DynamicResource AccentButtonStyle}"/>
-                    </StackPanel>
-                    <CheckBox x:Name="Refine" Content="{l:Say Help with selected text}"/>
-                    <TextBlock Style="{StaticResource Note}" Margin="0,4,0,20"
-                               Text="{l:Say Select text in any app\, then press Ctrl+Shift+R to improve it or Ctrl+Shift+D to translate it.}"/>
-                    <TextBlock Text="{l:Say My writing style (optional)}" Margin="0,0,0,6"/>
-                    <TextBox x:Name="Voice" Height="64" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="1500"
-                             AutomationProperties.Name="{l:Say My writing style (optional)}"/>
-                    <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0"
-                               Text="{l:Say The AI writes this way when it rewrites or drafts for you.}"/>
-                </StackPanel>
-            </ScrollViewer>
-        </TabItem>
-        <TabItem Header="{l:Say Advanced}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="4,20,12,12">
-                    <DockPanel Style="{StaticResource Row}">
-                        <ComboBox x:Name="Tone" DockPanel.Dock="Right" Width="190"
-                                  AutomationProperties.Name="{l:Say Place tone marks}"/>
-                        <TextBlock Style="{StaticResource Label}" Text="{l:Say Place tone marks}"/>
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource Row}">
-                        <ComboBox x:Name="Consonants" DockPanel.Dock="Right" Width="190"
-                                  AutomationProperties.Name="{l:Say Extra consonants}"/>
-                        <TextBlock Style="{StaticResource Label}" Text="{l:Say Extra consonants}"/>
-                    </DockPanel>
-                    <CheckBox x:Name="Restore" Content="{l:Say Leave foreign words as typed}" Margin="0,0,0,14"/>
-                    <CheckBox x:Name="Free" Content="{l:Say Mark keys anywhere in the word}" Margin="0,0,0,14"/>
-                    <CheckBox x:Name="Marks" Content="{l:Say Add marks to a finished word}" Margin="0,0,0,24"/>
-                    <TextBlock x:Name="Version" Style="{StaticResource Note}"/>
-                </StackPanel>
-            </ScrollViewer>
-        </TabItem>
-    </TabControl>
+            </Border>
+        </Border>
+    </Grid>
 </Window>

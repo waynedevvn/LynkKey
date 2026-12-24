@@ -1,0 +1,200 @@
+using System.IO;
+using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Path = System.IO.Path;
+using System.Windows.Threading;
+
+namespace LynkKey;
+
+/// <summary>`LynkKey.exe --capture folder`: pictures of every tab and panel for a person to look at, taken
+/// from the screen, over a page of its own. The texts are made up; nothing is read, sent or kept.</summary>
+internal static class Pictures
+{
+    private const string Sentence = "Em đã gữi báo cáo, chị sem giúp em nhé.";
+
+    private static readonly JsonObject DeepSeek = new()
+    {
+        ["id"] = "a", ["name"] = "DeepSeek", ["address"] = "https://api.deepseek.com", ["model"] = "deepseek-flash",
+    };
+
+    public static void Take(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        foreach (var (isDark, language) in new[] { (false, "vi"), (true, "vi"), (false, "en") })
+        {
+            Palette.Forced = isDark;
+            Palette.Use();
+            Text.Language = language;
+            var kind = $"{(isDark ? "dark" : "light")}-{language}";
+            var page = Page(isDark, out var place);
+            Tabs(name => Path.Combine(folder, $"settings-{name}-{kind}.png"));
+            if (language == "vi") Panels(place, name => Path.Combine(folder, $"panel-{name}-{kind}.png"));
+            page.Close();
+        }
+    }
+
+    /// <summary>Lets the layout and the motion come to rest.</summary>
+    private static void Wait(double seconds)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>`place` with `around` it, in pixels of the screen.</summary>
+    private static void Save(Rect place, double around, string path)
+    {
+        place.Inflate(around, around);
+        place.Intersect(new Rect(0, 0, SystemParameters.PrimaryScreenWidth * Scale, SystemParameters.PrimaryScreenHeight * Scale));
+        using var picture = new System.Drawing.Bitmap((int)place.Width, (int)place.Height);
+        using (var drawing = System.Drawing.Graphics.FromImage(picture))
+            drawing.CopyFromScreen((int)place.X, (int)place.Y, 0, 0, picture.Size);
+        picture.Save(path);
+    }
+
+    private static double Scale { get; } = FloatingPanel.ScaleAt(new Rect(1, 1, 1, 1));
+
+    private static void Tabs(Func<string, string> path)
+    {
+        var settings = Settings.Of("{}");
+        var window = new MainWindow { Topmost = true };
+        window.Show();
+        void save(string name)
+        {
+            Wait(0.5);
+            Save(new Rect(window.Left * Scale, window.Top * Scale, window.ActualWidth * Scale, window.ActualHeight * Scale), 24, path(name));
+        }
+        window.Fill(settings);
+        save("home-new");
+        settings.Use(DeepSeek);
+        window.Fill(settings);
+        foreach (var tab in MainWindow.AllTabs)
+        {
+            window.Open(tab);
+            save(tab);
+        }
+        window.ShowForm(null);
+        save("service");
+        window.CloseWithoutSaving();
+    }
+
+    private static void Panels(Rect place, Func<string, string> path)
+    {
+        void show(FloatingPanel panel, Standing standing, params string[] names)
+        {
+            panel.Open(standing == Standing.Icon ? new Rect(1000, 700, 1, 1) : place, standing);
+            Wait(0.7);
+            Save(panel.Stands, 60, path(names[0]));
+        }
+        void end(FloatingPanel panel)
+        {
+            panel.Leave();
+            Wait(0.3);
+        }
+
+        var tray = new TrayPanel(true, true);
+        show(tray, Standing.Icon, "tray");
+        end(tray);
+        foreach (var isWritten in new[] { true, false })
+        {
+            var button = new SelectionButton(isWritten, () => { });
+            show(button, Standing.Corner, isWritten ? "button" : "button-read");
+            end(button);
+        }
+        var offer = new Core.Offer(
+            ["correct", "clarify", "english"], ["natural", "expand", "summarize", "keyPoints", "compose", "readerView"], 9);
+        var menu = new TextMenu(offer);
+        // How it grows, in five moments.
+        menu.Open(place, Standing.Bubble);
+        for (var moment = 1; moment <= 5; moment++)
+        {
+            Save(new Rect(place.X - 60, place.Y - 20, 330, 300), 0, path($"motion-{moment}"));
+            Wait(0.03);
+        }
+        Wait(0.5);
+        Save(menu.Stands, 60, path("menu"));
+        menu.ShowMore();
+        Wait(0.3);
+        Save(menu.Stands, 60, path("menu-more"));
+        end(menu);
+        var plain = new TextMenu(new Core.Offer([], [], 0));
+        show(plain, Standing.Bubble, "menu-new");
+        end(plain);
+
+        var bar = new ResultBar();
+        bar.ShowWorking();
+        var shimmer = Shimmer.Wait(place);
+        show(bar, Standing.Bar, "working");
+        shimmer?.Close();
+        void save(string name)
+        {
+            Wait(0.3);
+            Save(bar.Stands, 60, path(name));
+        }
+        bar.ShowDone("correct", 2, [], false);
+        save("fixed");
+        bar.ShowDone("clarify", null, ["shorten", "friendly", "formal"], false);
+        save("better");
+        bar.ShowDone("clarify", null, [], true);
+        save("original");
+        bar.ShowFailed(Text.Of("No connection"));
+        save("failed");
+        bar.ShowHint(Text.Of("Ready. Press Ctrl+V to replace"));
+        save("hint");
+        end(bar);
+
+        var words = new WordsPanel(["hỗ trợ", "xem qua", "góp ý", "kiểm tra"], _ => { });
+        show(words, Standing.Bubble, "words");
+        end(words);
+        var reader = new ReaderPanel(
+        [
+            new("tone", "Lịch sự, hơi vội", null), new("takeaway", "Bạn đã gửi báo cáo và cần chị xem", null),
+            new("unclear", "Cần xem trước lúc nào", null), new("better", "Ghi rõ hạn chót", null),
+        ]);
+        show(reader, Standing.Bubble, "reader");
+        end(reader);
+        var reading = ReadingPanel.ToShow(new Core.Reading(
+            "message", "Chào bạn, bản thiết kế đã xong. Bạn xem giúp mình trước thứ Sáu nhé?",
+            ["Bản thiết kế đã xong", "Cần bạn xem trước thứ Sáu"], [], [new("EOD", "cuối ngày làm việc", null)]));
+        show(reading, Standing.Bar, "reading");
+        end(reading);
+    }
+
+    /// <summary>A page of text and colour, for the panels to blur.</summary>
+    private static Window Page(bool isDark, out Rect place)
+    {
+        var words = new TextBlock
+        {
+            Text = Sentence, FontSize = 17, Foreground = isDark ? Brushes.White : Brushes.Black,
+            Background = new SolidColorBrush(Color.FromArgb(70, 0x3B, 0x82, 0xFF)),
+        };
+        Canvas.SetLeft(words, 480);
+        Canvas.SetTop(words, 200);
+        var canvas = new Canvas { Children = { words } };
+        var colors = new[] { Color.FromRgb(0x0A, 0x7A, 0xFF), Color.FromRgb(0xFF, 0x95, 0), Color.FromRgb(0x34, 0xC7, 0x59), Color.FromRgb(0xFF, 0x2D, 0x55) };
+        for (var index = 0; index < 8; index++)
+        {
+            var block = new Rectangle { Width = 150, Height = 150, RadiusX = 16, RadiusY = 16, Fill = new SolidColorBrush(colors[index % 4]) };
+            Canvas.SetLeft(block, 400 + index % 4 * 180);
+            Canvas.SetTop(block, index < 4 ? 270 : 450);
+            canvas.Children.Add(block);
+        }
+        var page = new Window
+        {
+            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, Left = 0, Top = 0,
+            Width = SystemParameters.PrimaryScreenWidth, Height = SystemParameters.PrimaryScreenHeight, Content = canvas,
+            Background = new SolidColorBrush(isDark ? Color.FromRgb(0x20, 0x20, 0x22) : Color.FromRgb(0xF6, 0xF6, 0xF8)),
+        };
+        page.SetResourceReference(Control.FontFamilyProperty, "Font");
+        page.Show();
+        Wait(0.4);
+        var corner = words.PointToScreen(default);
+        place = new Rect(corner.X, corner.Y, words.ActualWidth * Scale, words.ActualHeight * Scale);
+        return page;
+    }
+}
