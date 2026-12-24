@@ -97,7 +97,7 @@ public struct RefineSelection: Equatable, Sendable {
         range: NSRange(location: NSNotFound, length: 0), text: "", before: "", after: "",
         selected: NSRange(location: NSNotFound, length: 0))
 
-    /// Replaces the text in one `insertText`, as a key does; false, with nothing sent, when the
+    /// Replaces the text (`put`); false, with nothing sent, when the
     /// text or the selection is no longer what `read` saw.
     public func replace(with new: String, in client: some InPlaceClient) -> Bool {
         guard self != .unseen, ClientRange.sanitized(client.selectedRange()) == selected else {
@@ -111,8 +111,22 @@ public struct RefineSelection: Equatable, Sendable {
         guard let shown = client.text(in: range), shown.utf16.elementsEqual(text.utf16) else {
             return false
         }
-        client.insertText(new, replacementRange: range)
+        Self.put(new, over: text, at: range.location, in: client)
         return true
+    }
+
+    /// In one `insertText`, or one for each stretch around the mentions of a chat (`ChatTokens`).
+    fileprivate static func put(
+        _ new: String, over old: String, at place: Int, in client: some InPlaceClient
+    ) {
+        let whole = ChatTokens.Edit(
+            range: NSRange(location: 0, length: old.utf16.count), text: new)
+        for edit in ChatTokens.edits(from: old, to: new) ?? [whole] {
+            client.insertText(
+                edit.text,
+                replacementRange: NSRange(
+                    location: place + edit.range.location, length: edit.range.length))
+        }
     }
 
     /// Replaces an answer that stands where the text was; false when it is no longer there.
@@ -122,7 +136,7 @@ public struct RefineSelection: Equatable, Sendable {
         guard let shown = client.text(in: applied.range),
             shown.utf16.elementsEqual(applied.current.utf16)
         else { return false }
-        client.insertText(new, replacementRange: applied.range)
+        Self.put(new, over: applied.current, at: applied.range.location, in: client)
         return true
     }
 
@@ -252,7 +266,7 @@ public struct AppliedText: Equatable {
         guard let shown = client.text(in: range), shown.utf16.elementsEqual(current.utf16) else {
             return false
         }
-        client.insertText(other, replacementRange: range)
+        RefineSelection.put(other, over: current, at: range.location, in: client)
         (current, other) = (other, current)
         range.length = current.utf16.count
         return true

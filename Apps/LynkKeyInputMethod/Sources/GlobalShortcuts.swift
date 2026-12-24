@@ -38,7 +38,45 @@ enum GlobalShortcuts {
         update()
     }
 
+    // MARK: - Keys of what is suggested
+
+    /// Tab and Esc, while something is suggested. A page in Chromium gets a key the input method
+    /// has used when the text it puts in takes the place of other text, and Tab then moves the
+    /// focus away (`keyEvent:wasKeyEquivalent:`); it does not get a shortcut.
+    enum HeldKey: Int, CaseIterable {
+        case tab = 100
+        case escape = 101
+    }
+
+    private static var held: [EventHotKeyRef] = []
+
+    /// A key that cannot be held still comes to the controller.
+    static func hold(_ keys: [HeldKey]) {
+        release()
+        for key in keys {
+            var new: EventHotKeyRef?
+            let status = RegisterEventHotKey(
+                UInt32(key == .tab ? kVK_Tab : kVK_Escape), 0,
+                EventHotKeyID(signature: 0x4C59_4E4B, id: UInt32(key.rawValue)),
+                GetApplicationEventTarget(), 0, &new)
+            if let new { held.append(new) }
+            if status != noErr { settingsLogger.error("event=key-not-held status=\(status)") }
+        }
+    }
+
+    static func release() {
+        for key in held { UnregisterEventHotKey(key) }
+        held = []
+    }
+
     fileprivate static func press(_ index: Int) {
+        switch HeldKey(rawValue: index) {
+        case .tab: return WritingWatch.take()
+        case .escape:
+            _ = WritingWatch.refuse()
+            return
+        case nil: break
+        }
         guard jobs.indices.contains(index) else { return }
         RefineLink.ask(jobs[index] == .area ? .readScreen : .readSelection)
     }

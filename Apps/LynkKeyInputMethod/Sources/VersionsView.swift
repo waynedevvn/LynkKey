@@ -61,7 +61,7 @@ struct VersionsView: View {
             act(.choose(version))
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(verbatim: version)
+                Text(verbatim: ChatTokens.shown(version))
                     .typeface(size: 13.5, weight: isFirst ? .medium : .regular)
                     .lineSpacing(2)
                     .lineLimit(4)

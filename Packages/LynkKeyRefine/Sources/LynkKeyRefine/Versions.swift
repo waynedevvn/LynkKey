@@ -1,4 +1,5 @@
 import Foundation
+import LynkKeyShared
 
 /// Other ways to say the message being written, to choose from (D48).
 enum Versions {
@@ -19,8 +20,10 @@ enum Versions {
         Each is a whole message, ready to send: none breaks off where the draft does.
         All 3 keep what the person means: a question stays a question, a refusal a refusal, a \
         complaint a complaint. Never answer the draft, and never write what somebody else would \
-        say. Keep the language of the draft, its pronouns, slang and level of politeness. Add no \
-        fact, time, reason or promise that is not in the input, and never a placeholder.
+        say. A code such as <@123456789012345678> or <:name:123456789012345678> is a person or an \
+        emoji: copy every one exactly, in the same order. Keep the language of the draft, its \
+        pronouns, slang and level of politeness. Add no fact, time, reason or promise that is not \
+        in the input, and never a placeholder.
         Reply with 3 lines and nothing else, each beginning with "- ".
         """
 
@@ -42,7 +45,9 @@ enum Versions {
             let version = line.dropFirst(2).trimmingCharacters(
                 in: .whitespaces.union(CharacterSet(charactersIn: "\"“”")))
             let isNew = !(versions + [draft]).contains { words(of: $0) == words(of: version) }
-            if isNew, !version.isEmpty { versions.append(version) }
+            if isNew, !version.isEmpty, ChatTokens.areKept(from: draft, in: version) {
+                versions.append(version)
+            }
         }
         return Array(versions.prefix(most))
     }

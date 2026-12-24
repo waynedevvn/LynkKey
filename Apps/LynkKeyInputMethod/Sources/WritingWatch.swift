@@ -56,6 +56,7 @@ enum WritingWatch {
         generation += 1
         guard let old = asked else { return }
         asked = nil
+        GlobalShortcuts.release()
         panel?.hide(atOnce: true)
         versionsPanel?.hide(atOnce: true)
         question?.hide(atOnce: true)
@@ -101,6 +102,8 @@ enum WritingWatch {
         guard asked?.id == id, !text.isEmpty, isStillThere(id) else { return }
         asked?.suggestion = text
         show()
+        // The versions may be shown already, with the same keys.
+        GlobalShortcuts.hold([.tab, .escape])
         checkLater(id)
     }
 
@@ -135,6 +138,7 @@ enum WritingWatch {
                 x: asked.place.minX - VersionsView.margin,
                 y: asked.place.minY + VersionsView.margin - 6),
             lineHeight: asked.place.height - 2 * VersionsView.margin + 12)
+        GlobalShortcuts.hold([.tab, .escape])
         stopLater(asked.id, after: versionsLife)
         checkLater(asked.id)
     }
@@ -172,6 +176,7 @@ enum WritingWatch {
                 x: asked.place.minX - VersionsView.margin,
                 y: asked.place.minY + VersionsView.margin - 6),
             lineHeight: asked.place.height - 2 * VersionsView.margin + 12)
+        GlobalShortcuts.hold([.escape])
         stopLater(asked.id, after: versionsLife)
     }
 
@@ -191,6 +196,16 @@ enum WritingWatch {
         stop()
         if !asked.versions.isEmpty { rest.take(text) }
         return (text, asked.selection, !asked.versions.isEmpty)
+    }
+
+    /// Tab, held while something is suggested.
+    static func take() {
+        guard let controller, let next = takeSuggestion() else { return }
+        if next.isWhole {
+            controller.use(next.text, for: next.selection)
+        } else {
+            controller.add(next.text, to: next.selection)
+        }
     }
 
     private static func show() {

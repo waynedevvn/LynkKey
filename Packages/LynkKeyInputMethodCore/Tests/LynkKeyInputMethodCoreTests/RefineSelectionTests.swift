@@ -52,6 +52,16 @@ struct RefineSelectionTests {
         #expect(document.calls.count { if case .insert = $0 { true } else { false } } == 1)
     }
 
+    @Test("a mention in a chat is not written over")
+    func mention() throws {
+        let person = "<@140465465147471070>"
+        let document = document("thử đi \(person) , xem được|")
+        let selection = try read(document)
+        #expect(selection.replace(with: "thử đi \(person), xem được không", in: document))
+        #expect(document.text == "thử đi \(person), xem được không")
+        #expect(document.calls.count { if case .insert = $0 { true } else { false } } == 1)
+    }
+
     @Test("decomposed Vietnamese keeps its place")
     func decomposed() throws {
         let text = "Tôi gữi".decomposedStringWithCanonicalMapping

@@ -673,6 +673,12 @@ final class LynkKeyInputController: IMKInputController {
         edit { client in _ = selection.replace(with: version, in: client) }
     }
 
+    /// Types the suggested words at the caret.
+    @MainActor
+    func add(_ words: String, to selection: RefineSelection) {
+        edit { client in _ = selection.insert(words, in: client) }
+    }
+
     /// Esc, while something is suggested, ends the suggestions for this message.
     private func refuseSuggestion(_ event: NSEvent) -> Bool {
         guard event.keyCode == KeyRouter.keyEscape,
@@ -681,7 +687,8 @@ final class LynkKeyInputController: IMKInputController {
         return onMain(.refine) { WritingWatch.refuse() } ?? false
     }
 
-    /// Tab, while words are suggested, types them; in a chat, it takes the first version.
+    /// Tab, while words are suggested, types them; in a chat, it takes the first version. Only when
+    /// `GlobalShortcuts` could not hold the key.
     private func takeSuggestion(_ event: NSEvent, sender: Any?) -> Bool {
         guard writingHelp?.next == true || writingHelp?.versions == true,
             event.keyCode == KeyRouter.keyTab,
