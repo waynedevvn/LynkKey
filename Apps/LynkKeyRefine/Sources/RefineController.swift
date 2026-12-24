@@ -13,6 +13,7 @@ final class RefineController {
     private var reading: ReadingService?
     private var settingsObserver: SettingsChangeObserver?
     private lazy var anywhere = AnywhereButton { [weak self] in self?.readSelection() }
+    private lazy var pages = PageWatch { [weak self] in self?.tell($0) }
     private lazy var checker = WritingChecker { [weak self] in self?.tell($0) }
 
     /// How long the helper waits for the next request, in seconds.
@@ -42,9 +43,11 @@ final class RefineController {
         Task {
             if isWanted, await Permission.selection.isGranted() {
                 anywhere.start()
+                pages.start()
                 idle?.cancel()
             } else {
                 anywhere.stop()
+                pages.stop()
                 waitIdle()
             }
         }
@@ -68,6 +71,7 @@ final class RefineController {
         if !(reading?.isOpen ?? false) { waitIdle() }
         switch message {
         case .prepare:
+            pages.tellAgain()
             Task { await asking.prepare() }
         case .readScreen: reading?.readScreen()
         case .readCopied(let top): reading?.readCopied(under: top)
@@ -84,7 +88,7 @@ final class RefineController {
         case .cancel(let id):
             checker.cancel(id)
             if asked?.id == id { asked?.task.cancel() }
-        case .answer, .failed, .found, .suggestion, .versions:
+        case .answer, .failed, .found, .suggestion, .versions, .page:
             break
         }
     }

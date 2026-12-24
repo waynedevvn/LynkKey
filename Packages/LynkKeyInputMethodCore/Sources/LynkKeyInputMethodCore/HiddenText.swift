@@ -1,4 +1,5 @@
 import Foundation
+import LynkKeyShared
 
 /// A page that draws its own text and keeps it from input methods, as Google Docs: it gives a caret
 /// and a text that are not the user's, and drops the marks of what is replaced in it, while marked
@@ -13,6 +14,24 @@ public enum HiddenText {
             client.mayBePage && (client.text(in: NSRange(location: 0, length: 1))?.isEmpty ?? true)
         default: false
         }
+    }
+
+    /// Whether a page that nobody knows for one of these turns out to be: with `word` and more typed,
+    /// its caret still stands behind the first character, and `word` is not there.
+    static func provesHidden(
+        _ word: String, _ selected: NSRange, in client: some InPlaceClient
+    ) -> Bool {
+        guard word.utf16.count >= 2, (selected.location, selected.length) == (1, 0),
+            !shows(word, before: selected, in: client)
+        else { return false }
+        // The word begins there after all: an app that answers late.
+        return client.text(in: NSRange(location: 0, length: 1)) != String(word.prefix(1))
+    }
+
+    /// Whether another field, after a click or a shortcut, may still be of a page that hides its text.
+    static func mayStayHidden(_ selected: NSRange, in client: some InPlaceClient) -> Bool {
+        [NSRange(location: 1, length: 0), NSRange(location: 0, length: 1)].contains(selected)
+            && client.mayBePage
     }
 
     /// The page gives back `word`, just typed, before the caret and the one or two characters typed
@@ -32,16 +51,5 @@ public enum HiddenText {
     }
 
     /// Such pages are met in web browsers only; other apps are not asked.
-    public static func mayBe(in bundleID: String) -> Bool {
-        browsers.contains(bundleID) || bundleID.hasPrefix("com.google.Chrome.app.")
-            || bundleID.hasPrefix("com.apple.Safari.WebApp.")
-    }
-
-    private static let browsers: Set<String> = [
-        "com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.dev",
-        "com.google.Chrome.canary", "org.chromium.Chromium", "com.apple.Safari",
-        "com.apple.SafariTechnologyPreview", "com.microsoft.edgemac", "com.brave.Browser",
-        "company.thebrowser.Browser", "company.thebrowser.dia", "com.vivaldi.Vivaldi",
-        "com.operasoftware.Opera", "ai.perplexity.comet", "com.openai.atlas",
-    ]
+    public static func mayBe(in bundleID: String) -> Bool { BrowserPages.isBrowser(bundleID) }
 }

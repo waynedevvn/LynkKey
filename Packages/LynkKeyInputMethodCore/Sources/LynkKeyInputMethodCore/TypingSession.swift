@@ -60,6 +60,13 @@ public final class TypingSession<Host: TypingSessionHost> {
     public private(set) var showsText = false
     /// The client is a browser, so its page is asked at each word.
     private var mayHideText = false
+    /// Whether the page in front hides its text, as the refine helper reads from its address; nil
+    /// when nobody tells, and the page is judged by its caret alone.
+    public var pageHides: Bool?
+    /// The next word may be in another field than the last one.
+    private var isElsewhere = false
+    /// `pageHides` for the words typed last.
+    private var watchedPage: Bool?
     /// The last word typed, until the page is known to show it.
     private var lastWord = ""
     /// The client is a terminal typed in with erase characters (D43); never with `underline`.
@@ -137,9 +144,26 @@ public final class TypingSession<Host: TypingSessionHost> {
     private func watchPage(before route: KeyRoute, client: Host.Client) {
         guard !isComposing else {
             if !showsText { lastWord = String(String.UnicodeScalarView(engine.shown)) }
+            forgetWord(at: route)
             return
         }
+        if pageHides != watchedPage {
+            watchedPage = pageHides
+            pageMayChange()
+            setHidesText(false)
+        }
         provePage(client)
+        if let pageHides {
+            if route == .ignore {
+                // The characters typed next may be held, and are not judged one by one.
+                if pageHides { judge(client, isHidden: true) }
+                pageMayChange()
+            }
+            if case .character(let key) = route, key.properties.isAlphabetic {
+                judge(client, isHidden: pageHides)
+            }
+            return forgetWord(at: route)
+        }
         switch route {
         case .character(let key) where key.properties.isAlphabetic: notePageHides(client)
         case .ignore:
@@ -151,10 +175,34 @@ public final class TypingSession<Host: TypingSessionHost> {
         }
     }
 
+    /// At the first letter of a word on a page whose address is known. Another one that hides its text
+    /// shows it by its caret, after its first word.
+    private func judge(_ client: Host.Client, isHidden: Bool) {
+        if isHidden { return setHidesText(client.mayBePage) }
+        defer { isElsewhere = false }
+        if hidesText {
+            guard isElsewhere else { return }
+            let selected = ClientRange.sanitized(client.selectedRange())
+            return setHidesText(HiddenText.mayStayHidden(selected, in: client))
+        }
+        guard !showsText, !lastWord.isEmpty else { return }
+        let selected = ClientRange.sanitized(client.selectedRange())
+        if HiddenText.provesHidden(lastWord, selected, in: client) { setHidesText(true) }
+    }
+
+    /// Any other key than a character may take the caret away from the last word, or the word itself.
+    private func forgetWord(at route: KeyRoute) {
+        guard pageHides != nil else { return }
+        if case .character = route { return }
+        lastWord = ""
+    }
+
     /// The page shows its text once it gives back a word typed in it. One taken for a hidden page is
     /// another only then, even after a click.
     public func provePage(_ client: Host.Client) {
-        guard mayHideText, !showsText, !isComposing, !lastWord.isEmpty else { return }
+        guard mayHideText, pageHides != true, !showsText, !isComposing, !lastWord.isEmpty else {
+            return
+        }
         let selected = ClientRange.sanitized(client.selectedRange())
         guard HiddenText.shows(lastWord, before: selected, in: client) else { return }
         showsText = true
@@ -175,6 +223,7 @@ public final class TypingSession<Host: TypingSessionHost> {
 
     /// The next word may go to another page or field.
     public func pageMayChange() {
+        isElsewhere = true
         showsText = false
         lastWord = ""
     }

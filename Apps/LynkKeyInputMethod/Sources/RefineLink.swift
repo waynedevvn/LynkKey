@@ -39,14 +39,21 @@ enum RefineLink {
 
     /// `controller` gets the helper's messages from now on.
     private static func listen(for controller: LynkKeyInputController) {
-        guard let appGroup else { return }
-        if port == nil {
-            port = RefinePort(name: RefinePort.inputMethodName(appGroup: appGroup)) {
-                waiting?.refineMessage($0)
-            }
-            if port == nil { settingsLogger.error("event=refine-port-refused") }
-        }
+        listen()
         waiting = controller
+    }
+
+    /// From the start, as the helper tells of the page in front without being asked.
+    static func listen() {
+        guard let appGroup, port == nil else { return }
+        port = RefinePort(name: RefinePort.inputMethodName(appGroup: appGroup)) { message in
+            if case .page(let app, let hidesText) = message {
+                FrontPage.note(hidesText, in: app)
+            } else {
+                waiting?.refineMessage(message)
+            }
+        }
+        if port == nil { settingsLogger.error("event=refine-port-refused") }
     }
 
     /// Has the helper start the AI tool, which takes most of the wait; it gets no text.

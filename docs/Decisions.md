@@ -114,7 +114,7 @@ Lynk Key không tự ý đổi cài đặt hệ thống của người dùng.
 - Với mọi thứ khác, Lynk Key chỉ hướng dẫn hoặc mở đúng màn hình Cài đặt.
 - Sau khi bật, Lynk Key đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
 - Việc đi kèm hai nút đó do quyết định nêu: "Bật Lynk" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" chuyển sang bàn phím của người dùng nếu Lynk Key đang được chọn và xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)).
-- Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, cho nút dịch và phần gợi ý khi chat (D48 (Xem ứng dụng khác)), và gõ chữ vẫn chạy đủ khi người dùng từ chối.
+- Phần gõ chữ không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal. Chỉ app phụ xin, cho nút dịch và phần gợi ý khi chat (D48 (Xem ứng dụng khác)). Có quyền đó thì app phụ còn cho bộ gõ biết trang nào phải gạch chân (D13). Gõ chữ vẫn chạy đủ khi người dùng từ chối.
 
 ### N5. Chỉ hứa điều đã kiểm chứng
 
@@ -324,7 +324,8 @@ Lynk Key không bật `.latencyCritical` hay `beginActivity` theo mặc định.
   - Mức 3 là chỉ sai ở điều kiện dựng ra, vượt mức dùng thật: cả chuỗi phím cách nhau từ 10 ms trở xuống, hay trang treo phần lớn thời gian (từ 600:1000). Lỗi mức 3 không chặn mốc hay bản phát hành và nằm ở [`Compatibility.md`](internal/Compatibility.md) mục 6.11, kèm ranh giới đã đo.
   - Một lỗi chỉ xếp mức 3 khi đã đo ranh giới (điều kiện nhẹ hơn mà Lynk Key đúng) và đã rõ cơ chế; lỗi chưa rõ cơ chế ở mức 2. Lỗi mức 3 gặp ở điều kiện nhẹ hơn hay có người dùng báo thì lên mức. Lỗi mức 3 vẫn là lỗi của Lynk Key, không phải hệ quả đã chấp nhận.
 
-- **Trang giấu chữ** (Google Docs): trong trình duyệt, ở đầu mỗi từ Lynk Key hỏi con trỏ. Con trỏ ở vị trí 1, vùng chọn đúng ký tự đầu hay ô trống thì từ đó gõ bằng gạch chân, vì trang như vậy làm rơi dấu của chữ bị thay. Trang đưa lại đúng từ vừa gõ thì Lynk Key trở về thay tại chỗ ngay từ phím sau (`HiddenText`). Ô trống do chính Chrome vẽ, như thanh địa chỉ, không phải trang web nên không gạch chân; Lynk Key nhận ra nhờ ô đó không nhận thuộc tính nào cho chữ đánh dấu (`mayBePage`). Vì vậy từ đầu tiên trong một ô trống của trang web hay của Safari có gạch chân, và ô chỉ có một chữ cái thì không thêm dấu được cho chữ đó (D20).
+- **Trang giấu chữ** (Google Docs; Slides và Drawings chưa đo, xếp cùng vì cùng vẽ trên canvas) làm rơi dấu của chữ bị thay, nên Lynk Key gõ bằng gạch chân ở đó và **không gạch chân ở trang nào khác**. App phụ đọc địa chỉ trang đang mở trong trình duyệt (`PageWatch`) và chỉ báo cho bộ gõ trang đó có giấu chữ hay không (`BrowserPages`). Ô do chính Chrome vẽ, như thanh địa chỉ, không gạch chân cả khi tab đang mở là Google Docs (`mayBePage`). Trang khác cũng giấu chữ thì lộ ra sau từ đầu: con trỏ vẫn ở vị trí 1 mà trang không đưa lại từ vừa gõ, nên Lynk Key gạch chân từ từ sau (`HiddenText`).
+- **Khi app phụ không báo được** (chưa có quyền Trợ năng, nút dịch của D48 đang tắt, hay trình duyệt không cho biết địa chỉ), Lynk Key chỉ hỏi con trỏ: ở vị trí 1, vùng chọn đúng ký tự đầu hay ô trống thì từ đó gõ bằng gạch chân, tới khi trang đưa lại đúng từ vừa gõ. Khi đó từ đầu tiên trong một ô trống của trang web có gạch chân, và ô chỉ có một chữ cái thì không thêm dấu được cho chữ đó (D20).
 
 **Vì sao:** gạch chân là cách bộ gõ mặc định của macOS hiện chữ. Lynk Key muốn làm tốt hơn cách đó. Ở Ghostty, Warp và Terminal của macOS, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì đúng; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
 
@@ -839,7 +840,6 @@ Các cách làm dưới đây đã bị loại.
 - Sau phím tắt ở Chrome (D11, ý "Sau phím tắt" và "Bản sao phím bổ trợ"): không neo vị trí, chờ app áp phím tắt rồi mới xử lý phím, hay tin câu trả lời của app khi phép chứng minh không qua. Không neo thì câu trả lời chậm thay nhầm chỗ; chờ trong lúc xử lý phím không được vì Chrome chỉ áp phím tắt sau khi bộ gõ trả phím (Lynk Key giữ chữ mà vẫn trả phím ngay); tin câu trả lời thì thay nhầm chỗ khi vị trí neo là vị trí trước phím tắt.
 - Chỉ coi chữ dạng phần đầu là bằng chứng app chậm sau khi client đã đưa ⌫ hay phím di chuyển trong lần kích hoạt, để chữ đã xoá không hiện lại trong Terminal của macOS. Luật này làm Firefox gõ sai khi trang bận, ngay từ đầu lần kích hoạt ([`UnseenEdits.md`](internal/research/UnseenEdits.md) mục 3.3).
 - Các cách cho Google Docs gõ được. Google Docs sai khi thay tại chỗ, nên Lynk Key gõ bằng gạch chân ở đó (D13, ý "Trang giấu chữ") ([`Compatibility.md`](internal/Compatibility.md) mục 5.10; nguyên nhân ở [`WebEditorInput.md`](internal/research/WebEditorInput.md)). Các cách đã loại:
-  - Danh sách trang theo URL cần quyền Trợ năng (N4).
   - Input mode "Tiếng Việt (gạch chân)" thứ hai trái D2, vốn chỉ cho hai input mode Việt và Anh.
   - Quy tắc theo app ba trạng thái không tách được Google Docs với các tab khác trong cùng trình duyệt.
   - Mọi đường sửa thay tại chỗ ngay trong Google Docs trong tầm bộ gõ đã thử và không được.

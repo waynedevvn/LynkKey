@@ -34,6 +34,9 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     case offerAnywhere(isAsked: Bool)
 
     // Helper → input method.
+    /// Whether the page in front in the browser `app` hides its text (`BrowserPages`). Its address
+    /// stays in the helper.
+    case page(app: String, hidesText: Bool)
     /// The new text. `changes` are its places that differ, each with the old words as `after`;
     /// only for `RefineAction.correct`.
     case answer(id: UUID, text: String, changes: [Mistake])

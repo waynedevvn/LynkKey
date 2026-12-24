@@ -190,6 +190,9 @@ final class LynkKeyInputController: IMKInputController {
             return false
         }
         session.endWordText = event.characters
+        if HiddenText.mayBe(in: clientApp) {
+            session.pageHides = onMain(.refine) { FrontPage.hidesText(in: clientApp) } ?? nil
+        }
         let result = session.handle(
             route(event), withCommand: event.modifierFlags.contains(.command),
             time: event.timestamp, client: timed, sender: sender)
@@ -946,8 +949,9 @@ final class LynkKeyInputController: IMKInputController {
         }
     #endif
 
-    /// The page of a browser gave back what was typed in it (`HiddenText`).
-    var pageShowsText: Bool { session.showsText }
+    /// The page of a browser gave back what was typed in it (`HiddenText`), or its address tells that
+    /// it does.
+    var pageShowsText: Bool { session.showsText || session.pageHides == false }
 
     /// How the request line of the menu is typed: Vietnamese, or as the keys are in English mode.
     var askOptions: EngineOptions? { passesKeys ? nil : settings.engineOptions }
@@ -1021,7 +1025,7 @@ final class LynkKeyInputController: IMKInputController {
                     at: place(0))
             }
         case .success(let selection)
-        where !selection.isSelected && HiddenText.mayBe(in: clientApp) && !session.showsText:
+        where !selection.isSelected && HiddenText.mayBe(in: clientApp) && !pageShowsText:
             // The page has not shown that this is the user's paragraph; a wrong one would be lost.
             _ = onMain(.refine) {
                 RefineFlow.notice(
@@ -1055,7 +1059,8 @@ final class LynkKeyInputController: IMKInputController {
         }
     }
 
-    /// A message of the helper. Any process can send one, so only an ID waited for counts.
+    /// A message of the helper. Any process can send one, so only an ID waited for counts; `.page` has
+    /// none and goes to `FrontPage`.
     @MainActor
     func refineMessage(_ message: RefineMessage) {
         switch message {
@@ -1065,7 +1070,7 @@ final class LynkKeyInputController: IMKInputController {
         case .suggestion(let id, let text): WritingWatch.suggest(text, for: id)
         case .versions(let id, let versions): WritingWatch.offer(versions, for: id)
         case .prepare, .refine, .check, .ignore, .cancel, .readScreen, .readCopied,
-            .readSelection, .offerAnywhere:
+            .readSelection, .offerAnywhere, .page:
             break
         }
     }

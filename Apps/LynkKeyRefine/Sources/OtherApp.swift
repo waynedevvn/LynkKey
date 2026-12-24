@@ -125,6 +125,13 @@ enum OtherApp {
         }
     }
 
+    /// Of the page in the window in use of a browser; one question, answered at once.
+    static func pageAddress(in pid: pid_t) -> String? {
+        let app = element(pid)
+        return (child(app, kAXFocusedWindowAttribute) ?? child(app, kAXMainWindowAttribute))
+            .flatMap { value($0, kAXDocumentAttribute) as? String }
+    }
+
     /// Has an app that tells nothing yet begin to, so that it is ready for the first selection.
     static func prepare(_ pid: pid_t) {
         let app = element(pid)

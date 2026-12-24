@@ -35,6 +35,99 @@ struct HiddenTextTests {
         #expect(host.current?.text == "sao thể")
     }
 
+    @Test("a page known not to hide its text: no marked text, from the first word on")
+    func knownPage() {
+        let host = browser("")
+        host.session.pageHides = false
+        host.type("thuwr")
+        #expect(host.current?.marked == "" && host.current?.text == "thử")
+        host.type(" gox a")
+        #expect(host.current?.text == "thử gõ a" && !host.session.hidesText)
+    }
+
+    @Test("Google Docs, known by its address: marked text at once, but not in the address bar")
+    func knownDocs() {
+        let host = browser("x")
+        host.session.pageHides = true
+        host.type("hocj")
+        #expect(host.current?.marked == "học")
+        let bar = browser("")
+        bar.session.pageHides = true
+        bar.current!.mayBePage = false
+        bar.type("hocj")
+        #expect(bar.current?.marked == "" && bar.current?.text == "học")
+    }
+
+    @Test("from Google Docs to another tab")
+    func otherTab() {
+        let host = browser("x")
+        host.session.pageHides = true
+        host.type("hocj ")
+        host.session.pageHides = false
+        host.current!.document.text = ""
+        host.current!.document.cursor = 0
+        host.type("hocj")
+        #expect(host.current?.marked == "" && host.current?.text == "học")
+    }
+
+    @Test("another page that hides its text is known by its caret after a word")
+    func unknownHidden() {
+        let host = browser("")
+        host.session.pageHides = false
+        host.type("xin ")
+        host.current!.document.text = " "
+        host.current!.document.cursor = 1
+        host.type("hocj")
+        #expect(host.current?.marked == "học")
+    }
+
+    @Test("after such a page, a click into an ordinary field")
+    func fromUnknownHidden() {
+        let host = browser("")
+        host.session.pageHides = false
+        host.type("xin ")
+        host.current!.document.text = " "
+        host.current!.document.cursor = 1
+        host.type("hocj ")
+        host.mouseDown()
+        host.current!.document.text = ""
+        host.current!.document.cursor = 0
+        host.type("hocj")
+        #expect(host.current?.marked == "" && host.current?.text == "học")
+    }
+
+    @Test("an app that answers late, still with the caret after the first letter")
+    func lateCaret() {
+        let host = browser("")
+        host.session.pageHides = false
+        host.type("ok ")
+        host.current!.document.cursor = 1
+        host.type("a")
+        #expect(!host.session.hidesText)
+    }
+
+    @Test("Google Docs: letters typed right after a shortcut, and held until the app ran it")
+    func heldInDocs() {
+        let host = browser("x")
+        host.session.pageHides = true
+        host.key(.ignore, command: true)
+        host.type("hocj")
+        #expect(host.session.hidesText && host.current?.marked == "học")
+    }
+
+    @Test(
+        "a caret at 1 for another reason is no such page",
+        arguments: ["ab⌫⌫", "ab ⌫⌫⌫", "ok⏎", "ab.⏎"])
+    func caretAtOne(keys: String) {
+        let host = browser("")
+        host.session.pageHides = false
+        host.type(keys)
+        host.current!.document.text = "\u{200B}"
+        host.current!.document.cursor = 1
+        host.type("hocj")
+        #expect(host.current?.marked == "" && host.current?.text == "\u{200B}học")
+    }
+
     @Test("a page that does not give it back stays with marked text")
     func hidden() {
         let host = browser("")

@@ -4,7 +4,8 @@ import Foundation
 /// method use port names that begin with its App Group.
 ///
 /// Another process of the same user can take the name first or send messages: the input method
-/// only acts on the ID it waits for (`RefineMessage`).
+/// only acts on the ID it waits for (`RefineMessage`), but for `.page`, which only decides whether
+/// words are underlined.
 @MainActor
 public final class RefinePort {
     public nonisolated static func helperName(appGroup: String) -> String { appGroup + ".refine" }
