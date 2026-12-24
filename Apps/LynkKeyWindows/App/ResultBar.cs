@@ -9,7 +9,7 @@ namespace LynkKey;
 /// the one thing the user may want, the old text back.</summary>
 internal sealed class ResultBar : FloatingPanel
 {
-    private static readonly Color Good = Color.FromRgb(0x34, 0xB2, 0x4A), Bad = Color.FromRgb(0xF0, 0x8A, 0x1A);
+    internal static readonly Color Good = Color.FromRgb(0x34, 0xB2, 0x4A), Bad = Color.FromRgb(0xF0, 0x8A, 0x1A);
 
     private readonly DispatcherTimer _life = new();
 

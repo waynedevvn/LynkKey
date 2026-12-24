@@ -29,7 +29,9 @@ final class ReadingPanel: NSObject, NSWindowDelegate {
             panel.standardWindowButton(button)?.isHidden = true
         }
         panel.level = .floating
-        panel.isMovableByWindowBackground = true
+        // By the header alone (`PanelHandle`): macOS would take a click on a button in which the
+        // hand moves a little for the start of a drag, in the hidden title bar too.
+        panel.isMovable = false
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -105,6 +107,30 @@ final class ReadingPanel: NSObject, NSWindowDelegate {
         override var canBecomeKey: Bool { true }
         override func cancelOperation(_ sender: Any?) {
             (delegate as? ReadingPanel)?.close()
+        }
+    }
+}
+
+/// Moves the window it is in along with the pointer. The buttons over it keep their clicks.
+struct PanelHandle: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Handle() }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class Handle: NSView {
+        /// From the pointer to the corner of the window.
+        private var hold = CGVector.zero
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            guard let window else { return }
+            let (corner, pointer) = (window.frame.origin, NSEvent.mouseLocation)
+            hold = CGVector(dx: corner.x - pointer.x, dy: corner.y - pointer.y)
+        }
+
+        override func mouseDragged(with event: NSEvent) {
+            let pointer = NSEvent.mouseLocation
+            window?.setFrameOrigin(CGPoint(x: pointer.x + hold.dx, y: pointer.y + hold.dy))
         }
     }
 }

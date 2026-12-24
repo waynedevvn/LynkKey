@@ -11,6 +11,9 @@ struct ReadingView: View {
     @Bindable var desk: ReadingDesk
     let close: () -> Void
     let addAI: () -> Void
+    /// Counts the copies made, so that each one is told anew.
+    @State private var copies = 0
+    @State private var showsCopied = false
     @State private var downloads = false
     @FocusState private var isAnswering: Bool
     static let width: CGFloat = 400
@@ -51,6 +54,15 @@ struct ReadingView: View {
             }
         }
         .frame(width: Self.width)
+        .overlay(alignment: .bottom) { if showsCopied { copied } }
+        .animation(.easeOut(duration: 0.18), value: showsCopied)
+        .task(id: copies) {
+            guard copies > 0 else { return }
+            showsCopied = true
+            AccessibilityNotification.Announcement(String(localized: "Copied")).post()
+            try? await Task.sleep(for: .seconds(1.6))
+            if !Task.isCancelled { showsCopied = false }
+        }
         .modifier(
             LanguageDownload(isOn: $downloads, text: desk.text, language: desk.language) {
                 desk.read()
@@ -72,12 +84,30 @@ struct ReadingView: View {
         HStack(spacing: 4) {
             HintTitle(title)
             Spacer()
-            if case .read(let result, _) = desk.state { CopyButton(text: result.plain) }
+            if case .read(let result, _) = desk.state {
+                CopyButton(text: result.plain) { copies += 1 }
+            }
             PanelTool(.close, Text("Close"), action: close)
         }
         .padding(.leading, 18)
         .padding(.trailing, 12)
         .frame(height: 46)
+        .background(PanelHandle())
+    }
+
+    private var copied: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Text("Copied")
+        }
+        .typeface(size: 13, weight: .medium)
+        .padding(.horizontal, 13)
+        .frame(height: 30)
+        .panelBackground(Capsule())
+        .padding(.bottom, 12)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     private var reading: some View {
@@ -185,7 +215,7 @@ struct ReadingView: View {
                     Text(verbatim: text).textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 10)
-                    CopyButton(text: text)
+                    CopyButton(text: text) { copies += 1 }
                 }
             case .failed(let problem): Text(problem.words).foregroundStyle(.secondary)
             case .none, .writing: EmptyView()
@@ -210,12 +240,14 @@ struct ReadingView: View {
 
 private struct CopyButton: View {
     let text: String
+    let done: () -> Void
     @State private var hasCopied = false
 
     var body: some View {
         PanelTool(hasCopied ? .copied : .copy, Text(hasCopied ? "Copied" : "Copy")) {
-            Clipboard.put(text)
+            guard Clipboard.put(text) else { return }
             hasCopied = true
+            done()
         }
         .onChange(of: text) { hasCopied = false }
     }
@@ -223,9 +255,10 @@ private struct CopyButton: View {
 
 @MainActor
 enum Clipboard {
-    static func put(_ text: String) {
+    /// - Returns: whether it is there now.
+    static func put(_ text: String) -> Bool {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        return NSPasteboard.general.setString(text, forType: .string)
     }
 }
 

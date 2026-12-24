@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 
 namespace LynkKey;
 
@@ -19,6 +20,8 @@ internal sealed class ReadingPanel : FloatingPanel
     private readonly ContentControl _body = new() { Focusable = false };
     /// <summary>Only the newest request may show its answer.</summary>
     private int _request;
+
+    private readonly Border _copied = Copied();
 
     public event Action? AddsService;
 
@@ -37,7 +40,7 @@ internal sealed class ReadingPanel : FloatingPanel
         header.MouseLeftButtonDown += (_, _) => DragAlong();
         var all = Parts.Stack(header, _body);
         all.Width = Wide;
-        Inside = all;
+        Inside = new Grid { Children = { all, _copied } };
     }
 
     /// <summary>Translates and explains `text`.</summary>
@@ -101,7 +104,7 @@ internal sealed class ReadingPanel : FloatingPanel
     {
         var panel = new ReadingPanel("", "");
         panel._title.Text = title;
-        panel._copy.Content = Parts.CopyButton(text);
+        panel._copy.Content = Parts.CopyButton(text, panel.ShowCopied);
         var words = Parts.Reading(text);
         words.Margin = new Thickness(16, 0, 16, 16);
         panel._body.Content = Scrolling(words);
@@ -139,6 +142,35 @@ internal sealed class ReadingPanel : FloatingPanel
         if (request != _request || !IsOpen) return;
         if (answer.Reading is not { } reading) Fail(answer);
         else Show(reading, answer.Text ?? "");
+    }
+
+    /// <summary>Over the foot of the panel for a moment, once something was copied.</summary>
+    private static Border Copied()
+    {
+        var icon = Parts.Badge("Check", 15, ResultBar.Good);
+        icon.Margin = new Thickness(0, 0, 6, 0);
+        var toast = new Border
+        {
+            Child = new StackPanel
+            {
+                Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center,
+                Children = { icon, Parts.Words(Text.Of("Copied"), 13, FontWeights.Medium) },
+            },
+            Height = 30, Padding = new Thickness(11, 0, 13, 0), Margin = new Thickness(0, 0, 0, 12),
+            CornerRadius = new CornerRadius(15), BorderThickness = new Thickness(1), Opacity = 0, IsHitTestVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
+        };
+        toast.SetResourceReference(Border.BackgroundProperty, "Toast");
+        toast.SetResourceReference(Border.BorderBrushProperty, "PanelLine");
+        return toast;
+    }
+
+    private void ShowCopied()
+    {
+        var show = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(2) };
+        foreach (var (time, opacity) in new[] { (0.0, 0.0), (0.18, 1.0), (1.78, 1.0), (2.0, 0.0) })
+            show.KeyFrames.Add(new LinearDoubleKeyFrame(opacity, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(time))));
+        _copied.BeginAnimation(OpacityProperty, show);
     }
 
     private void ShowWorking()
@@ -190,7 +222,7 @@ internal sealed class ReadingPanel : FloatingPanel
             "message" => "Lynk passes it on:", "menu" => "Lynk reads the menu:", "listing" => "Lynk weighs the offer:",
             "article" => "Lynk sums it up:", _ => "Lynk translates:",
         });
-        _copy.Content = Parts.CopyButton(plain);
+        _copy.Content = Parts.CopyButton(plain, ShowCopied);
         var parts = new List<UIElement>();
         if (reading.Items.Length > 0)
         {
@@ -276,7 +308,7 @@ internal sealed class ReadingPanel : FloatingPanel
             (send.Visibility, spinner.Visibility) = (Visibility.Visible, Visibility.Collapsed);
             if (request != _request || !IsOpen) return;
             var shown = answer.Text is { } text
-                ? (FrameworkElement)Parts.Sides(Parts.Reading(text), Parts.CopyButton(text))
+                ? (FrameworkElement)Parts.Sides(Parts.Reading(text), Parts.CopyButton(text, ShowCopied))
                 : Parts.Words(answer.Problem ?? "", color: "Soft");
             shown.Margin = new Thickness(0, 10, 0, 0);
             result.Content = shown;

@@ -109,7 +109,8 @@ internal static class Parts
     }
 
     /// <summary>Copies `text`, and says so.</summary>
-    public static Button CopyButton(string text)
+    /// <param name="done">Once it is copied.</param>
+    public static Button CopyButton(string text, Action done)
     {
         Button button = null!;
         button = Tool("Copy", "Copy", () =>
@@ -118,6 +119,7 @@ internal static class Parts
             button.Content = Icon("Check", 13, null, 2.4);
             button.ToolTip = Text.Of("Copied");
             AutomationProperties.SetName(button, Text.Of("Copied"));
+            done();
         });
         return button;
     }

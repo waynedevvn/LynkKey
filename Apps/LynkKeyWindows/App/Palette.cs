@@ -48,6 +48,7 @@ public static class Palette
         Set("Sheet", dark ? Color.FromRgb(0x2A, 0x2A, 0x2A) : Colors.White);
         // Of the panels, which stand on a blurred picture of what is behind them.
         Set("PanelText", ink, dark ? 0.9 : 0.87);
+        Set("Toast", dark ? Color.FromRgb(0x3A, 0x3A, 0x3C) : Colors.White);
         Set("PanelLine", ink, dark ? 0.16 : 0.13);
         Set("PanelShade", dark ? Color.FromRgb(0x1E, 0x1E, 0x1E) : Colors.White, dark ? 0.76 : 0.72);
         Set("PanelEdge", Colors.Black, dark ? 0.7 : 0.2);
