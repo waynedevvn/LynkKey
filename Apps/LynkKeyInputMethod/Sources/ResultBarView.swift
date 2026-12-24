@@ -12,6 +12,8 @@ struct ResultBarView: View {
         case shown(changes: Int, original: Bool)
         /// The next key is the user's.
         case hint(LocalizedStringResource)
+        /// The answer is the text itself, as for a command that was to be translated.
+        case unchanged
         /// The new text was put where Lynk Key cannot see it.
         case written
         case failed(RefineProblem)
@@ -27,7 +29,7 @@ struct ResultBarView: View {
             case .written: 2
             // Nothing was wrong: the news needs no answer.
             case .shown(changes: 0, original: false) where action == .correct: 2
-            case .notice: 4
+            case .notice, .unchanged: 4
             case .shown, .failed: 8
             // Time to find the place and press the keys.
             case .hint: 12
@@ -95,6 +97,7 @@ struct ResultBarView: View {
         case .shown(_, original: true): OriginalGlyph()
         case .shown where action == .correct:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+        case .unchanged: Image(systemName: "equal.circle.fill").foregroundStyle(.secondary)
         case .hint: Image(systemName: "command").foregroundStyle(.tint)
         case .written: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         case .shown: action.map { LynkGlyph($0.glyph, size: 15) }
@@ -111,6 +114,8 @@ struct ResultBarView: View {
         case .shown(let changes, _) where action == .correct:
             changes == 0 ? Text("No mistakes found") : Text("\(changes) fixed")
         case .shown: action.map { Text($0.title) } ?? Text(verbatim: "")
+        case .unchanged where action?.translates == true: Text("Nothing to translate here")
+        case .unchanged: Text("Nothing to change here")
         case .written: Text("Done. ⌘Z to undo")
         case .failed(.noService): Text("Add an AI service in Lynk Settings")
         case .failed(.wrongKey(let name)): Text("The key for \(name) doesn’t work")
@@ -129,4 +134,8 @@ struct ResultBarView: View {
         default: false
         }
     }
+}
+
+extension RefineAction {
+    fileprivate var translates: Bool { if case .translate = self { true } else { false } }
 }

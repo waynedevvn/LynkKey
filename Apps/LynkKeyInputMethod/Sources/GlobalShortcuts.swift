@@ -40,12 +40,22 @@ enum GlobalShortcuts {
 
     // MARK: - Keys of what is suggested
 
-    /// Tab and Esc, while something is suggested. A page in Chromium gets a key the input method
+    /// The keys of what is suggested, while it is shown. A page in Chromium gets a key the input method
     /// has used when the text it puts in takes the place of other text, and Tab then moves the
     /// focus away (`keyEvent:wasKeyEquivalent:`); it does not get a shortcut.
     enum HeldKey: Int, CaseIterable {
         case tab = 100
-        case escape = 101
+        case escape, up, down, enter
+
+        fileprivate var code: Int {
+            switch self {
+            case .tab: kVK_Tab
+            case .escape: kVK_Escape
+            case .up: kVK_UpArrow
+            case .down: kVK_DownArrow
+            case .enter: kVK_Return
+            }
+        }
     }
 
     private static var held: [EventHotKeyRef] = []
@@ -56,7 +66,7 @@ enum GlobalShortcuts {
         for key in keys {
             var new: EventHotKeyRef?
             let status = RegisterEventHotKey(
-                UInt32(key == .tab ? kVK_Tab : kVK_Escape), 0,
+                UInt32(key.code), 0,
                 EventHotKeyID(signature: 0x4C59_4E4B, id: UInt32(key.rawValue)),
                 GetApplicationEventTarget(), 0, &new)
             if let new { held.append(new) }
@@ -71,7 +81,9 @@ enum GlobalShortcuts {
 
     fileprivate static func press(_ index: Int) {
         switch HeldKey(rawValue: index) {
-        case .tab: return WritingWatch.take()
+        case .tab, .enter: return WritingWatch.take()
+        case .up: return WritingWatch.choose(-1)
+        case .down: return WritingWatch.choose(1)
         case .escape:
             _ = WritingWatch.refuse()
             return

@@ -1,8 +1,8 @@
 import LynkKeyShared
 import SwiftUI
 
-/// Better ways to say the message being written (D48). The first one is lit, as Tab takes it; a
-/// click takes any of them.
+/// Better ways to say the message being written (D48). The one Tab takes is lit, the first at the
+/// start; ↑ and ↓ light another, and a click takes any of them.
 struct VersionsView: View {
     enum Act {
         case choose(String)
@@ -13,6 +13,7 @@ struct VersionsView: View {
     }
 
     let versions: [String]
+    var chosen = 0
     let act: (Act) -> Void
 
     static let margin: CGFloat = 20
@@ -38,6 +39,15 @@ struct VersionsView: View {
                     KeyHint("Esc")
                     Text("Skip")
                 }
+                if versions.count > 1 {
+                    HStack(spacing: 6) {
+                        KeyHint("↑↓")
+                        Text("Choose")
+                    }
+                    .typeface(size: 11.5)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                }
                 Spacer()
                 quiet(.turnOff) {
                     Image(systemName: "bell.slash").font(.system(size: 10, weight: .medium))
@@ -56,26 +66,26 @@ struct VersionsView: View {
     }
 
     private func row(_ version: String) -> some View {
-        let isFirst = version == versions.first
+        let isChosen = version == versions[chosen]
         return Button {
             act(.choose(version))
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(verbatim: ChatTokens.shown(version))
-                    .typeface(size: 13.5, weight: isFirst ? .medium : .regular)
+                    .typeface(size: 13.5, weight: isChosen ? .medium : .regular)
                     .lineSpacing(2)
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if isFirst { KeyHint("Tab") }
+                if isChosen { KeyHint("Tab") }
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 8)
         }
         .buttonStyle(LitButtonStyle(corner: Self.corner - 7))
         .background(
-            .tint.opacity(isFirst ? 0.2 : 0),
+            .tint.opacity(isChosen ? 0.2 : 0),
             in: RoundedRectangle(cornerRadius: Self.corner - 7, style: .continuous))
     }
 

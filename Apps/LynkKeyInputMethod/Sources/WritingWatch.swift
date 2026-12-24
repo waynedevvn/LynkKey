@@ -22,6 +22,8 @@ enum WritingWatch {
         var suggestion: String?
         /// Of the whole text.
         var versions: [String] = []
+        /// The one Tab takes.
+        var chosen = 0
     }
 
     private weak static var controller: LynkKeyInputController?
@@ -129,7 +131,24 @@ enum WritingWatch {
         guard let asked, asked.id == id, !versions.isEmpty, isStillThere(id) else { return }
         self.asked?.versions = versions
         panel?.hide(atOnce: true)
-        let view = VersionsView(versions: versions, act: act)
+        showVersions()
+        GlobalShortcuts.hold([.tab, .escape, .up, .down])
+        stopLater(asked.id, after: versionsLife)
+        checkLater(asked.id)
+    }
+
+    /// ↑ or ↓: another version is the one to take, and Return takes it too. Until then Return
+    /// sends the message as it stands.
+    static func choose(_ step: Int) {
+        guard let count = asked?.versions.count, count > 0, let old = asked?.chosen else { return }
+        asked?.chosen = min(max(old + step, 0), count - 1)
+        showVersions()
+        GlobalShortcuts.hold([.tab, .escape, .up, .down, .enter])
+    }
+
+    private static func showVersions() {
+        guard let asked else { return }
+        let view = VersionsView(versions: asked.versions, chosen: asked.chosen, act: act)
         let panel = versionsPanel ?? FloatingPanel(view)
         versionsPanel = panel
         panel.show(
@@ -138,9 +157,6 @@ enum WritingWatch {
                 x: asked.place.minX - VersionsView.margin,
                 y: asked.place.minY + VersionsView.margin - 6),
             lineHeight: asked.place.height - 2 * VersionsView.margin + 12)
-        GlobalShortcuts.hold([.tab, .escape])
-        stopLater(asked.id, after: versionsLife)
-        checkLater(asked.id)
     }
 
     private static func act(_ act: VersionsView.Act) {
@@ -192,7 +208,9 @@ enum WritingWatch {
     /// The words shown and where they go, once; nil when none are shown. `isWhole` when they take
     /// the place of the whole text.
     static func takeSuggestion() -> (text: String, selection: RefineSelection, isWhole: Bool)? {
-        guard let asked, let text = asked.versions.first ?? asked.suggestion else { return nil }
+        guard let asked else { return nil }
+        let version = asked.versions.isEmpty ? nil : asked.versions[asked.chosen]
+        guard let text = version ?? asked.suggestion else { return nil }
         stop()
         if !asked.versions.isEmpty { rest.take(text) }
         return (text, asked.selection, !asked.versions.isEmpty)

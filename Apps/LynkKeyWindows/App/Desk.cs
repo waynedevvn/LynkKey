@@ -323,6 +323,11 @@ internal sealed class Desk : IDisposable
             job.Fixes = 0;
             Bar(job).ShowDone(action, 0, [], isOriginal: false);
         }
+        else if (answer.Changes is null && (answer.Text ?? "").Trim() == from.Trim())
+        {
+            var isTranslation = action is "english" or "vietnamese" or "translate";
+            Bar(job).ShowNotice(Text.Of(isTranslation ? "Nothing to translate here" : "Nothing to change here"));
+        }
         else Take(job, answer.Text ?? "", answer);
     }
 

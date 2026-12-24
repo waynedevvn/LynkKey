@@ -349,9 +349,17 @@ enum RefineFlow {
     private static func replace(with text: String, _ changes: [Mistake]) {
         guard var new = job, let controller else { return }
         TextShimmer.stop()
+        if new.action != .correct, new.applied == nil, new.line == nil,
+            text.trimmed == new.text.selection.trimmed
+        {
+            return show(.unchanged)
+        }
         // A page may draw its own text (Google Docs) and drop or empty what is replaced for it, while
         // telling the input method that all went well. Pasting is what every page does right.
-        let isPage = HiddenText.mayBe(in: new.text.app) && !controller.pageShowsText
+        // One character is what such a page calls any selection.
+        let isPage =
+            HiddenText.mayBe(in: new.text.app)
+            && (!controller.pageShowsText || (new.target.range?.length ?? 0) <= 1)
         if new.target.isUnseen || (new.target.isSelected && isPage) {
             if text != new.text.selection { return offerPaste(text) }
             return show(.shown(changes: 0, original: false))
@@ -419,9 +427,15 @@ enum RefineFlow {
     }
 
     private static func offerPaste(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-        show(.hint("Ready. Press ⌘V to replace"))
+        guard let job, let action = job.action else { return }
+        Clipboard.put(text)
+        bar?.hide()
+        self.job?.stage = .card
+        popover.show(
+            PasteCardView(
+                action: action, text: text, replaces: job.target.isSelected || job.target.isUnseen
+            ) { close() },
+            at: job.place)
     }
 
     /// Closes the bar once its time is over; the user may need it while the pointer is on it.
@@ -517,4 +531,8 @@ enum RefineFlow {
         bar.show(view, by: job.place, margin: ResultBarView.margin)
         closeLater()
     }
+}
+
+extension String {
+    fileprivate var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }

@@ -11,9 +11,7 @@ struct ReadingView: View {
     @Bindable var desk: ReadingDesk
     let close: () -> Void
     let addAI: () -> Void
-    /// Counts the copies made, so that each one is told anew.
     @State private var copies = 0
-    @State private var showsCopied = false
     @State private var downloads = false
     @FocusState private var isAnswering: Bool
     static let width: CGFloat = 400
@@ -54,15 +52,7 @@ struct ReadingView: View {
             }
         }
         .frame(width: Self.width)
-        .overlay(alignment: .bottom) { if showsCopied { copied } }
-        .animation(.easeOut(duration: 0.18), value: showsCopied)
-        .task(id: copies) {
-            guard copies > 0 else { return }
-            showsCopied = true
-            AccessibilityNotification.Announcement(String(localized: "Copied")).post()
-            try? await Task.sleep(for: .seconds(1.6))
-            if !Task.isCancelled { showsCopied = false }
-        }
+        .tellsCopies(copies)
         .modifier(
             LanguageDownload(isOn: $downloads, text: desk.text, language: desk.language) {
                 desk.read()
@@ -93,21 +83,6 @@ struct ReadingView: View {
         .padding(.trailing, 12)
         .frame(height: 46)
         .background(PanelHandle())
-    }
-
-    private var copied: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-            Text("Copied")
-        }
-        .typeface(size: 13, weight: .medium)
-        .padding(.horizontal, 13)
-        .frame(height: 30)
-        .panelBackground(Capsule())
-        .padding(.bottom, 12)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     private var reading: some View {
@@ -235,30 +210,6 @@ struct ReadingView: View {
         .padding(.horizontal, 18)
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct CopyButton: View {
-    let text: String
-    let done: () -> Void
-    @State private var hasCopied = false
-
-    var body: some View {
-        PanelTool(hasCopied ? .copied : .copy, Text(hasCopied ? "Copied" : "Copy")) {
-            guard Clipboard.put(text) else { return }
-            hasCopied = true
-            done()
-        }
-        .onChange(of: text) { hasCopied = false }
-    }
-}
-
-@MainActor
-enum Clipboard {
-    /// - Returns: whether it is there now.
-    static func put(_ text: String) -> Bool {
-        NSPasteboard.general.clearContents()
-        return NSPasteboard.general.setString(text, forType: .string)
     }
 }
 

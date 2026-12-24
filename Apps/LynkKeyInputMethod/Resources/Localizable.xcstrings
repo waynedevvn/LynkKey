@@ -50,6 +50,23 @@
         }
       }
     },
+    "Choose" : {
+      "comment" : "Beside the keys ↑↓, which go through the ways to say a message.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn"
+          }
+        }
+      }
+    },
     "Close" : {
       "comment" : "Bar above the text the AI worked on.",
       "localizations" : {
@@ -262,6 +279,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lynk gợi ý:"
+          }
+        }
+      }
+    },
+    "Lynk translates:" : {
+      "comment" : "Title of the panel with a translation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk translates:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk chuyển ngữ:"
+          }
+        }
+      }
+    },
+    "Lynk drafts:" : {
+      "comment" : "Title of the panel with a text written for the user.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk drafts:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk chắp bút:"
+          }
+        }
+      }
+    },
+    "Press ⌘V to replace the original" : {
+      "comment" : "Under the new text, which is already copied.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ⌘V to replace the original"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn ⌘V để thay câu gốc"
+          }
+        }
+      }
+    },
+    "Press ⌘V to put it here" : {
+      "comment" : "Under a text written for an empty line, which is already copied.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ⌘V to put it here"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn ⌘V để đặt vào đây"
+          }
+        }
+      }
+    },
+    "Nothing to translate here" : {
+      "comment" : "The translation is the same as the text, as for a command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to translate here"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ở đây không có gì để dịch"
+          }
+        }
+      }
+    },
+    "Nothing to change here" : {
+      "comment" : "The new text is the same as the old one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to change here"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câu này không cần sửa gì"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "comment" : "Button with an icon.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "comment" : "After the button Copy.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sao chép"
           }
         }
       }
@@ -1461,23 +1614,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhấn ⌘C để làm việc với đoạn này"
-          }
-        }
-      }
-    },
-    "Ready. Press ⌘V to replace" : {
-      "comment" : "The answer is on the clipboard: the app does not take it from Lynk Key.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready. Press ⌘V to replace"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã xong. Nhấn ⌘V để thay"
           }
         }
       }
