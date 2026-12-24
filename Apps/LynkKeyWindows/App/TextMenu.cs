@@ -23,6 +23,8 @@ internal static class Jobs
         "readerView" => "How It Reads",
         "english" => "Translate to English",
         "vietnamese" => "Translate to Vietnamese",
+        "translate" => "Translate",
+        "reply" => "Reply",
         _ => "Your Request",
     });
 
@@ -48,7 +50,8 @@ internal static class Jobs
         "keyPoints" => "KeyPoints",
         "otherWords" => "OtherWords",
         "readerView" => "Reader",
-        "english" or "vietnamese" => "Translate",
+        "english" or "vietnamese" or "translate" => "Translate",
+        "reply" => "Reply",
         _ => "Compose",
     };
 }
@@ -61,6 +64,8 @@ internal sealed class TextMenu : FloatingPanel
 
     /// <summary>What was chosen, with what the user typed for "ask".</summary>
     public event Action<string, string?>? Chosen;
+    /// <summary>What to do with the text the user copied, and what they typed for it.</summary>
+    public event Action<string, string>? CopiedChosen;
     public event Action? AddsService;
 
     /// <summary>Opens the rest of the actions.</summary>
@@ -69,20 +74,33 @@ internal sealed class TextMenu : FloatingPanel
     public TextMenu(Core.Offer offer) : base(PanelSkin.Bubble, takesKeys: true)
     {
         var rows = new StackPanel { Width = 259, Margin = new Thickness(0, 14, 0, 14) };
-        if (offer.First.Length == 0)
+        if (!offer.TakesRequest)
         {
             rows.Children.Add(Parts.Row(
                 "Service", Text.Of("Add AI to rewrite and translate…"), () => { AddsService?.Invoke(); Leave(); }));
             Inside = rows;
             return;
         }
-        rows.Children.Add(Request());
+        var request = Request(offer.Words == 0 ? "Say what to write…" : "Say what to change…");
+        if (offer.Words == 0 && !offer.Replies) request.Margin = new Thickness(16, 0, 16, 0);
+        rows.Children.Add(request);
+        if (offer.Replies && offer.Words == 0)
+        {
+            var copied = Parts.Words(Text.Of("The text you copied"), 11, color: "Soft");
+            copied.Margin = new Thickness(20, 5, 20, 5);
+            rows.Children.Add(copied);
+            rows.Children.Add(CopiedRow("Reply", Text.Of("Reply"), "reply"));
+            foreach (var action in new[] { "correct", "clarify" })
+                rows.Children.Add(CopiedRow(Jobs.Glyph(action), Jobs.Title(action), action));
+            rows.Children.Add(CopiedRow("Translate", Text.Of("Translate"), "translate"));
+        }
         foreach (var action in offer.First) rows.Children.Add(Row(action));
         if (offer.More.Length > 0)
         {
             var more = new StackPanel { Visibility = Visibility.Collapsed };
             more.Children.Add(Parts.Line(new Thickness(20, 6, 20, 6)));
             foreach (var action in offer.More) more.Children.Add(Row(action));
+            if (offer.Replies) more.Children.Add(CopiedRow("Reply", Text.Of("Reply to What I Copied"), "reply"));
             var count = Parts.Words(Text.Of("%lld words", offer.Words), 11, color: "Soft");
             count.Margin = new Thickness(20, 8, 20, 0);
             more.Children.Add(count);
@@ -100,6 +118,13 @@ internal sealed class TextMenu : FloatingPanel
     private Button Row(string action) =>
         Parts.Row(Jobs.Glyph(action), Jobs.Title(action), () => Choose(action));
 
+    private Button CopiedRow(string glyph, string title, string action) => Parts.Row(glyph, title, () =>
+    {
+        if (!IsOpen) return;
+        CopiedChosen?.Invoke(action, _request.Text.Trim());
+        Leave();
+    });
+
     private void Choose(string action, string? note = null)
     {
         if (!IsOpen) return;
@@ -107,13 +132,13 @@ internal sealed class TextMenu : FloatingPanel
         Leave();
     }
 
-    private Border Request()
+    private Border Request(string hint)
     {
         var icon = Parts.Icon("Compose", 16);
         icon.Margin = new Thickness(0, 0, 5, 0);
         var send = Parts.Lit(Parts.Badge("Up", 18, "Accent"), 9, Ask, Text.Of("Your Request"));
         send.Visibility = Visibility.Hidden;
-        _request.Tag = Text.Of("Say what to change…");
+        _request.Tag = Text.Of(hint);
         System.Windows.Automation.AutomationProperties.SetName(_request, Text.Of("Your Request"));
         _request.TextChanged += (_, _) =>
             send.Visibility = _request.Text.Trim().Length > 0 ? Visibility.Visible : Visibility.Hidden;

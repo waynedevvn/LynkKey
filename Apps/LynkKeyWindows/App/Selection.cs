@@ -1,7 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Input;
 
 namespace LynkKey;
 
@@ -9,6 +8,10 @@ namespace LynkKey;
 /// what the user had there.</summary>
 public static partial class Selection
 {
+    /// <summary>What password managers mark what they copy with, and Lynk Key what only passes through.</summary>
+    private const string Private = "ExcludeClipboardContentFromMonitorProcessing";
+    /// <summary>What the user copied before, put back after such a passage.</summary>
+    private const string GivenBack = "Lynk Key.GivenBack";
     // Copies with Insert: Ctrl+C stops the program running in a terminal.
     private const ushort KeyInsert = 0x2D, KeyV = 0x56, KeyZ = 0x5A, KeyControl = 0x11;
     private const uint IsExtended = 1, IsUp = 2;
@@ -56,7 +59,7 @@ public static partial class Selection
             await Task.Delay(15);
         if (GetClipboardSequenceNumber() == before) return "";
         await Task.Delay(20);
-        var text = Copied();
+        var text = Try(() => Clipboard.ContainsText() ? Clipboard.GetText() : "") ?? "";
         Restore(kept);
         return text;
     }
@@ -86,7 +89,8 @@ public static partial class Selection
     public static async Task<Outcome> ReplaceAsync(
         IntPtr app, string original, string text, bool isSure, Action placed)
     {
-        if (!await BringBackAsync(app) || !IsSame(await ReadAsync(), original)) return Outcome.Moved;
+        if (!await BringBackAsync(app) || !IsSame(await ReadAsync(original.Length > 0 ? 1000 : 250), original))
+            return Outcome.Moved;
         if (Keep() is not { } kept) return Outcome.Moved;
         var answer = new DataObject(DataFormats.UnicodeText, text);
         KeepOutOfHistory(answer);
@@ -120,8 +124,13 @@ public static partial class Selection
     private static bool IsSame(string one, string other) =>
         one.ReplaceLineEndings("\n").Trim('\n') == other.ReplaceLineEndings("\n").Trim('\n');
 
-    /// <summary>The text on the clipboard; empty when there is none.</summary>
-    public static string Copied() => Try(() => Clipboard.ContainsText() ? Clipboard.GetText() : "") ?? "";
+    /// <summary>The text the user copied; empty when there is none. What a password manager copies is
+    /// left alone.</summary>
+    public static string Copied() => Try(() => HasCopied() ? Clipboard.GetText() : "") ?? "";
+
+    /// <summary>The kinds alone tell; the text is not read.</summary>
+    public static bool HasCopied() => Try(() =>
+        Clipboard.ContainsText() && (Clipboard.ContainsData(GivenBack) || !Clipboard.ContainsData(Private)) ? "yes" : null) is not null;
 
     public static bool Copy(string text) => Put(new DataObject(DataFormats.UnicodeText, text));
 
@@ -133,22 +142,21 @@ public static partial class Selection
     private static void KeepOutOfHistory(DataObject data)
     {
         foreach (var format in new[] {
-            "ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory",
-            "CanUploadToCloudClipboard" })
+            Private, "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard" })
             data.SetData(format, new MemoryStream(new byte[4]));
     }
 
     /// <summary>The shortcut's own keys would mix with the ones sent.</summary>
     private static async Task ReleaseKeysAsync()
     {
-        Key[] keys = [Key.LeftCtrl, Key.RightCtrl, Key.LeftShift, Key.RightShift, Key.R, Key.D, Key.Z, Key.V, Key.Enter];
-        for (var wait = 0; wait < 60 && keys.Any(IsDown); wait++) await Task.Delay(15);
+        const int afterMouse = 0x08, last = 0xFE;
+        for (var wait = 0; wait < 60 && Enumerable.Range(afterMouse, last - afterMouse + 1).Any(IsDown); wait++)
+            await Task.Delay(15);
     }
 
     [LibraryImport("user32.dll")]
     private static partial short GetAsyncKeyState(int key);
-    private static bool IsDown(Key key) =>
-        (GetAsyncKeyState(KeyInterop.VirtualKeyFromKey(key)) & 0x8000) != 0;
+    private static bool IsDown(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
 
     /// <summary>`key` with Ctrl.</summary>
     private static void Press(ushort key, uint flags = 0)
@@ -190,6 +198,7 @@ public static partial class Selection
             Try(() => { Clipboard.Clear(); return "done"; });
             return;
         }
+        if (!kept.GetDataPresent(Private)) kept.SetData(GivenBack, new MemoryStream(new byte[4]));
         KeepOutOfHistory(kept);
         Put(kept);
     }

@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         Consonants.SelectionChanged += (_, _) => Keep();
         foreach (var part in new[] { Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
         Voice.LostFocus += (_, _) => Keep();
+        foreach (var field in ShortcutFields) field.Chosen = keys => KeepKeys(field.Job, keys);
         Try.TextChanged += (_, _) => { TryNote.Text = ""; ShowTry(); };
         Closing += (_, _) => Keep();
         PreviewKeyDown += (_, press) =>
@@ -104,6 +105,7 @@ public partial class MainWindow : Window
         _isFilling = false;
         ShowFree();
         ShowServices();
+        ShowKeys();
         ShowTry();
     }
 
@@ -119,6 +121,43 @@ public partial class MainWindow : Window
         _settings.Voice = Voice.Text;
         _settings.Save();
         ShowFree();
+    }
+
+    // MARK: - Shortcuts
+
+    private ShortcutField[] ShortcutFields => [HelpKeys, TranslateKeys];
+
+    private void ShowKeys()
+    {
+        foreach (var field in ShortcutFields) field.Show(_settings.KeysFor(field.Job));
+        RestoreKeys.Visibility = ShortcutFields.All(field => _settings.KeysFor(field.Job) == Standard.KeysFor(field.Job))
+            ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private static Settings Standard { get; } = Settings.Of("{}");
+
+    /// <summary>Why `keys` cannot be those of `job`; null when they are now.</summary>
+    private string? KeepKeys(string job, Shortcut? keys)
+    {
+        if (keys is not null)
+        {
+            if (!keys.IsFit) return Text.Of("Use Ctrl or Alt, and one more");
+            if (ShortcutFields.Any(one => one.Job != job && _settings.KeysFor(one.Job)?.IsSame(keys) == true))
+                return Text.Of("Already used above");
+            if (!HotKeys.IsFree(keys)) return Text.Of("Used by another app");
+        }
+        _settings.SetKeys(job, keys);
+        _settings.Save();
+        ShowKeys();
+        return null;
+    }
+
+    private void RestoreShortcuts(object sender, RoutedEventArgs e)
+    {
+        foreach (var field in ShortcutFields) _settings.SetKeys(field.Job, Standard.KeysFor(field.Job));
+        _settings.Save();
+        ShowKeys();
+        HotKeys.Update();
     }
 
     private void ShowFree() => FreeRow.Detail =

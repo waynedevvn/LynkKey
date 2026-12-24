@@ -18,6 +18,23 @@
         }
       }
     },
+    "Kept by Windows" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept by Windows"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do Windows quản lý"
+          }
+        }
+      }
+    },
     "Lynk is in your keyboard list. Press Win + Space to choose it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31,6 +48,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lynk đã có trong danh sách bàn phím. Nhấn Win + Space để chọn."
+          }
+        }
+      }
+    },
+    "On" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật"
           }
         }
       }
@@ -69,36 +103,36 @@
         }
       }
     },
-    "Kept by Windows" : {
+    "Use Ctrl or Alt, and one more" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kept by Windows"
+            "value" : "Use Ctrl or Alt, and one more"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do Windows quản lý"
+            "value" : "Dùng Ctrl hoặc Alt cùng một phím nữa"
           }
         }
       }
     },
-    "On" : {
+    "Used by another app" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On"
+            "value" : "Used by another app"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bật"
+            "value" : "Ứng dụng khác đang dùng"
           }
         }
       }

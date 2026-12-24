@@ -18,6 +18,10 @@ internal sealed class Desk : IDisposable
     /// <param name="Lines">Where the text is, for the light over it; empty when the app does not tell.</param>
     private sealed record Job(IntPtr App, string Original, Rect Place, Rect Lines, bool? IsWritten)
     {
+        /// <summary>What the help is about: the original text, or one the user copied.</summary>
+        public string Source { get; set; } = Original;
+        /// <summary>The paragraph of the caret, when nothing was selected.</summary>
+        public SelectedText? Paragraph { get; set; }
         public string Action { get; set; } = "";
         public string? Note { get; set; }
         /// <summary>The new text; the original one while there is none.</summary>
@@ -113,18 +117,33 @@ internal sealed class Desk : IDisposable
 
     public async void OpenMenu(SelectedText? found = null)
     {
-        if (await TakeAsync(found) is not { } job) return;
-        if (job.Original.Length == 0)
+        if (await TakeAsync(found, orParagraph: true) is not { } job) return;
+        if (job.Original.Length == 0 && job.Paragraph is null)
         {
             Bar(job).ShowNotice(Text.Of("Select the text first"));
             return;
         }
-        var offer = await Core.OfferAsync(Settings.Load().Json, job.Original);
+        var offer = await Core.OfferAsync(
+            Settings.Load().Json, job.Original, isSelected: job.Paragraph is null, hasCopied: Selection.HasCopied());
         if (_job != job) return;
         var menu = new TextMenu(offer);
         menu.Chosen += (action, note) => Run(job, action, note);
+        menu.CopiedChosen += (action, note) => UseCopied(job, action, note);
         menu.AddsService += () => AddsService?.Invoke();
         Show(menu, job);
+    }
+
+    /// <summary>The copied text is read only now.</summary>
+    private void UseCopied(Job job, string action, string note)
+    {
+        var copied = Selection.Copied().Trim();
+        if (copied.Length == 0)
+        {
+            Bar(job).ShowNotice(Text.Of("There is no copied text"));
+            return;
+        }
+        (job.Source, job.New) = (copied, copied);
+        Run(job, action, note);
     }
 
     public async void Read(SelectedText? found = null)
@@ -149,19 +168,22 @@ internal sealed class Desk : IDisposable
         panel.Open(place, Standing.Bar);
     }
 
-    private async Task<Job?> TakeAsync(SelectedText? found)
+    private async Task<Job?> TakeAsync(SelectedText? found, bool orParagraph = false)
     {
         var app = Selection.ForegroundApp();
         // Lynk Key's own windows have nothing to help with.
         if (app == IntPtr.Zero || Selection.IsOwn(app)) return null;
         End();
-        found ??= await SelectedText.FindAsync();
-        var text = await Selection.ReadAsync();
+        found ??= await SelectedText.FindAsync(orParagraph);
+        var text = found?.Paragraph ?? await Selection.ReadAsync();
         var pointer = Forms.Cursor.Position;
         var lines = found?.Place ?? Rect.Empty;
         // A long selection may be larger than the screen, with its ends far from the user.
         var place = lines.IsEmpty || lines.Height > 400 ? new Rect(pointer.X, pointer.Y, 1, 18) : lines;
-        return _job = new Job(app, text, place, lines, found?.IsWritten);
+        return _job = new Job(app, text, place, lines, found?.IsWritten)
+        {
+            Paragraph = found?.Paragraph is null ? null : found,
+        };
     }
 
     private void Show(FloatingPanel panel, Job job)
@@ -208,7 +230,7 @@ internal sealed class Desk : IDisposable
     {
         if (_job != job) return;
         // A change goes on from the new text; the same thing once more, from what it was asked for.
-        var from = action == job.Action ? job.Original : job.New;
+        var from = action == job.Action ? job.Source : job.New;
         (job.Action, job.Note) = (action, note);
         var request = ++job.Request;
         // The menu had the keyboard; the app gets it back while its text is worked on.
@@ -258,6 +280,7 @@ internal sealed class Desk : IDisposable
         // The app's own undo brings back the text the user wrote, selected.
         if (job.IsPlaced && !await Selection.UndoAsync(job.App)) { Hand(job); return; }
         job.IsPlaced = false;
+        if (job.Paragraph is { } paragraph) await paragraph.SelectAsync();
         var outcome = await Selection.ReplaceAsync(job.App, job.Original, job.New, isSure: job.IsWritten == true, placed: () =>
         {
             if (_job != job || request != job.Request) return;

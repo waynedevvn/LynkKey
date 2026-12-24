@@ -78,6 +78,9 @@ internal static class Pictures
             window.Open(tab);
             save(tab);
         }
+        window.Open("shortcuts");
+        window.HelpKeys.Start();
+        save("shortcuts-new");
         window.ShowForm(null);
         save("service");
         window.CloseWithoutSaving();
@@ -107,7 +110,7 @@ internal static class Pictures
             end(button);
         }
         var offer = new Core.Offer(
-            ["correct", "clarify", "english"], ["natural", "expand", "summarize", "keyPoints", "compose", "readerView"], 9);
+            ["correct", "clarify", "english"], ["natural", "expand", "summarize", "keyPoints", "compose", "readerView"], 9, Replies: true);
         var menu = new TextMenu(offer);
         // How it grows, in five moments.
         menu.Open(place, Standing.Bubble);
@@ -122,7 +125,10 @@ internal static class Pictures
         Wait(0.3);
         Save(menu.Stands, 60, path("menu-more"));
         end(menu);
-        var plain = new TextMenu(new Core.Offer([], [], 0));
+        var blank = new TextMenu(new Core.Offer([], [], 0, Replies: true));
+        show(blank, Standing.Bubble, "menu-blank");
+        end(blank);
+        var plain = new TextMenu(new Core.Offer([], [], 0, TakesRequest: false));
         show(plain, Standing.Bubble, "menu-new");
         end(plain);
 

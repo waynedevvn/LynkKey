@@ -49,13 +49,16 @@ struct ServiceTests {
 
     @Test("without a service the menu offers nothing it cannot do")
     func offer() {
-        #expect(Service.offer("xin chao", settings: .defaults).first.isEmpty)
+        let without = Service.offer("xin chao", hasCopied: true, settings: .defaults)
+        #expect(without.first.isEmpty && !without.takesRequest && !without.replies)
         let service = AIService(id: "1", name: "A", address: "https://a.b", model: "m")
         let settings = LynkKeySettings(aiServices: [service], aiServiceID: "1")
         #expect(
             Service.offer("Tôi sem file rồi", settings: settings).first == [
                 "correct", "clarify", "english",
             ])
+        let blank = Service.offer("", isSelected: false, hasCopied: true, settings: settings)
+        #expect(blank.first.isEmpty && blank.takesRequest && blank.replies)
     }
 
     @Test("an answer: what it corrects is counted, words and views are taken apart")

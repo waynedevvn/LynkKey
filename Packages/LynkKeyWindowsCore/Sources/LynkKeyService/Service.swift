@@ -59,6 +59,10 @@ public struct Service: Sendable {
         var first: [String]
         var more: [String]
         var words: Int
+        /// Has a line to type any request, which takes a service.
+        var takesRequest: Bool
+        /// A copied text can be answered or worked on.
+        var replies: Bool
     }
 
     let keys: any KeyStoring
@@ -111,10 +115,15 @@ public struct Service: Sendable {
     }
 
     /// Nothing without a service, as there is no AI of the machine itself on Windows (D1).
-    static func offer(_ text: String, settings: LynkKeySettings) -> Offer {
-        guard settings.aiService != nil else { return Offer(first: [], more: [], words: 0) }
-        let offer = RefineOffer(text: text, isSelected: true, hasService: true, hasCopied: false)
-        return Offer(first: names(offer.first), more: names(offer.more), words: offer.words)
+    static func offer(
+        _ text: String, isSelected: Bool = true, hasCopied: Bool = false, settings: LynkKeySettings
+    ) -> Offer {
+        let hasService = settings.aiService != nil
+        let offer = RefineOffer(
+            text: text, isSelected: isSelected, hasService: hasService, hasCopied: hasCopied)
+        return Offer(
+            first: hasService ? names(offer.first) : [], more: names(offer.more),
+            words: offer.words, takesRequest: offer.takesRequest, replies: offer.replies)
     }
 
     /// `answer` to `action` for `text`, as the app shows it or puts it in place.

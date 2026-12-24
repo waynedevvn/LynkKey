@@ -1,6 +1,6 @@
 /// A key with modifiers that the user chose for something Lynk Key does (D47).
 public struct KeyShortcut: Codable, Equatable, Hashable, Sendable {
-    /// The key's place on the keyboard.
+    /// The key's place on the keyboard; on Windows its virtual-key code.
     public var keyCode: UInt16
     /// What is printed on it, for the user.
     public var key: String
@@ -55,7 +55,11 @@ public struct Shortcuts: Codable, Equatable, Sendable {
         func key(_ code: UInt16, _ name: String) -> KeyShortcut {
             KeyShortcut(keyCode: code, key: name, flags: [.control, .shift])
         }
-        return Shortcuts(help: key(0x0F, "R"), translate: key(0x02, "D"), area: key(0x01, "S"))
+        #if os(Windows)
+            return Shortcuts(help: key(0x52, "R"), translate: key(0x44, "D"), area: key(0x53, "S"))
+        #else
+            return Shortcuts(help: key(0x0F, "R"), translate: key(0x02, "D"), area: key(0x01, "S"))
+        #endif
     }()
 
     private init(help: KeyShortcut?, translate: KeyShortcut?, area: KeyShortcut?) {

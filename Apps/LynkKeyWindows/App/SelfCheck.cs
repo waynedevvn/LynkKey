@@ -55,7 +55,7 @@ internal static class SelfCheck
     /// <summary>`LynkKey.exe --selected`: 0 when the app in front tells of selected text the user can
     /// change, 1 when it tells of none, 2 when the text is only read, 3 when it does not say.</summary>
     public static int Selected() =>
-        Task.Run(SelectedText.FindAsync).GetAwaiter().GetResult() is { } text
+        Task.Run(() => SelectedText.FindAsync()).GetAwaiter().GetResult() is { } text
             ? text.IsWritten switch { true => 0, false => 2, null => 3 } : 1;
 
     /// <summary>Every panel once, for its texts and its parts.</summary>
@@ -67,8 +67,9 @@ internal static class SelfCheck
             "correct", "clarify", "natural", "shorten", "formal", "friendly", "expand", "summarize", "keyPoints",
             "compose", "otherWords", "readerView", "english", "vietnamese",
         ];
-        _ = new TextMenu(new Core.Offer(actions, actions, 2));
-        _ = new TextMenu(new Core.Offer([], [], 0));
+        _ = new TextMenu(new Core.Offer(actions, actions, 2, Replies: true));
+        _ = new TextMenu(new Core.Offer([], [], 0, Replies: true));
+        _ = new TextMenu(new Core.Offer([], [], 0, TakesRequest: false));
         _ = new WordsPanel(["a"], _ => { });
         _ = new ReaderPanel([new("tone", "a", null), new("takeaway", "a", null), new("unclear", "a", null), new("better", "a", null)]);
         _ = new SelectionButton(true, () => { });
@@ -80,7 +81,8 @@ internal static class SelfCheck
         bar.ShowDone("clarify", null, ["shorten", "friendly", "formal", "keyPoints"], false);
         bar.ShowDone("clarify", null, [], true);
         bar.ShowNotice("a");
-        foreach (var text in new[] { "Select the text first", "Ready. Press Ctrl+V to replace", "The text has changed" })
+        foreach (var text in new[] { "Select the text first", "Ready. Press Ctrl+V to replace", "The text has changed", "Press keys…", "Off", "Already used above", "Used by another app",
+            "Use Ctrl or Alt, and one more", "There is no copied text" })
             _ = Text.Of(text);
         foreach (var kind in new[] { "message", "menu", "listing", "article", "text" })
             _ = ReadingPanel.ToShow(new Core.Reading(kind, "a", ["a"], [new("a", "a", "1")], [new("a", "a", null)]));

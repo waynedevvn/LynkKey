@@ -77,9 +77,9 @@ public partial class App : Application
         _desk = new Desk();
         _desk.AddsService += AddService;
         _hotKeys = new HotKeys();
-        // Ctrl+Shift with the letters of the Mac's shortcuts.
-        _hotKeys.Add('R', () => { if (Settings.Load().AiRefine) _desk.OpenMenu(); });
-        _hotKeys.Add('D', () => { if (Settings.Load().OffersAnywhere) _desk.Read(); });
+        _hotKeys.Add("help", () => { if (Settings.Load().AiRefine) _desk.OpenMenu(); });
+        _hotKeys.Add("translate", () => _desk.Read());
+        HotKeys.Update();
         if (e.Args is not ["--background"]) ShowSettings();
     }
 

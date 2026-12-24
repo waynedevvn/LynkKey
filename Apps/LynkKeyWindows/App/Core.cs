@@ -16,7 +16,7 @@ public static partial class Core
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     private static partial IntPtr lks_preview(string json, string keys);
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial IntPtr lks_offer(string json, string text);
+    private static partial IntPtr lks_offer(string json, string text, int isSelected, int hasCopied);
     [LibraryImport(Library)]
     private static partial IntPtr lks_presets();
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
@@ -28,9 +28,11 @@ public static partial class Core
 
     public sealed record Preset(string Name, string Address, string[] Models, string KeyPage);
 
-    /// <summary>What the menu of a text offers, as names of actions; `First` is empty without a
-    /// service.</summary>
-    public sealed record Offer(string[] First, string[] More, int Words);
+    /// <summary>What the menu of a text offers, as names of actions.</summary>
+    /// <param name="TakesRequest">There is a service, which any request can go to.</param>
+    /// <param name="Replies">A copied text can be answered or worked on.</param>
+    public sealed record Offer(
+        string[] First, string[] More, int Words, bool TakesRequest = true, bool Replies = false);
 
     public sealed record Line(string Name, string Meaning, string? Price);
 
@@ -111,8 +113,9 @@ public static partial class Core
         };
     }
 
-    public static Task<Offer> OfferAsync(string settings, string text) => Task.Run(
-        () => JsonSerializer.Deserialize<Offer>(Take(lks_offer(settings, text)), JsonSerializerOptions.Web)!);
+    public static Task<Offer> OfferAsync(string settings, string text, bool isSelected, bool hasCopied) => Task.Run(
+        () => JsonSerializer.Deserialize<Offer>(
+            Take(lks_offer(settings, text, isSelected ? 1 : 0, hasCopied ? 1 : 0)), JsonSerializerOptions.Web)!);
 
     /// <summary>A `RefineProblem` in words.</summary>
     private static string Problem(JsonNode? problem)

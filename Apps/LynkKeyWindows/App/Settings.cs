@@ -1,6 +1,7 @@
 using System.IO;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Win32;
 
@@ -100,6 +101,13 @@ public sealed class Settings
     /// <summary>The button of selected text also stands beside text that is only read.</summary>
     public bool OffersAnywhere { get => IsOn("offersAnywhere"); set => _values["offersAnywhere"] = value; }
     public string Voice { get => Word("voice"); set => _values["voice"] = value; }
+
+    /// <summary>The keys for `job`; null when the user turned them off.</summary>
+    public Shortcut? KeysFor(string job) =>
+        _values["shortcuts"]?[job].Deserialize<Shortcut>(JsonSerializerOptions.Web);
+
+    public void SetKeys(string job, Shortcut? keys) =>
+        _values["shortcuts"]![job] = JsonSerializer.SerializeToNode(keys, JsonSerializerOptions.Web);
 
     /// <summary>The AI services the user added.</summary>
     public IEnumerable<JsonObject> Services => _values["aiServices"]!.AsArray().OfType<JsonObject>();

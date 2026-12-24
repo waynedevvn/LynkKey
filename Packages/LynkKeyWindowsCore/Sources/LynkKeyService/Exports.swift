@@ -90,13 +90,19 @@ public func presets() -> UnsafeMutablePointer<UInt8> {
             }))
 }
 
-/// The `Service.Offer` for a selected text.
+/// The `Service.Offer` for a text, which the user selected or else stands where the caret is.
+/// `isSelected` and `hasCopied` are 0 or 1.
 @_cdecl("lks_offer")
 public func offer(
-    _ json: UnsafePointer<CChar>, _ text: UnsafePointer<CChar>
+    _ json: UnsafePointer<CChar>, _ text: UnsafePointer<CChar>, _ isSelected: Int32,
+    _ hasCopied: Int32
 ) -> UnsafeMutablePointer<UInt8> {
     let settings = Service.settings(String(cString: json))
-    return give(Service.json(Service.offer(String(cString: text), settings: settings)))
+    return give(
+        Service.json(
+            Service.offer(
+                String(cString: text), isSelected: isSelected != 0, hasCopied: hasCopied != 0,
+                settings: settings)))
 }
 
 /// Answers an `AIServiceRequest` with an `AIServiceReply`.

@@ -3,14 +3,17 @@ using System.Windows.Interop;
 
 namespace LynkKey;
 
-/// <summary>Ctrl+Shift shortcuts that work in every app. One that another program has is left to it.</summary>
+/// <summary>The shortcuts that work in every app. Windows gives one to the program that asked for it
+/// first and shows that program no other key.</summary>
 public sealed partial class HotKeys : IDisposable
 {
-    private const int Message = 0x0312, Control = 0x2, Shift = 0x4, NoRepeat = 0x4000;
+    private const int Message = 0x0312, Probe = 100;
     private static readonly IntPtr MessageOnly = -3;
+    private static HotKeys? _only;
+    private static bool _isPaused;
 
     private readonly HwndSource _window;
-    private readonly List<Action> _actions = [];
+    private readonly List<(string Job, Action Act)> _jobs = [];
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -18,30 +21,83 @@ public sealed partial class HotKeys : IDisposable
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool UnregisterHotKey(IntPtr window, int id);
+    [LibraryImport("user32.dll")]
+    private static partial uint MapVirtualKeyW(uint code, uint kind);
 
     public HotKeys()
     {
         _window = new HwndSource(new HwndSourceParameters("LynkKey.HotKeys") { ParentWindow = MessageOnly });
         _window.AddHook(Handle);
+        _only = this;
     }
 
-    public void Add(char letter, Action action)
+    /// <summary>`Update` makes it work.</summary>
+    public void Add(string job, Action act) => _jobs.Add((job, act));
+
+    /// <summary>The user is typing a new shortcut.</summary>
+    public static bool IsPaused
     {
-        if (RegisterHotKey(_window.Handle, _actions.Count, Control | Shift | NoRepeat, letter))
-            _actions.Add(action);
+        get => _isPaused;
+        set
+        {
+            _isPaused = value;
+            Update();
+        }
     }
+
+    /// <summary>Takes the keys of the settings; the ones another program has are left to it.</summary>
+    public static void Update()
+    {
+        if (_only is not { } keys) return;
+        var settings = Settings.Load();
+        for (var id = 0; id < keys._jobs.Count; id++)
+        {
+            UnregisterHotKey(keys._window.Handle, id);
+            if (!_isPaused && settings.KeysFor(keys._jobs[id].Job) is { } wanted)
+                RegisterHotKey(keys._window.Handle, id, wanted.Flags, wanted.KeyCode);
+        }
+    }
+
+    /// <summary>No other program has `keys`; Lynk Key's own must be paused.</summary>
+    internal static bool IsFree(Shortcut keys)
+    {
+        if (!RegisterHotKey(IntPtr.Zero, Probe, keys.Flags, keys.KeyCode)) return false;
+        UnregisterHotKey(IntPtr.Zero, Probe);
+        return true;
+    }
+
+    /// <summary>What is printed on a key; null for one that is no shortcut by itself.</summary>
+    public static string? NameOf(ushort code) => code switch
+    {
+        0x20 => "Space",
+        0x21 => "PgUp",
+        0x22 => "PgDn",
+        0x23 => "End",
+        0x24 => "Home",
+        0x25 => "←",
+        0x26 => "↑",
+        0x27 => "→",
+        0x28 => "↓",
+        0x2D => "Ins",
+        >= 0x30 and <= 0x5A => ((char)code).ToString(),
+        >= 0x70 and <= 0x87 => $"F{code - 0x6F}",
+        // The signs, which stand elsewhere on every layout.
+        >= 0xBA and <= 0xE2 when (MapVirtualKeyW(code, 2) & 0xFFFF) is > 0x20 and var sign => ((char)sign).ToString(),
+        _ => null,
+    };
 
     private IntPtr Handle(IntPtr window, int message, IntPtr id, IntPtr info, ref bool isHandled)
     {
-        if (message != Message || id < 0 || id >= _actions.Count) return IntPtr.Zero;
+        if (message != Message || id < 0 || id >= _jobs.Count) return IntPtr.Zero;
         isHandled = true;
-        _actions[(int)id]();
+        _jobs[(int)id].Act();
         return IntPtr.Zero;
     }
 
     public void Dispose()
     {
-        for (var id = 0; id < _actions.Count; id++) UnregisterHotKey(_window.Handle, id);
+        for (var id = 0; id < _jobs.Count; id++) UnregisterHotKey(_window.Handle, id);
         _window.Dispose();
+        _only = null;
     }
 }
