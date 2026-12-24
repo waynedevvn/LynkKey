@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Text;
@@ -7,7 +8,7 @@ namespace LynkKey;
 
 /// <summary>The paragraph the user is writing in another app, read once they pause, through UI Automation.
 /// All of it runs off the thread of the windows, as an app may take long to answer.</summary>
-internal sealed class WritingField
+internal sealed partial class WritingField
 {
     /// <summary>In UTF-16 units; more is not worth a look at every pause (`RefineSelection`).</summary>
     private const int Longest = 4_000, Around = 600;
@@ -63,10 +64,12 @@ internal sealed class WritingField
         if (!field.TryGetCurrentPattern(TextPattern.Pattern, out var found)) return null;
         var pattern = (TextPattern)found;
         if (CaretOf(pattern) is not { } caret || SelectedText.IsWrittenIn(field, caret) != true) return null;
+        // Such a field does not tell the word still being typed, and what is typed for the user would mix with it.
+        if (GetPropW(field.Current.NativeWindowHandle, OpenWord) != 0) return null;
         var range = Paragraph(caret);
         var text = range.GetText(Longest + 1);
         if (text.Length > Longest) return null;
-        using var process = Process.GetProcessById(field.Current.ProcessId);
+        using var process = ProcessOf(window);
         var (app, name) = NamesOf(process);
         return new WritingField(field, pattern, range)
         {
@@ -77,9 +80,48 @@ internal sealed class WritingField
         };
     }
 
+    /// <summary>Set by the text service (`TextService::markWord`) on a field of the old kind while a word is open
+    /// there.</summary>
+    private const string OpenWord = "LynkKey.OpenWord";
+
+    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr GetPropW(IntPtr window, string name);
+    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr FindWindowExW(IntPtr parent, IntPtr after, string kind, string? title);
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
+    /// <summary>`App` of the window in front, without a look at its text; null when there is none.</summary>
+    public static string? AppInFront()
+    {
+        try
+        {
+            using var process = ProcessOf(Selection.ForegroundApp());
+            return NameOf(process);
+        }
+        // It has just ended.
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException) { return null; }
+    }
+
+    /// <summary>The program of the window, not of the field: the pages of many apps are in one of their own
+    /// (msedgewebview2.exe). Windows holds the window of some apps from the Store in its frame.</summary>
+    private static Process ProcessOf(IntPtr window)
+    {
+        _ = GetWindowThreadProcessId(window, out var owner);
+        var process = Process.GetProcessById((int)owner);
+        if (NameOf(process) != "applicationframehost.exe") return process;
+        var inside = FindWindowExW(window, IntPtr.Zero, "Windows.UI.Core.CoreWindow", null);
+        if (inside == IntPtr.Zero) return process;
+        process.Dispose();
+        _ = GetWindowThreadProcessId(inside, out owner);
+        return Process.GetProcessById((int)owner);
+    }
+
+    private static string NameOf(Process process) => process.ProcessName.ToLowerInvariant() + ".exe";
+
     private static (string App, string Name) NamesOf(Process process)
     {
-        var app = process.ProcessName.ToLowerInvariant() + ".exe";
+        var app = NameOf(process);
         try
         {
             var about = process.MainModule?.FileVersionInfo;
@@ -103,7 +145,9 @@ internal sealed class WritingField
         // The end of the line belongs to no word.
         for (var count = 0; count < 2 && range.GetText(Longest + 1) is [.., '\n' or '\r']; count++)
             range.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, -1);
-        return range;
+        // On an empty last line some apps give the line before it.
+        return range.CompareEndpoints(TextPatternRangeEndpoint.End, caret, TextPatternRangeEndpoint.Start) < 0
+            ? caret.Clone() : range;
     }
 
     /// <summary>From the start of `range` to `caret`.</summary>
@@ -199,11 +243,22 @@ internal sealed class WritingField
             if (Selection.ForegroundApp() != Window || !Automation.Compare(AutomationElement.FocusedElement, _field)) return false;
             if (_range.GetText(Longest + 1) != Text || Part(start, length) is not { } part) return false;
             part.Select();
-            // What the app does with the wish counts: the next keys go over what is selected.
-            return _pattern.GetSelection() is [var now] && now.GetText(length + 1) == Text.Substring(start, length);
+            // What the app does with the wish counts, in its own time: the next keys go over what is selected.
+            for (var attempt = 0; attempt < 10; attempt++)
+            {
+                if (_pattern.GetSelection() is [var now] && now.GetText(length + 1) == Text.Substring(start, length)) return true;
+                Thread.Sleep(30);
+            }
+            return false;
         }, false);
-        if (!isSelected || !await Selection.TypeAsync(Window, text)) return false;
-        if (Caret <= start || Caret >= start + length) await PutCaretBackAsync(start, length, text);
+        if (!isSelected || !await Selection.TypeAsync(Window, text))
+        {
+            // A selection left behind would go with the user's next key.
+            await Ask(() => { Part(Caret, 0)?.Select(); return true; }, false);
+            return false;
+        }
+        // At the end of the new text it is already.
+        if (Caret <= start || Caret > start + length) await PutCaretBackAsync(start, length, text);
         return true;
     }
 

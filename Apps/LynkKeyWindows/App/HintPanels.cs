@@ -1,0 +1,178 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace LynkKey;
+
+/// <summary>What the panels of the hints share; the measures are those of WritingHintView and VersionsView on the
+/// Mac.</summary>
+internal static class HintParts
+{
+    /// <summary>The name of a key, drawn as one.</summary>
+    public static Border Key(string name)
+    {
+        var words = Parts.Words(name, 10, FontWeights.SemiBold, "Soft");
+        var cap = new Border
+        {
+            Height = 16, CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0, 5, 0), Child = words,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        cap.SetResourceReference(Border.BackgroundProperty, "Fill");
+        return cap;
+    }
+
+    public static Button Round(string title, double height, bool isMain, Action act)
+    {
+        var button = Parts.Lit(Parts.Words(title, 12, FontWeights.Medium), height / 2, act);
+        AutomationProperties.SetName(button, title);
+        (button.Height, button.Padding) = (height, new Thickness(12, 0, 12, 0));
+        button.SetResourceReference(Control.BackgroundProperty, isMain ? "ControlDown" : "Fill");
+        return button;
+    }
+
+    public static TextBlock Wrapped(string text, double size, FontWeight weight, string? color = null)
+    {
+        var words = Parts.Words(text, size, weight, color);
+        words.TextWrapping = TextWrapping.Wrap;
+        return words;
+    }
+}
+
+/// <summary>The words that may come next, by the caret; Tab or a click takes them.</summary>
+internal sealed class NextWordsPanel : FloatingPanel
+{
+    /// <param name="hasTab">Tab is Lynk Key's while this is shown.</param>
+    public NextWordsPanel(string words, bool hasTab, Action take) : base(13, takesKeys: false)
+    {
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { Parts.Words(words) } };
+        if (hasTab)
+        {
+            var key = HintParts.Key("Tab");
+            key.Margin = new Thickness(7, 0, 0, 0);
+            line.Children.Add(key);
+        }
+        var button = Parts.Lit(line, 13, take);
+        (button.Height, button.Padding) = (26, new Thickness(11, 0, hasTab ? 6 : 11, 0));
+        AutomationProperties.SetName(button, words);
+        Inside = button;
+    }
+}
+
+/// <summary>Better ways to say the message being written (D48). The first one is lit, as Tab takes it; a click
+/// takes any of them.</summary>
+internal sealed class VersionsPanel : FloatingPanel
+{
+    private const double Corner = 16, Wide = 360;
+
+    /// <param name="skip">Nothing more for this message.</param>
+    /// <param name="turnOff">Nothing more in any chat.</param>
+    public VersionsPanel(string[] versions, bool hasKeys, Action<string> choose, Action skip, Action turnOff)
+        : base(Corner, takesKeys: false)
+    {
+        var rows = new StackPanel { Margin = new Thickness(7, 7, 7, 4) };
+        foreach (var version in versions)
+        {
+            var row = Row(version, isFirst: rows.Children.Count == 0, hasKeys, choose);
+            row.Margin = new Thickness(0, 0, 0, 3);
+            rows.Children.Add(row);
+        }
+        var bell = Parts.Icon("BellOff", 12, null);
+        bell.SetResourceReference(Glyph.ForegroundProperty, "Soft");
+        var foot = Parts.Sides(
+            Quiet(hasKeys ? HintParts.Key("Esc") : null, Text.Of("Skip"), skip), Quiet(bell, Text.Of("Turn Off"), turnOff));
+        foot.Margin = new Thickness(7, 5, 7, 5);
+        var all = Parts.Stack(rows, Parts.Line(default), foot);
+        all.Width = Wide;
+        Inside = all;
+    }
+
+    private static Grid Row(string version, bool isFirst, bool hasKeys, Action<string> choose)
+    {
+        const double line = 19;
+        var words = HintParts.Wrapped(version, 13.5, isFirst ? FontWeights.Medium : FontWeights.Normal);
+        (words.LineHeight, words.MaxHeight) = (line, 4 * line);
+        FrameworkElement content = words;
+        if (isFirst && hasKeys)
+        {
+            var key = HintParts.Key("Tab");
+            (key.Margin, key.VerticalAlignment) = (new Thickness(10, 2, 0, 0), VerticalAlignment.Top);
+            content = Parts.Sides(words, key);
+        }
+        var button = Parts.Lit(content, Corner - 7, () => choose(version));
+        (button.Padding, button.HorizontalContentAlignment) = (new Thickness(11, 8, 11, 8), HorizontalAlignment.Stretch);
+        AutomationProperties.SetName(button, version);
+        var row = new Grid();
+        if (isFirst)
+        {
+            var light = new Border { CornerRadius = new CornerRadius(Corner - 7), Opacity = 0.2 };
+            light.SetResourceReference(Border.BackgroundProperty, "Accent");
+            row.Children.Add(light);
+        }
+        row.Children.Add(button);
+        return row;
+    }
+
+    /// <summary>What is wanted less often than the versions, and looks it.</summary>
+    private static Button Quiet(FrameworkElement? icon, string title, Action act)
+    {
+        var words = Parts.Words(title, 11.5, color: "Soft");
+        var line = new StackPanel { Orientation = Orientation.Horizontal };
+        if (icon is not null)
+        {
+            icon.Margin = new Thickness(0, 0, 6, 0);
+            line.Children.Add(icon);
+        }
+        line.Children.Add(words);
+        var button = Parts.Lit(line, 7, act);
+        (button.Height, button.Padding, button.HorizontalAlignment) = (24, new Thickness(8, 0, 8, 0), HorizontalAlignment.Left);
+        AutomationProperties.SetName(button, title);
+        return button;
+    }
+}
+
+/// <summary>Asked once in each chat app, before anything there is read by itself (D48).</summary>
+internal sealed class ChatQuestionPanel : FloatingPanel
+{
+    public ChatQuestionPanel(string app, string service, Action<bool> answer) : base(14, takesKeys: false)
+    {
+        var note = HintParts.Wrapped(
+            Text.Of("When you pause, your message and the chat above go to %@.", service), 12, FontWeights.Normal, "Soft");
+        note.Margin = new Thickness(0, 3, 0, 10);
+        var no = HintParts.Round(Text.Of("No"), 24, isMain: false, () => answer(false));
+        no.Margin = new Thickness(0, 0, 6, 0);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+            Children = { no, HintParts.Round(Text.Of("Turn On"), 24, isMain: true, () => answer(true)) },
+        };
+        var all = Parts.Stack(
+            HintParts.Wrapped(Text.Of("Suggest better ways to say it in %@?", app), 13, FontWeights.SemiBold), note, buttons);
+        (all.Width, all.Margin) = (292, new Thickness(14));
+        Inside = all;
+    }
+}
+
+/// <summary>At the icon by the clock, once the user has turned the suggestions off where they appear: the way
+/// back.</summary>
+internal sealed class ChatsAreOffPanel : FloatingPanel
+{
+    public ChatsAreOffPanel(Action turnOn) : base(18, takesKeys: false)
+    {
+        var bell = Parts.Icon("BellOff", 17, null);
+        bell.SetResourceReference(Glyph.ForegroundProperty, "Soft");
+        var disc = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Child = bell };
+        disc.SetResourceReference(Border.BackgroundProperty, "Fill");
+        // Windows may keep the icon in its drawer, so nothing is said of clicking it.
+        var detail = Parts.Words(Text.Of("Turn them on in Lynk Key."), 11.5, color: "Soft");
+        detail.Margin = new Thickness(0, 2, 0, 0);
+        var words = Parts.Stack(Parts.Words(Text.Of("Chat suggestions are off"), 13, FontWeights.SemiBold), detail);
+        words.Margin = new Thickness(11, 0, 11, 0);
+        var button = HintParts.Round(Text.Of("Turn On"), 26, isMain: false, () => { turnOn(); Leave(); });
+        button.VerticalAlignment = VerticalAlignment.Center;
+        Inside = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Margin = new Thickness(13, 12, 14, 12), Children = { disc, words, button },
+        };
+    }
+}

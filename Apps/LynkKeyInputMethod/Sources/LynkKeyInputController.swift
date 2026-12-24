@@ -630,11 +630,14 @@ final class LynkKeyInputController: IMKInputController {
             noteCaret(in: client)
         }
         WordMarks.refresh()
-        guard isCurrent(), session.reentry.isIdle, let writingHelp, isActive, !RefineFlow.isOpen,
+        guard isCurrent(), session.reentry.isIdle, writingHelp != nil, isActive, !RefineFlow.isOpen,
             !IsSecureEventInputEnabled(), let client = client() as? IMKTextInput,
             case .success(let selection) = RefineSelection.read(
                 TimedClient(client), reach: RefineSelection.checkReach),
-            isCurrent(), let help = selection.help(wanted(writingHelp, for: selection.text))
+            isCurrent(),
+            let wanted = settings.writingHelp(
+                in: clientApp, suggests: WritingWatch.allows(selection.text)),
+            let help = selection.help(wanted)
         else { return }
         let place = place(at: selection.caret, in: client)
         guard isCurrent() else { return }
@@ -644,30 +647,12 @@ final class LynkKeyInputController: IMKInputController {
                 id: UUID(), app: clientApp, before: selection.before, selection: selection.text,
                 after: selection.after, caret: selection.caretInText),
             selection, at: place)
-        if asksAboutChat, WritingWatch.allows(selection.text), let service = settings.aiService,
+        if settings.asksAboutChat(in: clientApp), WritingWatch.allows(selection.text),
+            let service = settings.aiService,
             selection.help(WritingHelp(versions: true)) != nil
         {
             WritingWatch.askAboutChat(in: clientApp, service.name)
         }
-    }
-
-    /// In a chat, whole sentences take the place of the next words, where the user let the service
-    /// read by itself.
-    @MainActor
-    private func wanted(_ help: WritingHelp, for text: String) -> WritingHelp {
-        var help = help
-        guard WritingWatch.allows(text) else {
-            (help.next, help.versions) = (false, false)
-            return help
-        }
-        help.versions =
-            help.versions && ChatApps.contains(clientApp) && settings.reader(in: clientApp) != nil
-        return help
-    }
-
-    private var asksAboutChat: Bool {
-        settings.suggestVersions && settings.aiService != nil && ChatApps.contains(clientApp)
-            && !settings.aiApps.contains(clientApp) && !settings.refusedApps.contains(clientApp)
     }
 
     /// The answer to `ChatQuestionView`.

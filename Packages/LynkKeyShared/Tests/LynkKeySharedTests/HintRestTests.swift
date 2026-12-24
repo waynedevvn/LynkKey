@@ -1,6 +1,6 @@
 import Testing
 
-@testable import LynkKeyInputMethodCore
+@testable import LynkKeyShared
 
 @Suite("Leaving the writer alone (D48)")
 struct HintRestTests {

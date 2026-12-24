@@ -69,10 +69,24 @@
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say While you write}"/>
                     <Border Style="{StaticResource CardStyle}">
-                        <l:SettingRow Title="{l:Say Help with selected text}" Detail="{l:Say Click the button beside it.}"
-                                      Kind="Selection" TileColor="{x:Static l:Tiles.Purple}">
-                            <CheckBox x:Name="Refine" AutomationProperties.Name="{l:Say Help with selected text}"/>
-                        </l:SettingRow>
+                        <StackPanel>
+                            <StackPanel x:Name="HintRows">
+                                <l:SettingRow Title="{l:Say Suggest the next words}" Kind="NextWords" TileColor="{x:Static l:Tiles.Blue}"
+                                              Detail="{l:Say Press Tab to take them. Only in apps the AI may read.}">
+                                    <CheckBox x:Name="NextWords" AutomationProperties.Name="{l:Say Suggest the next words}"/>
+                                </l:SettingRow>
+                                <Border Style="{StaticResource LineStyle}"/>
+                                <l:SettingRow Title="{l:Say Suggest better ways to say it in chats}" Kind="Rewrite" TileColor="{x:Static l:Tiles.Teal}"
+                                              Detail="{l:Say When you pause. Tab takes the first\, Esc closes.}">
+                                    <CheckBox x:Name="InChats" AutomationProperties.Name="{l:Say Suggest better ways to say it in chats}"/>
+                                </l:SettingRow>
+                                <Border Style="{StaticResource LineStyle}"/>
+                            </StackPanel>
+                            <l:SettingRow Title="{l:Say Help with selected text}" Detail="{l:Say Click the button beside it.}"
+                                          Kind="Selection" TileColor="{x:Static l:Tiles.Purple}">
+                                <CheckBox x:Name="Refine" AutomationProperties.Name="{l:Say Help with selected text}"/>
+                            </l:SettingRow>
+                        </StackPanel>
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say While you read}"/>
                     <Border Style="{StaticResource CardStyle}">
@@ -106,6 +120,13 @@
                         <TextBox x:Name="Voice" Tag="{l:Say For example: short\, friendly\, no exclamation marks}" MinHeight="38" MaxHeight="110"
                                  TextWrapping="Wrap" AcceptsReturn="True" MaxLength="1500" VerticalContentAlignment="Top"
                                  VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Say My writing style (optional)}"/>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Margin="10,24,10,0" Text="{l:Say My name in chats (optional)}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="10,2,10,8"
+                               Text="{l:Say So Lynk knows which messages are yours in a group.}"/>
+                    <Border Style="{StaticResource CardStyle}" Padding="8,9">
+                        <TextBox x:Name="ChatName" Tag="{l:Say As others see it}" MaxLength="60"
+                                 AutomationProperties.Name="{l:Say My name in chats (optional)}"/>
                     </Border>
                 </StackPanel>
 

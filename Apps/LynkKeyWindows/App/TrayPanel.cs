@@ -10,12 +10,14 @@ internal sealed class TrayPanel : FloatingPanel
 {
     private const double Wide = 300;
 
-    private readonly Settings _settings = Settings.Load();
+    private readonly Settings _settings;
 
     public event Action? OpensSettings, ReadsCopied, Quits;
 
-    public TrayPanel(bool? isVietnamese, bool hasEnglish) : base(24, takesKeys: true)
+    /// <param name="sample">In place of the user's settings, for the pictures.</param>
+    public TrayPanel(bool? isVietnamese, bool hasEnglish, Settings? sample = null) : base(24, takesKeys: true)
     {
+        _settings = sample ?? Settings.Load();
         var languages = Pair(
             Tongue("V", "Tiếng Việt", isVietnamese == true, true, () => InputSources.UseVietnamese()),
             Tongue("E", "English", isVietnamese == false, hasEnglish, () => InputSources.UseEnglish()));
@@ -28,9 +30,15 @@ internal sealed class TrayPanel : FloatingPanel
         method.Value = _settings.TypingMethod;
         method.SelectionChanged += (_, _) => Keep(() => _settings.TypingMethod = method.Value);
 
-        var switches = Pair(
-            Round("Selection", "Selection", _settings.AiRefine, isOn => _settings.AiRefine = isOn),
-            Round("Translate", "Translate", _settings.OffersAnywhere, isOn => _settings.OffersAnywhere = isOn));
+        var switches = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 };
+        // Without a service there is nobody to ask for these two.
+        if (_settings.Service is not null)
+        {
+            switches.Children.Add(Round("NextWords", "Next Words", _settings.SuggestNext, isOn => _settings.SuggestNext = isOn));
+            switches.Children.Add(Round("Rewrite", "In Chats", _settings.SuggestVersions, isOn => _settings.SuggestVersions = isOn));
+        }
+        switches.Children.Add(Round("Selection", "Selection", _settings.AiRefine, isOn => _settings.AiRefine = isOn));
+        switches.Children.Add(Round("Translate", "Translate", _settings.OffersAnywhere, isOn => _settings.OffersAnywhere = isOn));
         var group = new Border { CornerRadius = new CornerRadius(18), Padding = new Thickness(4, 12, 4, 12), Child = switches };
         group.SetResourceReference(Border.BackgroundProperty, "Fill");
 

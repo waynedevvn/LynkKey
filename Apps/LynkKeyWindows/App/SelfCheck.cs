@@ -58,10 +58,40 @@ internal static class SelfCheck
         Task.Run(() => SelectedText.FindAsync()).GetAwaiter().GetResult() is { } text
             ? text.IsWritten switch { true => 0, false => 2, null => 3 } : 1;
 
+    /// <summary>`LynkKey.exe --field`: 0 when the app in front tells of the field being written in. What it tells,
+    /// but none of the text, goes to field.txt in the temporary folder.</summary>
+    public static int Field()
+    {
+        var lines = Task.Run(async () =>
+        {
+            if (await WritingField.ReadAsync() is not { } field) return [$"{WritingField.AppInFront()} tells of no field"];
+            var (pieces, _) = await ChatWindow.ReadAsync(field.Window, field.Frame, CancellationToken.None);
+            return new[]
+            {
+                $"{field.App} ({field.AppName}), hints wanted: {Core.WantsHints(Settings.Load().Json, field.App)}",
+                $"text {field.Text.Length}, caret {field.Caret}, before {field.Before.Length}, after {field.After.Length}",
+                $"caret at {field.CaretPlace}, field {field.Frame}, stands: {await field.StandsAsync()}",
+                $"{pieces.Length} texts above it",
+            };
+        }).GetAwaiter().GetResult();
+        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "field.txt"), lines);
+        return lines.Length > 1 ? 0 : 1;
+    }
+
     /// <summary>Every panel once, for its texts and its parts.</summary>
     private static void Panels()
     {
         _ = new TrayPanel(null, false);
+        var connected = Settings.Of("{}");
+        connected.Use(new JsonObject { ["id"] = "a", ["name"] = "a", ["address"] = "https://a.b", ["model"] = "a" });
+        _ = new TrayPanel(null, false, connected);
+        foreach (var hasKeys in new[] { true, false })
+        {
+            _ = new NextWordsPanel("a", hasKeys, () => { });
+            _ = new VersionsPanel(["a", "b"], hasKeys, _ => { }, () => { }, () => { });
+        }
+        _ = new ChatQuestionPanel("a", "a", _ => { });
+        _ = new ChatsAreOffPanel(() => { });
         string[] actions =
         [
             "correct", "clarify", "natural", "shorten", "formal", "friendly", "expand", "summarize", "keyPoints",

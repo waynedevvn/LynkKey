@@ -10,6 +10,7 @@ public static class Tiles
     public static Brush Green { get; } = Of(0x4F, 0xBF, 0x5B);
     public static Brush Yellow { get; } = Of(0xE8, 0xB4, 0x0B);
     public static Brush Indigo { get; } = Of(0x5B, 0x57, 0xD9);
+    public static Brush Blue { get; } = Of(0x3B, 0x82, 0xF6);
     public static Brush Teal { get; } = Of(0x2F, 0xB0, 0xBC);
     public static Brush Gray { get; } = Of(0x8E, 0x8E, 0x93);
 

@@ -38,6 +38,11 @@ public partial class App : Application
             Shutdown(SelfCheck.Selected());
             return;
         }
+        if (e.Args is ["--field"])
+        {
+            Shutdown(SelfCheck.Field());
+            return;
+        }
         if (e.Args is ["--connect", var address, var key])
         {
             Shutdown(SelfCheck.Connect(address, key));
@@ -76,6 +81,7 @@ public partial class App : Application
         AddIcon();
         _desk = new Desk();
         _desk.AddsService += AddService;
+        _desk.ChatsTurnedOff += TurnChatsOff;
         _hotKeys = new HotKeys();
         _hotKeys.Add("help", () => { if (Settings.Load().AiRefine) _desk.OpenMenu(); });
         _hotKeys.Add("translate", () => _desk.Read());
@@ -120,6 +126,23 @@ public partial class App : Application
         _panel = panel;
         var pointer = Forms.Cursor.Position;
         panel.Open(new Rect(pointer.X, pointer.Y, 1, 1), Standing.Icon);
+    }
+
+    /// <summary>The user is writing somewhere else: says where to turn the suggestions on again.</summary>
+    private void TurnChatsOff()
+    {
+        static void keep(bool isOn)
+        {
+            var settings = Settings.Load();
+            settings.SuggestVersions = isOn;
+            settings.Save();
+        }
+        keep(false);
+        var notice = new ChatsAreOffPanel(() => keep(true));
+        notice.Open(TrayIcon.PlaceOf(_icon), Standing.Icon);
+        var life = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(7) };
+        life.Tick += (_, _) => { life.Stop(); notice.Leave(); };
+        life.Start();
     }
 
     private void AddService()

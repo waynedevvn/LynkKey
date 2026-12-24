@@ -80,6 +80,7 @@ private:
     LONG readBefore(TfEditCookie cookie, ITfContext* context, WCHAR* text, LONG room);
     void placeCaretAfter(TfEditCookie cookie, ITfContext* context, ITfRange* range);
     void endComposition(TfEditCookie cookie);
+    void markWord(HWND field);
 
     LONG references_ = 1;
     ITfThreadMgr* manager_ = nullptr;
@@ -100,6 +101,8 @@ private:
     HHOOK hook_ = nullptr;
     // The old field in which Windows ended the last word, until the next key or click.
     HWND endedIn_ = nullptr;
+    // The field of the old kind with the open word, marked for the app (`markWord`).
+    HWND openIn_ = nullptr;
     UINT32 options_ = 0;
     Typing typing_;
 };

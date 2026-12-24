@@ -175,6 +175,20 @@ public static partial class Selection
         return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>()) == inputs.Length;
     }
 
+    /// <summary>Gives the app in front a key that was taken from it.</summary>
+    internal static void PassOn(ushort key)
+    {
+        var scan = (ushort)MapVirtualKeyW(key, 0);
+        KeyInput[] inputs =
+        [
+            new() { Type = 1, Key = key, Character = scan }, new() { Type = 1, Key = key, Character = scan, Flags = IsUp },
+        ];
+        _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>());
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial uint MapVirtualKeyW(uint code, uint kind);
+
     /// <summary>`key` with Ctrl.</summary>
     private static void Press(ushort key, uint flags = 0)
     {

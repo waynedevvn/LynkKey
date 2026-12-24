@@ -1,10 +1,12 @@
 // Types with the registered text service, as a person would, and reads the text back.
-// Usage: TypingTest.exe [vni | apps | help]
+// Usage: TypingTest.exe [vni | apps | help | hints | chat]
 //   (none)  the fields of Windows, in this program, with the default settings
 //   vni     the same fields, after the settings say VNI
 //   apps    Notepad and Edge
 //   help    Ctrl+Shift+R on text selected in Notepad, with the settings app running and a service
 //           that answers every request with kAnswer
+//   hints   the next words in Notepad, which the settings let the service of check.ps1 read
+//   chat    other ways to say a message in this program, run as zalo.exe
 // Exit status: 0 all as expected, 1 not, 2 the machine cannot run it.
 #include <windows.h>
 #include <msctf.h>
@@ -373,7 +375,8 @@ DWORD run(const WCHAR* option) {
     const PROCESS_INFORMATION app =
         start(L"\"" + std::wstring(programs) + L"\\Lynk Key\\LynkKey.exe\" " + option);
     DWORD status = 99;
-    WaitForSingleObject(app.hProcess, 20000);
+    // The app may be asking this program meanwhile.
+    for (int i = 0; i < 300 && WaitForSingleObject(app.hProcess, 0) == WAIT_TIMEOUT; ++i) pump(60);
     GetExitCodeProcess(app.hProcess, &status);
     return status;
 }
@@ -454,6 +457,127 @@ void help() {
     TerminateProcess(process.hProcess, 0);
 }
 
+// MARK: - Hints while writing
+
+std::wstring textIn(HWND field) {
+    std::wstring text(static_cast<size_t>(SendMessageW(field, WM_GETTEXTLENGTH, 0, 0)) + 1, 0);
+    text.resize(SendMessageW(field, WM_GETTEXT, text.size(), reinterpret_cast<LPARAM>(text.data())));
+    return text;
+}
+
+// What the app sees of the field, for a wrong result.
+void tellField() {
+    printf("--field ended with %lu\n", run(L"--field"));
+    WCHAR folder[MAX_PATH];
+    GetTempPathW(MAX_PATH, folder);
+    FILE* file = nullptr;
+    if (_wfopen_s(&file, (std::wstring(folder) + L"field.txt").c_str(), L"rb") != 0 || !file) return;
+    char text[1024];
+    text[fread(text, 1, sizeof text - 1, file)] = 0;
+    fclose(file);
+    printf("%s\n", text);
+}
+
+void expectPanel(const char* when, bool isWanted) {
+    for (int i = 0; i < (isWanted ? 80 : 25) && !hasPanel(); ++i) pump(100);
+    const bool isThere = hasPanel();
+    if (isThere != isWanted) {
+        listWindows();
+        tellField();
+    }
+    report("Hint", when, isThere ? L"yes" : L"no", isWanted ? L"yes" : L"no");
+}
+
+void expectNoPanelSoon(const char* when) {
+    for (int i = 0; i < 20 && hasPanel(); ++i) pump(50);
+    report("Hint", when, hasPanel() ? L"still there" : L"gone", L"gone");
+}
+
+// Whether plain Tab and Esc are nobody's, as before a hint.
+void expectKeysFree(const char* when) {
+    for (const UINT key : {static_cast<UINT>(VK_TAB), static_cast<UINT>(VK_ESCAPE)}) {
+        const bool isFree = RegisterHotKey(nullptr, 1, 0, key);
+        if (isFree) UnregisterHotKey(nullptr, 1);
+        report(key == VK_TAB ? "Tab" : "Esc", when, isFree ? L"free" : L"taken", L"free");
+    }
+}
+
+void hints() {
+    const PROCESS_INFORMATION process = start(L"notepad.exe");
+    HWND window = waitForWindow(L"Notepad", L"");
+    HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
+    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
+    if (!field || !bringToFront(window)) {
+        printf("FAIL Notepad did not open\n");
+        ++failures;
+        return;
+    }
+    pump(1000);
+    type("vif trowif muwa ", 40);
+    expectPanel("after a pause", true);
+    report("Notepad", "still in front", GetForegroundWindow() == window ? L"yes" : L"no", L"yes");
+    type("\t", 0);
+    pump(1000);
+    report("Notepad", "Tab takes the words", textIn(field), L"vì trời mưa tới mai");
+    expectNoPanelSoon("after Tab");
+    expectKeysFree("after Tab");
+    type("\t", 0);
+    report("Notepad", "Tab is Tab again", textIn(field), L"vì trời mưa tới mai\t");
+
+    // The last word is open, and this kind of field does not tell of it.
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L""));
+    type("hoom nay trowif", 40);
+    expectPanel("while a word is open", false);
+    type(" ", 0);
+    expectPanel("once it ended", true);
+    type("dd", 0);
+    expectNoPanelSoon("after a key");
+    expectKeysFree("after a key");
+    type("ejp ", 40);
+    expectPanel("after the next pause", true);
+    send(VK_ESCAPE, false);
+    pump(300);
+    expectNoPanelSoon("after Esc");
+    type("quas ", 40);
+    expectPanel("after Esc, for the same message", false);
+    report("Notepad", "nothing else was typed", textIn(field), L"hôm nay trời đẹp quá ");
+    expectKeysFree("at the end");
+    TerminateProcess(process.hProcess, 0);
+}
+
+// A chat: two messages above a field.
+void chat(HWND window) {
+    int top = 4;
+    for (const WCHAR* message : {L"Mai 8 gio gap nhau nhe", L"Chi co may viec can ban"}) {
+        CreateWindowExW(
+            0, L"STATIC", message, WS_CHILD | WS_VISIBLE, 10, top, 300, 24, window, nullptr, module, nullptr);
+        top += 30;
+    }
+    HWND field = CreateWindowExW(
+        0, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_BORDER | ES_MULTILINE, 10, 90, 580, 60, window, nullptr,
+        module, nullptr);
+    SetFocus(field);
+    pump(300);
+    type("mai em nghi ", 40);
+    expectPanel("asks about a new chat app", true);
+    const bool isAnswered = press(L"Turn On");
+    report("Question", "Turn On is there", isAnswered ? L"yes" : L"no", L"yes");
+    for (int i = 0; i < 80 && !press(L"Mai em nghỉ ạ"); ++i) pump(100);
+    pump(1500);
+    if (textOf(field) != L"Mai em nghỉ ạ") {
+        listWindows();
+        tellField();
+    }
+    report("Chat", "a click takes the second", textOf(field), L"Mai em nghỉ ạ");
+    SetWindowTextW(field, L"");
+    type("mai em nghi ha ", 40);
+    expectPanel("versions of another message", true);
+    type("\t", 0);
+    pump(1500);
+    report("Chat", "Tab takes the first", textOf(field), L"Mai em nghỉ nha chị");
+    expectKeysFree("after Tab");
+}
+
 // The page puts what it has in its title, which is the window's.
 void edge() {
     WCHAR folder[MAX_PATH];
@@ -522,8 +646,9 @@ int main(int count, char** arguments) {
         return 2;
     }
 
-    if (mode == "help") {
-        help();
+    if (mode == "help" || mode == "chat") {
+        if (mode == "help") help();
+        else chat(window);
         printf("%d wrong\n", failures);
         return failures ? 1 : 0;
     }
@@ -542,7 +667,7 @@ int main(int count, char** arguments) {
     if (SUCCEEDED(result))
         result = profiles->ActivateProfile(
             TF_PROFILETYPE_INPUTPROCESSOR, kLanguage, kTextServiceClass, kProfile, nullptr,
-            (mode == "apps" ? TF_IPPMF_FORSESSION : TF_IPPMF_FORPROCESS) |
+            (mode == "apps" || mode == "hints" ? TF_IPPMF_FORSESSION : TF_IPPMF_FORPROCESS) |
                 TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
     if (FAILED(result)) {
         printf("FAIL the text service is not on: 0x%08lX\n", static_cast<unsigned long>(result));
@@ -559,6 +684,7 @@ int main(int count, char** arguments) {
         notepad();
         edge();
     }
+    if (mode == "hints") hints();
     if (mode.empty()) {
         password(window);
         // The order of a click and the word is a matter of time.
@@ -569,7 +695,7 @@ int main(int count, char** arguments) {
         click(window, MSFTEDIT_CLASS, "xin are <<<r<", "t ", L"t xin ");
     }
     for (const DWORD gap : {60u, 5u, 0u}) {
-        if (mode == "apps") break;
+        if (mode == "apps" || mode == "hints") break;
         if (mode == "vni") {
             run(kVNICases, MSFTEDIT_CLASS, window, true, gap);
             run(kVNICases, L"EDIT", window, false, gap);

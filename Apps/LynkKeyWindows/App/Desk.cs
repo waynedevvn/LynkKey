@@ -36,6 +36,7 @@ internal sealed class Desk : IDisposable
 
     private readonly SelectionWatch _watch = new();
     private readonly WritingWatch _writing;
+    private readonly WritingHints _hints;
     private readonly DispatcherTimer _glance = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private SelectionButton? _button;
     private DateTime _buttonEnds;
@@ -49,10 +50,14 @@ internal sealed class Desk : IDisposable
 
     /// <summary>The user wants to add an AI service.</summary>
     public event Action? AddsService;
+    /// <summary>The user turned the suggestions in chats off where they appear.</summary>
+    public event Action? ChatsTurnedOff;
 
     public Desk()
     {
         _writing = new WritingWatch(_watch);
+        _hints = new WritingHints(_writing) { IsBusy = () => _bar is { IsOpen: true } || _panel is { IsOpen: true } };
+        _hints.ChatsTurnedOff += () => ChatsTurnedOff?.Invoke();
         _watch.MaySelect += Selected;
         _watch.Pressed += place => { if (_button?.IsMouseOver != true) HideButton(); };
         _glance.Tick += (_, _) =>
@@ -67,6 +72,7 @@ internal sealed class Desk : IDisposable
 
     public void Dispose()
     {
+        _hints.Dispose();
         _writing.Dispose();
         _watch.Dispose();
     }

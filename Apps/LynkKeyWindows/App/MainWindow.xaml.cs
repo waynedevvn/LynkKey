@@ -40,8 +40,8 @@ public partial class MainWindow : Window
         Fill();
         foreach (var part in new[] { Method, Tone }) part.SelectionChanged += (_, _) => Keep();
         Consonants.SelectionChanged += (_, _) => Keep();
-        foreach (var part in new[] { Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
-        Voice.LostFocus += (_, _) => Keep();
+        foreach (var part in new[] { NextWords, InChats, Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
+        foreach (var field in new[] { Voice, ChatName }) field.LostFocus += (_, _) => Keep();
         foreach (var field in ShortcutFields) field.Chosen = keys => KeepKeys(field.Job, keys);
         Try.TextChanged += (_, _) => { TryNote.Text = ""; ShowTry(); };
         Closing += (_, _) => Keep();
@@ -100,7 +100,9 @@ public partial class MainWindow : Window
         Consonants.SelectedItem = Consonants.Items.OfType<Choice>().FirstOrDefault(one => one.Value == _settings.Advanced);
         (Refine.IsChecked, Anywhere.IsChecked) = (_settings.AiRefine, _settings.OffersAnywhere);
         (Restore.IsChecked, Free.IsChecked, Marks.IsChecked) = (_settings.AutoRestore, _settings.FreeMarking, _settings.AddMarks);
+        (NextWords.IsChecked, InChats.IsChecked) = (_settings.SuggestNext, _settings.SuggestVersions);
         if (!Voice.IsKeyboardFocused) Voice.Text = _settings.Voice;
+        if (!ChatName.IsKeyboardFocused) ChatName.Text = _settings.ChatName;
         TurnOnCard.Visibility = InputSources.IsOn() == false ? Visibility.Visible : Visibility.Collapsed;
         _isFilling = false;
         ShowFree();
@@ -118,7 +120,8 @@ public partial class MainWindow : Window
         (_settings.AiRefine, _settings.OffersAnywhere) = (Refine.IsChecked == true, Anywhere.IsChecked == true);
         (_settings.AutoRestore, _settings.FreeMarking) = (Restore.IsChecked == true, Free.IsChecked == true);
         _settings.AddMarks = Marks.IsChecked == true;
-        _settings.Voice = Voice.Text;
+        (_settings.SuggestNext, _settings.SuggestVersions) = (NextWords.IsChecked == true, InChats.IsChecked == true);
+        (_settings.Voice, _settings.ChatName) = (Voice.Text, ChatName.Text);
         _settings.Save();
         ShowFree();
     }
@@ -203,6 +206,8 @@ public partial class MainWindow : Window
     private void ShowServices()
     {
         var used = _settings.Service;
+        // Both ask the service; there is no AI on the PC itself.
+        HintRows.Visibility = used is null ? Visibility.Collapsed : Visibility.Visible;
         ServiceRow.Title = used is null ? Text.Of("Add a Service") : Text.Of("Using %@", used["name"]!);
         ChangeService.Content = Text.Of(used is null ? "Connect" : "Change…");
         ServiceNote.Text = used is null

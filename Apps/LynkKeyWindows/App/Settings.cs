@@ -100,6 +100,10 @@ public sealed class Settings
     public bool AiRefine { get => IsOn("aiRefine"); set => _values["aiRefine"] = value; }
     /// <summary>The button of selected text also stands beside text that is only read.</summary>
     public bool OffersAnywhere { get => IsOn("offersAnywhere"); set => _values["offersAnywhere"] = value; }
+    public bool SuggestNext { get => IsOn("suggestNext"); set => _values["suggestNext"] = value; }
+    /// <summary>Ways to say a message, in chats (D48).</summary>
+    public bool SuggestVersions { get => IsOn("suggestVersions"); set => _values["suggestVersions"] = value; }
+    public string ChatName { get => Word("chatName"); set => _values["chatName"] = value; }
     public string Voice { get => Word("voice"); set => _values["voice"] = value; }
 
     /// <summary>The keys for `job`; null when the user turned them off.</summary>
