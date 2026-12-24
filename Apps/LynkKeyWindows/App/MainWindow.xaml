@@ -76,10 +76,17 @@
                     </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say While you read}"/>
                     <Border Style="{StaticResource CardStyle}">
-                        <l:SettingRow Title="{l:Say Translate what I select}" Detail="{l:Say Click the button beside it.}"
-                                      Kind="Translate" TileColor="{x:Static l:Tiles.Orange}">
-                            <CheckBox x:Name="Anywhere" AutomationProperties.Name="{l:Say Translate what I select}"/>
-                        </l:SettingRow>
+                        <StackPanel>
+                            <l:SettingRow Title="{l:Say Translate what I select}" Detail="{l:Say Click the button beside it.}"
+                                          Kind="Translate" TileColor="{x:Static l:Tiles.Orange}">
+                                <CheckBox x:Name="Anywhere" AutomationProperties.Name="{l:Say Translate what I select}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Translate a picture or part of the screen}" Detail="{l:Say Also at the icon by the clock.}"
+                                          Kind="Area" TileColor="{x:Static l:Tiles.Pink}">
+                                <Button Content="{l:Say Choose Area…}" Click="ChooseArea"/>
+                            </l:SettingRow>
+                        </StackPanel>
                     </Border>
                     <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
                         <l:SettingRow x:Name="ServiceRow" Detail="{l:Say Corrects\, rewrites\, translates and writes for you.}"
@@ -122,6 +129,10 @@
                             <Border Style="{StaticResource LineStyle}"/>
                             <l:SettingRow Title="{l:Say Translate what I select}" Kind="Translate" TileColor="{x:Static l:Tiles.Orange}">
                                 <l:ShortcutField x:Name="TranslateKeys" Job="translate" AutomationProperties.Name="{l:Say Translate what I select}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Translate a part of the screen}" Kind="Area" TileColor="{x:Static l:Tiles.Pink}">
+                                <l:ShortcutField x:Name="AreaKeys" Job="area" AutomationProperties.Name="{l:Say Translate a part of the screen}"/>
                             </l:SettingRow>
                         </StackPanel>
                     </Border>

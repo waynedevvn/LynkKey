@@ -112,10 +112,11 @@ public class FloatingPanel : Window
         const int extended = -20;
         const long tool = 0x80, noActivate = 0x08000000, passesClicks = 0x20;
         var window = new WindowInteropHelper(this).Handle;
-        var style = GetWindowLongPtrW(window, extended).ToInt64() | tool
-            | (_takesKeys ? 0 : noActivate) | (_standing == Standing.Over ? passesClicks : 0);
-        SetWindowLongPtrW(window, extended, (IntPtr)style);
+        AddStyle(window, extended, tool | (_takesKeys ? 0 : noActivate) | (_standing == Standing.Over ? passesClicks : 0));
     }
+
+    internal static void AddStyle(IntPtr window, int index, long style) =>
+        SetWindowLongPtrW(window, index, (IntPtr)(GetWindowLongPtrW(window, index).ToInt64() | style));
 
     /// <summary>The factor from units to pixels on the screen `place` is on.</summary>
     public static double ScaleAt(Rect place)

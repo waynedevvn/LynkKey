@@ -105,6 +105,14 @@ public func offer(
                 settings: settings)))
 }
 
+/// The text of a `PictureReadings`; empty when there is none.
+@_cdecl("lks_picture_text")
+public func pictureText(_ json: UnsafePointer<CChar>) -> UnsafeMutablePointer<UInt8> {
+    let readings = try? JSONDecoder().decode(
+        PictureReadings.self, from: Data(String(cString: json).utf8))
+    return give(readings?.text ?? "")
+}
+
 /// Answers an `AIServiceRequest` with an `AIServiceReply`.
 @_cdecl("lks_ai_service")
 public func aiService(_ request: UnsafePointer<CChar>) -> UnsafeMutablePointer<UInt8> {

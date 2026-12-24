@@ -1,15 +1,17 @@
 import Foundation
 
-/// The text in a picture, read on this Mac: the picture is sent nowhere.
+/// The text in a picture, read on this computer: the picture is sent nowhere.
 public enum PictureText {
     /// A piece of text and where it is; from 0 to 1, up from the lower left.
-    struct Piece: Equatable, Sendable {
-        var text: String
-        var box: CGRect
+    public struct Piece: Equatable, Sendable {
+        public var text: String
+        public var box: CGRect
+
+        public init(text: String, box: CGRect) { (self.text, self.box) = (text, box) }
     }
 
     /// As a person reads: a dish and its price stand on one line, however far apart.
-    static func lines(_ pieces: [Piece]) -> String {
+    public static func lines(_ pieces: [Piece]) -> String {
         var rows: [[Piece]] = []
         for piece in pieces.sorted(by: { $0.box.midY > $1.box.midY }) {
             if let last = rows.last?.last,

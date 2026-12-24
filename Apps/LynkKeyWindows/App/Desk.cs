@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
@@ -12,6 +13,8 @@ internal sealed class Desk : IDisposable
     /// <summary>When the app may have applied the selection, after the mouse went up.</summary>
     private static readonly int[] Checks = [120, 330];
     private static readonly TimeSpan ButtonLife = TimeSpan.FromSeconds(8);
+    /// <summary>Until a closed or minimized window is off the screen.</summary>
+    private static readonly TimeSpan WindowsLeave = TimeSpan.FromMilliseconds(400);
 
     /// <summary>One text the user asked about.</summary>
     /// <param name="Place">In pixels of the screen.</param>
@@ -45,6 +48,7 @@ internal sealed class Desk : IDisposable
     private ResultBar? _bar;
     private Shimmer? _shimmer;
     private FloatingPanel? _panel;
+    private bool _isPicking;
 
     /// <summary>The user wants to add an AI service.</summary>
     public event Action? AddsService;
@@ -152,17 +156,55 @@ internal sealed class Desk : IDisposable
         ReadText(job.Original, job.Place);
     }
 
-    /// <summary>What the user copied, from the panel of the icon.</summary>
+    /// <summary>The text or the picture the user copied, from the panel of the icon.</summary>
     public void ReadCopied()
     {
         End();
-        var pointer = Forms.Cursor.Position;
-        ReadText(Selection.Copied(), new Rect(pointer.X, pointer.Y, 1, 1));
+        var (settings, text) = (Settings.Load().Json, Selection.Copied());
+        Show(text.Trim().Length > 0 ? ReadingPanel.ToRead(settings, text)
+            : Selection.CopiedPicture() is { } picture ? ReadingPanel.ToRead(settings, picture, isCopied: true)
+            : ReadingPanel.OfNothing(), Pointer);
     }
 
-    private void ReadText(string text, Rect place)
+    private static Rect Pointer
     {
-        var panel = ReadingPanel.ToRead(Settings.Load().Json, text);
+        get
+        {
+            var pointer = Forms.Cursor.Position;
+            return new Rect(pointer.X, pointer.Y, 1, 1);
+        }
+    }
+
+    /// <summary>The picture in a file that the user chose in File Explorer.</summary>
+    public void ReadPicture(string path)
+    {
+        End();
+        Show(ReadingPanel.ToRead(Settings.Load().Json, () => File.ReadAllBytes(path)), Pointer);
+    }
+
+    /// <summary>The user draws an area of the screen, and its text is read.</summary>
+    /// <param name="isCovered">A window of Lynk Key is on its way out, and is not to be in the picture.</param>
+    public async void ReadArea(bool isCovered = false)
+    {
+        if (_isPicking) return;
+        _isPicking = true;
+        try
+        {
+            isCovered |= _button is not null || _panel is { IsVisible: true } || _bar is { IsVisible: true };
+            End();
+            if (isCovered) await Task.Delay(WindowsLeave);
+            if (await ScreenArea.PickAsync() is not { } area) return;
+            // The panel takes a picture of what is behind it, which the dark screen still is for a moment.
+            await Task.Delay(60);
+            Show(ReadingPanel.ToRead(Settings.Load().Json, () => area.Picture), area.Place);
+        }
+        finally { _isPicking = false; }
+    }
+
+    private void ReadText(string text, Rect place) => Show(ReadingPanel.ToRead(Settings.Load().Json, text), place);
+
+    private void Show(ReadingPanel panel, Rect place)
+    {
         panel.AddsService += () => AddsService?.Invoke();
         _panel = panel;
         panel.Open(place, Standing.Bar);

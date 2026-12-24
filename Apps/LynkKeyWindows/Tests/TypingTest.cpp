@@ -1,10 +1,11 @@
 // Types with the registered text service, as a person would, and reads the text back.
-// Usage: TypingTest.exe [vni | apps | help]
+// Usage: TypingTest.exe [vni | apps | help | area]
 //   (none)  the fields of Windows, in this program, with the default settings
 //   vni     the same fields, after the settings say VNI
 //   apps    Notepad and Edge
 //   help    Ctrl+Shift+R on text selected in Notepad, with the settings app running and a service
 //           that answers every request with kAnswer
+//   area    Ctrl+Shift+S over a text in Notepad, with the same app and service
 // Exit status: 0 all as expected, 1 not, 2 the machine cannot run it.
 #include <windows.h>
 #include <msctf.h>
@@ -378,6 +379,87 @@ DWORD run(const WCHAR* option) {
     return status;
 }
 
+// Ctrl+Shift with `key`.
+void pressShortcut(WORD key) {
+    INPUT inputs[6] = {};
+    const WORD keys[] = {VK_CONTROL, VK_SHIFT, key, key, VK_SHIFT, VK_CONTROL};
+    for (int i = 0; i < 6; ++i) {
+        inputs[i].type = INPUT_KEYBOARD;
+        inputs[i].ki.wVk = keys[i];
+        inputs[i].ki.dwFlags = i < 3 ? 0 : KEYEVENTF_KEYUP;
+    }
+    SendInput(6, inputs, sizeof(INPUT));
+}
+
+void sendMouse(DWORD flags) {
+    INPUT input = {};
+    input.type = INPUT_MOUSE;
+    input.mi.dwFlags = flags;
+    SendInput(1, &input, sizeof(INPUT));
+}
+
+// A window of Lynk Key is in front, as large as the screen or not.
+bool isInFront(bool isScreen) {
+    HWND front = GetForegroundWindow();
+    WCHAR title[64] = L"";
+    RECT place = {};
+    GetWindowTextW(front, title, 64);
+    GetWindowRect(front, &place);
+    const bool isAll = place.right - place.left == GetSystemMetrics(SM_CXSCREEN) &&
+                       place.bottom - place.top == GetSystemMetrics(SM_CYSCREEN);
+    return wcscmp(title, L"Lynk Key") == 0 && isAll == isScreen;
+}
+
+bool waitForFront(bool isScreen) {
+    for (int i = 0; i < 100; ++i) {
+        if (isInFront(isScreen)) return true;
+        pump(100);
+    }
+    listWindows();
+    return false;
+}
+
+// Text in Notepad, an area drawn over it, and the panel that reads it.
+void area() {
+    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
+    const PROCESS_INFORMATION process = start(L"notepad.exe");
+    HWND window = waitForWindow(L"Notepad", L"");
+    HWND field = window ? FindWindowExW(window, nullptr, L"Edit", nullptr) : nullptr;
+    if (!field || !bringToFront(window)) {
+        printf("FAIL Notepad did not open\n");
+        ++failures;
+        return;
+    }
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"The ferry leaves the harbour at noon"));
+    pump(500);
+    POINT from = {0, 0}, to = {420, 60};
+    ClientToScreen(field, &from);
+    ClientToScreen(field, &to);
+
+    pressShortcut('S');
+    report("Screen", "Ctrl+Shift+S covers it", waitForFront(true) ? L"yes" : L"no", L"yes");
+    pump(500);
+    send(VK_ESCAPE, false);
+    pump(1000);
+    report("Screen", "Esc gives it back", isInFront(true) ? L"no" : L"yes", L"yes");
+    bringToFront(window);
+
+    pressShortcut('S');
+    report("Screen", "covered again", waitForFront(true) ? L"yes" : L"no", L"yes");
+    pump(500);
+    SetCursorPos(from.x, from.y);
+    pump(100);
+    sendMouse(MOUSEEVENTF_LEFTDOWN);
+    for (int step = 1; step <= 10; ++step) {
+        SetCursorPos(from.x + (to.x - from.x) * step / 10, from.y + (to.y - from.y) * step / 10);
+        pump(30);
+    }
+    sendMouse(MOUSEEVENTF_LEFTUP);
+    report("Panel", "after an area is drawn", waitForFront(false) ? L"yes" : L"no", L"yes");
+    pump(6000);
+    TerminateProcess(process.hProcess, 0);
+}
+
 void help() {
     const PROCESS_INFORMATION process = start(L"notepad.exe");
     HWND window = waitForWindow(L"Notepad", L"");
@@ -390,14 +472,7 @@ void help() {
     setClipboard(kKept);
     SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(kAsked));
     SendMessageW(field, EM_SETSEL, 0, -1);
-    INPUT inputs[6] = {};
-    const WORD keys[] = {VK_CONTROL, VK_SHIFT, 'R', 'R', VK_SHIFT, VK_CONTROL};
-    for (int i = 0; i < 6; ++i) {
-        inputs[i].type = INPUT_KEYBOARD;
-        inputs[i].ki.wVk = keys[i];
-        inputs[i].ki.dwFlags = i < 3 ? 0 : KEYEVENTF_KEYUP;
-    }
-    SendInput(6, inputs, sizeof(INPUT));
+    pressShortcut('R');
     for (int i = 0; i < 100 && GetForegroundWindow() == window; ++i) pump(100);
     pump(1500);
     WCHAR title[64] = L"";
@@ -526,8 +601,9 @@ int main(int count, char** arguments) {
         return 2;
     }
 
-    if (mode == "help") {
-        help();
+    if (mode == "help" || mode == "area") {
+        if (mode == "help") help();
+        else area();
         printf("%d wrong\n", failures);
         return failures ? 1 : 0;
     }

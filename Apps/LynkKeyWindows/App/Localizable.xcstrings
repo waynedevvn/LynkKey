@@ -18,6 +18,23 @@
         }
       }
     },
+    "Also at the icon by the clock." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also at the icon by the clock."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có cả ở biểu tượng cạnh đồng hồ."
+          }
+        }
+      }
+    },
     "Appearance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -120,6 +137,23 @@
         }
       }
     },
+    "Open Windows Settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Windows Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt Windows"
+          }
+        }
+      }
+    },
     "Press Win + Space to switch between Lynk and an English keyboard." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -184,6 +218,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ứng dụng khác đang dùng"
+          }
+        }
+      }
+    },
+    "Windows can’t read text in pictures yet. Add English to its languages." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows can’t read text in pictures yet. Add English to its languages."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows chưa đọc được chữ trong ảnh. Bạn thêm tiếng Anh vào ngôn ngữ của Windows nhé."
           }
         }
       }

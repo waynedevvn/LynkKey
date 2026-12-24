@@ -169,6 +169,15 @@ internal static class Pictures
             ["Bản thiết kế đã xong", "Cần bạn xem trước thứ Sáu"], [], [new("EOD", "cuối ngày làm việc", null)]));
         show(reading, Standing.Bar, "reading");
         end(reading);
+        var lack = ReadingPanel.WithoutLanguage();
+        show(lack, Standing.Bar, "reading-no-language");
+        end(lack);
+        var area = place;
+        area.Inflate(40, 60);
+        var screen = ScreenArea.ToShow(new Int32Rect((int)area.X, (int)area.Y, (int)area.Width, (int)area.Height));
+        Wait(0.4);
+        Save(area, 160, path("area"));
+        screen.Close();
     }
 
     /// <summary>A page of text and colour, for the panels to blur.</summary>

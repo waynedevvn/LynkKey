@@ -58,7 +58,12 @@ $service = Start-Job {
         $call = $server.GetContext()
         $isAllowed = $call.Request.Headers['Authorization'] -eq 'Bearer right-key'
         $call.Response.StatusCode = if ($isAllowed) { 200 } else { 401 }
+        $asked = [IO.StreamReader]::new($call.Request.InputStream).ReadToEnd()
+        # What was read in a picture; the test looks for it.
+        $isPicture = $asked -match 'ferry'
+        if ($isPicture) { [IO.File]::AppendAllText("$using:out/asked.txt", "$asked`n") }
         $answer = if ($call.Request.Url.AbsolutePath -like '*/models') { '{"data":[{"id":"gpt-check"}]}' }
+            elseif ($isPicture) { '{"choices":[{"message":{"role":"assistant","content":"{\"kind\":\"text\",\"translation\":\"T\u00e0u r\u1eddi b\u1ebfn\"}"}}]}' }
             else { '{"choices":[{"message":{"role":"assistant","content":"T\u00f4i xem t\u1ec7p r\u1ed3i"}}]}' }
         $bytes = [Text.Encoding]::UTF8.GetBytes($answer)
         $call.Response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -72,6 +77,50 @@ Test-Step 'connects an AI service' { (Invoke-App "$app/LynkKey.exe" '--connect',
 Start-Process "$app/LynkKey.exe" -ArgumentList '--background'
 Start-Sleep 4
 Test-Step 'rewrites the text selected in Notepad' { Test-Typing 'help' }
+# Pictures: Windows reads them only with a language that has text recognition.
+$ocr = @(Get-ChildItem "$env:windir/OCR" -Directory -ErrorAction Ignore).Name
+if (-not $ocr) {
+    Write-Host 'This Windows has no text recognition; adding the one of English'
+    try { Add-WindowsCapability -Online -Name 'Language.OCR~~~en-US~0.0.1.0' | Out-Host } catch { Write-Host $_ }
+}
+Add-Type -AssemblyName System.Drawing
+$picture = "$out/picture to read.png"
+$bitmap = [Drawing.Bitmap]::new(520, 130)
+$drawing = [Drawing.Graphics]::FromImage($bitmap)
+$drawing.Clear([Drawing.Color]::White)
+$drawing.DrawString("The ferry leaves the harbour`nat noon on Friday", [Drawing.Font]::new('Segoe UI', 18), [Drawing.Brushes]::Black, 20, 20)
+$drawing.Dispose()
+$bitmap.Save($picture, [Drawing.Imaging.ImageFormat]::Png)
+$bitmap.Dispose()
+$code = Invoke-App "$app/LynkKey.exe" '--picture-text', "`"$picture`""
+Write-Host "Reading a picture ended with $code; languages, then text:"
+$read = Get-Content "$env:TEMP/picture.txt" -Encoding utf8 -ErrorAction Ignore
+$read | Out-Host
+# Ends with 2 when Windows has no such language; the panel then says so.
+$canRead = $code -ne 2
+if (-not $canRead) { Write-Host 'SKIP text in pictures: this Windows cannot read any' }
+function Wait-Asked {
+    for ($i = 0; $i -lt 40 -and -not (Test-Path "$out/asked.txt"); $i++) { Start-Sleep -Milliseconds 500 }
+    Get-Content "$out/asked.txt" -ErrorAction Ignore | Out-Host
+    Test-Path "$out/asked.txt"
+}
+if ($canRead) {
+    Test-Step 'reads the text in a picture' {
+        $code -eq 0 -and ($read | Select-Object -Skip 1 | Out-String) -match 'The ferry leaves the harbour\s+at noon on Friday'
+    }
+    Test-Step 'the menu of a picture sends its text to the running app' {
+        $menu = 'Registry::HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\image\shell\LynkKey'
+        $command = (Get-ItemProperty "$menu\command").'(default)'
+        Write-Host "$((Get-ItemProperty $menu).MUIVerb): $command"
+        Remove-Item "$out/asked.txt" -ErrorAction Ignore
+        $isOwn = $command -eq "`"$((Resolve-Path $app).Path)\LynkKey.exe`" --picture `"%1`""
+        $isOwn -and (Invoke-App "$app/LynkKey.exe" '--picture', "`"$picture`"" 20) -eq 0 -and (Wait-Asked)
+    }
+}
+Remove-Item "$out/asked.txt" -ErrorAction Ignore
+Test-Step 'reads an area drawn on the screen' {
+    (Test-Typing 'area') -and (-not $canRead -or (Wait-Asked))
+}
 Receive-Job $service -ErrorAction Continue | Out-Host
 Remove-Job $service -Force
 Test-Step 'deletes the settings and the key when asked' {
@@ -83,7 +132,7 @@ Test-Step 'deletes the settings and the key when asked' {
 }
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
-        (Get-ChildItem "$out/pictures/*.png").Count -eq 63
+        (Get-ChildItem "$out/pictures/*.png").Count -eq 67
 }
 # An app that has the text service open during the update.
 $library = (Get-ItemProperty "$class\InprocServer32").'(default)'

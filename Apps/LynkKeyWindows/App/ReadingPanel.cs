@@ -12,7 +12,8 @@ internal sealed class ReadingPanel : FloatingPanel
 {
     private const double Wide = 400;
 
-    private readonly string _settings, _text;
+    private readonly string _settings;
+    private string _text;
     private readonly TextBlock _title = Parts.Words("", 13.5, FontWeights.SemiBold);
     private readonly ContentControl _copy = new() { Focusable = false, Margin = new Thickness(0, 0, 8, 0) };
     private readonly ContentControl _body = new() { Focusable = false };
@@ -49,6 +50,52 @@ internal sealed class ReadingPanel : FloatingPanel
         return panel;
     }
 
+    /// <summary>The same for the text in `picture`, a file of any kind that Windows opens.</summary>
+    /// <param name="isCopied">The user copied it, and maybe something that is no picture.</param>
+    public static ReadingPanel ToRead(string settings, Func<byte[]> picture, bool isCopied = false)
+    {
+        var panel = new ReadingPanel(settings, "");
+        panel._title.Text = Text.Of("Translation");
+        panel.Loaded += async (_, _) =>
+        {
+            panel.ShowWorking();
+            var (outcome, text) = await PictureReader.ReadAsync(picture);
+            if (!panel.IsOpen) return;
+            panel._text = text;
+            if (outcome == PictureReader.Outcome.Read) await panel.ReadAsync();
+            else panel.ShowLack(outcome, isCopied);
+        };
+        return panel;
+    }
+
+    /// <summary>Why there is no text to read in a picture.</summary>
+    private void ShowLack(PictureReader.Outcome outcome, bool isCopied)
+    {
+        if (outcome == PictureReader.Outcome.NoLanguage)
+            Offer(Text.Of("Windows can’t read text in pictures yet. Add English to its languages."),
+                (Text.Of("Open Windows Settings"), () => { MainWindow.Browse("ms-settings:regionlanguage"); Leave(); }));
+        else Offer(Text.Of(outcome == PictureReader.Outcome.NoPicture && isCopied ? Nothing : "There is no text in this picture."));
+    }
+
+    private const string Nothing = "Copy a text or a picture first.";
+
+    /// <summary>There is nothing copied that can be read.</summary>
+    public static ReadingPanel OfNothing()
+    {
+        var panel = new ReadingPanel("", "");
+        panel._title.Text = Text.Of("Translation");
+        panel.Offer(Text.Of(Nothing));
+        return panel;
+    }
+
+    /// <summary>A PC that can read no picture, for `Pictures`.</summary>
+    internal static ReadingPanel WithoutLanguage()
+    {
+        var panel = OfNothing();
+        panel.ShowLack(PictureReader.Outcome.NoLanguage, false);
+        return panel;
+    }
+
     /// <summary>A new text that cannot stand in place of the old one, as that is only read.</summary>
     public static ReadingPanel ToTake(string title, string text)
     {
@@ -73,6 +120,8 @@ internal sealed class ReadingPanel : FloatingPanel
     internal void ShowProblems()
     {
         _ = Text.Of("Reading…");
+        foreach (var outcome in Enum.GetValues<PictureReader.Outcome>()) ShowLack(outcome, isCopied: true);
+        ShowLack(PictureReader.Outcome.NoText, isCopied: false);
         Fail(new Core.Answer(null, null, null, "a"));
         Fail(new Core.Answer(null, null, null, "a") { LacksService = true });
     }
@@ -85,24 +134,31 @@ internal sealed class ReadingPanel : FloatingPanel
     private async Task ReadAsync()
     {
         var request = ++_request;
+        ShowWorking();
+        var answer = await Core.WriteAsync(_settings, "read", _text);
+        if (request != _request || !IsOpen) return;
+        if (answer.Reading is not { } reading) Fail(answer);
+        else Show(reading, answer.Text ?? "");
+    }
+
+    private void ShowWorking()
+    {
         _copy.Content = null;
         var what = Parts.Words(_text, color: "Soft");
         (what.TextWrapping, what.MaxHeight) = (TextWrapping.Wrap, 52);
+        // A picture shows no text until it is read.
+        what.Visibility = _text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         var wait = Parts.Words(Text.Of("Reading…"), color: "Soft");
         wait.Margin = new Thickness(8, 0, 0, 0);
         var working = Parts.Stack(
             what,
             new StackPanel
             {
-                Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0),
+                Orientation = Orientation.Horizontal, Margin = new Thickness(0, _text.Length > 0 ? 12 : 0, 0, 0),
                 Children = { new Spinner(), wait },
             });
         working.Margin = new Thickness(18, 0, 18, 18);
         _body.Content = working;
-        var answer = await Core.WriteAsync(_settings, "read", _text);
-        if (request != _request || !IsOpen) return;
-        if (answer.Reading is not { } reading) Fail(answer);
-        else Show(reading, answer.Text ?? "");
     }
 
     private void Fail(Core.Answer answer)

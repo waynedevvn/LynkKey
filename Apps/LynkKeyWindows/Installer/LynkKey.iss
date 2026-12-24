@@ -1,5 +1,7 @@
 ; The installer of Lynk Key for Windows, made by build.ps1:
 ;   ISCC /DVersion=X.Y.Z /DStage=folder /DOutput=folder LynkKey.iss
+#define PictureMenu "Software\Classes\SystemFileAssociations\image\shell\LynkKey"
+
 [Setup]
 AppId={{5D0B1C52-6E5C-4C0F-9E4B-0C1D5B7E9A33}
 AppName=Lynk Key
@@ -28,7 +30,7 @@ CloseApplicationsFilter=LynkKey.exe,LynkKeyService.dll
 RestartApplications=no
 
 [Tasks]
-Name: startup; Description: "Start with Windows, for the shortcuts Ctrl+Shift+R and Ctrl+Shift+D"
+Name: startup; Description: "Start with Windows, for the shortcuts Ctrl+Shift+R, D and S"
 
 [InstallDelete]
 ; What older versions left; files that an app still has open stay until the next update.
@@ -46,6 +48,11 @@ Name: "{autoprograms}\Lynk Key"; Filename: "{app}\LynkKey.exe"
 
 [Registry]
 Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Lynk Key"; ValueData: """{app}\LynkKey.exe"" --background"; Tasks: startup; Flags: uninsdeletevalue
+; The menu of a picture in File Explorer; the app that runs takes the file.
+Root: HKLM; Subkey: "{#PictureMenu}"; ValueType: string; ValueName: "MUIVerb"; ValueData: "{code:PictureMenuTitle}"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "{#PictureMenu}"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\LynkKey.exe"
+Root: HKLM; Subkey: "{#PictureMenu}"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Single"
+Root: HKLM; Subkey: "{#PictureMenu}\command"; ValueType: string; ValueData: """{app}\LynkKey.exe"" --picture ""%1"""
 
 [Run]
 Filename: "{app}\LynkKey.exe"; Description: "Open Lynk Key"; Flags: postinstall nowait skipifsilent runasoriginaluser
@@ -59,6 +66,15 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM LynkKey.exe"; Flags: runhidd
 Filename: "{app}\LynkKey.exe"; Parameters: "--turn-off"; RunOnceId: TurnOff
 
 [Code]
+{ The words of ServicesMenu.xcstrings, in the language of Windows. }
+function PictureMenuTitle(Param: String): String;
+begin
+  if GetUILanguage and $3FF = $2A then
+    Result := 'D' + #$1ECB + 'ch ' + #$1EA3 + 'nh v' + #$1EDB + 'i Lynk'
+  else
+    Result := 'Translate Picture with Lynk';
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Code: Integer;

@@ -129,8 +129,24 @@ public static partial class Selection
     public static string Copied() => Try(() => HasCopied() ? Clipboard.GetText() : "") ?? "";
 
     /// <summary>The kinds alone tell; the text is not read.</summary>
-    public static bool HasCopied() => Try(() =>
-        Clipboard.ContainsText() && (Clipboard.ContainsData(GivenBack) || !Clipboard.ContainsData(Private)) ? "yes" : null) is not null;
+    public static bool HasCopied() => Try(() => Clipboard.ContainsText() && IsOpen() ? "yes" : null) is not null;
+
+    /// <summary>The user copied it, not a password manager.</summary>
+    private static bool IsOpen() => Clipboard.ContainsData(GivenBack) || !Clipboard.ContainsData(Private);
+
+    /// <summary>Gets the picture the user copied, or the first file they copied, as a file; null when there
+    /// is neither.</summary>
+    public static Func<byte[]>? CopiedPicture() => Try<Func<byte[]>>(() =>
+    {
+        if (!IsOpen()) return null;
+        if (Clipboard.ContainsFileDropList() && Clipboard.GetFileDropList() is { Count: > 0 } files)
+            return files[0] is { } path ? () => File.ReadAllBytes(path) : null;
+        // Browsers copy this one with its transparency, which the plain one lacks.
+        if (Clipboard.ContainsData("PNG") && Clipboard.GetData("PNG") is MemoryStream png) return png.ToArray;
+        if (Clipboard.GetImage() is not { } picture) return null;
+        picture.Freeze();
+        return () => ScreenArea.Encoded(picture);
+    });
 
     public static bool Copy(string text) => Put(new DataObject(DataFormats.UnicodeText, text));
 
