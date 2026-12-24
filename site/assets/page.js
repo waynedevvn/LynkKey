@@ -138,44 +138,53 @@ talk.addEventListener("keydown", (event) => {
 });
 again.addEventListener("click", () => say());
 
-// What a selected text says, by its kind. Tabs after Lucian UX/UI Prompt #039 · MIT License
-// (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
-const tabList = document.querySelector(".tabs");
-const [tabs, pill] = [[...tabList.querySelectorAll("[role=tab]")], tabList.querySelector(".pill")];
-let kind = 0;
-function movePill(isAnimated) {
-  const tab = tabs[kind];
-  if (!isAnimated) pill.style.transition = "none";
-  pill.style.setProperty("--x", `${tab.offsetLeft}px`);
-  pill.style.setProperty("--y", `${tab.offsetTop - 5}px`);
-  pill.style.setProperty("--w", `${tab.offsetWidth}px`);
-  if (!isAnimated) {
-    void pill.offsetWidth;
-    pill.style.transition = "";
+// The kinds of text and what each says, and the two systems. After Lucian UX/UI Prompt #039 · MIT
+// License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
+function makeTabs(tabList) {
+  const [tabs, pill] = [[...tabList.querySelectorAll("[role=tab]")], tabList.querySelector(".pill")];
+  let shown = 0;
+  function movePill(isAnimated) {
+    const tab = tabs[shown];
+    if (!isAnimated) pill.style.transition = "none";
+    pill.style.setProperty("--x", `${tab.offsetLeft}px`);
+    pill.style.setProperty("--y", `${tab.offsetTop - 5}px`);
+    pill.style.setProperty("--w", `${tab.offsetWidth}px`);
+    if (!isAnimated) {
+      void pill.offsetWidth;
+      pill.style.transition = "";
+    }
   }
-}
-function show(index, hasFocus) {
-  kind = index;
-  tabs.forEach((tab, place) => {
-    const isShown = place === index;
-    tab.setAttribute("aria-selected", String(isShown));
-    tab.tabIndex = isShown ? 0 : -1;
-    const panel = document.getElementById(tab.getAttribute("aria-controls"));
-    panel.hidden = !isShown;
-    if (isShown) panel.querySelector(".answer").classList.add("opens");
+  function show(index, hasFocus = false, isAnimated = true) {
+    shown = index;
+    tabs.forEach((tab, place) => {
+      const isShown = place === index;
+      tab.setAttribute("aria-selected", String(isShown));
+      tab.tabIndex = isShown ? 0 : -1;
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      panel.hidden = !isShown;
+      if (isShown && isAnimated) panel.querySelector(".answer")?.classList.add("opens");
+    });
+    movePill(isAnimated);
+    if (hasFocus) tabs[index].focus();
+  }
+  tabs.forEach((tab, index) => tab.addEventListener("click", () => show(index)));
+  tabList.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    show((shown + step + tabs.length) % tabs.length, true);
   });
-  if (hasFocus) tabs[index].focus();
-  movePill(true);
+  show(0, false, false);
+  new ResizeObserver(() => movePill(false)).observe(tabList);
+  return show;
 }
-tabs.forEach((tab, index) => tab.addEventListener("click", () => show(index)));
-tabList.addEventListener("keydown", (event) => {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-  if (!step) return;
-  event.preventDefault();
-  show((kind + step + tabs.length) % tabs.length, true);
-});
-movePill(false);
-new ResizeObserver(() => movePill(false)).observe(tabList);
+const [, showSteps] = [...document.querySelectorAll(".tabs")].map(makeTabs);
+
+// The computer of the visitor comes first: its button, and how to install there.
+if (/Windows/.test(navigator.userAgent)) {
+  showSteps(1, false, false);
+  for (const link of document.querySelectorAll("[data-download=windows]")) link.parentElement.prepend(link);
+}
 
 for (const button of document.querySelectorAll("[data-copy]"))
   button.addEventListener("click", async () => {
@@ -200,10 +209,12 @@ async function findNewest() {
   if (minute === askedIn) return;
   askedIn = minute;
   try {
-    const feed = await fetch(`https://waynedevvn.github.io/LynkKey/appcast.xml?${minute}`, { cache: "no-store" });
-    const url = new DOMParser().parseFromString(await feed.text(), "text/xml").querySelector("enclosure")?.getAttribute("url");
-    if (feed.ok && url?.startsWith("https://github.com/waynedevvn/LynkKey/releases/download/"))
-      for (const link of document.querySelectorAll("[data-download]")) link.href = url;
+    for (const [system, name] of [["mac", "appcast.xml"], ["windows", "windows-appcast.xml"]]) {
+      const feed = await fetch(`https://waynedevvn.github.io/LynkKey/${name}?${minute}`, { cache: "no-store" });
+      const url = new DOMParser().parseFromString(await feed.text(), "text/xml").querySelector("enclosure")?.getAttribute("url");
+      if (feed.ok && url?.startsWith("https://github.com/waynedevvn/LynkKey/releases/download/"))
+        for (const link of document.querySelectorAll(`[data-download=${system}]`)) link.href = url;
+    }
   } catch {
     askedIn = 0;
   }
