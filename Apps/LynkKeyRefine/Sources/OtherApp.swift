@@ -75,8 +75,7 @@ enum OtherApp {
     }
 
     /// Whether the app tells of something at `point` that is no field nor in one; an app that tells
-    /// only of its window may have a field there. Discord calls every message settable, so that
-    /// says nothing here.
+    /// only of its window may have a field there.
     private static func isReadOnly(
         at point: CGPoint, _ app: AXUIElement, field: AXUIElement? = nil
     ) -> Bool {
@@ -94,10 +93,13 @@ enum OtherApp {
         return true
     }
 
+    /// Settable alone is not enough: Discord says so of everything it shows, but only what is
+    /// written in has a caret to tell of.
     private static func isWritten(_ element: AXUIElement) -> Bool {
+        if isField(role(element)) { return true }
         var isSettable: DarwinBoolean = false
         AXUIElementIsAttributeSettable(element, kAXValueAttribute as CFString, &isSettable)
-        return isField(role(element)) || isSettable.boolValue
+        return isSettable.boolValue && value(element, kAXSelectedTextRangeAttribute) != nil
     }
 
     static func selectedText(in pid: pid_t) -> String? {
