@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "Tests of both platforms, or only pictures of the Mac app"
+        description: "Tests of both platforms or only of Windows, or only pictures of the Mac app"
         type: choice
-        options: [tests, mac pictures]
+        options: [tests, windows tests, mac pictures]
         default: tests
   pull_request:
     types: [closed]
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   windows:
-    if: ${{ inputs.what == 'tests' || github.event.pull_request.merged }}
+    if: ${{ inputs.what == 'tests' || inputs.what == 'windows tests' || github.event.pull_request.merged }}
     runs-on: windows-2022
     timeout-minutes: 45
     env:

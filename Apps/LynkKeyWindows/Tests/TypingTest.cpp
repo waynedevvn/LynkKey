@@ -436,7 +436,9 @@ void area() {
         ++failures;
         return;
     }
-    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"The ferry leaves the harbour at noon"));
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"The ferry leaves the harbour at noon\r\n\r\n\r\n\r\n\r\n\r\n"));
+    // Below the area: the caret of the app is in the picture, and beside a letter it is read as one.
+    SendMessageW(field, EM_SETSEL, 1000, 1000);
     pump(500);
     POINT from = {0, 0}, to = {420, 60};
     ClientToScreen(field, &from);
