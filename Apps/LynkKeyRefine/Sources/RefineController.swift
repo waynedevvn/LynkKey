@@ -12,7 +12,7 @@ final class RefineController {
     private var idle: Task<Void, Never>?
     private var reading: ReadingService?
     private var settingsObserver: SettingsChangeObserver?
-    private lazy var anywhere = AnywhereButton { [weak self] in self?.reading?.readSelection() }
+    private lazy var anywhere = AnywhereButton { [weak self] in self?.readSelection() }
     private lazy var checker = WritingChecker { [weak self] in self?.tell($0) }
 
     /// How long the helper waits for the next request, in seconds.
@@ -71,7 +71,7 @@ final class RefineController {
             Task { await asking.prepare() }
         case .readScreen: reading?.readScreen()
         case .readCopied(let top): reading?.readCopied(under: top)
-        case .readSelection: reading?.readSelection()
+        case .readSelection: readSelection()
         case .offerAnywhere(let isAsked): offerAnywhere(isAsked: isAsked)
         case .refine(let request, let action):
             refine(request, action)
@@ -87,6 +87,10 @@ final class RefineController {
         case .answer, .failed, .found, .suggestion, .versions:
             break
         }
+    }
+
+    private func readSelection() {
+        reading?.readSelection(copies: anywhere.isOn ? anywhere.copies : nil)
     }
 
     private func refine(_ request: RefineRequest, _ action: RefineAction) {

@@ -259,10 +259,6 @@ public struct TerminalComposer {
 /// Whether an app is typed in as a terminal (D43): one of the known terminals, unless the user
 /// chose underline for it (D5).
 public enum TerminalMode {
-    /// Terminals that show the text of `insertText` and ignore its range: Ghostty (measured) and
-    /// Rex, built on its engine.
-    static let known: Set<String> = ["com.superlogical.rex", "com.mitchellh.ghostty"]
-
     /// Debug builds only: how to send, for measuring (`TerminalComposer.Sending`).
     public static let debugSendingKey = "LynkKeyDebugTerminalSending"
 
@@ -270,7 +266,7 @@ public enum TerminalMode {
     public static func isOn(settings: LynkKeySettings, bundleID: String, debugForced: Bool = false)
         -> Bool
     {
-        known.contains(bundleID)
+        TerminalApps.known.contains(bundleID)
             && (debugForced || settings.rule(for: bundleID)?.underline != true)
     }
 }

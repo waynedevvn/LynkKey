@@ -11,6 +11,9 @@ final class AnywhereButton {
     private var gesture = SelectionGesture()
     private var panel: NSPanel?
     private var app: pid_t = 0
+    private var isTerminal = false
+    /// What `NSPasteboard.changeCount` was when the mouse went down.
+    private(set) var copies = NSPasteboard.general.changeCount
     /// Where the mouse went down, and whether its pointer was the one for text, there or at the end.
     private var press = (place: CGPoint.zero, isOverText: false)
     /// Since the text was selected, in points.
@@ -95,6 +98,7 @@ final class AnywhereButton {
             hide()
             if type == .leftMouseDown {
                 gesture.mouseDown(at: point)
+                copies = NSPasteboard.general.changeCount
                 press = (
                     CGPoint(x: point.x, y: Self.screenHeight - point.y), Self.isPointerForText
                 )
@@ -105,6 +109,7 @@ final class AnywhereButton {
             let front = NSWorkspace.shared.frontmostApplication, front != .current
         else { return }
         app = front.processIdentifier
+        isTerminal = TerminalApps.known.contains(front.bundleIdentifier ?? "")
         scrolled = 0
         // A drag may begin beside the text.
         if !press.isOverText { press.isOverText = Self.isPointerForText }
@@ -114,16 +119,17 @@ final class AnywhereButton {
     private func check(_ index: Int, at pointer: CGPoint, _ number: Int) {
         guard index < Self.checks.count else { return }
         let wait = Self.checks[index] - (index > 0 ? Self.checks[index - 1] : 0)
-        Task { [app, press] in
+        Task { [app, isTerminal, press] in
             try? await Task.sleep(for: .seconds(wait))
             guard number == generation else { return }
             let found = await Task.detached {
-                OtherApp.readOnlySelection(in: app, from: press.place)
+                OtherApp.readOnlySelection(
+                    in: app, from: press.place, isTerminal: isTerminal)
             }.value
             guard number == generation else { return }
             switch found {
             case .at(let place) where index >= Self.settled: show(beside: place, pointer)
-            case .untold where press.isOverText: show(beside: nil, pointer)
+            case .untold where press.isOverText || isTerminal: show(beside: nil, pointer)
             case .at, .untold, .none: check(index + 1, at: pointer, number)
             }
         }

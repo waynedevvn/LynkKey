@@ -7,6 +7,15 @@ import Carbon.HIToolbox
 enum CopyKey {
     private static let step = Duration.milliseconds(30)
 
+    /// What was copied after the pasteboard counted `copies`; nil for what a password manager copied.
+    static func copied(since copies: Int) -> String? {
+        let board = NSPasteboard.general
+        guard board.changeCount != copies,
+            board.types?.contains(.init("org.nspasteboard.ConcealedType")) != true
+        else { return nil }
+        return board.string(forType: .string)
+    }
+
     static func selectedText() async -> String? {
         // A password field is in use.
         guard !IsSecureEventInputEnabled() else { return nil }

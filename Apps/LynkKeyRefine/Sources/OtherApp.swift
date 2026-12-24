@@ -51,8 +51,12 @@ enum OtherApp {
     /// Where the selected text is that the user can only read: the input method has a button of its
     /// own beside text in a field.
     ///
-    /// - Parameter start: where the mouse went down, counted from the top of the screen.
-    static func readOnlySelection(in pid: pid_t, from start: CGPoint) -> ReadOnlySelection {
+    /// - Parameters:
+    ///   - start: where the mouse went down, counted from the top of the screen.
+    ///   - isTerminal: all it shows is one field to it, of which only the last line is written in.
+    static func readOnlySelection(
+        in pid: pid_t, from start: CGPoint, isTerminal: Bool = false
+    ) -> ReadOnlySelection {
         let app = element(pid)
         guard let focused = child(app, kAXFocusedUIElementAttribute) else {
             wake(app)
@@ -61,6 +65,8 @@ enum OtherApp {
         if isWritten(focused) {
             // The field in use may stay in use while text elsewhere is selected.
             let isInField = (value(focused, kAXSelectedTextAttribute) as? String)?.isEmpty == false
+            // A program that takes the mouse, as Claude Code, selects text by itself.
+            if isTerminal, !isInField { return isScreen(at: start, app) ? .untold : .none }
             return !isInField && isReadOnly(at: start, app, field: focused) ? .untold : .none
         }
         let marked = value(focused, markers)
@@ -91,6 +97,13 @@ enum OtherApp {
             element = parent
         }
         return true
+    }
+
+    /// Whether what a terminal shows is at `point`, not one of its tabs or buttons.
+    private static func isScreen(at point: CGPoint, _ app: AXUIElement) -> Bool {
+        var found: AXUIElement?
+        AXUIElementCopyElementAtPosition(app, Float(point.x), Float(point.y), &found)
+        return found.map { [kAXScrollAreaRole, kAXTextAreaRole].contains(role($0)) } ?? false
     }
 
     /// Settable alone is not enough: Discord says so of everything it shows, but only what is
