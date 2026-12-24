@@ -14,6 +14,31 @@ public struct Service: Sendable {
         /// What the user typed for "ask" or "reply".
         var note: String?
         var text: String
+        /// For "correct" without a service.
+        var answers: WordListDictionary.Answers?
+    }
+
+    /// A look at what the user writes, at a pause (D46).
+    struct Check: Decodable {
+        struct Refused: Decodable {
+            var before: String
+            var after: String
+        }
+
+        var text: String
+        var before: String
+        var after: String
+        /// In UTF-16 units of `text`.
+        var caret: Int
+        /// The app as the settings call it, and as the user does.
+        var app: String
+        var appName: String
+        /// Of the dictionaries of Windows, about the words `unknown` gave.
+        var answers: WordListDictionary.Answers
+        /// Corrections the user does not want again.
+        var refused: [Refused]
+        /// Asks the AI service, where the user lets it read by itself.
+        var usesService: Bool
     }
 
     struct Reply: Encodable, Equatable {
@@ -67,14 +92,25 @@ public struct Service: Sendable {
 
     let keys: any KeyStoring
     let runner: AIRunner
+    private let words: Task<WordListDictionary.Words?, Never>
+    private let last = LastAnswer()
+
+    /// A pause without a new word asks the service nothing again.
+    private actor LastAnswer {
+        private var kept: (text: String, answer: RefineAnswer)?
+        func answer(to text: String) -> RefineAnswer? { kept?.text == text ? kept?.answer : nil }
+        func keep(_ answer: RefineAnswer, to text: String) { kept = (text, answer) }
+    }
 
     /// - Parameter phrases: the path of the word list whose phrases are asked about.
     init(keys: any KeyStoring, client: AIClient = AIClient(), phrases: String? = nil) {
         self.keys = keys
-        runner = AIRunner(client: client) {
+        let runner = AIRunner(client: client) {
             phrases.flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }
                 .map(PhraseBook.init(list:))
         }
+        self.runner = runner
+        words = Task.detached { await runner.book().map(WordListDictionary.Words.init) }
     }
 
     static func settings(_ json: String) -> LynkKeySettings {
@@ -114,7 +150,8 @@ public struct Service: Sendable {
         }
     }
 
-    /// Nothing without a service, as there is no AI of the machine itself on Windows (D1).
+    /// Without a service only mistakes in spelling can be corrected, as there is no AI of the machine
+    /// itself on Windows (D1).
     static func offer(
         _ text: String, isSelected: Bool = true, hasCopied: Bool = false, settings: LynkKeySettings
     ) -> Offer {
@@ -122,7 +159,7 @@ public struct Service: Sendable {
         let offer = RefineOffer(
             text: text, isSelected: isSelected, hasService: hasService, hasCopied: hasCopied)
         return Offer(
-            first: hasService ? names(offer.first) : [], more: names(offer.more),
+            first: names(offer.first), more: names(offer.more),
             words: offer.words, takesRequest: offer.takesRequest, replies: offer.replies)
     }
 
@@ -154,7 +191,9 @@ public struct Service: Sendable {
         guard let job = try? JSONDecoder().decode(Job.self, from: Data(json.utf8)) else {
             return Reply(problem: .failed)
         }
-        guard let service = settings.aiService else { return Reply(problem: .noService) }
+        guard let service = settings.aiService else {
+            return await corrected(job, settings: settings) ?? Reply(problem: .noService)
+        }
         let account = AIRunner.Account(service, keys: keys)
         do throws(RefineError) {
             if job.action == "read" {
@@ -174,5 +213,64 @@ public struct Service: Sendable {
         } catch {
             return Reply(problem: error.problem(service.name))
         }
+    }
+
+    // MARK: - Spelling
+
+    /// The words of `text` to ask the dictionaries of Windows about.
+    func unknown(in text: String) async -> [String] {
+        await words.value.map { WordListDictionary.unknown(in: text, $0) } ?? []
+    }
+
+    /// "Correct" by the dictionaries alone; nil for anything else.
+    private func corrected(_ job: Job, settings: LynkKeySettings) async -> Reply? {
+        guard job.action == "correct", let words = await words.value else { return nil }
+        let dictionary = WordListDictionary(words, answers: job.answers ?? [:])
+        let answer = SpellingCheck.answer(for: job.text, caret: nil, using: dictionary).text
+        let text = Personal(ownWords: settings.ownWords).keepingOwnWords(of: job.text, in: answer)
+        return Self.reply(text, to: .correct, for: job.text)
+    }
+
+    /// What is worth pointing out in the text being written; nil when it was not looked at: the
+    /// user turned that off, or the service may not read it or did not answer.
+    func mistakes(_ json: String, settings: LynkKeySettings) async -> [Mistake]? {
+        guard let check = try? JSONDecoder().decode(Check.self, from: Data(json.utf8)),
+            // One word may be the start of anything.
+            check.text.split(whereSeparator: \.isWhitespace).count >= 2,
+            let words = await words.value
+        else { return nil }
+        let dictionary = WordListDictionary(words, answers: check.answers)
+        let answer: RefineAnswer
+        if check.usesService {
+            guard settings.checkGrammar, let service = settings.reader(in: check.app),
+                let corrected = await correction(of: check, by: service, settings)
+            else { return nil }
+            answer = corrected
+        } else {
+            guard settings.checkSpelling else { return nil }
+            answer = SpellingCheck.answer(for: check.text, caret: check.caret, using: dictionary)
+        }
+        let worthTelling = WorthTelling(
+            caret: check.caret,
+            misspelled: SpellingCheck.mistakes(in: check.text, using: dictionary).map(\.range),
+            ownWords: settings.ownWords)
+        return worthTelling.mistakes(in: check.text, corrected: answer.text).filter { mistake in
+            !check.refused.contains { $0.before == mistake.before && $0.after == mistake.after }
+        }
+    }
+
+    private func correction(
+        of check: Check, by service: AIService, _ settings: LynkKeySettings
+    ) async -> RefineAnswer? {
+        if let known = await last.answer(to: check.text) { return known }
+        let input = RefineInput(
+            app: check.appName, before: check.before, selection: check.text, after: check.after)
+        guard
+            let answer = try? await runner.run(
+                .correct, input, with: AIRunner.Account(service, keys: keys),
+                personal: Personal(ownWords: settings.ownWords), unfinished: true)
+        else { return nil }
+        await last.keep(answer, to: check.text)
+        return answer
     }
 }

@@ -76,9 +76,29 @@ internal sealed class TextMenu : FloatingPanel
         var rows = new StackPanel { Width = 259, Margin = new Thickness(0, 14, 0, 14) };
         if (!offer.TakesRequest)
         {
-            rows.Children.Add(Parts.Row(
-                "Service", Text.Of("Add AI to rewrite and translate…"), () => { AddsService?.Invoke(); Leave(); }));
+            void add() { AddsService?.Invoke(); Leave(); }
+            var title = Text.Of("Add AI to rewrite and translate…");
             Inside = rows;
+            if (offer.First.Length == 0)
+            {
+                rows.Children.Add(Parts.Row("Service", title, add));
+                return;
+            }
+            foreach (var action in offer.First) rows.Children.Add(Row(action));
+            // Smaller than the jobs above it, as it does none.
+            var more = Parts.Lit(Parts.Words(title, 11, color: "Soft"), 6, add);
+            System.Windows.Automation.AutomationProperties.SetName(more, title);
+            (more.Height, more.Padding, more.Margin) = (24, new Thickness(12, 0, 12, 0), new Thickness(8, 0, 8, 0));
+            more.HorizontalContentAlignment = HorizontalAlignment.Left;
+            rows.Children.Add(more);
+            PreviewKeyDown += (sender, press) =>
+            {
+                if (rows.IsKeyboardFocusWithin) { MoveByArrows(sender, press); return; }
+                if (press.Key == Key.Down) FirstRow?.Focus();
+                else if (press.Key == Key.Enter) Ask();
+                else return;
+                press.Handled = true;
+            };
             return;
         }
         var request = Request(offer.Words == 0 ? "Say what to write…" : "Say what to change…");

@@ -106,75 +106,18 @@ final class WritingChecker {
     }
 
     private func found(_ new: RefineAnswer, for request: RefineRequest) {
-        let changes = TextChanges(from: request.selection, to: new.text)
-        let end = request.selection.utf16.count
-        let misspelled = SpellingCheck.mistakes(in: request.selection).map(\.range)
+        let worthTelling = WorthTelling(
+            caret: request.caret,
+            misspelled: SpellingCheck.mistakes(in: request.selection).map(\.range),
+            ownWords: ownWords)
         send(
             .found(
                 id: request.id,
-                changes.mistakes.map { mistake in
-                    var mistake = mistake
-                    let place = NSRange(location: mistake.location, length: mistake.length)
-                    mistake.isSpelling = misspelled.contains {
-                        NSIntersectionRange($0, place).length > 0
-                    }
-                    return mistake
-                }.filter { mistake in
-                    // Words or a full stop added at the end: the user is still writing there. One
-                    // mark for another, "." for "!", is taste.
-                    let addsAtEnd =
-                        mistake.location + mistake.length == end
-                        && mistake.after.hasPrefix(mistake.before)
-                    let isOwn = ownWords.contains {
-                        $0.lowercased() == mistake.before.lowercased()
-                    }
-                    // A capital or a comma: nothing to stop the writer for. "Fix Mistakes" does them.
-                    let place = NSRange(location: mistake.location, length: mistake.length)
-                    let isTaste =
-                        !mistake.isSpelling
-                        && Self.words(mistake.before) == Self.words(mistake.after)
-                    // The last word is still being written, and a word that ends a sentence
-                    // softly is no mistake.
-                    let isEnd =
-                        !mistake.isSpelling && request.caret == end
-                        && request.selection.dropFirstUnits(place.location + place.length)
-                            .allSatisfy { !$0.isLetter }
-                    let dropsParticle =
-                        Self.words(mistake.before).count == 1
-                        && Self.words(mistake.after).isEmpty
-                        && Self.particles.contains(Self.words(mistake.before).joined())
-                    let isStretched = Self.words(mistake.before).contains {
-                        SpellingCheck.isStretched(String($0))
-                    }
-                    return !isOwn && !isStretched && !addsAtEnd && !isTaste && !isEnd
-                        && !dropsParticle
-                        && !refused.contains(Self.key(mistake.before, mistake.after))
-                        && !(Self.isMark(mistake.before) && Self.isMark(mistake.after))
-                }))
-    }
-
-    private static func isMark(_ text: String) -> Bool {
-        !text.isEmpty && text.allSatisfy(\.isPunctuation)
-    }
-
-    private static let particles: Set<String> = [
-        "á", "à", "ạ", "nhé", "nha", "nhá", "nhỉ", "hen", "nè", "hả", "hở", "đó", "đấy", "mà",
-        "luôn",
-        "vậy", "thôi", "đi",
-    ]
-
-    /// Without capitals and marks; an apostrophe makes another word ("its", "it's").
-    private static func words(_ text: String) -> [Substring] {
-        text.lowercased().split { !$0.isLetter && !$0.isNumber && !"'’-".contains($0) }
+                worthTelling.mistakes(in: request.selection, corrected: new.text)
+                    .filter { !refused.contains(Self.key($0.before, $0.after)) }))
     }
 
     private static func key(_ before: String, _ after: String) -> String {
         "\(before)\u{0}\(after)"
-    }
-}
-
-extension String {
-    fileprivate func dropFirstUnits(_ count: Int) -> Substring {
-        self[(String.Index(utf16Offset: count, in: self))...]
     }
 }

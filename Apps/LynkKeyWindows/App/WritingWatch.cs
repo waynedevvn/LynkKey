@@ -31,7 +31,8 @@ internal sealed class WritingWatch : IDisposable
     /// <param name="mouse">The one watch of the mouse.</param>
     public WritingWatch(SelectionWatch mouse)
     {
-        mouse.Pressed += _ => Leave();
+        // A click on what Lynk Key shows about the text is no click elsewhere.
+        mouse.Pressed += place => { if (!Selection.IsOwnAt(place)) Leave(); };
         _glance.Tick += (_, _) => Look();
         _glance.Start();
     }
@@ -81,12 +82,19 @@ internal sealed class WritingWatch : IDisposable
             return;
         }
         if (!_hasTyped || unchecked((uint)Environment.TickCount) - _seen < Pause) return;
-        _glance.Interval = Slow;
+        _glance.Interval = _showing.Count > 0 ? Fast : Slow;
         _hasTyped = false;
         if (IsWanted()) LookNow();
     }
 
     /// <summary>While something is shown about the text, the next key should take it away at
     /// once.</summary>
-    public bool IsShowing { set => _glance.Interval = value ? Fast : Slow; }
+    public void Shows(object who, bool isShown)
+    {
+        if (isShown) _showing.Add(who);
+        else _showing.Remove(who);
+        _glance.Interval = _showing.Count > 0 ? Fast : Slow;
+    }
+
+    private readonly HashSet<object> _showing = [];
 }

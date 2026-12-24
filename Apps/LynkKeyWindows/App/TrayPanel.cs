@@ -31,6 +31,7 @@ internal sealed class TrayPanel : FloatingPanel
         method.SelectionChanged += (_, _) => Keep(() => _settings.TypingMethod = method.Value);
 
         var switches = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 };
+        switches.Children.Add(Round("Mistakes", "Mistakes", _settings.PointsOutMistakes, isOn => _settings.PointsOutMistakes = isOn));
         // Without a service there is nobody to ask for these two.
         if (_settings.Service is not null)
         {
@@ -74,6 +75,13 @@ internal sealed class TrayPanel : FloatingPanel
     {
         change();
         _settings.Save();
+    }
+
+    private static System.Windows.Controls.Primitives.UniformGrid Row(params UIElement[] parts)
+    {
+        var row = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 };
+        foreach (var part in parts) row.Children.Add(part);
+        return row;
     }
 
     private static Grid Pair(UIElement left, UIElement right)

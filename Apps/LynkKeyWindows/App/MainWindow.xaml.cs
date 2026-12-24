@@ -48,19 +48,20 @@ public partial class MainWindow : Window
             _settings.Save();
             Typefaces.Use(name);
         };
-        foreach (var part in new[] { NextWords, InChats, Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
+        foreach (var part in new[] { Mistakes, NextWords, InChats, Refine, Anywhere, Restore, Free, Marks }) part.Click += (_, _) => Keep();
         foreach (var field in new[] { Voice, ChatName }) field.LostFocus += (_, _) => Keep();
         foreach (var field in ShortcutFields) field.Chosen = keys => KeepKeys(field.Job, keys);
         Try.TextChanged += (_, _) => { TryNote.Text = ""; ShowTry(); };
         Closing += (_, _) => Keep();
         PreviewKeyDown += (_, press) =>
         {
-            if (press.Key != Key.Escape || !Veil.IsVisible) return;
+            if (press.Key != Key.Escape || !(Veil.IsVisible || _apps is not null)) return;
             press.Handled = true;
-            CloseForm();
+            if (_apps is null) CloseForm();
+            else CloseApps();
         };
         // The panel of the icon changes the same settings, and Windows the list of keyboards.
-        Activated += (_, _) => { if (!Veil.IsVisible && Palette.Forced is null) Fill(); };
+        Activated += (_, _) => { if (!Veil.IsVisible && _apps is null && Palette.Forced is null) Fill(); };
     }
 
     /// <summary>For the pictures of the window (`Pictures`).</summary>
@@ -116,6 +117,7 @@ public partial class MainWindow : Window
         (Method.Value, Tone.Value) = (_settings.TypingMethod, _settings.TonePlacement);
         Consonants.SelectedItem = Consonants.Items.OfType<Choice>().FirstOrDefault(one => one.Value == _settings.Advanced);
         (Refine.IsChecked, Anywhere.IsChecked) = (_settings.AiRefine, _settings.OffersAnywhere);
+        Mistakes.IsChecked = _settings.PointsOutMistakes;
         (Restore.IsChecked, Free.IsChecked, Marks.IsChecked) = (_settings.AutoRestore, _settings.FreeMarking, _settings.AddMarks);
         (NextWords.IsChecked, InChats.IsChecked) = (_settings.SuggestNext, _settings.SuggestVersions);
         if (!Voice.IsKeyboardFocused) Voice.Text = _settings.Voice;
@@ -126,6 +128,7 @@ public partial class MainWindow : Window
         ShowServices();
         ShowKeys();
         ShowTry();
+        ShowWords();
     }
 
     private void Keep()
@@ -137,10 +140,13 @@ public partial class MainWindow : Window
         (_settings.AiRefine, _settings.OffersAnywhere) = (Refine.IsChecked == true, Anywhere.IsChecked == true);
         (_settings.AutoRestore, _settings.FreeMarking) = (Restore.IsChecked == true, Free.IsChecked == true);
         _settings.AddMarks = Marks.IsChecked == true;
+        // Only when changed, as another version may have the two apart.
+        if (_settings.PointsOutMistakes != (Mistakes.IsChecked == true)) _settings.PointsOutMistakes = Mistakes.IsChecked == true;
         (_settings.SuggestNext, _settings.SuggestVersions) = (NextWords.IsChecked == true, InChats.IsChecked == true);
         (_settings.Voice, _settings.ChatName) = (Voice.Text, ChatName.Text);
         _settings.Save();
         ShowFree();
+        ShowReading();
     }
 
     /// <summary>The one in use at once, the others when they are found.</summary>
@@ -208,11 +214,9 @@ public partial class MainWindow : Window
 
     private bool _isCorrecting;
 
-    /// <summary>Correcting needs a service; typing does not.</summary>
     private void ShowTry()
     {
         Correct.Content = Text.Of(Try.Text.Length == 0 ? "Try an Example" : "Correct");
-        Correct.Visibility = _settings.Service is null ? Visibility.Collapsed : Visibility.Visible;
         Correct.IsEnabled = !_isCorrecting;
         TryWorks.Visibility = _isCorrecting ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -243,6 +247,7 @@ public partial class MainWindow : Window
         ServiceNote.Text = used is null
             ? Text.Of("Corrects, rewrites, translates and writes for you.")
             : Text.Of("%@ gets the text you ask about.", used["name"]!);
+        ShowReading();
         Services.Children.Clear();
         foreach (var service in _settings.Services)
         {

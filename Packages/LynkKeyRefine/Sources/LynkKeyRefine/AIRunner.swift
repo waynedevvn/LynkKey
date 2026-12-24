@@ -36,6 +36,9 @@ public struct AIRunner: Sendable {
         self.phrases = Task.detached(operation: phrases)
     }
 
+    /// The word list; nil when there is none.
+    public func book() async -> PhraseBook? { await phrases.value }
+
     /// - Parameter unfinished: the user is still writing the last sentence.
     public func run(
         _ action: RefineAction, _ input: RefineInput, with account: Account,

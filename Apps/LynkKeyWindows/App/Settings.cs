@@ -108,6 +108,39 @@ public sealed class Settings
     public string ChatName { get => Word("chatName"); set => _values["chatName"] = value; }
     public string Voice { get => Word("voice"); set => _values["voice"] = value; }
 
+    /// <summary>Spelling and grammar are one thing to the user.</summary>
+    public bool PointsOutMistakes
+    {
+        get => IsOn("checkSpelling");
+        set => _values["checkSpelling"] = _values["checkGrammar"] = value;
+    }
+    /// <summary>Something for which a service may read what is written, where the user lets it.</summary>
+    public bool ReadsWhileWriting => IsOn("checkGrammar") || IsOn("suggestNext") || IsOn("suggestVersions");
+
+    /// <summary>The apps whose text the AI service may read without being asked, as "winword.exe".</summary>
+    public string[] AiApps
+    {
+        get => Words("aiApps");
+        set => _values["aiApps"] = new JsonArray([.. value.Select(one => JsonValue.Create(one))]);
+    }
+    /// <summary>Right as the user writes them.</summary>
+    public string[] OwnWords
+    {
+        get => Words("ownWords");
+        set => _values["ownWords"] = new JsonArray([.. value.Select(one => JsonValue.Create(one))]);
+    }
+    private string[] Words(string name) => [.. _values[name]?.AsArray().Select(one => one!.GetValue<string>()) ?? []];
+
+    /// <summary>Adds a name or term, once whatever its case (`LynkKeySettings.learn`).</summary>
+    public void Learn(string word)
+    {
+        const int most = 500;
+        word = word.Trim();
+        var known = OwnWords;
+        if (word.Length == 0 || known.Length >= most || known.Contains(word, StringComparer.CurrentCultureIgnoreCase)) return;
+        OwnWords = [.. known, word];
+    }
+
     /// <summary>The keys for `job`; null when the user turned them off.</summary>
     public Shortcut? KeysFor(string job) =>
         _values["shortcuts"]?[job].Deserialize<Shortcut>(JsonSerializerOptions.Web);

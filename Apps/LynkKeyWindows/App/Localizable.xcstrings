@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ gets the paragraph you write, the text around it and the app’s name, each time you pause." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gets the paragraph you write, the text around it and the app’s name, each time you pause."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nhận đoạn bạn đang viết, chữ xung quanh và tên ứng dụng mỗi khi bạn ngừng gõ."
+          }
+        }
+      }
+    },
     "%@ gets the text you ask about." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65,6 +82,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lynk đã có trong danh sách bàn phím. Nhấn Win + Space để chọn."
+          }
+        }
+      }
+    },
+    "No app yet. Only your spelling is checked, on this PC." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app yet. Only your spelling is checked, on this PC."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chọn ứng dụng nào. Chỉ chính tả được kiểm, ngay trên máy này."
           }
         }
       }

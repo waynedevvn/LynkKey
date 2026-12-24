@@ -37,7 +37,7 @@ public struct Personal: Sendable {
     }
 
     /// `answer` without the corrections of the user's own words.
-    func keepingOwnWords(of original: String, in answer: String) -> String {
+    public func keepingOwnWords(of original: String, in answer: String) -> String {
         guard !ownWords.isEmpty else { return answer }
         let own = Set(ownWords.flatMap { $0.lowercased().split(separator: " ").map(String.init) })
         return TextChanges(from: original, to: answer).text(refusing: { change in

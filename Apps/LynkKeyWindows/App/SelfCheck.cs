@@ -24,8 +24,10 @@ internal static class SelfCheck
             Expect("VNI", "tôi yêu tiếng Việt", Core.Preview(settings.Json, "to6i ye6u tie6ng1 Vie6t5"));
             Expect("options", "1", (Core.Options(settings.Json) & 3).ToString());
             Expect("presets", "True", (Core.Presets().Length > 3).ToString());
-            var answer = Task.Run(
-                () => Core.WriteAsync(settings.Json, "correct", "xin chao")).GetAwaiter().GetResult();
+            Core.Answer write(string action, string text) =>
+                Task.Run(() => Core.WriteAsync(settings.Json, action, text)).GetAwaiter().GetResult();
+            Expect("spelling", "Tôi gửi chị", write("correct", "Tôi gữi chị").Text ?? "");
+            var answer = write("clarify", "xin chao");
             Expect("no service", Text.Of("Add an AI service in Lynk Settings"), answer.Problem ?? "");
             // The typeface Lynk Key brings, or the Mac's own when it is installed.
             var family = (System.Windows.Media.FontFamily)System.Windows.Application.Current.FindResource("Font");
@@ -126,6 +128,11 @@ internal static class SelfCheck
         _ = new TextMenu(new Core.Offer(actions, actions, 2, Replies: true));
         _ = new TextMenu(new Core.Offer([], [], 0, Replies: true));
         _ = new TextMenu(new Core.Offer([], [], 0, TakesRequest: false));
+        _ = new TextMenu(new Core.Offer(["correct"], [], 2, TakesRequest: false));
+        _ = new WordPanel(new Core.Mistake(0, "a", "b", IsSpelling: true), 1, _ => { });
+        _ = new WordPanel(new Core.Mistake(0, "a", "", IsSpelling: false), 0, _ => { });
+        _ = new MistakeHint(new Core.Mistake(0, "a", "", IsSpelling: false), 1, () => { });
+        _ = new AppsSheet("A", ["a.exe"], OpenApps.Now());
         _ = new WordsPanel(["a"], _ => { });
         _ = new ReaderPanel([new("tone", "a", null), new("takeaway", "a", null), new("unclear", "a", null), new("better", "a", null)]);
         _ = new SelectionButton(true, () => { });
@@ -138,7 +145,8 @@ internal static class SelfCheck
         bar.ShowDone("clarify", null, [], true);
         bar.ShowNotice("a");
         foreach (var text in new[] { "Select the text first", "Ready. Press Ctrl+V to replace", "The text has changed", "Press keys…", "Off", "Already used above", "Used by another app",
-            "Use Ctrl or Alt, and one more", "There is no copied text" })
+            "Use Ctrl or Alt, and one more", "There is no copied text", "Where %@ may read as I write",
+            "No app yet. Only your spelling is checked, on this PC.", "Remove “%@”" })
             _ = Text.Of(text);
         foreach (var kind in new[] { "message", "menu", "listing", "article", "text" })
             _ = ReadingPanel.ToShow(new Core.Reading(kind, "a", ["a"], [new("a", "a", "1")], [new("a", "a", null)]));

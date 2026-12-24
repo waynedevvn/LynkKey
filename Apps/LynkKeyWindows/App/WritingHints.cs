@@ -31,6 +31,7 @@ internal sealed class WritingHints : IDisposable
 
     /// <summary>Something else of Lynk Key's is open for a text.</summary>
     public Func<bool> IsBusy { get; init; } = () => false;
+    public bool IsOpen => _panel is { IsOpen: true };
     /// <summary>The user turned the suggestions in chats off where they appear.</summary>
     public event Action? ChatsTurnedOff;
 
@@ -129,7 +130,7 @@ internal sealed class WritingHints : IDisposable
         }
         _panel = panel;
         panel.Open(caret, Standing.Caret);
-        _writing.IsShowing = true;
+        _writing.Shows(this, true);
         _ends = DateTime.UtcNow + life;
         _check.Start();
     }
@@ -158,7 +159,7 @@ internal sealed class WritingHints : IDisposable
         (_left, _leftAt, _shown) = (_shown, Environment.TickCount64, null);
         _keys?.Release();
         _check.Stop();
-        _writing.IsShowing = false;
+        _writing.Shows(this, false);
         if (atOnce) _panel?.Close();
         else _panel?.Leave();
         _panel = null;

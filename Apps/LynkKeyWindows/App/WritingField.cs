@@ -238,12 +238,15 @@ internal sealed partial class WritingField
     /// was in the words.</summary>
     public async Task<bool> ReplaceAsync(int start, int length, string text)
     {
+        var hasTried = false;
         var isSelected = await Ask(() =>
         {
             if (Selection.ForegroundApp() != Window || !Automation.Compare(AutomationElement.FocusedElement, _field)) return false;
             if (_range.GetText(Longest + 1) != Text || Part(start, length) is not { } part) return false;
+            hasTried = true;
             part.Select();
-            // What the app does with the wish counts, in its own time: the next keys go over what is selected.
+            // What the app does with the wish counts, and browsers take a moment: the next keys go over
+            // what is selected.
             for (var attempt = 0; attempt < 10; attempt++)
             {
                 if (_pattern.GetSelection() is [var now] && now.GetText(length + 1) == Text.Substring(start, length)) return true;
@@ -251,10 +254,10 @@ internal sealed partial class WritingField
             }
             return false;
         }, false);
-        if (!isSelected || !await Selection.TypeAsync(Window, text))
+        if (!isSelected || !await (text.Length > 0 ? Selection.TypeAsync(Window, text) : Selection.EraseAsync(Window)))
         {
-            // A selection left behind would go with the user's next key.
-            await Ask(() => { Part(Caret, 0)?.Select(); return true; }, false);
+            // The next key would otherwise go over the word.
+            if (hasTried) await Ask(() => { Part(Caret, 0)?.Select(); return true; }, false);
             return false;
         }
         // At the end of the new text it is already.

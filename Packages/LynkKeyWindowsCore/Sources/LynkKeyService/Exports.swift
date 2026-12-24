@@ -1,6 +1,7 @@
 // The C interface of LynkKeyService.dll, used by Apps/LynkKeyWindows/App/Core.cs. Text is UTF-8
-// that ends in 0; the caller gives back what it got with `lks_free`. `lks_ai_service`, `lks_write` and
-// `lks_hint` wait for an AI service, so they are not for the thread of a window.
+// that ends in 0; the caller gives back what it got with `lks_free`. The functions from
+// `lks_ai_service` on wait for an AI service or the word list, so they are not for the thread of a
+// window.
 
 import Foundation
 import LynkKeyEngine
@@ -194,4 +195,21 @@ public func letRead(
     var settings = Service.settings(String(cString: json))
     settings.letServiceRead(isAllowed != 0, in: String(cString: app))
     return give(Service.json(settings))
+}
+
+/// The words of a text that the dictionaries of Windows are to be asked about: an array.
+@_cdecl("lks_unknown_words")
+public func unknownWords(_ text: UnsafePointer<CChar>) -> UnsafeMutablePointer<UInt8> {
+    let text = String(cString: text)
+    return give(wait { Service.json(await service.unknown(in: text)) })
+}
+
+/// Answers a `Service.Check` with an array of `Mistake`, or null when nothing was looked at.
+@_cdecl("lks_mistakes")
+public func mistakes(
+    _ json: UnsafePointer<CChar>, _ check: UnsafePointer<CChar>
+) -> UnsafeMutablePointer<UInt8> {
+    let settings = Service.settings(String(cString: json))
+    let check = String(cString: check)
+    return give(wait { Service.json(await service.mistakes(check, settings: settings)) })
 }

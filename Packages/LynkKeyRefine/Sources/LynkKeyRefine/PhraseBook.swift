@@ -57,7 +57,8 @@ public struct PhraseBook: Sendable {
         var second: Syllable
     }
 
-    private let syllables: Set<Syllable>
+    /// Each as the list writes it, and in how many of its lines.
+    private let syllables: [Syllable: (text: String, uses: Int)]
     /// The list's words of two syllables, as it writes them.
     private let words: [Pair: String]
     /// Every two syllables side by side in the list, longer phrases included.
@@ -65,19 +66,18 @@ public struct PhraseBook: Sendable {
 
     /// - Parameter list: a word or phrase on each line.
     public init(list: String) {
-        var syllables: Set<Syllable> = []
+        var syllables: [Syllable: (text: String, uses: Int)] = [:]
         var words: [Pair: String] = [:]
         var known: Set<Pair> = []
         var parsed: [Substring: Syllable] = [:]
         for line in list.split(whereSeparator: \.isNewline) {
             let parts = line.split { $0 == " " || $0 == "-" }
             let all = parts.map { part in
-                if let old = parsed[part] { return old }
-                let new = Self.syllable(part)
-                parsed[part] = new
-                return new
+                let one = parsed[part] ?? Self.syllable(part)
+                parsed[part] = one
+                syllables[one, default: (part.lowercased(), 0)].uses += 1
+                return one
             }
-            syllables.formUnion(all)
             for (first, second) in zip(all, all.dropFirst()) {
                 known.insert(Pair(first: first, second: second))
             }
@@ -156,20 +156,56 @@ public struct PhraseBook: Sendable {
             for initial in initials {
                 for tone in tones {
                     let new = Syllable(letters: initial + rhyme, tone: tone)
-                    if new != syllable, syllables.contains(new) { all.append(new) }
+                    if new != syllable, syllables[new] != nil { all.append(new) }
                 }
             }
         }
         return all
     }
 
+    // MARK: - Words alone
+
+    func has(_ word: some StringProtocol) -> Bool { syllables[Self.syllable(word)] != nil }
+
+    /// The words of one syllable that `word` may be meant for, the likeliest first.
+    func near(_ word: some StringProtocol) -> [String] {
+        let written = Self.syllable(word)
+        let near = near(written) + [withTone(written)].compactMap { $0 }
+        return near.compactMap { syllables[$0]?.text }
+    }
+
+    /// `syllable` with the tone it lacks: no word ends in c, ch, p or t without one ("đươc"). Nil when
+    /// both tones make a common word ("biêt").
+    private func withTone(_ syllable: Syllable) -> Syllable? {
+        guard syllable.tone == nil,
+            ["c", "ch", "p", "t"].contains(where: syllable.letters.hasSuffix)
+        else { return nil }
+        let both = [Self.acute, Self.dot]
+            .map { Syllable(letters: syllable.letters, tone: $0) }
+            .sorted { uses($0) > uses($1) }
+        return uses(both[0]) > Self.clearly * uses(both[1]) ? both[0] : nil
+    }
+
+    private func uses(_ syllable: Syllable) -> Int { syllables[syllable]?.uses ?? 0 }
+
+    /// How many times more a word is used than one it may be taken for.
+    private static let clearly = 4
+
+    /// Every word of one syllable, without marks.
+    var unmarked: Set<String> { Set(syllables.keys.map { Self.unmarked($0.letters) }) }
+
+    static func unmarked(_ word: some StringProtocol) -> String {
+        word.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+            .replacingOccurrences(of: "đ", with: "d")
+    }
+
     // MARK: - Syllables
 
     private static let hook: Unicode.Scalar = "\u{309}"
     private static let tilde: Unicode.Scalar = "\u{303}"
-    private static let tones: Set<Unicode.Scalar> = [
-        "\u{300}", "\u{301}", hook, tilde, "\u{323}",
-    ]
+    private static let acute: Unicode.Scalar = "\u{301}"
+    private static let dot: Unicode.Scalar = "\u{323}"
+    private static let tones: Set<Unicode.Scalar> = ["\u{300}", acute, hook, tilde, dot]
 
     static func syllable(_ text: some StringProtocol) -> Syllable {
         var tone: Unicode.Scalar?

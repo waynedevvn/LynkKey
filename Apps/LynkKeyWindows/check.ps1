@@ -81,6 +81,7 @@ Test-Step 'connects an AI service' { (Invoke-App "$app/LynkKey.exe" '--connect',
 Start-Process "$app/LynkKey.exe" -ArgumentList '--background'
 Start-Sleep 4
 Test-Step 'rewrites the text selected in Notepad' { Test-Typing 'help' }
+Test-Step 'underlines a wrong word in Notepad and corrects it' { Test-Typing 'mistakes' }
 # Pictures: Windows reads them only with a language that has text recognition.
 $ocr = @(Get-ChildItem "$env:windir/OCR" -Directory -ErrorAction Ignore).Name
 if (-not $ocr) {
@@ -152,7 +153,7 @@ Test-Step 'deletes the settings and the key when asked' {
 }
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
-        (Get-ChildItem "$out/pictures/*.png").Count -eq 77
+        (Get-ChildItem "$out/pictures/*.png").Count -eq 88
 }
 # An app that has the text service open during the update.
 $library = (Get-ItemProperty "$class\InprocServer32").'(default)'

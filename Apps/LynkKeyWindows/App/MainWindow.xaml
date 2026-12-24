@@ -71,6 +71,11 @@
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say While you write}"/>
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
+                            <l:SettingRow Title="{l:Say Point out my mistakes}" Detail="{l:Say Underlined as you write. Click a word to correct it.}"
+                                          Kind="Mistakes" TileColor="{x:Static l:Tiles.Green}">
+                                <CheckBox x:Name="Mistakes" AutomationProperties.Name="{l:Say Point out my mistakes}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
                             <StackPanel x:Name="HintRows">
                                 <l:SettingRow Title="{l:Say Suggest the next words}" Kind="NextWords" TileColor="{x:Static l:Tiles.Blue}"
                                               Detail="{l:Say Press Tab to take them. Only in apps the AI may read.}">
@@ -121,6 +126,11 @@
                         </StackPanel>
                     </Border>
                     <TextBlock x:Name="ServiceNote" Style="{StaticResource Detail}" Margin="10,7,10,0"/>
+                    <Border x:Name="ReadingCard" Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                        <l:SettingRow x:Name="ReadingRow" Kind="Reader" TileColor="{x:Static l:Tiles.Teal}">
+                            <Button Content="{l:Say Choose Apps…}" Click="ChooseApps"/>
+                        </l:SettingRow>
+                    </Border>
                     <TextBlock Style="{StaticResource Section}" Margin="10,30,10,0" Text="{l:Say My writing style (optional)}"/>
                     <TextBlock Style="{StaticResource Detail}" Margin="10,3,10,11"
                                Text="{l:Say The AI writes this way when it rewrites or drafts for you.}"/>
@@ -129,12 +139,23 @@
                                  TextWrapping="Wrap" AcceptsReturn="True" MaxLength="1500" VerticalContentAlignment="Top"
                                  VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Say My writing style (optional)}"/>
                     </Border>
-                    <TextBlock Style="{StaticResource Section}" Margin="10,24,10,0" Text="{l:Say My name in chats (optional)}"/>
-                    <TextBlock Style="{StaticResource Detail}" Margin="10,2,10,8"
+                    <TextBlock Style="{StaticResource Section}" Margin="10,30,10,0" Text="{l:Say My name in chats (optional)}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="10,3,10,11"
                                Text="{l:Say So Lynk knows which messages are yours in a group.}"/>
-                    <Border Style="{StaticResource CardStyle}" Padding="8,9">
+                    <Border Style="{StaticResource CardStyle}" Padding="10">
                         <TextBox x:Name="ChatName" Tag="{l:Say As others see it}" MaxLength="60"
                                  AutomationProperties.Name="{l:Say My name in chats (optional)}"/>
+                    </Border>
+                    <TextBlock Style="{StaticResource Section}" Margin="10,30,10,0" Text="{l:Say Words never marked as mistakes (optional)}"/>
+                    <TextBlock Style="{StaticResource Detail}" Margin="10,3,10,11"
+                               Text="{l:Say Names\, products\, jargon. Press Return after each.}"/>
+                    <Border Style="{StaticResource CardStyle}" Padding="10">
+                        <StackPanel>
+                            <ScrollViewer x:Name="WordsBox" MaxHeight="96" Margin="0,0,0,8" VerticalScrollBarVisibility="Auto">
+                                <WrapPanel x:Name="OwnWords"/>
+                            </ScrollViewer>
+                            <TextBox x:Name="NewWord" Tag="{l:Say For example: Lynk Key}" KeyDown="LearnWord" AutomationProperties.Name="{l:Say New word}"/>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 

@@ -73,6 +73,8 @@ internal static class Pictures
         save("home-new");
         settings.Use(DeepSeek);
         (settings.SuggestNext, settings.SuggestVersions) = (true, true);
+        settings.AiApps = ["notepad.exe", "winword.exe"];
+        settings.OwnWords = ["Lynk Key", "Đắk Lắk", "GitHub"];
         window.Fill(settings);
         foreach (var tab in MainWindow.AllTabs)
         {
@@ -82,6 +84,9 @@ internal static class Pictures
         window.Open("shortcuts");
         window.HelpKeys.Start();
         save("shortcuts-new");
+        window.ShowApps([new("notepad.exe", "Notepad", null), new("outlook.exe", "Outlook", null), new("slack.exe", "Slack", null)]);
+        save("apps");
+        window.CloseApps();
         window.ShowForm(null);
         save("service");
         window.CloseWithoutSaving();
@@ -153,6 +158,36 @@ internal static class Pictures
         var plain = new TextMenu(new Core.Offer([], [], 0, TakesRequest: false));
         show(plain, Standing.Bubble, "menu-new");
         end(plain);
+        var spelling = new TextMenu(new Core.Offer(["correct"], [], 9, TakesRequest: false));
+        show(spelling, Standing.Bubble, "menu-spelling");
+        end(spelling);
+
+        Rect word(string wrong)
+        {
+            double wide(string text)
+            {
+                var part = new TextBlock { Text = text, FontSize = 17 };
+                part.SetResourceReference(TextBlock.FontFamilyProperty, "Font");
+                part.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                return part.DesiredSize.Width * Scale;
+            }
+            return new Rect(place.X + wide(Sentence[..Sentence.IndexOf(wrong, StringComparison.Ordinal)] + "|") - wide("|"), place.Y, wide(wrong), place.Height);
+        }
+        var lines = Underlines.Show([new(word("gữi"), true), new(word("sem"), true), new(word("báo cáo"), false)], isAnimated: false);
+        Wait(0.3);
+        Save(place, 20, path("underlines"));
+        void about(FloatingPanel panel, string name)
+        {
+            panel.Open(word("gữi"), Standing.Bubble);
+            Wait(0.7);
+            Save(panel.Stands, 60, path(name));
+            end(panel);
+        }
+        about(new WordPanel(new Core.Mistake(6, "gữi", "gửi", IsSpelling: true), 2, _ => { }), "word");
+        lines?.Close();
+        var hint = new MistakeHint(new Core.Mistake(6, "gữi", "gửi", IsSpelling: true), 1, () => { });
+        show(hint, Standing.Bar, "mistake");
+        end(hint);
 
         var bar = new ResultBar();
         bar.ShowWorking();
