@@ -4,6 +4,39 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Thu, 24 Dec 2026 22:52:16 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14410</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>10.0.17763</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Win + Space luôn đổi qua lại đúng hai thứ: tiếng Anh và tiếng Việt của Lynk, kể cả khi máy còn bàn phím tiếng Việt khác. Bạn không phải xoá bàn phím nào.</li>
+<li>Trên Windows 11, cạnh đồng hồ chỉ còn một biểu tượng của Lynk, hiện E hay V, thay cho ENG và VIE.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Windows hiện cảnh báo khi bạn mở file, vì bản này chưa có chứng chỉ của nhà phát hành. Bấm More info rồi Run anyway.</li>
+<li>Cần Windows 10 hay 11 bản 64-bit. Lynk Key chưa gõ được trong ứng dụng 32-bit và chưa chạy trên máy dùng chip ARM.</li>
+<li>Ở thanh địa chỉ của Chrome và Edge, từ đang gõ có gạch chân.</li>
+<li>Dịch, viết lại và gợi ý khi chat cần một dịch vụ AI bạn tự kết nối.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Win + Space always goes between just two: English and the Vietnamese of Lynk, even when the PC has other Vietnamese keyboards. There is nothing to remove.</li>
+<li>On Windows 11, one icon by the clock is enough: Lynk shows E or V in place of ENG and VIE.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Windows shows a warning when you open the file, as this version has no publisher certificate yet. Click More info, then Run anyway.</li>
+<li>It needs 64-bit Windows 10 or 11. Lynk Key does not type in 32-bit apps yet and does not run on ARM computers.</li>
+<li>In the address bar of Chrome and Edge, the word you are typing is underlined.</li>
+<li>Translating, rewriting and chat suggestions need an AI service you connect yourself.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.11/LynkKey-0.1.0-windows-x64.exe" length="12004263" type="application/octet-stream" sparkle:os="windows" sparkle:edSignature="Spp9ZKpN3EsM3rxjHdDZt9vSx5xAXQ/i21lK0DG5kQPSyR0IfwnVX/39SwAhlm10+vmPO52lYC1OZn6hAm1xDQ=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Thu, 24 Dec 2026 21:37:30 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>14390</sparkle:version>
