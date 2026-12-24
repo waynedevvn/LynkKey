@@ -11,16 +11,16 @@ struct WritingHelpRulesTests {
             aiServices: [service], aiServiceID: "1", aiApps: allowed, refusedApps: refused)
     }
 
-    @Test("next words after a space at the end, versions of three words instead of them")
+    @Test("next words after a space at the end, versions of two words instead of them")
     func fitting() {
         let all = WritingHelp(next: true, versions: true)
-        #expect(all.fitting("mai em ", isAtEnd: true) == WritingHelp(next: true))
+        #expect(all.fitting("mai em ", isAtEnd: true) == WritingHelp(versions: true))
         #expect(all.fitting("mai em nghỉ", isAtEnd: true) == WritingHelp(versions: true))
         #expect(all.fitting("mai em nghỉ ", isAtEnd: false) == nil)
         #expect(all.fitting("chào ", isAtEnd: true) == nil)
         #expect(all.fitting("", isAtEnd: true) == nil)
         let long = String(repeating: "dài ", count: 200)
-        #expect(all.fitting(long, isAtEnd: true) == WritingHelp(next: true))
+        #expect(all.fitting(long, isAtEnd: true) == nil)
     }
 
     @Test("versions only in a chat where the service may read, and nothing while the writer rests")

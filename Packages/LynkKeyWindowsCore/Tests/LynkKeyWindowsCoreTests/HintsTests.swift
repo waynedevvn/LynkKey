@@ -45,9 +45,9 @@ struct HintsTests {
         #expect(kind(field("vì trời mưa ", in: "notepad.exe", caret: 3)) == nil)
         #expect(kind(field("vì trời mưa ", in: "word.exe")) == nil)
         #expect(kind(field("mai em nghỉ")) == .versions)
-        #expect(kind(field("mai em ")) == .next)
+        #expect(kind(field("mai em ")) == .versions)
         #expect(kind(field("mai em nghỉ", in: "slack.exe")) == .question)
-        #expect(kind(field("mai em ", in: "slack.exe")) == nil)
+        #expect(kind(field("mai em ", in: "slack.exe")) == .question)
         let plan = hints.plan(for: field("mai em nghỉ"), settings: .defaults)
         #expect(plan == Hints.Plan())
     }

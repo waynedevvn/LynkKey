@@ -15,7 +15,8 @@ enum Versions {
         people talk. A draft that stops midway is finished in few words, as the conversation makes \
         likely.
         1: closest to the draft: their words, put right and finished.
-        2: shorter and clearer.
+        2: shorter and clearer; when the draft has only a few words, the same said in other words \
+        instead, never the draft with words left out.
         3: the same in a warmer or fuller tone, with nothing new asked, told or offered.
         Each is a whole message, ready to send: none breaks off where the draft does.
         All 3 keep what the person means: a question stays a question, a refusal a refusal, a \
@@ -45,12 +46,24 @@ enum Versions {
             let version = line.dropFirst(2).trimmingCharacters(
                 in: .whitespaces.union(CharacterSet(charactersIn: "\"“”")))
             let isNew = !(versions + [draft]).contains { words(of: $0) == words(of: version) }
-            if isNew, !version.isEmpty, ChatTokens.areKept(from: draft, in: version) {
+            if isNew, !version.isEmpty, !isCut(version, from: draft),
+                ChatTokens.areKept(from: draft, in: version)
+            {
                 versions.append(version)
             }
         }
         return Array(versions.prefix(most))
     }
+
+    /// A few words are not said better by leaving some of them out.
+    private static func isCut(_ version: String, from draft: String) -> Bool {
+        let (new, old) = (words(of: version), words(of: draft))
+        guard old.count <= shortDraft, new.count < old.count else { return false }
+        return (0...(old.count - new.count)).contains { old[$0...].starts(with: new) }
+    }
+
+    /// In words.
+    private static let shortDraft = 5
 
     private static func words(of text: String) -> [Substring] {
         text.lowercased().split { !$0.isLetter && !$0.isNumber }

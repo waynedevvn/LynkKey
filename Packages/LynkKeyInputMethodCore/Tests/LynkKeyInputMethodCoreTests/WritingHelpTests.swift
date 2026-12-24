@@ -52,7 +52,7 @@ struct WritingHelpTests {
         #expect(try help("vì trời mưa \nxong", caret: 12)?.next == true)
     }
 
-    @Test("other ways to say a message of three words, instead of the next words")
+    @Test("other ways to say a message of two words, instead of the next words")
     func versions() throws {
         func help(_ text: String) throws -> WritingHelp? {
             let document = FakeDocument(text)
@@ -62,7 +62,7 @@ struct WritingHelpTests {
         }
         #expect(try help("mai em nghỉ ") == WritingHelp(versions: true))
         #expect(try help("mai em nghỉ") == WritingHelp(versions: true))
-        #expect(try help("mai em ") == WritingHelp(next: true))
+        #expect(try help("mai em ") == WritingHelp(versions: true))
     }
 
     @Test("nothing for one word or a selection")

@@ -25,4 +25,13 @@ struct VersionsTests {
                 == ["\(person) xem nhé"])
         #expect(Versions.read("I cannot help with that.", of: "a").isEmpty)
     }
+
+    @Test("a short message with words left out is no other way to say it")
+    func cut() {
+        #expect(
+            Versions.read("- hay đó\n- nghe được đó nha\n- nghe hay", of: "nghe hay đó")
+                == ["nghe được đó nha"])
+        let long = "mai em bận việc nhà nên em xin nghỉ"
+        #expect(Versions.read("- mai em bận việc nhà", of: long) == ["mai em bận việc nhà"])
+    }
 }

@@ -3,14 +3,14 @@ extension WritingHelp {
     private static let longestMessage = 600
 
     /// What of this makes sense for a paragraph whose caret is at `isAtEnd` of it, with nothing
-    /// selected (D46); nil for nothing. The next words come after a space at the end only.
+    /// selected (D46); nil for nothing. The next words come after a space at the end only, and never
+    /// where versions do: one field shows one kind of suggestion.
     public func fitting(_ text: String, isAtEnd: Bool) -> WritingHelp? {
         let words = text.split(whereSeparator: \.isWhitespace).count
         guard words >= 2 else { return nil }
         var help = self
-        help.next = next && isAtEnd && text.last?.isWhitespace == true
-        help.versions = versions && isAtEnd && words >= 3 && text.count <= Self.longestMessage
-        if help.versions { help.next = false }
+        help.next = next && !versions && isAtEnd && text.last?.isWhitespace == true
+        help.versions = versions && isAtEnd && text.count <= Self.longestMessage
         return help.isEmpty ? nil : help
     }
 }
