@@ -6,6 +6,12 @@ name: Test
 # for about twenty minutes.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "Tests of both platforms, or only pictures of the Mac app"
+        type: choice
+        options: [tests, mac pictures]
+        default: tests
   pull_request:
     types: [closed]
     branches: [main]
@@ -16,7 +22,7 @@ permissions:
 
 jobs:
   windows:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.merged }}
+    if: ${{ inputs.what == 'tests' || github.event.pull_request.merged }}
     runs-on: windows-2022
     timeout-minutes: 45
     env:
@@ -75,7 +81,7 @@ jobs:
             build/windows/pictures
 
   macos:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.merged }}
+    if: ${{ inputs.what == 'tests' || github.event.pull_request.merged }}
     # On macos-26-intel the icon service of macOS never answers, and the app tests wait for it.
     runs-on: macos-15-intel
     timeout-minutes: 60
@@ -139,3 +145,47 @@ jobs:
         with:
           name: LynkKey-macos-unsigned
           path: build/LynkKey-macos-unsigned.zip
+
+  # What the Mac app looks like: every tab, and a film of every panel with its motion and blur. Nobody
+  # uses this machine, so its screen may be taken.
+  mac-pictures:
+    if: ${{ inputs.what == 'mac pictures' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the Xcode of .xcode-version
+        run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
+      - name: Build
+        run: |
+          tools=$(scripts/build/install-xcodegen.sh)
+          "$tools/xcodegen" generate --quiet
+          xcodebuild build -project LynkKey.xcodeproj -scheme LynkKey -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build/DerivedData.noindex \
+            CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Take the pictures
+        run: |
+          mkdir -p build/pictures
+          app=build/DerivedData.noindex/Build/Products/Debug/LynkKey.app/Contents
+          vietnamese=(-AppleLanguages "(vi)" -AppleLocale vi_VN)
+          system_profiler SPDisplaysDataType | grep -i resolution || true
+          film() {
+            screencapture -x -v -V "$2" "build/pictures/$1.mov" &
+            sleep 2
+            "${@:3}" "${vietnamese[@]}" > "build/pictures/$1.txt" 2>&1 || echo "$1 ended with $?"
+            wait
+          }
+          # Held to a time: a window that never settles must not hold the machine.
+          "$app/MacOS/LynkKey" --capture-settings "$PWD/build/pictures" "${vietnamese[@]}" \
+            > build/pictures/settings.txt 2>&1 &
+          settings=$!
+          for _ in $(seq 120); do kill -0 $settings 2>/dev/null || break; sleep 1; done
+          kill $settings 2>/dev/null || true
+          film panels 58 "$app/Library/Input Methods/LynkKeyInputMethod.app/Contents/MacOS/LynkKeyInputMethod" --capture-panels
+          film reading 20 "$app"/Library/Helpers/*.app/Contents/MacOS/* --capture-reading
+          ls -la build/pictures
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mac-pictures
+          path: build/pictures

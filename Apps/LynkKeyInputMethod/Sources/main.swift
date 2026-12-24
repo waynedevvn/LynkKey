@@ -8,6 +8,10 @@ import os
 // IMKServer registers the Mach connection named in Info.plist (InputMethodConnectionName);
 // the system then instantiates LynkKeyInputController (InputMethodServerControllerClass) per client.
 
+#if DEBUG
+    PanelCapture.runIfRequested()
+#endif
+
 let logger = Logger(
     subsystem: Bundle.main.bundleIdentifier ?? "LynkKeyInputMethod", category: "server")
 

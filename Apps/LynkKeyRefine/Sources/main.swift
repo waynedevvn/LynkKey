@@ -10,6 +10,7 @@ Permission.runIfRequested()
 #if DEBUG
     TryJobsCommand.runIfRequested()
     TryReadCommand.runIfRequested()
+    ReadingCapture.runIfRequested()
 #endif
 
 let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LynkKeyRefine", category: "refine")
