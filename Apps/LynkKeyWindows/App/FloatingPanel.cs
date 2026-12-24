@@ -79,6 +79,8 @@ public class FloatingPanel : Window
         (Background, ResizeMode, ShowInTaskbar) = (Brushes.Transparent, ResizeMode.NoResize, false);
         (Topmost, ShowActivated, SizeToContent) = (true, takesKeys, SizeToContent.WidthAndHeight);
         (FontSize, UseLayoutRounding) = (13, true);
+        // Letters stand on whole pixels; between them small text comes out thin and pale.
+        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         SetResourceReference(FontFamilyProperty, "Font");
         SetResourceReference(ForegroundProperty, "PanelText");
         foreach (var part in new FrameworkElement[] { _shadow, _skin, _holder })

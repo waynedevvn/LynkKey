@@ -32,8 +32,8 @@ public static class Palette
         var accent = Accent(dark);
         var ink = dark ? Colors.White : Colors.Black;
         Set("Page", dark ? Color.FromRgb(0x23, 0x23, 0x23) : Colors.White);
-        Set("Text", ink, dark ? 0.84 : 0.95);
-        Set("Soft", ink, dark ? 0.4 : 0.64);
+        Set("Text", ink, dark ? 0.84 : 0.85);
+        Set("Soft", ink, dark ? 0.55 : 0.5);
         Set("Faint", ink, 0.3);
         Set("Card", ink, dark ? 0.035 : 0.034);
         Set("Line", ink, dark ? 0.08 : 0.07);

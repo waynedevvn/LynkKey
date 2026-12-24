@@ -4,6 +4,7 @@
         xmlns:l="clr-namespace:LynkKey"
         Title="Lynk Key" Width="560" SizeToContent="Height" MinHeight="420" ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen" Icon="/AppIcon.ico" FontSize="13" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
         FontFamily="{DynamicResource Font}" Background="{DynamicResource Page}" Foreground="{DynamicResource Text}">
     <!-- The tabs stand in the title bar, as on the Mac; Windows keeps the frame, its shadow and corners. -->
     <WindowChrome.WindowChrome>
