@@ -21,6 +21,8 @@ public enum Standing
     Icon,
     /// <summary>Its top left corner is at the anchor's.</summary>
     Corner,
+    /// <summary>Right below the caret, or above it when the panel has no room there.</summary>
+    Caret,
     /// <summary>Exactly over it, there at once; clicks go through.</summary>
     Over,
 }
@@ -194,6 +196,13 @@ public class FloatingPanel : Window
                     : Math.Max(_anchor.Bottom, area.Top) + away;
                 y = within(y, height, area.Top, area.Bottom);
                 from = new Point(Math.Clamp(tip, x, x + width), isAbove ? y + height : y);
+                break;
+            case Standing.Caret:
+                const double near = 6;
+                x = within(_anchor.X, width, area.Left, area.Right);
+                var hasRoom = _anchor.Bottom + near * _scale + height <= area.Bottom;
+                y = within(hasRoom ? _anchor.Bottom + near * _scale : _anchor.Top - near * _scale - height, height, area.Top, area.Bottom);
+                from = new Point(x, hasRoom ? y : y + height);
                 break;
             case Standing.Over:
                 (x, y, from) = (_anchor.X, _anchor.Y, _anchor.TopLeft);

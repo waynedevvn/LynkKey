@@ -1,6 +1,6 @@
 // The C interface of LynkKeyService.dll, used by Apps/LynkKeyWindows/App/Core.cs. Text is UTF-8
-// that ends in 0; the caller gives back what it got with `lks_free`. The last two functions wait
-// for an AI service, so they are not for the thread of a window.
+// that ends in 0; the caller gives back what it got with `lks_free`. `lks_ai_service`, `lks_write` and
+// `lks_hint` wait for an AI service, so they are not for the thread of a window.
 
 import Foundation
 import LynkKeyEngine
@@ -135,4 +135,63 @@ public func write(
     let settings = Service.settings(String(cString: json))
     let job = String(cString: job)
     return give(wait { Service.json(await service.run(job, settings: settings)) })
+}
+
+// MARK: - Hints while writing (D46, D48)
+
+private let hints = Hints()
+
+private func field(_ json: UnsafePointer<CChar>) -> Hints.Field? {
+    try? JSONDecoder().decode(Hints.Field.self, from: Data(String(cString: json).utf8))
+}
+
+/// 1 when something could be suggested in `app`, the file name of a program in small letters.
+@_cdecl("lks_hints_wanted")
+public func hintsWanted(_ json: UnsafePointer<CChar>, _ app: UnsafePointer<CChar>) -> Int32 {
+    let settings = Service.settings(String(cString: json))
+    return Hints.isWanted(in: String(cString: app), settings: settings) ? 1 : 0
+}
+
+/// The `Hints.Plan` for a `Hints.Field`.
+@_cdecl("lks_hint_plan")
+public func hintPlan(
+    _ json: UnsafePointer<CChar>, _ text: UnsafePointer<CChar>
+) -> UnsafeMutablePointer<UInt8> {
+    let settings = Service.settings(String(cString: json))
+    return give(
+        Service.json(field(text).map { hints.plan(for: $0, settings: settings) } ?? Hints.Plan()))
+}
+
+/// The texts of a `Hints.Plan` as an array; empty once `lks_hint_end` or a newer request came.
+/// `versions` is 1 for these, 0 for the next words.
+@_cdecl("lks_hint")
+public func hint(
+    _ json: UnsafePointer<CChar>, _ text: UnsafePointer<CChar>, _ versions: Int32
+) -> UnsafeMutablePointer<UInt8> {
+    let settings = Service.settings(String(cString: json))
+    guard let field = field(text) else { return give("[]") }
+    let kind = versions != 0 ? Hints.Kind.versions : .next
+    return give(
+        wait {
+            Service.json(
+                await hints.texts(
+                    kind, for: field, settings: settings, keys: keys, runner: service.runner))
+        })
+}
+
+/// Ends the turns before `turn`. `how` is a `Hints.End`; `text` what was refused or taken.
+@_cdecl("lks_hint_end")
+public func hintEnd(_ how: UnsafePointer<CChar>, _ turn: Int32, _ text: UnsafePointer<CChar>) {
+    guard let how = Hints.End(rawValue: String(cString: how)) else { return }
+    hints.end(how, before: Int(turn), text: String(cString: text))
+}
+
+/// The settings once the user answered whether the service may read in `app` by itself.
+@_cdecl("lks_let_read")
+public func letRead(
+    _ json: UnsafePointer<CChar>, _ app: UnsafePointer<CChar>, _ isAllowed: Int32
+) -> UnsafeMutablePointer<UInt8> {
+    var settings = Service.settings(String(cString: json))
+    settings.letServiceRead(isAllowed != 0, in: String(cString: app))
+    return give(Service.json(settings))
 }

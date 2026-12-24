@@ -117,6 +117,8 @@ WCHAR onUSKeyboard(WPARAM key, bool shift) {
     }
 }
 
+constexpr WCHAR kOpenWord[] = L"LynkKey.OpenWord";
+
 // Posted to the relay window: a key, or a click in the field that has the focus.
 constexpr UINT kKeyAfterWord = WM_APP, kClickAfterWord = WM_APP + 1;
 // Each goes round this many times, a step of 2 further every time.
@@ -538,6 +540,7 @@ void TextService::leaveWord() {
     ITfContext* context = context_;
     composition_ = nullptr;
     context_ = nullptr;
+    markWord(nullptr);
     if (composition && context) {
         if (auto* session = new (std::nothrow) EndSession(composition)) {
             composition = nullptr;
@@ -669,6 +672,7 @@ HRESULT TextService::begin(TfEditCookie cookie, ITfContext* context, LONG taken)
         drop(context_);
         context_ = context;
         context_->AddRef();
+        if (isOldField(context)) markWord(GetFocus());
     }
     if (compositions) compositions->Release();
     if (range) range->Release();
@@ -777,6 +781,15 @@ void TextService::endComposition(TfEditCookie cookie) {
     }
     drop(composition_);
     drop(context_);
+    markWord(nullptr);
+}
+
+// Tells the app (WritingField.cs) of a word open in `field`, which gives its text without that word.
+// What the app types there would come before or over it.
+void TextService::markWord(HWND field) {
+    if (openIn_ && openIn_ != field) RemovePropW(openIn_, kOpenWord);
+    openIn_ = field;
+    if (field) SetPropW(field, kOpenWord, reinterpret_cast<HANDLE>(1));
 }
 
 // The app ended the word: a click in it, or an edit of its own.
@@ -788,6 +801,7 @@ STDMETHODIMP TextService::OnCompositionTerminated(TfEditCookie, ITfComposition* 
     typing_.leave(ignored);
     drop(composition_);
     drop(context_);
+    markWord(nullptr);
     return S_OK;
 }
 

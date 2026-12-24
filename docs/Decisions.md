@@ -134,7 +134,7 @@ Lynk Key chạy trên macOS và Windows từ một repo và một lõi Swift chu
 - Bản macOS cần macOS 14 trở lên và là binary universal (Apple silicon và Intel).
 - Lynk Key mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14, macOS 26 hay Windows tới khi kiểm (N5).
 
-**Hệ quả đã chấp nhận:** đổi giao diện hay lớp nối với hệ điều hành phải làm ở từng bản. AI của máy (D46) dựa vào Apple Intelligence nên bản Windows không có. Bản Windows chỉ có cho máy x64 và không gõ được trong app 32-bit.
+**Hệ quả đã chấp nhận:** đổi giao diện hay lớp nối với hệ điều hành phải làm ở từng bản. AI của máy (D46) dựa vào Apple Intelligence nên bản Windows không có; gợi ý từ tiếp theo trên Windows vì vậy chỉ chạy trong app người dùng đã cho dịch vụ AI đọc. Bản Windows chỉ có cho máy x64 và không gõ được trong app 32-bit.
 
 **Vì sao:** một luật gõ hay một câu lệnh AI chỉ sửa một lần thì hai bản không lệch nhau. Giao diện và cách nhận phím khác nhau ở từng hệ điều hành, nên dùng API riêng của mỗi bên để Lynk Key hoạt động như bàn phím của máy.
 
@@ -777,6 +777,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Ai nói câu nào** (`Conversation`): theo tên app cho biết, không thì theo bên trái hay bên phải. Cả hai đều không có thì AI được báo là không rõ. Người dùng ghi tên của mình trong chat ở thẻ "Viết cùng AI" để Lynk nhận ra tin của họ trong nhóm.
 - **Nút dịch cạnh chữ bôi đen ở mọi ứng dụng**, bật mặc định. Nút chỉ hiện ở chỗ người dùng không sửa được chữ, vì trong ô đang viết đã có nút của D46. Bấm nút thì mở bảng của D47. Chữ chỉ được đọc khi người dùng bấm; trước đó app phụ chỉ hỏi vùng bôi đen nằm ở đâu.
 - **Hai phần này cần quyền Trợ năng, và chỉ app phụ có quyền.** Cài xong, khi cửa sổ chính hiện ra, một bảng nói quyền dùng để làm gì; người dùng bấm thì bảng mới mở Cài đặt hệ thống và dẫn từng bước như D47. Bấm "Để sau" thì công tắc tự tắt và Lynk không hỏi lại. Không có quyền thì gợi ý trong chat chỉ dựa trên câu đang viết.
+- **Trên Windows** không có quyền nào phải xin. Lynk Key không nghe phím (D1), nên chỉ nhận Tab và Esc từ Windows trong lúc gợi ý đang hiện, và trả lại hai phím ngay khi gợi ý mất. Gửi tin cũng không có dấu hiệu nào ngoài ô trống, nên ô trống khi ngừng gõ nghĩa là bắt đầu tin mới.
 - Tin đọc được không vào log, cài đặt hay file. Câu lệnh nằm trong tin không được làm theo.
 
 **Hệ quả đã chấp nhận:** tin đọc được gồm cả chữ của người khác. Claude, Chrome và các app cùng loại cần vài giây cho lần đọc đầu, nên khi nút dịch đang bật, app phụ báo trước cho app ngay lúc người dùng chuyển sang nó. Chrome khi đó chạy như lúc có trình đọc màn hình, nặng hơn một chút. App tự vẽ chữ mà không cho macOS biết thì không dùng được. Tiến trình khác của cùng người dùng có thể nhờ app phụ đọc cuộc trò chuyện của app đang ở trước, nhưng câu trả lời chỉ về cổng của bộ gõ, cùng mức với giới hạn ở D46.

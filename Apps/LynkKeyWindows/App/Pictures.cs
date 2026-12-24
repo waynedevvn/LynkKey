@@ -72,6 +72,7 @@ internal static class Pictures
         window.Fill(settings);
         save("home-new");
         settings.Use(DeepSeek);
+        (settings.SuggestNext, settings.SuggestVersions) = (true, true);
         window.Fill(settings);
         foreach (var tab in MainWindow.AllTabs)
         {
@@ -103,6 +104,27 @@ internal static class Pictures
         var tray = new TrayPanel(true, true);
         show(tray, Standing.Icon, "tray");
         end(tray);
+        var settings = Settings.Of("{}");
+        settings.Use(DeepSeek);
+        var connected = new TrayPanel(true, true, settings);
+        show(connected, Standing.Icon, "tray-service");
+        end(connected);
+        var next = new NextWordsPanel("trước thứ Sáu", true, () => { });
+        show(next, Standing.Caret, "next-words");
+        end(next);
+        var versions = new VersionsPanel(
+            [
+                "Em gửi báo cáo rồi, chị xem giúp em nhé.", "Báo cáo em gửi rồi ạ, chị xem giúp em.",
+                "Dạ em vừa gửi báo cáo rồi ạ. Khi nào rảnh chị xem qua giúp em nhé, có chỗ nào chưa ổn chị nhắn em sửa ngay.",
+            ], true, _ => { }, () => { }, () => { });
+        show(versions, Standing.Caret, "versions");
+        end(versions);
+        var question = new ChatQuestionPanel("Zalo", "DeepSeek", _ => { });
+        show(question, Standing.Caret, "chat-question");
+        end(question);
+        var chatsAreOff = new ChatsAreOffPanel(() => { });
+        show(chatsAreOff, Standing.Icon, "chats-off");
+        end(chatsAreOff);
         foreach (var isWritten in new[] { true, false })
         {
             var button = new SelectionButton(isWritten, () => { });

@@ -154,6 +154,23 @@
         }
       }
     },
+    "Press Tab to take them. Only in apps the AI may read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Tab to take them. Only in apps the AI may read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm Tab để nhận. Chỉ trong ứng dụng bạn cho AI đọc."
+          }
+        }
+      }
+    },
     "Press Win + Space to switch between Lynk and an English keyboard." : {
       "extractionState" : "manual",
       "localizations" : {

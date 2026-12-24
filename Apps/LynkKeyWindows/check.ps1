@@ -49,7 +49,7 @@ Test-Step 'switches Vietnamese and English' {
     Write-Host "Ended with $code"
     $code -eq 0
 }
-# An AI service that knows one key and one answer.
+# An AI service that knows one key, and by the question which of its answers is wanted.
 $service = Start-Job {
     $server = [Net.HttpListener]::new()
     $server.Prefixes.Add('http://localhost:48213/')
@@ -58,13 +58,17 @@ $service = Start-Job {
         $call = $server.GetContext()
         $isAllowed = $call.Request.Headers['Authorization'] -eq 'Bearer right-key'
         $call.Response.StatusCode = if ($isAllowed) { 200 } else { 401 }
-        $asked = [IO.StreamReader]::new($call.Request.InputStream).ReadToEnd()
+        $asked = [IO.StreamReader]::new($call.Request.InputStream, [Text.Encoding]::UTF8).ReadToEnd()
         # What was read in a picture; the test looks for it.
         $isPicture = $asked -match 'ferry'
         if ($isPicture) { [IO.File]::AppendAllText("$using:out/asked.txt", "$asked`n") }
+        $said = if ($isPicture) { '{\"kind\":\"text\",\"translation\":\"T\u00e0u r\u1eddi b\u1ebfn\"}' }
+            elseif ($asked -cmatch 'SENTENCE: (?<sentence>[^"\\]+)') { "$($Matches.sentence) t\u1edbi mai" }
+            elseif ($asked -notmatch 'Give 3 versions') { 'T\u00f4i xem t\u1ec7p r\u1ed3i' }
+            elseif ($asked -match 'Mai 8 gio gap nhau nhe') { '- Mai em ngh\u1ec9 nha ch\u1ecb\n- Mai em ngh\u1ec9 \u1ea1' }
+            else { '- Lynk Key sent no conversation' }
         $answer = if ($call.Request.Url.AbsolutePath -like '*/models') { '{"data":[{"id":"gpt-check"}]}' }
-            elseif ($isPicture) { '{"choices":[{"message":{"role":"assistant","content":"{\"kind\":\"text\",\"translation\":\"T\u00e0u r\u1eddi b\u1ebfn\"}"}}]}' }
-            else { '{"choices":[{"message":{"role":"assistant","content":"T\u00f4i xem t\u1ec7p r\u1ed3i"}}]}' }
+            else { '{"choices":[{"message":{"role":"assistant","content":"' + $said + '"}}]}' }
         $bytes = [Text.Encoding]::UTF8.GetBytes($answer)
         $call.Response.OutputStream.Write($bytes, 0, $bytes.Length)
         $call.Response.Close()
@@ -121,6 +125,22 @@ Remove-Item "$out/asked.txt" -ErrorAction Ignore
 Test-Step 'reads an area drawn on the screen' {
     (Test-Typing 'area') -and (-not $canRead -or (Wait-Asked))
 }
+$kept = "$env:LOCALAPPDATA/Lynk Key/settings.json"
+$settings = Get-Content $kept -Raw | ConvertFrom-Json -AsHashtable
+$settings.aiApps = @('notepad.exe')
+# Only the hints, so that a panel on the screen is one of them.
+($settings.checkSpelling, $settings.checkGrammar) = ($false, $false)
+[IO.File]::WriteAllText($kept, (ConvertTo-Json $settings -Depth 20))
+Test-Step 'suggests the next words in Notepad' { Test-Typing 'hints' }
+# A chat app is known by its name.
+$chat = Copy-Item "$out/cmake/Release/TypingTest.exe" "$out/zalo.exe" -PassThru
+Test-Step 'suggests ways to say a message in a chat, once asked' {
+    & $chat.FullName 'chat' | Out-Host
+    $LASTEXITCODE -eq 0 -and (Get-Content $kept -Raw | ConvertFrom-Json).aiApps -contains 'zalo.exe'
+}
+$settings = Get-Content $kept -Raw | ConvertFrom-Json -AsHashtable
+($settings.checkSpelling, $settings.checkGrammar) = ($true, $true)
+[IO.File]::WriteAllText($kept, (ConvertTo-Json $settings -Depth 20))
 Receive-Job $service -ErrorAction Continue | Out-Host
 Remove-Job $service -Force
 Test-Step 'deletes the settings and the key when asked' {
@@ -132,7 +152,7 @@ Test-Step 'deletes the settings and the key when asked' {
 }
 Test-Step 'pictures of the windows' {
     (Invoke-App "$app/LynkKey.exe" '--capture', "`"$out/pictures`"") -eq 0 -and
-        (Get-ChildItem "$out/pictures/*.png").Count -eq 67
+        (Get-ChildItem "$out/pictures/*.png").Count -eq 77
 }
 # An app that has the text service open during the update.
 $library = (Get-ItemProperty "$class\InprocServer32").'(default)'

@@ -126,25 +126,13 @@ public struct RefineSelection: Equatable, Sendable {
         return true
     }
 
-    /// Longer texts are not chat messages.
-    private static let longestMessage = 600
-
     /// What to do by itself about this text (D46), out of what the user turned on; nil for nothing.
-    /// The next words are suggested after a space at the end of a paragraph only.
     public func help(_ wanted: WritingHelp) -> WritingHelp? {
-        guard selected.length == 0,
-            text.split(whereSeparator: \.isWhitespace).count >= 2
-        else { return nil }
-        var help = wanted
-        let atEnd =
-            selected.location == range.location + range.length
-            && after.first.map(\.isNewline) ?? true
-        help.next = wanted.next && atEnd && text.last?.isWhitespace == true
-        help.versions =
-            wanted.versions && atEnd && text.count <= Self.longestMessage
-            && text.split(whereSeparator: \.isWhitespace).count >= 3
-        if help.versions { help.next = false }
-        return help.isEmpty ? nil : help
+        guard selected.length == 0 else { return nil }
+        return wanted.fitting(
+            text,
+            isAtEnd: selected.location == range.location + range.length
+                && after.first.map(\.isNewline) ?? true)
     }
 
     /// Where the caret is in `text`, in UTF-16 units.
