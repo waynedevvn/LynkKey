@@ -449,6 +449,21 @@ void area() {
     pump(1000);
     report("Screen", "Esc gives it back", isInFront(true) ? L"no" : L"yes", L"yes");
     bringToFront(window);
+    // What is over the text, for check.ps1 to show when it is read wrong.
+    FILE* file = nullptr;
+    if (_wfopen_s(&file, L"area.txt", L"w") == 0) {
+        const HDC screen = GetDC(nullptr);
+        for (int y = 0; y < 24; ++y) {
+            for (int x = 0; x < 300; ++x) {
+                const COLORREF color = GetPixel(screen, from.x + x, from.y + y);
+                const int grey = (GetRValue(color) + GetGValue(color) + GetBValue(color)) / 3;
+                fputc("0123456789abcde "[grey / 16], file);
+            }
+            fputc('\n', file);
+        }
+        ReleaseDC(nullptr, screen);
+        fclose(file);
+    }
 
     pressShortcut('S');
     report("Screen", "covered again", waitForFront(true) ? L"yes" : L"no", L"yes");

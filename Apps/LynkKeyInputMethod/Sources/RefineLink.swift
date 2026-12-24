@@ -23,6 +23,11 @@ enum RefineLink {
     /// The same for a message that brings no answer back.
     static func ask(_ message: RefineMessage) {
         guard let appGroup else { return }
+        if case .readScreen = message {
+            // What stands over the text would be read as part of it.
+            WordMarks.clear()
+            WritingWatch.stop()
+        }
         let name = RefinePort.helperName(appGroup: appGroup)
         RefinePort.send(message, to: name) {
             RefinePort.send(message, to: name, waiting: startWait) {

@@ -59,6 +59,8 @@ internal sealed partial class WordMarks : IDisposable
 
     /// <summary>Beside the caret or at a word, where the suggestions would also stand.</summary>
     public bool IsTelling => _hint is { IsOpen: true } || _panel is { IsOpen: true };
+    /// <summary>Words are underlined, or about to be.</summary>
+    public bool IsMarking => _field is not null;
     /// <summary>A suggestion already stands beside the caret.</summary>
     public Func<bool> IsHeld { get; init; } = () => false;
 

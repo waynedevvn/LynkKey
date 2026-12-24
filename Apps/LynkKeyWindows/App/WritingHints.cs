@@ -47,6 +47,9 @@ internal sealed class WritingHints : IDisposable
         _check.Tick += (_, _) => Check();
     }
 
+    /// <summary>Nothing is suggested any more, until the user goes on writing.</summary>
+    public void Clear() => Stop("typed", atOnce: true);
+
     public void Dispose()
     {
         _check.Stop();

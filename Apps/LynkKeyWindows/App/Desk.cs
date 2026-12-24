@@ -206,6 +206,10 @@ internal sealed class Desk : IDisposable
         try
         {
             isCovered |= _button is not null || _panel is { IsVisible: true } || _bar is { IsVisible: true };
+            // The waves under words would be read as parts of the letters.
+            isCovered |= _marks.IsMarking || _hints.IsOpen;
+            _marks.Clear();
+            _hints.Clear();
             End();
             if (isCovered) await Task.Delay(WindowsLeave);
             if (await ScreenArea.PickAsync() is not { } area) return;

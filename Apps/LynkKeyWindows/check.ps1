@@ -151,7 +151,6 @@ if ($canRead) {
 $bitmap = [Drawing.Bitmap]::new(421, 61, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $drawing = [Drawing.Graphics]::FromImage($bitmap)
 $drawing.Clear([Drawing.Color]::White)
-$drawing.TextRenderingHint = [Drawing.Text.TextRenderingHint]::ClearTypeGridFit
 $drawing.DrawString('The ferry leaves the harbour at noon', [Drawing.Font]::new('Consolas', 11), [Drawing.Brushes]::Black, 2, 1)
 $drawing.Dispose()
 $bitmap.Save("$out/small.bmp", [Drawing.Imaging.ImageFormat]::Bmp)
@@ -164,13 +163,11 @@ Test-Step 'reads an area drawn on the screen' {
     Remove-Item "$out/last asked.txt" -ErrorAction Ignore
     $isDrawn = Test-Typing 'area'
     if ($isDrawn -and (-not $canRead -or (Wait-Asked))) { return $true }
-    # What was read instead, if anything, and what the panel says.
+    # What was read instead, if anything, and what it was read from.
     $asked = Get-Content "$out/last asked.txt" -Raw -ErrorAction Ignore
     Write-Host "Last asked: $(if ($asked) { $asked.Substring([Math]::Max(0, $asked.Length - 300)) } else { 'nothing' })"
-    Save-Screen 'the area'
-    $null = Invoke-App "$app/LynkKey.exe" '--picture-text', "`"$out/pictures/wrong/the area.png`""
-    Write-Host 'On the screen:'
-    Get-Content "$env:TEMP/picture.txt" -Encoding utf8 -ErrorAction Ignore | Out-Host
+    Write-Host 'What was over the text:'
+    Get-Content 'area.txt' -ErrorAction Ignore | Out-Host
     $false
 }
 $kept = "$env:LOCALAPPDATA/Lynk Key/settings.json"
