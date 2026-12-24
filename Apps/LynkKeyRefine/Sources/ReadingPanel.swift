@@ -51,7 +51,16 @@ final class ReadingPanel: NSObject, NSWindowDelegate {
     }
 
     func open(at pointer: CGPoint = NSEvent.mouseLocation) {
-        top = CGPoint(x: pointer.x - 60, y: pointer.y - 18)
+        open(from: CGPoint(x: pointer.x - 60, y: pointer.y - 18))
+    }
+
+    /// - Parameter middle: of its top edge.
+    func open(under middle: CGPoint) {
+        open(from: CGPoint(x: middle.x - ReadingView.width / 2, y: middle.y))
+    }
+
+    private func open(from corner: CGPoint) {
+        top = corner
         panel.layoutIfNeeded()
         place()
         panel.makeKeyAndOrderFront(nil)
@@ -94,7 +103,7 @@ final class ReadingPanel: NSObject, NSWindowDelegate {
 
     private func place() {
         let screen = NSScreen.screens.first { $0.frame.contains(top) } ?? NSScreen.main
-        guard let area = screen?.visibleFrame.insetBy(dx: 10, dy: 10) else { return }
+        guard let area = screen?.visibleFrame.insetBy(dx: 10, dy: 6) else { return }
         let size = panel.frame.size
         panel.setFrameOrigin(
             CGPoint(

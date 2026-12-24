@@ -24,8 +24,9 @@ public enum RefineMessage: Codable, Equatable, Sendable {
     case cancel(id: UUID)
     /// Let the user draw an area of the screen, and tell what it says (D47).
     case readScreen
-    /// Tell what the text or the picture the user copied says.
-    case readCopied
+    /// Tell what the text or the picture the user copied says, in a panel whose top edge has its
+    /// middle at `under`, where the panel stood that this was chosen in.
+    case readCopied(under: CGPoint?)
     /// Tell what the text selected in the app in front says.
     case readSelection
     /// `LynkKeySettings.offersAnywhere` is on: ask for the permission if it is missing. `isAsked`

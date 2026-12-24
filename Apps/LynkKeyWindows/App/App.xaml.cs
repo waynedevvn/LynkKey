@@ -143,12 +143,13 @@ public partial class App : Application
         var panel = new TrayPanel(InputSources.IsVietnamese(), InputSources.HasEnglish());
         panel.OpensSettings += ShowSettings;
         panel.ReadsArea += () => _desk?.ReadArea(isCovered: true);
-        panel.ReadsCopied += () => _desk?.ReadCopied();
+        var pointer = Forms.Cursor.Position;
+        var place = new Rect(pointer.X, pointer.Y, 1, 1);
+        panel.ReadsCopied += () => _desk?.ReadCopied(place);
         panel.Quits += Shutdown;
         panel.Leaves += () => _panelClosed = DateTime.UtcNow;
         _panel = panel;
-        var pointer = Forms.Cursor.Position;
-        panel.Open(new Rect(pointer.X, pointer.Y, 1, 1), Standing.Icon);
+        panel.Open(place, Standing.Icon);
     }
 
     /// <summary>The user is writing somewhere else: says where to turn the suggestions on again.</summary>

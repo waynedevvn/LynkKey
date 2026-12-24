@@ -172,13 +172,14 @@ internal sealed class Desk : IDisposable
     }
 
     /// <summary>The text or the picture the user copied, from the panel of the icon.</summary>
-    public void ReadCopied()
+    /// <param name="icon">What that panel stood at; the answer takes its place.</param>
+    public void ReadCopied(Rect icon)
     {
         End();
         var (settings, text) = (Settings.Load().Json, Selection.Copied());
         Show(text.Trim().Length > 0 ? ReadingPanel.ToRead(settings, text)
             : Selection.CopiedPicture() is { } picture ? ReadingPanel.ToRead(settings, picture, isCopied: true)
-            : ReadingPanel.OfNothing(), Pointer);
+            : ReadingPanel.OfNothing(), icon, Standing.Icon);
     }
 
     private static Rect Pointer
@@ -222,11 +223,11 @@ internal sealed class Desk : IDisposable
 
     private void ReadText(string text, Rect place) => Show(ReadingPanel.ToRead(Settings.Load().Json, text), place);
 
-    private void Show(ReadingPanel panel, Rect place)
+    private void Show(ReadingPanel panel, Rect place, Standing standing = Standing.Bar)
     {
         panel.AddsService += () => AddsService?.Invoke();
         _panel = panel;
-        panel.Open(place, Standing.Bar);
+        panel.Open(place, standing);
     }
 
     private async Task<Job?> TakeAsync(SelectedText? found, bool orParagraph = false)

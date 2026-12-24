@@ -51,6 +51,8 @@ final class MenuBarPanel: NSObject {
             openSettings: { [weak self] in self?.openSettings() },
             quit: { [weak self] in self?.quit() }))
     private var isOpen = false
+    /// The middle of its top edge.
+    private var top = CGPoint.zero
     private var clicks: Any?
     private let systemMenu = SystemInputMenu(defaults: SettingsStore.inputMethod.defaults)
     /// Tells when the user shows or hides that menu ("Show Input menu in menu bar").
@@ -208,6 +210,7 @@ final class MenuBarPanel: NSObject {
         let x = min(max(place.midX - size.width / 2, area.minX + 6), area.maxX - size.width - 6)
         let frame = CGRect(
             x: x, y: place.minY - 6 - size.height, width: size.width, height: size.height)
+        top = CGPoint(x: frame.midX, y: frame.maxY)
         panel.show(
             MenuBarView(
                 state: state, read: { [weak self] in self?.read($0) },
@@ -234,7 +237,11 @@ final class MenuBarPanel: NSObject {
 
     private func read(_ message: RefineMessage) {
         close()
-        RefineLink.ask(message)
+        if case .readCopied = message {
+            RefineLink.ask(.readCopied(under: top))
+        } else {
+            RefineLink.ask(message)
+        }
     }
 
     private func openSettings() {
@@ -439,7 +446,7 @@ struct MenuBarView: View {
             .background(Self.fill, in: Self.group)
             HStack(spacing: 10) {
                 translation(.area, "Translate Area", .readScreen)
-                translation(.copied, "Copied Text", .readCopied)
+                translation(.copied, "Copied Text", .readCopied(under: nil))
             }
             HStack(spacing: 10) {
                 Button(action: openSettings) {

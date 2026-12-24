@@ -44,16 +44,18 @@ final class ReadingService: NSObject {
     }
 
     /// The user copied a text or a picture and asks for it in Lynk Key's panel.
-    func readCopied() {
+    ///
+    /// - Parameter top: the middle of the top edge of that panel; the answer takes its place.
+    func readCopied(under top: CGPoint?) {
         let pasteboard = NSPasteboard.general
         if let text = pasteboard.string(forType: .string),
             text.contains(where: { !$0.isWhitespace })
         {
-            open(text)
+            open(text, under: top)
         } else if let picture = Self.picture(on: pasteboard) {
-            open(picture)
+            open(picture, under: top)
         } else {
-            show { desk.openEmpty(.copied) }
+            show(under: top) { desk.openEmpty(.copied) }
         }
     }
 
@@ -132,19 +134,21 @@ final class ReadingService: NSObject {
             .compactMap { pasteboard.data(forType: $0) }.first.flatMap(ScreenArea.picture)
     }
 
-    func open(_ text: String) {
+    func open(_ text: String, under top: CGPoint? = nil) {
         let app = NSWorkspace.shared.menuBarOwningApplication?.localizedName ?? ""
-        show { desk.open(text, in: app) }
+        show(under: top) { desk.open(text, in: app) }
     }
 
-    private func open(_ picture: CGImage) { show { desk.open(picture) } }
+    private func open(_ picture: CGImage, under top: CGPoint? = nil) {
+        show(under: top) { desk.open(picture) }
+    }
 
-    private func show(_ content: () -> Void) {
+    private func show(under top: CGPoint? = nil, _ content: () -> Void) {
         inUse(true)
         // Windows of a prohibited app do not take the keyboard.
         NSApp.setActivationPolicy(.accessory)
         content()
-        panel.open()
+        if let top { panel.open(under: top) } else { panel.open() }
     }
 
     /// Opens Lynk Key, the app this helper is in, at its form for a service.
