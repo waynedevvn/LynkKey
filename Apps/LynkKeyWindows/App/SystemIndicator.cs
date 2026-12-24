@@ -47,7 +47,7 @@ internal static partial class SystemIndicator
             settings.Save();
             return false;
         }
-        if (Settings.Load().OneIcon && InputSources.AreOursAndOneMore() && IsIconInSight())
+        if (Settings.Load().OneIcon && !InputSources.HasOneThatTellsMore() && IsIconInSight())
         {
             if (!IsHidden) Hide();
             return IsHidden;

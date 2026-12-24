@@ -204,6 +204,14 @@ public static partial class Selection
         return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>()) == inputs.Length;
     }
 
+    /// <summary>`key` while `held` is down.</summary>
+    internal static void Send(ushort held, ushort key)
+    {
+        KeyInput press(ushort one, uint flags) => new() { Type = 1, Key = one, Flags = flags };
+        KeyInput[] inputs = [press(held, 0), press(key, 0), press(key, IsUp), press(held, IsUp)];
+        SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<KeyInput>());
+    }
+
     /// <summary>Gives the app in front a key that was taken from it.</summary>
     internal static void PassOn(ushort key)
     {

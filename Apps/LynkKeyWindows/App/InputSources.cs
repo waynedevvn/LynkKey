@@ -2,7 +2,12 @@ using System.Runtime.InteropServices;
 
 namespace LynkKey;
 
-internal enum Tongue { Vietnamese, English, Other }
+/// <summary>`Vietnamese` is Lynk Key; another Vietnamese keyboard is `Spare`.</summary>
+internal enum Tongue { Vietnamese, English, Other, Spare }
+
+/// <summary>What the app in front types with.</summary>
+/// <param name="Language">The number Windows has for the language.</param>
+internal readonly record struct Front(IntPtr Window, Tongue Tongue, int Language);
 
 /// <summary>The keyboard in use, which Windows calls a profile, and changing it for every app at once.</summary>
 internal static partial class InputSources
@@ -89,9 +94,9 @@ internal static partial class InputSources
     [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int GetClassName(IntPtr window, [Out] char[] name, int room);
 
-    /// <summary>The language of the app in front, which may differ from app to app; null for the taskbar, for
-    /// Lynk Key itself and when Windows does not tell. `Vietnamese` is Lynk Key only.</summary>
-    public static Tongue? InFront()
+    /// <summary>Of the app in front, which may differ from app to app; null for the taskbar, for Lynk Key itself
+    /// and when Windows does not tell.</summary>
+    public static Front? InFront()
     {
         var window = GetForegroundWindow();
         var thread = window == IntPtr.Zero ? 0 : GetWindowThreadProcessId(window, out var process) is var id
@@ -103,11 +108,42 @@ internal static partial class InputSources
             or "TopLevelWindowForOverflowXamlIsland") return null;
         var language = (int)((long)GetKeyboardLayout(thread) & 0xFFFF);
         if (language == 0) return null;
-        if ((language & 0x3FF) == English) return Tongue.English;
-        if (language != Vietnamese) return Tongue.Other;
-        var isAnother = Manager() is { } manager && manager.GetActiveProfile(Keyboard, out var now) == 0
-            && now.Language == Vietnamese && now.Service != Service;
-        return isAnother ? Tongue.Other : Tongue.Vietnamese;
+        if ((language & 0x3FF) == English) return new(window, Tongue.English, language);
+        if (language != Vietnamese) return new(window, Tongue.Other, language);
+        if (IsLynkKeyOn(thread) is { } isOn) return new(window, isOn ? Tongue.Vietnamese : Tongue.Spare, language);
+        // On a thread of its own each time: Windows tells a thread the keyboard it had when it began to ask.
+        var isAnother = false;
+        var asks = new Thread(() => isAnother = Manager() is { } manager && manager.GetActiveProfile(Keyboard, out var now) == 0
+            && now.Language == Vietnamese && now.Service != Service);
+        asks.SetApartmentState(ApartmentState.STA);
+        asks.Start();
+        asks.Join();
+        return new(window, isAnother ? Tongue.Spare : Tongue.Vietnamese, language);
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr FindWindowExW(IntPtr parent, IntPtr after, string kind, string title);
+
+    /// <summary>What Lynk Key itself, which is in that app, tells (`tell` in TextService.cpp); null when nobody has
+    /// typed there with it.</summary>
+    private static bool? IsLynkKeyOn(uint thread)
+    {
+        var hidden = new IntPtr(-3);
+        foreach (var isOn in new[] { true, false })
+        {
+            var mark = IntPtr.Zero;
+            while ((mark = FindWindowExW(hidden, mark, "STATIC", isOn ? "LynkKey.On" : "LynkKey.Off")) != IntPtr.Zero)
+                if (GetWindowThreadProcessId(mark, out _) == thread) return isOn;
+        }
+        return null;
+    }
+
+    /// <summary>On to the next keyboard of the app in front, as the user does it: Windows lets no other app change
+    /// it from behind.</summary>
+    public static void Step()
+    {
+        const ushort windows = 0x5B, space = 0x20;
+        Selection.Send(windows, space);
     }
 
     public static bool UseVietnamese()
@@ -133,20 +169,15 @@ internal static partial class InputSources
                 yield return $"type {one.Type} language {one.Language:X4} service {one.Service} category {one.Category} layout {one.Layout.ToInt64():X} flags {one.Flags:X}";
     }
 
-    /// <summary>Nothing but Lynk Key and one plain keyboard: Windows tells more of others, such as whether a
-    /// Japanese one is on.</summary>
-    public static bool AreOursAndOneMore()
+    /// <summary>An input method of another language, such as Japanese, whose state only the indicator of Windows
+    /// tells.</summary>
+    public static bool HasOneThatTellsMore()
     {
-        if (Manager() is not { } manager || manager.EnumProfiles(0, out var profiles) != 0) return false;
-        var (ours, plain) = (0, 0);
+        if (Manager() is not { } manager || manager.EnumProfiles(0, out var profiles) != 0) return true;
         while (profiles.Next(1, out var one, out var got) == 0 && got == 1)
-        {
-            if ((one.Flags & IsEnabled) == 0 || one.Category != Keyboard) continue;
-            if (one.Type == TextService && one.Service == Service) ours++;
-            else if (one.Type == Layout && one.Language != Vietnamese) plain++;
-            else return false;
-        }
-        return ours == 1 && plain == 1;
+            if ((one.Flags & IsEnabled) != 0 && one.Category == Keyboard && one.Type == TextService && one.Language != Vietnamese)
+                return true;
+        return false;
     }
 
     private static Profile? Other()

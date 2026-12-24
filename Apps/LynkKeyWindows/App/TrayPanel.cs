@@ -13,14 +13,15 @@ internal sealed class TrayPanel : FloatingPanel
     private readonly Settings _settings;
 
     public event Action? OpensSettings, ReadsArea, ReadsCopied, Quits;
+    public event Action<Tongue>? Switched;
 
     /// <param name="sample">In place of the user's settings, for the pictures.</param>
     public TrayPanel(bool? isVietnamese, bool hasEnglish, Settings? sample = null) : base(24, takesKeys: true)
     {
         _settings = sample ?? Settings.Load();
         var languages = Pair(
-            Tongue("V", "Tiếng Việt", isVietnamese == true, true, () => InputSources.UseVietnamese()),
-            Tongue("E", "English", isVietnamese == false, hasEnglish, () => InputSources.UseEnglish()));
+            Tongue("V", "Tiếng Việt", isVietnamese == true, true, () => Switch(LynkKey.Tongue.Vietnamese, InputSources.UseVietnamese())),
+            Tongue("E", "English", isVietnamese == false, hasEnglish, () => Switch(LynkKey.Tongue.English, InputSources.UseEnglish())));
         var method = new Segments { Height = 30, FontSize = 12, Corner = new CornerRadius(15), PillCorner = new CornerRadius(15) };
         method.SetResourceReference(BackgroundProperty, "Fill");
         method.SetResourceReference(Segments.PartColorProperty, "PanelText");
@@ -72,6 +73,12 @@ internal sealed class TrayPanel : FloatingPanel
         foreach (var part in all.Children.OfType<FrameworkElement>().Skip(1)) part.Margin = new Thickness(0, 10, 0, 0);
         (all.Width, all.Margin) = (Wide - 24, new Thickness(12));
         Inside = all;
+    }
+
+    private bool Switch(Tongue tongue, bool isDone)
+    {
+        if (isDone) Switched?.Invoke(tongue);
+        return isDone;
     }
 
     private void Keep(Action change)

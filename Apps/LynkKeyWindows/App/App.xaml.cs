@@ -41,13 +41,13 @@ public partial class App : Application
         {
             System.IO.File.WriteAllLines(
                 System.IO.Path.Combine(System.IO.Path.GetTempPath(), "keyboards.txt"),
-                [$"one icon {Settings.Load().OneIcon}, ours and one more {InputSources.AreOursAndOneMore()}", .. InputSources.All()]);
+                [$"one icon {Settings.Load().OneIcon}, tells more {InputSources.HasOneThatTellsMore()}", .. InputSources.All()]);
             Shutdown();
             return;
         }
         if (e.Args is ["--language"])
         {
-            Shutdown(InputSources.InFront() is { } tongue ? (int)tongue : 9);
+            Shutdown(InputSources.InFront() is { } front ? (int)front.Tongue : 9);
             return;
         }
         if (e.Args is ["--selected"])
@@ -179,6 +179,7 @@ public partial class App : Application
         };
         var panel = new TrayPanel(isVietnamese, InputSources.HasEnglish());
         panel.OpensSettings += ShowSettings;
+        panel.Switched += tongue => _language?.Show(tongue);
         panel.ReadsArea += () => _desk?.ReadArea(isCovered: true);
         var pointer = Forms.Cursor.Position;
         var place = new Rect(pointer.X, pointer.Y, 1, 1);

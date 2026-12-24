@@ -145,6 +145,24 @@ bool isOldField(ITfContext* context) {
 // The one that is on in this thread.
 thread_local TextService* current = nullptr;
 
+// Tells the app (InputSources.cs) whether Lynk Key is the keyboard of this thread: Windows does not tell
+// one app of the keyboard of another when both are of one language. The title of a window that nobody
+// sees; it has nothing of this library, which may be gone before the thread is.
+void tell(bool isOn) {
+    constexpr const WCHAR* kTitles[] = {L"LynkKey.Off", L"LynkKey.On"};
+    for (const WCHAR* title : kTitles) {
+        HWND mark = nullptr;
+        while ((mark = FindWindowExW(HWND_MESSAGE, mark, L"STATIC", title)) != nullptr) {
+            if (GetWindowThreadProcessId(mark, nullptr) != GetCurrentThreadId()) continue;
+            SetWindowTextW(mark, kTitles[isOn]);
+            return;
+        }
+    }
+    CreateWindowExW(
+        0, L"STATIC", kTitles[isOn], 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr,
+        GetModuleHandleW(nullptr), nullptr);
+}
+
 template <typename Interface>
 void drop(Interface*& object) {
     if (Interface* old = object) {
@@ -238,6 +256,7 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* manager, TfClientId client, D
     hook_ = SetWindowsHookExW(WH_GETMESSAGE, watchMessages, nullptr, GetCurrentThreadId());
     options_ = writtenOptions();
     typing_.setOptions(options_);
+    tell(true);
     return S_OK;
 }
 
@@ -249,6 +268,7 @@ STDMETHODIMP TextService::Deactivate() {
     hook_ = nullptr;
     if (current == this) current = nullptr;
     if (!manager_) return S_OK;
+    tell(false);
     ITfKeystrokeMgr* keys = nullptr;
     if (SUCCEEDED(manager_->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void**>(&keys)))) {
         keys->UnadviseKeyEventSink(client_);

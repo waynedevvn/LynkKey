@@ -3,9 +3,10 @@
 # Win+Space goes between two keyboards only, also after Lynk Key was uninstalled and installed again.
 # Side effects: installs, takes the screen, changes the keyboards of this account
 #
-# Usage: Apps/LynkKeyWindows/check-icon.ps1 -Setup FILE    (on a PC nobody is typing on)
+# Usage: Apps/LynkKeyWindows/check-icon.ps1 -Setup FILE [-Over FOLDER]    (on a PC nobody is typing on)
+#   -Over  files of a newer app, copied over the installed ones: a quick look at a change of the app only
 # Output: build/icon. Exit status: 0 all as expected, 1 not.
-param([Parameter(Mandatory)][string]$Setup)
+param([Parameter(Mandatory)][string]$Setup, [string]$Over = '')
 $ErrorActionPreference = 'Stop'
 $out = "$PSScriptRoot/../../build/icon"
 New-Item $out -ItemType Directory -Force | Out-Null
@@ -19,6 +20,8 @@ public static class Win {
     [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, IntPtr e);
+    [DllImport("input.dll", CharSet = CharSet.Unicode)] static extern bool InstallLayoutOrTip(string p, uint f);
+    public static bool Add(string keyboard) { return InstallLayoutOrTip(keyboard, 0); }
     delegate bool Each(IntPtr w, IntPtr i);
     [DllImport("user32.dll")] static extern bool EnumWindows(Each e, IntPtr i);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
@@ -29,6 +32,16 @@ public static class Win {
         EnumWindows((w, i) => { uint p; GetWindowThreadProcessId(w, out p); var t = new StringBuilder(64); GetWindowTextW(w, t, 64);
             if (p == process && IsWindowVisible(w) && t.ToString() == "Lynk Key") found = true; return !found; }, IntPtr.Zero);
         return found;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowW(string c, string t);
+    public struct Edges { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr w, out Edges r);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr w, IntPtr after, int x, int y, int cx, int cy, uint f);
+    public static void ClickIn(string kind) {
+        var window = FindWindowW(kind, null); Edges r;
+        SetWindowPos(window, new IntPtr(-1), 0, 0, 0, 0, 0x13); GetWindowRect(window, out r);
+        SetCursorPos((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2); System.Threading.Thread.Sleep(100);
+        mouse_event(2, 0, 0, 0, IntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4, 0, 0, 0, IntPtr.Zero);
     }
     public static void WinSpace() {
         foreach (var key in new[] { new[] { 0x5B, 0 }, new[] { 0x20, 0 }, new[] { 0x20, 2 }, new[] { 0x5B, 2 } }) {
@@ -70,16 +83,22 @@ function Get-Icon {
 }
 function Install {
     (Start-Process $Setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$out/install.log`"" -PassThru -Wait).ExitCode | Write-Host
+    if ($Over) { Copy-Item "$Over/*" "$env:ProgramFiles/Lynk Key" -Force }
 }
 # V and E by turns, in the app in front.
 function Test-Switching([string]$when) {
-    $notepad = Start-Process notepad -PassThru
+    Start-Process notepad
     Start-Sleep 4
+    # Windows does not always put it in front; a click does.
+    [Win]::ClickIn('Notepad')
+    Start-Sleep 1
+    $told = [Collections.Generic.List[string]]::new()
     $seen = foreach ($turn in 0..6) {
         if ($turn) { [Win]::WinSpace(); Start-Sleep 2 }
-        switch ((Start-Process $app '--language' -PassThru -Wait).ExitCode) { 0 { 'V' } 1 { 'E' } default { '?' } }
+        switch ((Start-Process $app '--language' -PassThru -Wait).ExitCode) { 0 { 'V' } 1 { 'E' } default { "$_" } }
+        $told.Add(((Get-Icon).Current.Name -replace 'Lynk Key:? ?', ''))
     }
-    Report "Win+Space changes between two keyboards $when" ((-join $seen) -in 'VEVEVEV', 'EVEVEVE') (-join $seen)
+    Report "Win+Space changes between two keyboards $when" ((-join $seen) -in 'VEVEVEV', 'EVEVEVE') "$(-join $seen); the icon: $($told -join ', ')"
     Stop-Process -Name notepad -Force -ErrorAction Ignore
 }
 
@@ -107,6 +126,17 @@ if ($icon) {
     }
 }
 Test-Switching 'once installed'
+# What many Vietnamese users have beside it: the plain keyboard of Windows and its Telex. Lynk Key passes them.
+foreach ($spare in @{ Name = 'the plain Vietnamese keyboard'; Id = '042A:0000042A' },
+    @{ Name = 'Vietnamese Telex of Windows'; Id = '042A:{C2CB2CF0-AF47-413E-9780-8BC3A3C16068}{5FB02EC5-0A77-4684-B4FA-DEF8A2195628}' }) {
+    Write-Host "Added $($spare.Name): $([Win]::Add($spare.Id))"
+    Start-Sleep 5
+    Start-Process $app '--keyboards' -Wait
+    Get-Content "$env:TEMP/keyboards.txt" | Out-Host
+    Test-Switching "with $($spare.Name) too"
+    Report 'one of the two still tells the language' ((Test-OldBar) -eq $isWindows11)
+    Save-Screen "with $($spare.Name)"
+}
 # The uninstaller ends the app by force, and has to give back the indicator.
 $process.Kill(); Start-Sleep 1
 Start-Process "$env:ProgramFiles/Lynk Key/unins000.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
