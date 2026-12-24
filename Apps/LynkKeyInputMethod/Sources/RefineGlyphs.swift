@@ -108,7 +108,7 @@ struct PanelRow<Glyph: View>: View {
                     .font(.system(size: 14, weight: .medium))
                     .frame(width: 18)
                     .padding(.trailing, 8.5)
-                title.font(.system(size: 13, weight: .medium))
+                title.typeface(size: 13, weight: .medium)
                 Spacer(minLength: 12)
             }
             .padding(.leading, 12)

@@ -28,13 +28,15 @@ struct ShortcutsTab: View {
             }
         }
 
-        Section("Kept by macOS") {
+        Section {
             SettingRow(
                 tile: Tile(.key, .gray), title: Text("Switch Vietnamese and English")
             ) {
                 ShortcutValue(reading: InputSourceShortcut.read())
                 Button("Change…") { SystemSettings.openKeyboard() }
             }
+        } header: {
+            Text("Kept by macOS").chosenTypeface(.headline)
         }
     }
 }
@@ -69,7 +71,7 @@ private struct ShortcutRecorder: View {
     var body: some View {
         HStack(spacing: 10) {
             if let problem {
-                Text(problem.words).font(.callout).foregroundStyle(.orange).lineLimit(1)
+                Text(problem.words).typeface(.callout).foregroundStyle(.orange).lineLimit(1)
             }
             Button {
                 isRecording ? stop() : start()

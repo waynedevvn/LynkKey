@@ -76,7 +76,7 @@ struct OnboardingSidebar: View {
                     .frame(width: 44, height: 44)
                     .accessibilityHidden(true)
                 Text(verbatim: "Lynk Key")
-                    .font(.system(size: 17, weight: .bold))
+                    .typeface(size: 17, weight: .bold)
             }
             .layoutProbe("onbAppName")
 
@@ -125,7 +125,7 @@ struct StepRow: View {
             StepBadge(number: step.rawValue, state: state)
             VStack(alignment: .leading, spacing: 1) {
                 Text(step.sidebarTitle)
-                    .font(.system(size: 13, weight: state == .current ? .semibold : .regular))
+                    .typeface(size: 13, weight: state == .current ? .semibold : .regular)
                     .foregroundStyle(.primary)
                 Hint(step.sidebarHint)
             }
@@ -152,12 +152,12 @@ struct StepBadge: View {
             case .current:
                 Circle().fill(Color.accentColor)
                 Text(verbatim: "\(number)")
-                    .font(.system(size: 12, weight: .bold))
+                    .typeface(size: 12, weight: .bold)
                     .foregroundStyle(.white)
             case .pending:
                 Circle().fill(.fill)
                 Text(verbatim: "\(number)")
-                    .font(.system(size: 12, weight: .bold))
+                    .typeface(size: 12, weight: .bold)
                     .foregroundStyle(.secondary)
             }
         }
@@ -243,13 +243,13 @@ struct StepLayout<Content: View, Buttons: View>: View {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 6) {
                         title
-                            .font(.system(size: 22, weight: .bold))
+                            .typeface(size: 22, weight: .bold)
                             .foregroundStyle(.primary)
                             .accessibilityAddTraits(.isHeader)
                             .layoutProbe("onbTitle-\(step.rawValue)\(screen)")
                         // Mockup line height 1.5: 19.5 pt per line.
                         subtitle
-                            .font(.system(size: 13))
+                            .typeface(size: 13)
                             .foregroundStyle(.secondary)
                             .lineSpacing(3.5)
                             .padding(.vertical, 1.75)
@@ -377,7 +377,7 @@ struct ConflictCard: View {
             HStack(spacing: 12) {
                 OtherAppIcon(bundleID: app.bundleID, name: app.name)
                 Text(verbatim: app.name)
-                    .font(.system(size: 13, weight: .semibold))
+                    .typeface(size: 13, weight: .semibold)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if app.isRunning {
                     RunningChip()
@@ -394,7 +394,7 @@ struct ConflictCard: View {
                             .lineSpacing(6)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .font(.system(size: 13))
+                    .typeface(size: 13)
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -418,7 +418,7 @@ struct StatusChip: View {
 
     var body: some View {
         text
-            .font(.system(size: 12))
+            .typeface(size: 12)
             .foregroundStyle(.primary)
             .padding(.horizontal, 9)
             .frame(height: 22)
@@ -438,7 +438,7 @@ struct OtherAppIcon: View {
                     .resizable()
             } else {
                 Text(verbatim: String(name.prefix(1)))
-                    .font(.system(size: 13, weight: .bold))
+                    .typeface(size: 13, weight: .bold)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.fill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -481,7 +481,7 @@ struct EnableStep: View {
         ) {
             OnboardingCard {
                 Text("Once it’s on, you’ll see")
-                    .font(.system(size: 13, weight: .semibold))
+                    .typeface(size: 13, weight: .semibold)
                     .accessibilityAddTraits(.isHeader)
                 HStack(spacing: 12) {
                     InputModeBadge()
@@ -489,7 +489,7 @@ struct EnableStep: View {
                         .frame(width: 22, height: 16)
                         .accessibilityHidden(true)
                     Text("A V icon in the menu bar while you type Vietnamese")
-                        .font(.system(size: 13))
+                        .typeface(size: 13)
                 }
                 ShortcutLine(reading: flow.shortcut, englishLayout: flow.englishLayout)
             }
@@ -498,12 +498,12 @@ struct EnableStep: View {
             // dialog side by side under them, so the card is as tall as the picture.
             OnboardingCard(spacing: 6) {
                 Text("When you click “Turn On Lynk”")
-                    .font(.system(size: 13, weight: .semibold))
+                    .typeface(size: 13, weight: .semibold)
                     .accessibilityAddTraits(.isHeader)
                 Text(
                     "\(ui.systemSettings) will quit, reopen, and ask whether to turn on Lynk. Click **\(ui.allow)**."
                 )
-                .font(.system(size: 13))
+                .typeface(size: 13)
                 .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .center, spacing: 16) {
                     Hint(
@@ -539,12 +539,12 @@ struct EnableStep: View {
                                 .controlSize(.small)
                                 .accessibilityHidden(true)
                             Text("Waiting for you to click \(ui.allow)")
-                                .font(.system(size: 13, weight: .semibold))
+                                .typeface(size: 13, weight: .semibold)
                         }
                         Text(
                             "The dialog is in the \(ui.systemSettings) window. Click **\(ui.allow)** and Lynk moves on to the next step."
                         )
-                        .font(.system(size: 13))
+                        .typeface(size: 13)
                         .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -594,7 +594,7 @@ struct EnableStep: View {
                     ListBadge(kind: .done, size: 28)
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Choose Lynk to type Vietnamese")
-                            .font(.system(size: 13, weight: .semibold))
+                            .typeface(size: 13, weight: .semibold)
                             .accessibilityAddTraits(.isHeader)
                         ChooseLynkKeyLine(reading: flow.shortcut, englishLayout: flow.englishLayout)
                     }
@@ -666,7 +666,7 @@ struct EnableStep: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Hint(Text("Details"))
                     Text(verbatim: detail)
-                        .font(.system(size: 12))
+                        .typeface(size: 12)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -703,11 +703,11 @@ struct ListBadge: View {
             switch kind {
             case .number(let n):
                 Circle().fill(.fill)
-                Text(verbatim: "\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(
+                Text(verbatim: "\(n)").typeface(size: 12, weight: .bold).foregroundStyle(
                     .primary)
             case .current(let n):
                 Circle().fill(Color.accentColor)
-                Text(verbatim: "\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(
+                Text(verbatim: "\(n)").typeface(size: 12, weight: .bold).foregroundStyle(
                     .white)
             case .done:
                 Circle().fill(Color.green)
@@ -731,7 +731,7 @@ struct NumberedLine: View {
         HStack(alignment: .top, spacing: 10) {
             ListBadge(kind: isCurrent ? .current(number) : .number(number))
             text
-                .font(.system(size: 13))
+                .typeface(size: 13)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
@@ -819,13 +819,13 @@ struct ChooseLynkKeyLine: View {
             Text(
                 "Choose Lynk from the Input menu. macOS has no shortcut yet to switch quickly between Lynk and an English keyboard."
             )
-            .font(.system(size: 13))
+            .typeface(size: 13)
             .fixedSize(horizontal: false, vertical: true)
             SystemSettingsLinkButton(
                 title: String(localized: "Set a Shortcut in \(ui.systemSettings)"))
         case .unknown:
             Text("Choose Lynk from the Input menu.")
-                .font(.system(size: 13))
+                .typeface(size: 13)
                 .fixedSize(horizontal: false, vertical: true)
             SystemSettingsLinkButton(
                 title: String(localized: "Set a Shortcut in \(ui.systemSettings)"))
@@ -853,6 +853,7 @@ struct ShortcutSentence: View {
     var fontSize: CGFloat
     var keycaps: Keycap.Size = .regular
     var wrap: Wrap
+    @Environment(\.typeface) private var windowTypeface
 
     /// The text around the marker, trimmed, and whether a space separated each side from
     /// the keys.
@@ -893,7 +894,7 @@ struct ShortcutSentence: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .font(.system(size: fontSize))
+        .typeface(size: fontSize)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: Self.spoken(sentence, shortcut: shortcut)))
         .accessibilityAddTraits(.isStaticText)
@@ -921,7 +922,7 @@ struct ShortcutSentence: View {
         let leading = parts.spaceBefore ? nil : before.popLast()
         let trailing = parts.spaceAfter ? nil : (after.isEmpty ? nil : after.removeFirst())
         let space = (" " as NSString).size(withAttributes: [
-            .font: NSFont.systemFont(ofSize: fontSize)
+            .font: windowTypeface.nsFont(size: fontSize)
         ]).width
         return InlineFlow(spacing: space, lineSpacing: 4, minLineHeight: keycaps.height) {
             ForEach(Array(before.enumerated()), id: \.offset) { _, word in Text(verbatim: word) }
@@ -1019,13 +1020,13 @@ struct ShortcutLine: View {
             HStack(spacing: 12) {
                 ShortcutKeycaps(shortcut: shortcut)
                 switchText
-                    .font(.system(size: 13))
+                    .typeface(size: 13)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .none:
             HStack(spacing: 12) {
                 Text("There’s no shortcut yet to switch quickly to an English keyboard.")
-                    .font(.system(size: 13))
+                    .typeface(size: 13)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 SystemSettingsLinkButton(title: String(localized: "Open \(ui.systemSettings)"))
@@ -1033,7 +1034,7 @@ struct ShortcutLine: View {
         case .unknown:
             HStack(spacing: 12) {
                 Text("Couldn’t read the input source shortcut.")
-                    .font(.system(size: 13))
+                    .typeface(size: 13)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 SystemSettingsLinkButton(title: String(localized: "Open \(ui.systemSettings)"))
@@ -1058,6 +1059,7 @@ struct SystemSettingsLinkButton: View {
     var body: some View {
         Button(title) { SystemSettings.openKeyboard() }
             .controlSize(.small)
+            .chosenTypeface(.subheadline)
             .buttonBorderShape(.capsule)
             .fixedSize()
     }
@@ -1131,13 +1133,13 @@ struct TypingStep: View {
             .layoutProbe("onbSegmented-3")
             OnboardingCard(spacing: 10) {
                 Text("Try typing")
-                    .font(.system(size: 13, weight: .semibold))
+                    .typeface(size: 13, weight: .semibold)
                 TextField(text: $flow.tryText, prompt: Text("Type here")) {
                     Text("Try typing")
                 }
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.large)
-                .font(.system(size: 16))
+                .typeface(size: 16)
                 .accessibilityLabel(Text("Try typing"))
                 .layoutProbe("onbTryField-3")
                 Hint(Text("Try typing: \(SettingsSamples.tryIt(model.settings.typingMethod).keys)"))

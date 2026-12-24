@@ -11,7 +11,8 @@ final class AnchoredPopover {
     /// Stands by `rect` as every panel does (`PanelSide`).
     func show(_ content: some View, at rect: CGRect) {
         let area = PanelSide.area(of: rect)
-        let size = NSHostingView(rootView: content).fittingSize
+        let typeface = ChosenTypeface.shared.typeface
+        let size = NSHostingView(rootView: content.rootTypeface(typeface)).fittingSize
         let place = BubblePlace(
             size: size, at: rect, below: PanelSide.isBelow(rect, in: area), in: area)
         let view = AnyView(

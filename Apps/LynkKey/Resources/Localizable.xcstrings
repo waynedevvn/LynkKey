@@ -395,6 +395,22 @@
         }
       }
     },
+    "Appearance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giao diện"
+          }
+        }
+      }
+    },
     "Apps" : {
       "comment" : "Settings sidebar section and page title; also the VoiceOver name of the app list in the add-rule sheet.",
       "localizations" : {
@@ -1251,6 +1267,22 @@
         }
       }
     },
+    "Font" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phông chữ"
+          }
+        }
+      }
+    },
     "Kept by macOS" : {
       "localizations" : {
         "en" : {
@@ -2072,6 +2104,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 lần, %@"
+          }
+        }
+      }
+    },
+    "Only in Lynk Key’s own windows." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only in Lynk Key’s own windows."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ đổi cửa sổ của Lynk Key."
           }
         }
       }
@@ -2997,6 +3045,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hỗ trợ"
+          }
+        }
+      }
+    },
+    "System Font" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Font"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phông hệ thống"
           }
         }
       }

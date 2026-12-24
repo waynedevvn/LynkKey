@@ -207,7 +207,7 @@ private struct ReadableAppsSheet: View {
             }
             .formStyle(.grouped)
             HStack {
-                Text("Open an app to see it here.").font(.callout).foregroundStyle(.secondary)
+                Text("Open an app to see it here.").typeface(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Done") { close() }.keyboardShortcut(.defaultAction)
             }
@@ -317,6 +317,7 @@ struct ServiceForm: View {
                     }
                 } header: {
                     Text(service == nil ? "Add a Service" : "Edit Service")
+                        .chosenTypeface(.headline)
                 } footer: {
                     if let problem {
                         Label {
@@ -325,11 +326,11 @@ struct ServiceForm: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.yellow)
                         }
-                        .font(.callout)
+                        .typeface(.callout)
                     } else if let preset {
                         Link(destination: preset.keyPage) { Text("Get a key from \(preset.name)") }
                             .buttonStyle(.link)
-                            .font(.callout)
+                            .typeface(.callout)
                     }
                 }
             }

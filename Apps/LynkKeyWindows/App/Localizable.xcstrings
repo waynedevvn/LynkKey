@@ -35,40 +35,6 @@
         }
       }
     },
-    "Appearance" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appearance"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giao diện"
-          }
-        }
-      }
-    },
-    "Font" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Font"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phông chữ"
-          }
-        }
-      }
-    },
     "Kept by Windows" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -116,23 +82,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật"
-          }
-        }
-      }
-    },
-    "Only in Lynk Key’s own windows." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only in Lynk Key’s own windows."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chỉ đổi cửa sổ của Lynk Key."
           }
         }
       }

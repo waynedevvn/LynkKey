@@ -87,7 +87,7 @@ final class PermissionGuide {
         panel.isMovableByWindowBackground = true
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        let host = NSHostingController(rootView: PermissionGuideView(guide: self))
+        let host = NSHostingController(rootView: PermissionGuideView(guide: self).followsTypeface())
         host.sizingOptions = .preferredContentSize
         host.safeAreaRegions = []
         panel.contentViewController = host
@@ -141,13 +141,13 @@ private struct PermissionGuideView: View {
                 Text(
                     isScreen ? "Let Lynk read the screen" : "Translate what you select, in any app"
                 )
-                .font(.headline)
+                .typeface(.headline)
                 Text(
                     isScreen
                         ? "Only the area you pick, only when you ask."
                         : "Lynk has to see other apps. It reads only what you click for."
                 )
-                .font(.callout)
+                .typeface(.callout)
                 .foregroundStyle(.secondary)
             }
             row(.open, guide.step == .open ? "Allow it once" : "Open System Settings") {
@@ -191,13 +191,14 @@ private struct PermissionGuideView: View {
                     Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
                         .foregroundStyle(.white)
                 } else {
-                    Text(verbatim: "\(step.rawValue + 1)").font(.system(size: 12, weight: .bold))
+                    Text(verbatim: "\(step.rawValue + 1)").typeface(size: 12, weight: .bold)
                         .foregroundStyle(isNow ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 }
             }
             .frame(width: 24, height: 24)
             VStack(alignment: .leading, spacing: 9) {
                 Text(title).fontWeight(isNow ? .semibold : .regular)
+                    .chosenTypeface(.body, weight: isNow ? .semibold : .regular)
                     .foregroundStyle(isNow || isDone ? .primary : .secondary)
                     .padding(.top, 3)
                 more()
@@ -222,7 +223,7 @@ private struct PermissionGuideView: View {
                     .onDrag { NSItemProvider(object: Bundle.main.bundleURL as NSURL) }
                     .accessibilityHidden(true)
                 Text("Not in the list? Drag this icon into it.")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .typeface(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
