@@ -57,7 +57,7 @@ final class ReadingService: NSObject {
         }
     }
 
-    /// The shortcut: what is selected in the app in front. Asks for the permission when it is
+    /// The shortcut or the button: what is selected in the app in front. Asks for the permission when it is
     /// missing, as the menu of services, which needs none, was not used.
     func readSelection() {
         guard let front = NSWorkspace.shared.frontmostApplication, front != .current else { return }

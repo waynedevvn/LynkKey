@@ -11,20 +11,24 @@ final class AnywhereButton {
     private var gesture = SelectionGesture()
     private var panel: NSPanel?
     private var app: pid_t = 0
+    /// Where the mouse went down, and whether its pointer was the one for text.
+    private var press = (place: CGPoint.zero, isOverText: false)
     /// Tells the latest gesture from the checks still waiting for an older one.
     private var generation = 0
-    private let open: (String) -> Void
+    private let read: () -> Void
 
     /// When the app may tell the selection, in seconds after the mouse went up; the late ones are
     /// for an app asked for the first time.
     private static let checks: [TimeInterval] = [0.12, 0.45, 1.2, 2.4]
+    /// The check from which an app that tells nothing is taken to stay so.
+    private static let patience = 1
     /// The button leaves by itself after this long.
     private static let life: TimeInterval = 6
     /// Taller selections are more than one line.
     private static let line: CGFloat = 44
 
-    /// - Parameter open: gets the text once the button is clicked.
-    init(open: @escaping (String) -> Void) { self.open = open }
+    /// - Parameter read: reads what is selected in the app in front, once the button is clicked.
+    init(read: @escaping () -> Void) { self.read = read }
 
     var isOn: Bool { monitor != nil }
 
@@ -44,7 +48,9 @@ final class AnywhereButton {
         if let front = NSWorkspace.shared.frontmostApplication { Self.prepare(front) }
         activations = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
-        ) { note in
+        ) { [weak self] note in
+            // The button is for the app in front.
+            MainActor.assumeIsolated { self?.hide() }
             let key = NSWorkspace.applicationUserInfoKey
             guard let app = note.userInfo?[key] as? NSRunningApplication else { return }
             Self.prepare(app)
@@ -69,7 +75,12 @@ final class AnywhereButton {
         let point = NSEvent.mouseLocation
         guard type == .leftMouseUp else {
             hide()
-            if type == .leftMouseDown { gesture.mouseDown(at: point) }
+            if type == .leftMouseDown {
+                gesture.mouseDown(at: point)
+                press = (
+                    CGPoint(x: point.x, y: Self.screenHeight - point.y), Self.isPointerForText
+                )
+            }
             return
         }
         guard gesture.mouseUp(at: point, clickCount: clicks),
@@ -82,26 +93,41 @@ final class AnywhereButton {
     private func check(_ index: Int, at pointer: CGPoint, _ number: Int) {
         guard index < Self.checks.count else { return }
         let wait = Self.checks[index] - (index > 0 ? Self.checks[index - 1] : 0)
-        Task { [app] in
+        Task { [app, press] in
             try? await Task.sleep(for: .seconds(wait))
             guard number == generation else { return }
-            let place = await Task.detached { OtherApp.readOnlySelection(in: app) }.value
+            let found = await Task.detached {
+                OtherApp.readOnlySelection(in: app, from: press.place)
+            }.value
             guard number == generation else { return }
-            if let place {
-                show(beside: place, pointer)
-            } else {
-                check(index + 1, at: pointer, number)
+            switch found {
+            case .at(let place): show(beside: place, pointer)
+            case .untold where press.isOverText && index >= Self.patience:
+                show(beside: nil, pointer)
+            case .untold, .none: check(index + 1, at: pointer, number)
             }
         }
     }
 
-    private func show(beside place: CGRect, _ pointer: CGPoint) {
-        let height = NSScreen.screens.first?.frame.height ?? 0
+    private static var screenHeight: CGFloat { NSScreen.screens.first?.frame.height ?? 0 }
+
+    /// The pointer of the app in front stands between letters: a drag selects text there and moves
+    /// nothing.
+    private static var isPointerForText: Bool {
+        guard let now = NSCursor.currentSystem else { return false }
+        let text = NSCursor.iBeam
+        return now.image.size == text.image.size && now.hotSpot == text.hotSpot
+            && now.image.tiffRepresentation == text.image.tiffRepresentation
+    }
+
+    /// - Parameter place: nil when the app does not tell it.
+    private func show(beside place: CGRect?, _ pointer: CGPoint) {
         let size = SelectionButtonView.size
-        let isLine = place.height < Self.line
         var center = CGPoint(x: pointer.x + size * 0.8, y: pointer.y - size * 0.8)
         // A pointer far from the text it selected says less than the text's own end.
-        if isLine { center = CGPoint(x: place.maxX + 5 + size / 2, y: height - place.midY) }
+        if let place, place.height < Self.line {
+            center = CGPoint(x: place.maxX + 5 + size / 2, y: Self.screenHeight - place.midY)
+        }
         let area = NSScreen.screens.first { $0.frame.contains(pointer) }?.visibleFrame ?? .infinite
         center.x = min(max(center.x, area.minX + size), area.maxX - size)
         center.y = min(max(center.y, area.minY + size), area.maxY - size)
@@ -122,14 +148,6 @@ final class AnywhereButton {
         panel?.orderOut(nil)
     }
 
-    private func read() {
-        hide()
-        Task { [app] in
-            let text = await Task.detached { OtherApp.selectedText(in: app) }.value
-            if let text, text.contains(where: { !$0.isWhitespace }) { open(text) }
-        }
-    }
-
     /// The app in front stays the active one, and the button still works at the first click.
     private final class FirstClickView: NSHostingView<SelectionButtonView> {
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -138,7 +156,9 @@ final class AnywhereButton {
     private func makePanel() -> NSPanel {
         let view = FirstClickView(
             rootView: SelectionButtonView(title: String(localized: "Translate with Lynk")) {
-                [weak self] in self?.read()
+                [weak self] in
+                self?.hide()
+                self?.read()
             })
         view.setFrameSize(view.fittingSize)
         let panel = NSPanel(

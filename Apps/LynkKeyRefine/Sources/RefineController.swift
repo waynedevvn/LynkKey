@@ -12,7 +12,7 @@ final class RefineController {
     private var idle: Task<Void, Never>?
     private var reading: ReadingService?
     private var settingsObserver: SettingsChangeObserver?
-    private lazy var anywhere = AnywhereButton { [weak self] in self?.reading?.open($0) }
+    private lazy var anywhere = AnywhereButton { [weak self] in self?.reading?.readSelection() }
     private lazy var checker = WritingChecker { [weak self] in self?.tell($0) }
 
     /// How long the helper waits for the next request, in seconds.

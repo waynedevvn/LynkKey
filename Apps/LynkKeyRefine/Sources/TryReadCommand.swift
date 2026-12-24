@@ -68,9 +68,14 @@
         private static func showButton() {
             MainActor.assumeIsolated {
                 NSApplication.shared.setActivationPolicy(.prohibited)
-                let button = AnywhereButton { text in
-                    print("read: \(text)")
-                    fflush(stdout)
+                let button = AnywhereButton {
+                    Task {
+                        guard let front = NSWorkspace.shared.frontmostApplication else { return }
+                        var text = OtherApp.selectedText(in: front.processIdentifier)
+                        if text == nil { text = await CopyKey.selectedText() }
+                        print("read: \(text ?? "nothing")")
+                        fflush(stdout)
+                    }
                 }
                 button.start()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 25) { exit(0) }

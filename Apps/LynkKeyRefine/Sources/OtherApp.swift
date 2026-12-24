@@ -38,23 +38,53 @@ enum OtherApp {
         return nil
     }
 
+    enum ReadOnlySelection {
+        /// Counted from the top of the screen.
+        case at(CGRect)
+        /// The app does not tell whether there is one, as Telegram of the messages it draws.
+        case untold
+        case none
+    }
+
     /// Where the selected text is that the user can only read: the input method has a button of its
-    /// own beside text in a field. Counted from the top of the screen.
-    static func readOnlySelection(in pid: pid_t) -> CGRect? {
+    /// own beside text in a field.
+    ///
+    /// - Parameter start: where the mouse went down, counted from the top of the screen.
+    static func readOnlySelection(in pid: pid_t, from start: CGPoint) -> ReadOnlySelection {
         let app = element(pid)
         guard let focused = child(app, kAXFocusedUIElementAttribute) else {
             wake(app)
-            return nil
+            return isReadOnly(at: start, app) ? .untold : .none
         }
-        var isSettable: DarwinBoolean = false
-        AXUIElementIsAttributeSettable(focused, kAXValueAttribute as CFString, &isSettable)
-        guard !isField(role(focused)), !isSettable.boolValue else { return nil }
+        if isWritten(focused) {
+            // The field in use may stay in use while text elsewhere is selected.
+            let isInField = (value(focused, kAXSelectedTextAttribute) as? String)?.isEmpty == false
+            return !isInField && isReadOnly(at: start, app) ? .untold : .none
+        }
+        let marked = value(focused, markers)
+        let range = value(focused, kAXSelectedTextRangeAttribute)
+        guard marked != nil || range != nil else {
+            return isReadOnly(at: start, app) ? .untold : .none
+        }
         let place =
-            value(focused, markers).flatMap { rect(focused, "AXBoundsForTextMarkerRange", $0) }
-            ?? value(focused, kAXSelectedTextRangeAttribute).flatMap {
-                rect(focused, kAXBoundsForRangeParameterizedAttribute, $0)
-            }
-        return place.flatMap { $0.width > 2 && $0.height > 4 ? $0 : nil }
+            marked.flatMap { rect(focused, "AXBoundsForTextMarkerRange", $0) }
+            ?? range.flatMap { rect(focused, kAXBoundsForRangeParameterizedAttribute, $0) }
+        return place.flatMap { $0.width > 2 && $0.height > 4 ? .at($0) : nil } ?? .none
+    }
+
+    /// Whether the app tells of something at `point` that is no field; one that tells only of its
+    /// window may have a field there.
+    private static func isReadOnly(at point: CGPoint, _ app: AXUIElement) -> Bool {
+        var found: AXUIElement?
+        AXUIElementCopyElementAtPosition(app, Float(point.x), Float(point.y), &found)
+        guard let found else { return false }
+        return !isWritten(found) && ![kAXWindowRole, kAXApplicationRole].contains(role(found))
+    }
+
+    private static func isWritten(_ element: AXUIElement) -> Bool {
+        var isSettable: DarwinBoolean = false
+        AXUIElementIsAttributeSettable(element, kAXValueAttribute as CFString, &isSettable)
+        return isField(role(element)) || isSettable.boolValue
     }
 
     static func selectedText(in pid: pid_t) -> String? {
