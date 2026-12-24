@@ -12,7 +12,7 @@ Lynk Key là bộ gõ tiếng Việt cho macOS. Tải DMG bên dưới, mở ra 
 - Lynk Key có ba kiểu gõ là Telex, VNI và Telex đơn giản. Lynk Key đặt mỗi dấu vào đúng nguyên âm theo chính tả, theo kiểu đặt dấu mới (hoà) hoặc kiểu cũ (hòa).
 - Lynk Key thêm dấu cho một từ đã gõ: bạn đặt con trỏ ngay sau từ đó rồi gõ phím dấu.
 - Bạn gõ được từ tiếng Anh xen giữa câu tiếng Việt mà không phải chuyển bàn phím.
-- Lynk Key cài vào macOS như một bàn phím (một nguồn đầu vào) và thay chữ tại chỗ. Lynk Key không cần quyền Trợ năng (Accessibility).
+- Lynk Key cài vào macOS như một bàn phím (một nguồn đầu vào) và thay chữ tại chỗ. Gõ chữ không cần quyền Trợ năng (Accessibility).
 - Phần gõ chữ của Lynk Key không có quyền vào Internet.
 
 **Có gì mới trong bản này**
@@ -31,7 +31,7 @@ Lynk Key is a Vietnamese input method for macOS. Download the DMG below, open it
 - Lynk Key has three typing methods (Telex, VNI and Simple Telex). It puts each mark on the right vowel by spelling, in the new style (hoà) or the old style (hòa).
 - Lynk Key adds marks to a word you already typed: put the cursor right after the word and type the mark key.
 - You can type English words in the middle of a Vietnamese sentence without switching keyboards.
-- Lynk Key installs in macOS as a keyboard (an input source) and replaces text in place. It needs no Accessibility permission.
+- Lynk Key installs in macOS as a keyboard (an input source) and replaces text in place. Typing needs no Accessibility permission.
 - The typing part of Lynk Key can’t go online.
 
 **What's new in this build**
