@@ -54,7 +54,8 @@ Source: "{#Stage}\Typing\LynkKeyTextService.dll"; DestDir: "{app}\Typing\{#Versi
 Name: "{autoprograms}\Lynk Key"; Filename: "{app}\LynkKey.exe"
 
 [Registry]
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Lynk Key"; ValueData: """{app}\LynkKey.exe"" --background"; Tasks: startup; Flags: uninsdeletevalue
+; The app keeps this for each user, who can change it in the settings.
+Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Lynk Key"; Flags: deletevalue
 ; The menu of a picture in File Explorer; the app that runs takes the file.
 Root: HKLM; Subkey: "{#PictureMenu}"; ValueType: string; ValueName: "MUIVerb"; ValueData: "{code:PictureMenuTitle}"; Flags: uninsdeletekey
 Root: HKLM; Subkey: "{#PictureMenu}"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\LynkKey.exe"
@@ -62,6 +63,7 @@ Root: HKLM; Subkey: "{#PictureMenu}"; ValueType: string; ValueName: "MultiSelect
 Root: HKLM; Subkey: "{#PictureMenu}\command"; ValueType: string; ValueData: """{app}\LynkKey.exe"" --picture ""%1"""
 
 [Run]
+Filename: "{app}\LynkKey.exe"; Parameters: "--at-login on"; Tasks: startup; Flags: runasoriginaluser; Check: not IsUpdate
 Filename: "{app}\LynkKey.exe"; Description: "Open Lynk Key"; Flags: postinstall nowait skipifsilent runasoriginaluser
 ; An update is silent and opens Lynk Key again.
 Filename: "{app}\LynkKey.exe"; Flags: nowait runasoriginaluser; Check: IsUpdate

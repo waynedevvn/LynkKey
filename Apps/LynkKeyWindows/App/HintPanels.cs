@@ -12,7 +12,7 @@ internal static class HintParts
 {
     /// <summary>For a mistake.</summary>
     public static StackPanel Title(Core.Mistake mistake) =>
-        Title(mistake.IsSpelling ? "Lynk fixes spelling:" : "Lynk fixes wording:");
+        Title(mistake.IsSpelling ? "Lynk tidies spelling:" : "Lynk refines wording:");
 
     /// <summary>Tells whose panel this is, and what Lynk does in it: it comes by itself, over another app.</summary>
     public static StackPanel Title(string words)
@@ -75,7 +75,7 @@ internal sealed class NextWordsPanel : FloatingPanel
     /// <param name="hasTab">Tab is Lynk Key's while this is shown.</param>
     public NextWordsPanel(string words, bool hasTab, Action take) : base(13, takesKeys: false)
     {
-        var title = HintParts.Title("Lynk continues:");
+        var title = HintParts.Title("Lynk suggests:");
         title.Margin = new Thickness(0, 0, 7, 0);
         var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, Parts.Words(words) } };
         if (hasTab)
@@ -105,7 +105,9 @@ internal sealed class VersionsPanel : FloatingPanel
         var rows = new StackPanel { Margin = new Thickness(7, 7, 7, 4) };
         foreach (var version in versions)
         {
-            var row = Row(version, isFirst: rows.Children.Count == 0, hasKeys, choose);
+            var isFirst = rows.Children.Count == 0;
+            if (!isFirst) rows.Children.Add(Parts.Line(new Thickness(11, 0, 11, 3)));
+            var row = Row(version, isFirst, hasKeys, choose);
             row.Margin = new Thickness(0, 0, 0, 3);
             rows.Children.Add(row);
         }
@@ -114,7 +116,7 @@ internal sealed class VersionsPanel : FloatingPanel
         var foot = Parts.Sides(
             Quiet(hasKeys ? HintParts.Key("Esc") : null, Text.Of("Skip"), skip), Quiet(bell, Text.Of("Turn Off"), turnOff));
         foot.Margin = new Thickness(7, 5, 7, 5);
-        var title = HintParts.Title("Lynk would say:");
+        var title = HintParts.Title("Lynk polishes:");
         title.Margin = new Thickness(18, 11, 18, 0);
         var all = Parts.Stack(title, rows, Parts.Line(default), foot);
         all.Width = Wide;

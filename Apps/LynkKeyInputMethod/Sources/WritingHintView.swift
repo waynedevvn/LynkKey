@@ -8,7 +8,7 @@ struct HintTitle: View {
 
     /// For a mistake.
     init(correcting mistake: Mistake) {
-        self.init(mistake.isSpelling ? "Lynk fixes spelling:" : "Lynk fixes wording:")
+        self.init(mistake.isSpelling ? "Lynk tidies spelling:" : "Lynk refines wording:")
     }
 
     var body: some View {
@@ -43,7 +43,7 @@ struct WritingHintView: View {
         HStack(spacing: 6) {
             if let suggestion {
                 HStack(spacing: 7) {
-                    HintTitle("Lynk continues:")
+                    HintTitle("Lynk suggests:")
                     Text(verbatim: suggestion)
                         .lineLimit(1)
                     Image(systemName: "arrow.right.to.line")

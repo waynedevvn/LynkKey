@@ -783,6 +783,22 @@
         }
       }
     },
+    "Chooses the Lynk keyboard for you." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chooses the Lynk keyboard for you."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn sẵn bàn phím Lynk."
+          }
+        }
+      }
+    },
     "Classic" : {
       "comment" : "Tone mark placement option: classic style (hòa, thúy).",
       "localizations" : {
@@ -2158,6 +2174,22 @@
         }
       }
     },
+    "Open at login" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at login"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khi khởi động máy"
+          }
+        }
+      }
+    },
     "Open Lynk Key from the **%@** folder." : {
       "comment" : "Step of the “Move Lynk Key to Applications” onboarding screen. %@ = Applications, macOS's own name (D38).",
       "localizations" : {
@@ -2809,6 +2841,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiển thị trong Finder"
+          }
+        }
+      }
+    },
+    "Show this window at login" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show this window at login"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện cửa sổ này khi khởi động"
           }
         }
       }

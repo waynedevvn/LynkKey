@@ -130,6 +130,7 @@ Cửa sổ có ba thẻ trên thanh công cụ (D9). Banner, khi có, đứng đ
 ### Nâng cao
 
 - Cách gõ: vị trí dấu thanh, D4 (Từ nước ngoài), D20 (Thêm dấu cho từ đã gõ) và phụ âm mở rộng, trong đó gõ tắt loại trừ z, f, w, j (D22 (Gõ tắt loại trừ z, f, w, j)).
+- "Mở khi khởi động máy" đăng ký một launch agent bằng `SMAppService` (`LoginStart`); agent chạy `LynkKey --at-login`, chọn nguồn Lynk rồi thoát, hoặc mở cửa sổ khi người dùng bật "Hiện cửa sổ này khi khởi động". Người dùng đã tắt mục này trong System Settings thì app mở đúng trang đó (N4).
 - "Chỉ một biểu tượng trên thanh menu" bật sẵn: biểu tượng của Lynk Key thay menu nguồn đầu vào của macOS (D2). Gỡ Lynk Key thì menu đó trở lại.
 - Hàng phím tắt hiện phím tắt hiện tại của hệ thống; "Đổi…" mở Cài đặt Bàn phím (N4). Chưa đặt hay không đọc được thì hàng nói đúng như vậy (N5).
 - "Có ứng dụng gõ sai chữ?" mở sheet chọn app để gạch chân khi gõ (D13 (Gạch chân là đường lui cuối cùng)). App đã chọn nằm ngay dưới, mỗi app có nút xoá. App trong danh sách tương thích mang nhãn "Đề xuất" trong sheet; Lynk Key không lưu gì trước khi người dùng bấm "Thêm".

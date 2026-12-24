@@ -38,7 +38,7 @@
 
             say("menubar-\(mode)")
             let state = MenuBarState()
-            let menu = MenuBarView(state: state, read: { _ in }, openSettings: {})
+            let menu = MenuBarView(state: state, read: { _ in }, openSettings: {}, quit: {})
             let panel = FloatingPanel(menu)
             let screen = NSScreen.screens.first?.visibleFrame ?? .zero
             let frame = CGRect(

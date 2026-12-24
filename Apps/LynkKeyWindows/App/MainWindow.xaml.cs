@@ -156,6 +156,7 @@ public partial class MainWindow : Window
         if (!Voice.IsKeyboardFocused) Voice.Text = _settings.Voice;
         if (!ChatName.IsKeyboardFocused) ChatName.Text = _settings.ChatName;
         TurnOnCard.Visibility = InputSources.IsOn() == false ? Visibility.Visible : Visibility.Collapsed;
+        ShowLogin();
         _isFilling = false;
         ShowFree();
         ShowServices();
@@ -180,6 +181,18 @@ public partial class MainWindow : Window
         _settings.Save();
         ShowFree();
         ShowReading();
+    }
+
+    private void ShowLogin()
+    {
+        (AtLogin.IsChecked, WindowAtLogin.IsChecked) = (LoginStart.IsOn, LoginStart.ShowsWindow);
+        WindowAtLogin.IsEnabled = LoginStart.IsOn;
+    }
+
+    private void KeepLogin(object sender, RoutedEventArgs e)
+    {
+        LoginStart.Set(AtLogin.IsChecked == true, WindowAtLogin.IsChecked == true);
+        ShowLogin();
     }
 
     /// <summary>The one in use at once, the others when they are found.</summary>

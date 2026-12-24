@@ -313,6 +313,7 @@ struct AdvancedTab: View {
         }
 
         Section {
+            LoginRows()
             SwitchRow(
                 title: Text("One icon in the menu bar"), detail: Text("Hides the one of macOS."),
                 isOn: $model.settings.ownMenuBarIcon)
@@ -367,6 +368,23 @@ struct AdvancedTab: View {
         case .consonantShortcuts: Text("f → ph, g → ng…")
         case .allowZFWJ: Text("Keep z, f, w, j")
         }
+    }
+}
+
+private struct LoginRows: View {
+    @State private var login = LoginStart()
+
+    var body: some View {
+        @Bindable var login = login
+        SwitchRow(
+            title: Text("Open at login"), detail: Text("Chooses the Lynk keyboard for you."),
+            isOn: Binding(get: { login.isOn }, set: { login.set($0) })
+        )
+        .onReceive(
+            NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+        ) { _ in login.reload() }
+        SwitchRow(title: Text("Show this window at login"), isOn: $login.showsWindow)
+            .disabled(!login.isOn)
     }
 }
 

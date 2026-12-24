@@ -65,15 +65,7 @@ let quitObserver = InputMethodLifecycle.observeQuitRequests(
             return
         }
         logger.notice("event=quit-requested")
-        MenuBarPanel.shared.leave()
-        NotificationCenter.default.post(name: .lynkKeyQuitRequested, object: nil)
-        // Next turn of the run loop, so the controllers' commits reach the clients first.
-        DispatchQueue.main.async {
-            #if DEBUG
-                PerfLog.drainIfStarted(.quit)
-            #endif
-            exit(0)
-        }
+        MenuBarPanel.shared.end()
     }
 }
 if quitObserver == nil {

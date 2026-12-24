@@ -78,6 +78,15 @@ Start-Sleep 3
 $address = 'http://localhost:48213/v1'
 Test-Step 'refuses a wrong key of an AI service' { (Invoke-App "$app/LynkKey.exe" '--connect', $address, 'wrong') -eq 1 }
 Test-Step 'connects an AI service' { (Invoke-App "$app/LynkKey.exe" '--connect', $address, 'right-key') -eq 0 }
+$login = 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Run'
+function Get-LoginCommand { (Get-ItemProperty $login -ErrorAction Ignore).'Lynk Key' }
+Test-Step 'opens at login, until the user turns that off' {
+    $installed = Get-LoginCommand
+    Write-Host "At login: $installed"
+    $isOff = (Invoke-App "$app/LynkKey.exe" '--at-login', 'off') -eq 0 -and -not (Get-LoginCommand)
+    $isOn = (Invoke-App "$app/LynkKey.exe" '--at-login', 'on') -eq 0 -and (Get-LoginCommand) -eq $installed
+    $installed -like '"*\LynkKey.exe" --background' -and $isOff -and $isOn
+}
 Start-Process "$app/LynkKey.exe" -ArgumentList '--background'
 Start-Sleep 4
 Test-Step 'rewrites the text selected in Notepad' { Test-Typing 'help' }

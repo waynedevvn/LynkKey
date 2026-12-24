@@ -111,6 +111,12 @@ targets:
       - path: build/generated/BuildCommit.txt
         optional: true
         buildPhase: resources
+      # What `SMAppService` registers for "Open at login" (LoginStart.swift).
+      - path: Apps/LynkKey/LaunchAgents/com.waynedevvn.lynkkey.login.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchAgents
     settings:
       base:
         PRODUCT_NAME: LynkKey

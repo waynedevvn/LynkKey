@@ -54,8 +54,15 @@ public partial class App : Application
             Shutdown(SelfCheck.Connect(address, key));
             return;
         }
+        if (e.Args is ["--at-login", "on" or "off"])
+        {
+            LoginStart.Set(e.Args[1] == "on");
+            Shutdown();
+            return;
+        }
         if (e.Args is ["--turn-on"] or ["--turn-off"])
         {
+            if (e.Args is ["--turn-off"]) LoginStart.Set(false);
             Shutdown((e.Args is ["--turn-on"] ? Keyboards.Add() : Keyboards.Remove()) ? 0 : 1);
             return;
         }

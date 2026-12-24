@@ -232,6 +232,7 @@ final class InputMethodActions {
             let app = Bundle.main.bundleURL
             let removed = UninstallAlert.done(report, appMovedToTrash: true)
             let leftBehind = UninstallAlert.done(report, appMovedToTrash: false)
+            LoginStart.remove()
             let appMovedToTrash = Self.moveAppToTrash(app)
             UninstallAlert.present(appMovedToTrash ? removed : leftBehind, in: window) { _ in
                 if !appMovedToTrash {

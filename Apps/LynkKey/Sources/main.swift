@@ -6,6 +6,7 @@ import Foundation
 #endif
 
 ReconcileCommand.runIfRequested()
+LoginCommand.runIfRequested()
 
 #if DEBUG
     // Debug checks without a window: each prints one value and exits.

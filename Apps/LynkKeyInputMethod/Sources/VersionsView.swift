@@ -20,11 +20,16 @@ struct VersionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HintTitle("Lynk would say:")
+            HintTitle("Lynk polishes:")
                 .padding(.horizontal, 18)
                 .padding(.top, 11)
             VStack(alignment: .leading, spacing: 3) {
-                ForEach(versions, id: \.self, content: row)
+                ForEach(versions, id: \.self) { version in
+                    if version != versions.first {
+                        Rectangle().fill(PanelInk.line).frame(height: 1).padding(.horizontal, 11)
+                    }
+                    row(version)
+                }
             }
             .padding(7)
             Rectangle().fill(PanelInk.line).frame(height: 1)

@@ -133,50 +133,34 @@
         }
       }
     },
-    "Lynk continues:" : {
+    "Lynk polishes:" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk continues:"
+            "value" : "Lynk polishes:"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk viết tiếp:"
+            "value" : "Lynk trau chuốt:"
           }
         }
       }
     },
-    "Lynk fixes spelling:" : {
+    "Lynk refines wording:" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk fixes spelling:"
+            "value" : "Lynk refines wording:"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk sửa chính tả:"
-          }
-        }
-      }
-    },
-    "Lynk fixes wording:" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk fixes wording:"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lynk sửa câu chữ:"
+            "value" : "Lynk gọt giũa câu chữ:"
           }
         }
       }
@@ -266,18 +250,34 @@
         }
       }
     },
-    "Lynk would say:" : {
+    "Lynk suggests:" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk would say:"
+            "value" : "Lynk suggests:"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lynk gợi ý cách viết:"
+            "value" : "Lynk gợi ý:"
+          }
+        }
+      }
+    },
+    "Lynk tidies spelling:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk tidies spelling:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynk nắn nót chính tả:"
           }
         }
       }
@@ -345,6 +345,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trang trọng"
+          }
+        }
+      }
+    },
+    "Quit Lynk Key" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Lynk Key"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoát Lynk Key"
           }
         }
       }

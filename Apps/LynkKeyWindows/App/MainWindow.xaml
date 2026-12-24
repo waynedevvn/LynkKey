@@ -214,6 +214,18 @@
                             </l:SettingRow>
                         </StackPanel>
                     </Border>
+                    <TextBlock Style="{StaticResource Section}" Text="{l:Say On this PC}"/>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <l:SettingRow Title="{l:Say Open at login}" Detail="{l:Say For the shortcuts\, the suggestions and the icon by the clock. Typing works without it.}">
+                                <CheckBox x:Name="AtLogin" Click="KeepLogin" AutomationProperties.Name="{l:Say Open at login}"/>
+                            </l:SettingRow>
+                            <Border Style="{StaticResource LineStyle}"/>
+                            <l:SettingRow Title="{l:Say Show this window at login}">
+                                <CheckBox x:Name="WindowAtLogin" Click="KeepLogin" AutomationProperties.Name="{l:Say Show this window at login}"/>
+                            </l:SettingRow>
+                        </StackPanel>
+                    </Border>
                     <TextBlock Style="{StaticResource Section}" Text="{l:Say Appearance}"/>
                     <Border Style="{StaticResource CardStyle}">
                         <l:SettingRow Title="{l:Say Font}" Detail="{l:Say Only in Lynk Key’s own windows.}">

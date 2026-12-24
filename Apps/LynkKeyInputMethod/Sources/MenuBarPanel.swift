@@ -48,7 +48,8 @@ final class MenuBarPanel: NSObject {
     private lazy var panel = FloatingPanel(
         MenuBarView(
             state: state, read: { [weak self] in self?.read($0) },
-            openSettings: { [weak self] in self?.openSettings() }))
+            openSettings: { [weak self] in self?.openSettings() },
+            quit: { [weak self] in self?.quit() }))
     private var isOpen = false
     private var clicks: Any?
     private let systemMenu = SystemInputMenu(defaults: SettingsStore.inputMethod.defaults)
@@ -210,7 +211,8 @@ final class MenuBarPanel: NSObject {
         panel.show(
             MenuBarView(
                 state: state, read: { [weak self] in self?.read($0) },
-                openSettings: { [weak self] in self?.openSettings() }),
+                openSettings: { [weak self] in self?.openSettings() },
+                quit: { [weak self] in self?.quit() }),
             in: frame.insetBy(dx: -MenuBarView.margin, dy: -MenuBarView.margin),
             from: UnitPoint(x: (place.midX - frame.minX) / size.width, y: 0))
         isOpen = true
@@ -238,6 +240,33 @@ final class MenuBarPanel: NSObject {
     private func openSettings() {
         close()
         HostApp.open(logger: settingsLogger)
+    }
+
+    /// The user is done with Lynk Key for now: another keyboard is chosen, as macOS starts this process
+    /// again for a source of Lynk Key. Choosing that source, or opening the app, brings it back.
+    private func quit() {
+        close()
+        if let layout = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue() {
+            let status = TISSelectInputSource(layout)
+            settingsLogger.notice("event=panel-quit select-layout=\(status)")
+        }
+        // The refine helper hears it too, and quits.
+        InputMethodLifecycle.requestQuit(
+            inputMethodBundleID: Bundle.main.bundleIdentifier ?? "LynkKeyInputMethod")
+        end()
+    }
+
+    /// Ends this process once the words being typed are in their apps.
+    func end() {
+        leave()
+        NotificationCenter.default.post(name: .lynkKeyQuitRequested, object: nil)
+        // Next turn of the run loop, so the controllers' commits reach the clients first.
+        DispatchQueue.main.async {
+            #if DEBUG
+                PerfLog.drainIfStarted(.quit)
+            #endif
+            exit(0)
+        }
     }
 
     /// A letter cut out of a key, in the measures of the system's own.
@@ -354,6 +383,7 @@ struct MenuBarView: View {
     let state: MenuBarState
     let read: (RefineMessage) -> Void
     let openSettings: () -> Void
+    let quit: () -> Void
 
     var body: some View {
         let settings = state.settings
@@ -405,26 +435,39 @@ struct MenuBarView: View {
                 translation(.area, "Translate Area", .readScreen)
                 translation(.copied, "Copied Text", .readCopied)
             }
-            Button(action: openSettings) {
-                HStack(spacing: 10) {
-                    LynkGlyph(settings.aiService == nil ? .thisMac : .service, size: 18)
-                    if let service = settings.aiService {
-                        Text(verbatim: service.name)
-                    } else {
-                        Text("AI of This Mac")
+            HStack(spacing: 10) {
+                Button(action: openSettings) {
+                    HStack(spacing: 10) {
+                        LynkGlyph(settings.aiService == nil ? .thisMac : .service, size: 18)
+                        if let service = settings.aiService {
+                            Text(verbatim: service.name)
+                        } else {
+                            Text("AI of This Mac")
+                        }
+                        Spacer(minLength: 0)
+                        Text("Settings").foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.tertiary)
                     }
-                    Spacer()
-                    Text("Settings").foregroundStyle(.secondary)
-                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .typeface(size: 13, weight: .medium)
+                    .padding(.horizontal, 14)
+                    .frame(height: 40)
+                    .background(Self.fill, in: Capsule())
+                    .contentShape(Capsule())
                 }
-                .typeface(size: 13, weight: .medium)
-                .padding(.horizontal, 14)
-                .frame(height: 40)
-                .background(Self.fill, in: Capsule())
-                .contentShape(Capsule())
+                .buttonStyle(.plain)
+                Button(action: quit) {
+                    Image(systemName: "power").font(.system(size: 14, weight: .semibold))
+                        .frame(width: 40, height: 40)
+                        .background(Self.fill, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help(Text("Quit Lynk Key"))
+                .accessibilityLabel(Text("Quit Lynk Key"))
             }
-            .buttonStyle(.plain)
         }
         .foregroundStyle(PanelInk.text)
         .padding(12)
