@@ -187,6 +187,7 @@ public partial class MainWindow : Window
     {
         (AtLogin.IsChecked, WindowAtLogin.IsChecked) = (LoginStart.IsOn, LoginStart.ShowsWindow);
         WindowAtLogin.IsEnabled = LoginStart.IsOn;
+        WindowAtLogin.Opacity = LoginStart.IsOn ? 1 : 0.45;
     }
 
     private void KeepLogin(object sender, RoutedEventArgs e)
