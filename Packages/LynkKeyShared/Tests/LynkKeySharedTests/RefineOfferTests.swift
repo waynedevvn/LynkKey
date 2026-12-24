@@ -1,7 +1,6 @@
-import LynkKeyShared
 import Testing
 
-@testable import LynkKeyInputMethodCore
+@testable import LynkKeyShared
 
 @Suite("What the menu of a text offers")
 struct RefineOfferTests {

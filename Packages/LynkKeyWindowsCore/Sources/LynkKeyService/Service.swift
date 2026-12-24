@@ -8,20 +8,57 @@ import LynkKeyWindowsCore
 public struct Service: Sendable {
     /// One piece of writing or reading help (D46, D47).
     struct Job: Decodable {
-        /// "correct", "clarify", "natural", "shorten", "formal", "friendly", "expand",
-        /// "summarize", "keyPoints", "compose", "ask", "translate" or "read".
+        /// One of `actions`, "translate" for the language `text` is not in, "ask", "reply" (`text` is
+        /// the message) or "read".
         var action: String
-        /// What the user typed for "ask".
+        /// What the user typed for "ask" or "reply".
         var note: String?
         var text: String
     }
 
     struct Reply: Encodable, Equatable {
+        /// What takes the place of the text, or the whole reading as plain text.
         var text: String?
-        /// Of "read".
-        var points: [String]?
-        var terms: [String]?
+        /// Of "correct": how many places were wrong.
+        var changes: Int?
+        /// What may be wanted next, as names of `actions`.
+        var next: [String]?
+        /// Of "otherWords".
+        var words: [String]?
+        /// Of "readerView".
+        var view: [Line]?
+        var reading: Read?
         var problem: RefineProblem?
+    }
+
+    struct Line: Encodable, Equatable {
+        var name: String
+        var meaning: String
+        var price: String?
+    }
+
+    struct Read: Encodable, Equatable {
+        /// A `Reading.Kind`.
+        var kind: String
+        var translation: String
+        var points: [String]
+        var items: [Line]
+        var terms: [Line]
+
+        init(_ reading: Reading) {
+            kind = reading.kind.rawValue
+            translation = reading.translation
+            points = reading.points
+            items = reading.items.map { Line(name: $0.name, meaning: $0.meaning, price: $0.price) }
+            terms = reading.terms.map { Line(name: $0.term, meaning: $0.meaning) }
+        }
+    }
+
+    /// `RefineOffer` for the menu of a text, as names of `actions`.
+    struct Offer: Encodable, Equatable {
+        var first: [String]
+        var more: [String]
+        var words: Int
     }
 
     let keys: any KeyStoring
@@ -51,21 +88,56 @@ public struct Service: Sendable {
             engine: settings.engineOptions, marksTypedWords: settings.addMarksToTypedWords)
     }
 
+    /// The names the app calls the actions by.
+    static let actions: [(name: String, action: RefineAction)] = [
+        ("correct", .correct), ("clarify", .clarify), ("natural", .natural),
+        ("shorten", .shorten), ("formal", .formal), ("friendly", .friendly),
+        ("expand", .expand), ("summarize", .summarize), ("keyPoints", .keyPoints),
+        ("compose", .compose), ("otherWords", .otherWords), ("readerView", .readerView),
+        ("english", .translate(.english)), ("vietnamese", .translate(.vietnamese)),
+    ]
+
+    static func names(_ wanted: [RefineAction]) -> [String] {
+        wanted.compactMap { one in actions.first { $0.action == one }?.name }
+    }
+
     static func action(_ job: Job) -> RefineAction? {
         switch job.action {
-        case "correct": .correct
-        case "clarify": .clarify
-        case "natural": .natural
-        case "shorten": .shorten
-        case "formal": .formal
-        case "friendly": .friendly
-        case "expand": .expand
-        case "summarize": .summarize
-        case "keyPoints": .keyPoints
-        case "compose": .compose
         case "translate": .defaultTranslation(of: job.text)
         case "ask": job.note.map(RefineAction.ask)
-        default: nil
+        case "reply": .reply(to: job.text, note: job.note ?? "")
+        default: actions.first { $0.name == job.action }?.action
+        }
+    }
+
+    /// Nothing without a service, as there is no AI of the machine itself on Windows (D1).
+    static func offer(_ text: String, settings: LynkKeySettings) -> Offer {
+        guard settings.aiService != nil else { return Offer(first: [], more: [], words: 0) }
+        let offer = RefineOffer(text: text, isSelected: true, hasService: true, hasCopied: false)
+        return Offer(first: names(offer.first), more: names(offer.more), words: offer.words)
+    }
+
+    /// `answer` to `action` for `text`, as the app shows it or puts it in place.
+    static func reply(_ answer: String, to action: RefineAction, for text: String) -> Reply {
+        switch action {
+        case .otherWords:
+            let words = answer.split(whereSeparator: \.isNewline)
+                .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t-•*\"“”.")) }
+                .filter { !$0.isEmpty && $0 != text }
+            return words.isEmpty
+                ? Reply(problem: .failed) : Reply(words: Array(words.prefix(5)))
+        case .readerView:
+            guard let view = ReaderView(answer) else { return Reply(problem: .failed) }
+            return Reply(view: view.parts.map { Line(name: $0.part.rawValue, meaning: $0.text) })
+        case .reply: return Reply(text: answer)
+        default:
+            // `TextChanges` keeps the spaces around the original, which models drop.
+            let new = TextChanges(from: text, to: answer).text
+            return Reply(
+                text: new,
+                changes: action == .correct
+                    ? TextChanges(from: new, to: text).mistakes.count : nil,
+                next: names(RefineOffer.next(after: action)))
         }
     }
 
@@ -73,24 +145,23 @@ public struct Service: Sendable {
         guard let job = try? JSONDecoder().decode(Job.self, from: Data(json.utf8)) else {
             return Reply(problem: .failed)
         }
-        // There is no AI of the machine itself on Windows (D1).
         guard let service = settings.aiService else { return Reply(problem: .noService) }
         let account = AIRunner.Account(service, keys: keys)
         do throws(RefineError) {
             if job.action == "read" {
                 let reading = try await runner.read(
                     job.text, in: "", to: .toRead(job.text), with: account)
-                return Reply(
-                    text: reading.plain, points: reading.points,
-                    terms: reading.terms.map { "\($0.term): \($0.meaning)" })
+                return Reply(text: reading.plain, reading: Read(reading))
             }
             guard let action = Self.action(job) else { return Reply(problem: .failed) }
+            // The message to answer goes with the action.
+            let text = if case .reply = action { "" } else { job.text }
             let answer = try await runner.run(
-                action, RefineInput(app: "", before: "", selection: job.text, after: ""),
+                action, RefineInput(app: "", before: "", selection: text, after: ""),
                 with: account,
                 personal: Personal(
                     voice: settings.voice, ownWords: settings.ownWords, name: settings.chatName))
-            return Reply(text: answer.text)
+            return Self.reply(answer.text, to: action, for: job.text)
         } catch {
             return Reply(problem: error.problem(service.name))
         }

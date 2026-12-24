@@ -90,6 +90,15 @@ public func presets() -> UnsafeMutablePointer<UInt8> {
             }))
 }
 
+/// The `Service.Offer` for a selected text.
+@_cdecl("lks_offer")
+public func offer(
+    _ json: UnsafePointer<CChar>, _ text: UnsafePointer<CChar>
+) -> UnsafeMutablePointer<UInt8> {
+    let settings = Service.settings(String(cString: json))
+    return give(Service.json(Service.offer(String(cString: text), settings: settings)))
+}
+
 /// Answers an `AIServiceRequest` with an `AIServiceReply`.
 @_cdecl("lks_ai_service")
 public func aiService(_ request: UnsafePointer<CChar>) -> UnsafeMutablePointer<UInt8> {

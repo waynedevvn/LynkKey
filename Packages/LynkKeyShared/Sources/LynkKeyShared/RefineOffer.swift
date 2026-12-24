@@ -1,5 +1,3 @@
-import LynkKeyShared
-
 /// What the menu of a text offers: the few things likely wanted for that text, and the rest behind
 /// "More". What changes the tone or the length is offered once there is a result to judge.
 public struct RefineOffer: Equatable, Sendable {
