@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Lynk Key</title>
+        <item>
+            <title>0.1.0</title>
+            <pubDate>Thu, 24 Dec 2026 21:37:30 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14390</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>10.0.17763</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Bản Windows đầu tiên, dùng chung phần gõ với bản Mac: Telex, VNI, bỏ dấu tự do và thêm dấu cho từ đã gõ.</li>
+<li>Đổi giữa tiếng Việt và tiếng Anh bằng Win + Space, hoặc bấm biểu tượng Lynk Key cạnh đồng hồ.</li>
+<li>Có báo lỗi chính tả, nút dịch và sửa chữ bôi đen, dịch ảnh và gợi ý khi chat, như bản Mac.</li>
+<li>Bộ cài nặng 12 MB. Cài, cập nhật hay cài lại đều không phải khởi động lại máy.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Windows hiện cảnh báo khi bạn mở file, vì bản này chưa có chứng chỉ của nhà phát hành. Bấm More info rồi Run anyway.</li>
+<li>Cần Windows 10 hay 11 bản 64-bit. Lynk Key chưa gõ được trong ứng dụng 32-bit và chưa chạy trên máy dùng chip ARM.</li>
+<li>Ở thanh địa chỉ của Chrome và Edge, từ đang gõ có gạch chân.</li>
+<li>Dịch, viết lại và gợi ý khi chat cần một dịch vụ AI bạn tự kết nối.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>The first version for Windows, with the same typing as on the Mac: Telex, VNI, marks typed anywhere in a word, and marks added to words already there.</li>
+<li>Change between Vietnamese and English with Win + Space, or click the Lynk Key icon by the clock.</li>
+<li>It points out misspelled words, fixes and translates selected text, translates pictures and suggests in chats, as on the Mac.</li>
+<li>The installer is 12 MB. Installing, updating and installing again need no restart.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Windows shows a warning when you open the file, as this version has no publisher certificate yet. Click More info, then Run anyway.</li>
+<li>It needs 64-bit Windows 10 or 11. Lynk Key does not type in 32-bit apps yet and does not run on ARM computers.</li>
+<li>In the address bar of Chrome and Edge, the word you are typing is underlined.</li>
+<li>Translating, rewriting and chat suggestions need an AI service you connect yourself.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.10/LynkKey-0.1.0-windows-x64.exe" length="12002805" type="application/octet-stream" sparkle:os="windows" sparkle:edSignature="DHX52l2FtU2ilSmS9Mlo5K07PnfzDFK11Da7cC6nOxqV1SJczJ7aceZ3nnYtSNfSiNbBQRJb/J0sIx3EjZDgCA=="/>
+        </item>
+    </channel>
+</rss>
