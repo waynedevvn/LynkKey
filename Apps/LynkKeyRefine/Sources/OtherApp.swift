@@ -9,6 +9,8 @@ enum OtherApp {
     private static let wakeTime: TimeInterval = 3
     private static let mostElements = 6000
     private static let mostTime: TimeInterval = 3
+    /// How far out a field is looked for around what the user pressed.
+    private static let mostParents = 8
 
     /// The conversation above the field in use; nil when the window shows none.
     ///
@@ -41,7 +43,7 @@ enum OtherApp {
     enum ReadOnlySelection {
         /// Counted from the top of the screen.
         case at(CGRect)
-        /// The app does not tell whether there is one, as Telegram of the messages it draws.
+        /// The app does not tell whether there is one, as Telegram and Discord of their messages.
         case untold
         case none
     }
@@ -59,7 +61,7 @@ enum OtherApp {
         if isWritten(focused) {
             // The field in use may stay in use while text elsewhere is selected.
             let isInField = (value(focused, kAXSelectedTextAttribute) as? String)?.isEmpty == false
-            return !isInField && isReadOnly(at: start, app) ? .untold : .none
+            return !isInField && isReadOnly(at: start, app, field: focused) ? .untold : .none
         }
         let marked = value(focused, markers)
         let range = value(focused, kAXSelectedTextRangeAttribute)
@@ -72,13 +74,24 @@ enum OtherApp {
         return place.flatMap { $0.width > 2 && $0.height > 4 ? .at($0) : nil } ?? .none
     }
 
-    /// Whether the app tells of something at `point` that is no field; one that tells only of its
-    /// window may have a field there.
-    private static func isReadOnly(at point: CGPoint, _ app: AXUIElement) -> Bool {
+    /// Whether the app tells of something at `point` that is no field nor in one; an app that tells
+    /// only of its window may have a field there. Discord calls every message settable, so that
+    /// says nothing here.
+    private static func isReadOnly(
+        at point: CGPoint, _ app: AXUIElement, field: AXUIElement? = nil
+    ) -> Bool {
+        if let field, let place = frame(field), place.contains(point) { return false }
         var found: AXUIElement?
         AXUIElementCopyElementAtPosition(app, Float(point.x), Float(point.y), &found)
-        guard let found else { return false }
-        return !isWritten(found) && ![kAXWindowRole, kAXApplicationRole].contains(role(found))
+        guard var element = found,
+            ![kAXWindowRole, kAXApplicationRole].contains(role(element))
+        else { return false }
+        for _ in 0..<mostParents {
+            if isField(role(element)) { return false }
+            guard let parent = child(element, kAXParentAttribute) else { break }
+            element = parent
+        }
+        return true
     }
 
     private static func isWritten(_ element: AXUIElement) -> Bool {

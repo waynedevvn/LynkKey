@@ -11,7 +11,7 @@ final class AnywhereButton {
     private var gesture = SelectionGesture()
     private var panel: NSPanel?
     private var app: pid_t = 0
-    /// Where the mouse went down, and whether its pointer was the one for text.
+    /// Where the mouse went down, and whether its pointer was the one for text, there or at the end.
     private var press = (place: CGPoint.zero, isOverText: false)
     /// Tells the latest gesture from the checks still waiting for an older one.
     private var generation = 0
@@ -87,6 +87,8 @@ final class AnywhereButton {
             let front = NSWorkspace.shared.frontmostApplication, front != .current
         else { return }
         app = front.processIdentifier
+        // A drag may begin beside the text.
+        if !press.isOverText { press.isOverText = Self.isPointerForText }
         check(0, at: point, generation)
     }
 
