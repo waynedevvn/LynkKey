@@ -435,6 +435,10 @@ void help() {
         clicks[i].type = INPUT_MOUSE;
         clicks[i].mi.dwFlags = i % 2 ? MOUSEEVENTF_LEFTUP : MOUSEEVENTF_LEFTDOWN;
     }
+    // The window of this test is always on top, and lies over the text.
+    ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
+    bringToFront(window);
+    pump(300);
     WCHAR under[64] = L"";
     GetClassNameW(WindowFromPoint(place), under, 64);
     report("Pointer", "over the text", under, L"Edit");
