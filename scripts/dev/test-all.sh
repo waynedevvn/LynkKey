@@ -25,6 +25,8 @@ cd "$LYNKKEY_ROOT" || exit 1
 logs=$LYNKKEY_ROOT/build/test-all
 mkdir -p "$logs"
 command rm -f "$logs"/*.log(N) "$logs"/*.status(N) "$logs/passed"
+# SwiftPM keeps its plan of a package it depends on by path and misses a file added there.
+command rm -f {Packages/*,Apps/*/Tests}/.build/{debug.yaml,debug/description.json}(N)
 commit=$(git rev-parse HEAD)
 
 suite() { # name command...
