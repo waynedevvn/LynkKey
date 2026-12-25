@@ -14,6 +14,8 @@ function showKey(key, changesLetter) {
   else if (changesLetter) item.className = "mark";
   keyList.append(item);
   while (keyList.scrollWidth > keyList.clientWidth) keyList.firstChild.remove();
+  // A space at the start would only push the row in.
+  if (keyList.firstChild.className === "gap") keyList.firstChild.remove();
 }
 
 function press(text) {
