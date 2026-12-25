@@ -136,6 +136,25 @@
             #expect(FakeService.seen.count == 4)
         }
 
+        @Test("a reading is asked for steadily, unless the model refuses to be told, once")
+        func steady() async throws {
+            FakeService.answer {
+                $0.body.contains(#""temperature""#)
+                    ? (400, #"{"error":{"message":"Unsupported parameter: temperature"}}"#)
+                    : FakeService.says(#"{"translation":"Chào"}"#)
+            }
+            let runner = AIRunner(client: client())
+            for _ in 0..<2 {
+                let reading = try await runner.read(
+                    "Hi", in: "Mail", to: .vietnamese, with: account)
+                #expect(reading.translation == "Chào")
+            }
+            #expect(
+                FakeService.seen.map { $0.body.contains(#""temperature":0"#) } == [
+                    true, false, false,
+                ])
+        }
+
         @Test(
             "what the service says is wrong",
             arguments: [

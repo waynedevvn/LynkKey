@@ -285,6 +285,15 @@ internal static class Pictures
             ["Bản thiết kế đã xong", "Cần bạn xem trước thứ Sáu"], [], [new("EOD", "cuối ngày làm việc", null)]));
         show(reading, Standing.Bar, "reading");
         end(reading);
+        var chat = ReadingPanel.ToShow(new Core.Reading("message", "", [], [], [])
+        {
+            Messages = [
+                new("Mai Anh", "Lịch họp tuần này\n\nThứ Ba, 9:00\nhttps://example.com/hop\n\nThứ Năm, 14:00\nPhòng lớn, tầng 3", null),
+                new("Tom", "Mình đến trễ 10 phút nhé, đường đông quá.", null),
+                new("今天也没睡醒", "Ai có bản ghi âm buổi trước không?", null)],
+        });
+        show(chat, Standing.Bar, "reading-chat");
+        end(chat);
         var lack = ReadingPanel.WithoutLanguage();
         show(lack, Standing.Bar, "reading-no-language");
         end(lack);

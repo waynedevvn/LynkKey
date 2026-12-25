@@ -171,6 +171,7 @@ internal static class SelfCheck
             _ = Text.Of(text);
         foreach (var kind in new[] { "message", "menu", "listing", "article", "text" })
             _ = ReadingPanel.ToShow(new Core.Reading(kind, "a", ["a"], [new("a", "a", "1")], [new("a", "a", null)]));
+        _ = ReadingPanel.ToShow(new Core.Reading("message", "", ["a"], [], []) { Messages = [new("a", "a", null), new("", "a", null)] });
         ReadingPanel.ToRead("{}", "").ShowProblems();
         _ = ReadingPanel.OfNothing();
         foreach (var isOpened in new[] { false, true })

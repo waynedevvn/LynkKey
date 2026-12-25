@@ -4,7 +4,7 @@
     import LynkKeyShared
 
     /// Debug only: `LynkKeyRefine --try-read` reads texts on stdin, parted by lines of "---", and
-    /// prints what each says, through the service in use.
+    /// prints what each says, through the service in use; `--try-read <file>` reads a picture.
     enum TryReadCommand {
         /// `--try-guide screen|selection|ask`: the guide to a permission, asking macOS for nothing.
         private static func showGuide(_ name: String?) {
@@ -121,9 +121,19 @@
             if arguments.dropFirst().first == "--try-versions" { return writeVersions() }
             if arguments.dropFirst().first == "--try-guide" { return showGuide(arguments.last) }
             guard arguments.dropFirst().first == "--try-read" else { return }
-            let input = String(
-                decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)
+            let picture = arguments.dropFirst(2).first.flatMap {
+                try? Data(contentsOf: URL(fileURLWithPath: $0))
+            }.flatMap(ScreenArea.picture)
+            let typed =
+                picture == nil
+                ? String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)
+                : ""
             Task.detached {
+                var input = typed
+                if let picture {
+                    input = (try? await PictureText.read(picture)) ?? ""
+                    print("\(input)\n")
+                }
                 let settings = SettingsStore.appGroup()?.load() ?? .defaults
                 let account =
                     settings.aiService.map {
@@ -140,6 +150,9 @@
                         for point in reading.points { print("•", point) }
                         for item in reading.items {
                             print("-", item.name, "|", item.meaning, "|", item.price ?? "")
+                        }
+                        for message in reading.messages {
+                            print("[\(message.from ?? "?")]\n\(message.text)\n")
                         }
                         for term in reading.terms { print("?", term.term, "=", term.meaning) }
                     } catch {

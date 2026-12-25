@@ -42,7 +42,11 @@ public static partial class Core
 
     public sealed record Line(string Name, string Meaning, string? Price);
 
-    public sealed record Reading(string Kind, string Translation, string[] Points, Line[] Items, Line[] Terms);
+    public sealed record Reading(string Kind, string Translation, string[] Points, Line[] Items, Line[] Terms)
+    {
+        /// <summary>Of a chat, each named by its sender, or by nothing when the text does not tell.</summary>
+        public Line[] Messages { get; init; } = [];
+    }
 
     /// <summary>`Service.Reply` of the core, with the problem in words.</summary>
     public sealed record Answer(string? Text, int? Changes, Reading? Reading, string? Problem)
@@ -54,7 +58,15 @@ public static partial class Core
     }
 
     /// <summary>One line found in a picture, in pixels.</summary>
-    public sealed record PictureLine(string[] Words, double X, double Y, double Width, double Height);
+    public sealed record PictureLine(string[] Words, double X, double Y, double Width, double Height)
+    {
+        /// <summary>Of the first word and of those after it: tells an icon that was read as a letter.</summary>
+        public PictureLook? Lead { get; init; }
+        public PictureLook? Rest { get; init; }
+    }
+
+    /// <summary>`PictureText.Look` of the core: shares of the pixels, from 0 to 1.</summary>
+    public sealed record PictureLook(double Coloured, double Shaded);
 
     /// <param name="Language">The tag of the language it was read in.</param>
     public sealed record PictureReading(string Language, PictureLine[] Lines);

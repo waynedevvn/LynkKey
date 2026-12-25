@@ -228,7 +228,7 @@ public struct AIRunner: Sendable {
         }
         let answer = try await client.ask(
             "\(Reading.prompt(to: language))\nINPUT: \(String(decoding: input, as: UTF8.self))",
-            service, key: key)
+            service, key: key, isSteady: true)
         guard let reading = Reading(answer: answer) else { throw .failed }
         return reading
     }

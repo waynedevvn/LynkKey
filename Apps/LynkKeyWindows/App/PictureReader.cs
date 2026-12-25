@@ -63,24 +63,51 @@ internal static class PictureReader
         catch (Exception) { return (Outcome.NoPicture, ""); }
         using (bitmap)
         {
+            var pixels = new byte[bitmap.PixelWidth * bitmap.PixelHeight * 4];
+            bitmap.CopyToBuffer(pixels.AsBuffer());
             var readings = new List<Core.PictureReading>();
             foreach (var engine in engines)
             {
                 var result = await engine.RecognizeAsync(bitmap);
-                readings.Add(new(engine.RecognizerLanguage.LanguageTag, [.. result.Lines.Select(Line)]));
+                readings.Add(new(engine.RecognizerLanguage.LanguageTag, [.. result.Lines.Select(line => Line(line, pixels, bitmap.PixelWidth))]));
             }
             var text = Core.PictureText(bitmap.PixelWidth, bitmap.PixelHeight, readings);
             return (text.Length > 0 ? Outcome.Read : Outcome.NoText, text);
         }
     }
 
-    private static Core.PictureLine Line(OcrLine line)
+    private static Core.PictureLine Line(OcrLine line, byte[] pixels, int width)
     {
         var places = line.Words.Select(word => word.BoundingRect).ToArray();
         var (left, top) = (places.Min(place => place.Left), places.Min(place => place.Top));
         return new(
             [.. line.Words.Select(word => word.Text)], left, top,
-            places.Max(place => place.Right) - left, places.Max(place => place.Bottom) - top);
+            places.Max(place => place.Right) - left, places.Max(place => place.Bottom) - top)
+        {
+            // Only what may be an icon is looked at.
+            Lead = line.Words[0].Text.Length <= 2 ? Look(places.Take(1)) : null,
+            Rest = line.Words[0].Text.Length <= 2 && places.Length > 1 ? Look(places.Skip(1)) : null,
+        };
+
+        Core.PictureLook Look(IEnumerable<Windows.Foundation.Rect> words)
+        {
+            var (coloured, count, shades) = (0, 0, new int[256]);
+            foreach (var word in words)
+                for (var row = Math.Max(0, (int)word.Top); row < Math.Min(pixels.Length / 4 / width, word.Bottom); row++)
+                    for (var column = Math.Max(0, (int)word.Left); column < Math.Min(width, word.Right); column++)
+                    {
+                        var at = (row * width + column) * 4;
+                        var (blue, green, red) = (pixels[at], pixels[at + 1], pixels[at + 2]);
+                        if (Math.Max(blue, Math.Max(green, red)) - Math.Min(blue, Math.Min(green, red)) > 60) coloured++;
+                        shades[green]++;
+                        count++;
+                    }
+            if (count == 0) return new(0, 0);
+            var (darkest, lightest) = (Array.FindIndex(shades, one => one > 0), Array.FindLastIndex(shades, one => one > 0));
+            var edge = (lightest - darkest) / 5;
+            var shaded = edge == 0 ? 0 : shades.Skip(darkest + edge).Take(lightest - darkest - 2 * edge + 1).Sum();
+            return new((double)coloured / count, (double)shaded / count);
+        }
     }
 
     /// <summary>In a size the recognition reads well, upright, on white, with a margin.</summary>

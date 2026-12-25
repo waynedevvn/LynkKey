@@ -53,6 +53,17 @@ struct PictureReadingsTests {
         #expect(text(("en-US", "XXR"), ("zh-CN", "欢 迎 ， Lynk 店")) == "欢迎， Lynk 店")
     }
 
+    @Test("an icon read as a word is left out, by the look the app sends")
+    func icon() throws {
+        let json = """
+            {"width":400,"height":200,"readings":[{"language":"en-US","lines":[
+            {"words":["V","New","price"],"x":10,"y":20,"width":200,"height":20,
+             "lead":{"coloured":0.7,"shaded":0.6},"rest":{"coloured":0,"shaded":0.1}}]}]}
+            """
+        let readings = try JSONDecoder().decode(PictureReadings.self, from: Data(json.utf8))
+        #expect(readings.text == "New price")
+    }
+
     @Test("of the Latin ones the reading with marks, else the first")
     func latin() {
         #expect(text(("en-US", "Creme brulee"), ("fr-FR", "Crème brûlée")) == "Crème brûlée")

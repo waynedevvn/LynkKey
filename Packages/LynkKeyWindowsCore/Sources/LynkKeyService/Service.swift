@@ -74,6 +74,8 @@ public struct Service: Sendable {
         var points: [String]
         var items: [Line]
         var terms: [Line]
+        /// Named by the sender; no name when the text does not tell.
+        var messages: [Line]
 
         init(_ reading: Reading) {
             kind = reading.kind.rawValue
@@ -81,6 +83,7 @@ public struct Service: Sendable {
             points = reading.points
             items = reading.items.map { Line(name: $0.name, meaning: $0.meaning, price: $0.price) }
             terms = reading.terms.map { Line(name: $0.term, meaning: $0.meaning) }
+            messages = reading.messages.map { Line(name: $0.from ?? "", meaning: $0.text) }
         }
     }
 

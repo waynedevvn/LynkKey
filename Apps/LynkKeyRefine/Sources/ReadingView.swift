@@ -136,6 +136,14 @@ struct ReadingView: View {
                     Text(verbatim: result.translation).lineSpacing(2.5)
                 }
             }
+            if !result.messages.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    if !result.points.isEmpty { small("Translation") }
+                    ForEach(Array(result.messages.enumerated()), id: \.offset) { _, message in
+                        bubble(message)
+                    }
+                }
+            }
             if !result.terms.isEmpty {
                 VStack(alignment: .leading, spacing: 5) {
                     small("Worth knowing")
@@ -150,6 +158,21 @@ struct ReadingView: View {
         .textSelection(.enabled)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Apart from the next one at a glance, as in the chat it is from.
+    private func bubble(_ message: Reading.Message) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let from = message.from {
+                Text(verbatim: from).typeface(.callout, weight: .semibold).foregroundStyle(.tint)
+            }
+            Text(verbatim: message.text).lineSpacing(2.5)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
     }
 
     private func small(_ text: LocalizedStringKey) -> some View {

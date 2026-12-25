@@ -261,6 +261,17 @@ internal sealed class ReadingPanel : FloatingPanel
             words.Margin = new Thickness(-2, reading.Points.Length > 0 ? 5 : 0, -2, 0);
             parts.Add(reading.Points.Length > 0 ? Parts.Stack(Small("Translation"), words) : words);
         }
+        if (reading.Messages.Length > 0)
+        {
+            var messages = reading.Points.Length > 0 ? Parts.Stack(Small("Translation")) : Parts.Stack();
+            foreach (var message in reading.Messages)
+            {
+                var bubble = Bubble(message);
+                bubble.Margin = new Thickness(0, messages.Children.Count == 0 ? 0 : 8, 0, 0);
+                messages.Children.Add(bubble);
+            }
+            parts.Add(messages);
+        }
         if (reading.Terms.Length > 0)
         {
             var terms = Parts.Stack(Small("Worth knowing"));
@@ -285,6 +296,26 @@ internal sealed class ReadingPanel : FloatingPanel
         var body = Parts.Stack(Scrolling(all));
         if (reading.Kind == "message") body.Children.Add(Answering());
         _body.Content = body;
+    }
+
+    /// <summary>Apart from the next one at a glance, as in the chat it is from.</summary>
+    private static Border Bubble(Core.Line message)
+    {
+        var words = Parts.Reading(message.Meaning);
+        System.Windows.Documents.TextElement.SetFontSize(words, 13);
+        TextBlock.SetLineHeight(words, 20);
+        words.Margin = new Thickness(-2, 0, -2, 0);
+        var all = Parts.Stack();
+        if (message.Name.Length > 0)
+        {
+            var name = Parts.Words(message.Name, 12, FontWeights.SemiBold, "Accent");
+            (name.TextWrapping, name.Margin) = (TextWrapping.Wrap, new Thickness(0, 0, 0, 2));
+            all.Children.Add(name);
+        }
+        all.Children.Add(words);
+        var bubble = new Border { Child = all, CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 9) };
+        bubble.SetResourceReference(Border.BackgroundProperty, "Fill");
+        return bubble;
     }
 
     private static TextBlock Small(string key) => Parts.Words(Text.Of(key), 11.5, FontWeights.Medium, "Soft");

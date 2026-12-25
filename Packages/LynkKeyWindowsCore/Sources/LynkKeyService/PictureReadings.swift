@@ -18,6 +18,9 @@ struct PictureReadings: Decodable {
         var y: Double
         var width: Double
         var height: Double
+        /// Of the first word and of those after it.
+        var lead: PictureText.Look?
+        var rest: PictureText.Look?
     }
 
     struct Reading: Decodable {
@@ -47,7 +50,8 @@ struct PictureReadings: Decodable {
             text: Self.joined(line.words),
             box: CGRect(
                 x: line.x / width, y: 1 - (line.y + line.height) / height,
-                width: line.width / width, height: line.height / height))
+                width: line.width / width, height: line.height / height),
+            lead: line.lead, rest: line.rest)
     }
 
     private static func joined(_ words: [String]) -> String {

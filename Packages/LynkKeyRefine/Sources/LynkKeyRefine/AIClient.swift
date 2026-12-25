@@ -27,23 +27,31 @@ public struct AIClient: Sendable {
     init(_ web: Web) { self.web = web }
 
     /// The service's answer to `message`.
+    ///
+    /// - Parameter isSteady: the same text gets about the same answer each time, where the model
+    ///   can be told so.
     func ask(
-        _ message: String, _ service: AIService, key: String
+        _ message: String, _ service: AIService, key: String, isSteady: Bool = false
     ) async throws(RefineError) -> String {
         while true {
             let level = await effort.level(for: service)
+            let temperature = isSteady ? await effort.temperature(for: service) : nil
             let body = Body(
                 model: service.model,
                 messages: [
                     .init(role: "system", content: "You help a person write."),
                     .init(role: "user", content: message),
-                ], effort: level)
+                ], effort: level, temperature: temperature)
             let (data, status) = try await send(
                 "chat/completions", service, key: key, body: try? JSONEncoder().encode(body))
             // Which words a model takes for "do not reason first" differs: the next ones are tried,
             // and kept for the requests to come.
             if status == 400 || status == 422, level != nil, Self.isAboutEffort(data) {
                 await effort.lower(than: level, for: service)
+                continue
+            }
+            if status == 400 || status == 422, temperature != nil, Self.isAboutTemperature(data) {
+                await effort.dropTemperature(for: service)
                 continue
             }
             try Self.check(status, data)
@@ -94,10 +102,15 @@ public struct AIClient: Sendable {
         return ["reasoning", "effort", "thinking"].contains { words.contains($0) }
     }
 
-    /// How little each model can be told to reason.
+    private static func isAboutTemperature(_ data: Data) -> Bool {
+        String(decoding: data, as: UTF8.self).lowercased().contains("temperature")
+    }
+
+    /// How little each model can be told to reason, and whether it can be told to be steady.
     private actor Effort {
         private static let levels: [String?] = ["none", "minimal", "low", nil]
         private var known: [String: Int] = [:]
+        private var unsteady: Set<String> = []
 
         private func name(_ service: AIService) -> String { service.address + "\n" + service.model }
         func level(for service: AIService) -> String? { Self.levels[known[name(service)] ?? 0] }
@@ -106,6 +119,10 @@ public struct AIClient: Sendable {
             else { return }
             known[name(service)] = index + 1
         }
+        func temperature(for service: AIService) -> Double? {
+            unsteady.contains(name(service)) ? nil : 0
+        }
+        func dropTemperature(for service: AIService) { unsteady.insert(name(service)) }
     }
 
     // MARK: - Messages
@@ -118,8 +135,9 @@ public struct AIClient: Sendable {
         var model: String
         var messages: [Message]
         var effort: String?
+        var temperature: Double?
         enum CodingKeys: String, CodingKey {
-            case model, messages
+            case model, messages, temperature
             case effort = "reasoning_effort"
         }
     }
