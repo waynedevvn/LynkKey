@@ -508,10 +508,9 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info
     if (read.work == Work::type || (read.work == Work::backspace && isWordOpen())) {
         endedBy_ = 0;
         *eaten = run(context, read.work, read.character);
-        if (owedKey_) {
-            run(context, Work::settle, 0);
-            owedKey_ = 0;
-        }
+        // One edit takes away what the bar added since, the next puts the word right.
+        for (int i = 0; owedKey_ && i < 4; ++i) run(context, Work::settle, 0);
+        owedKey_ = 0;
     } else if (isWordOpen() || (read.work == Work::endWord && typing_.wantsEnd())) {
         run(context, read.work, 0);
         if (read.work == Work::endWord) endedBy_ = key;
@@ -618,12 +617,15 @@ HRESULT TextService::edit(
         if (plainIn_ && !isPlainWordThere(cookie, context, true)) typing_.leave(edit);
         else typing_.endWord(edit);
         break;
-    case Work::settle:
-        if (FAILED(settle(cookie, context))) {
+    case Work::settle: {
+        const HRESULT settled = settle(cookie, context);
+        if (FAILED(settled)) {
             typing_.leave(edit);
             leavePlainWord();
         }
+        if (settled != S_FALSE) owedKey_ = 0;
         return S_OK;
+    }
     case Work::leave: typing_.leave(edit); break;
     }
     const HRESULT result =
@@ -746,7 +748,8 @@ HRESULT TextService::applyPlainly(
     return result;
 }
 
-// Puts `owed_` in place of the end of the word and the key after it.
+// Puts `owed_` in place of the end of the word and the key after it. S_FALSE: not yet, only what the
+// bar added is gone.
 HRESULT TextService::settle(TfEditCookie cookie, ITfContext* context) {
     TF_SELECTION selection = {};
     ULONG count = 0;
@@ -758,7 +761,14 @@ HRESULT TextService::settle(TfEditCookie cookie, ITfContext* context) {
     WCHAR last = 0;
     ULONG read = 0;
     result = selection.range->IsEmpty(cookie, &isEmpty);
-    if (SUCCEEDED(result) && !isEmpty) result = E_FAIL;
+    if (SUCCEEDED(result) && !isEmpty) {
+        // The bar completed the word again at once ("goo" + "gle", once "google" was typed there). In
+        // the same edit as the word, Edge and Chrome would put that after the text and not in its place.
+        result = selection.range->SetText(cookie, 0, L"", 0);
+        if (SUCCEEDED(result)) placeCaretAfter(cookie, context, selection.range);
+        selection.range->Release();
+        return SUCCEEDED(result) ? S_FALSE : result;
+    }
     // Only when the bar took the key as it was given.
     if (SUCCEEDED(result)) result = selection.range->ShiftStart(cookie, -1, &moved, nullptr);
     if (SUCCEEDED(result)) result = selection.range->GetText(cookie, 0, &last, 1, &read);

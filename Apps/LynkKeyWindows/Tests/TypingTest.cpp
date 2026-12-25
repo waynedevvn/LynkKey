@@ -1018,6 +1018,19 @@ void addressBar(const std::string& name, const std::wstring& command) {
         sendWithControl('C');
         report(name, keys, clipboard(), expected);
     }
+    // The bar remembers what was typed there and completes it after each key.
+    for (const DWORD gap : {60, 120, 30, 60, 120, 30, 60, 120, 30, 60, 120, 30}) {
+        sendWithControl('L');
+        type("<", 60);
+        type("google car ", gap);
+        pump(300);
+        setClipboard(L"nothing copied");
+        send(VK_DELETE, false);
+        pump(150);
+        sendWithControl('A');
+        sendWithControl('C');
+        report(name + ", typed before", "google car ", clipboard(), L"google cả ");
+    }
     // Return takes what the bar added.
     sendWithControl('L');
     type("<", 60);
