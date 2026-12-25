@@ -226,6 +226,13 @@ if (( signed )); then
   # find-identity lists a revoked certificate too (CSSMERR_*): drop those, match the Team ID.
   signing_id=$(security find-identity -v -p codesigning | grep "Developer ID Application" | grep "($LYNKKEY_TEAM_ID)" | grep -v CSSMERR | head -1 | awk '{print $2}') || true
   [[ -n $signing_id ]] || log_die "Không thấy chứng chỉ \"Developer ID Application\" của Team $LYNKKEY_TEAM_ID (còn hạn) trong keychain."
+  # With a locked keychain codesign waits for a password window, which nobody may see, for hours.
+  probe=$(mktemp "${${TMPDIR:-/tmp}%/}/lynkkey-sign.XXXXXX")
+  cp /bin/echo "$probe"
+  signs=1; perl -e 'alarm 30; exec @ARGV' codesign --force --sign "$signing_id" "$probe" 2>/dev/null || signs=0
+  command rm -f "$probe"
+  (( signs )) || log_die "Không ký được bằng chứng chỉ Developer ID: keychain chứa nó đang khoá?" \
+    "Mở khoá bằng 'security unlock-keychain <keychain>' (danh sách: security list-keychains) rồi chạy lại."
 fi
 
 # --- archive -----------------------------------------------------------------
