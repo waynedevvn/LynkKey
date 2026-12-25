@@ -118,6 +118,9 @@ const Case kCases[] = {
     {"ddaay laf 2026 ddoongf ", L"đây là 2026 đồng "},
     {"DDAATS NUWOWCS ", L"ĐẤT NƯỚC "},
     {"vieetj<<eetj ", L"việt "},
+    // Marks kept or given back at the word end (D4).
+    {"vuwn aj, lieetjk ddungsg<< ", L"vưn ạ, liệtk đún "},
+    {"was here, danhsach ISO27001 ", L"was here, danhsach ISO27001 "},
     {"hoaf<f ", L"hò "},
     {"tooi\nddi ", L"tôi\nđi "},
     {"nguowif~", L"người"},
@@ -128,7 +131,7 @@ const Case kCases[] = {
     // Back into a word that just ended (D20).
     {"their <<<ir ", L"their ", L"", true},
     {"nhaamff <<f ", L"nhầm ", L"", true},
-    {"ddungsg\n<<<s ", L"đúng ", L"", true},
+    {"hopsg\n<<<s ", L"hóp ", L"", true},
     {"are <<<r<re ", L"are ", L"", true},
     {"are <<<r<\n", L"a\n", L"", true},
 };
