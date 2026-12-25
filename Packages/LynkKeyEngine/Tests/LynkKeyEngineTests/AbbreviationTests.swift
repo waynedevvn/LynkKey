@@ -6,7 +6,7 @@ import Testing
 struct AbbreviationTests {
     static let telex: [(String, String)] = [
         ("ddc ", "đc "), ("DDC ", "ĐC "), ("Ddc,", "Đc,"), ("ddt ", "đt "), ("ddkm ", "đkm "),
-        ("ddhqg ", "đhqg "), ("dds ", "đs "), ("ddl ", "đl "), ("ddoc ", "ddoc "),
+        ("ddhqg ", "đhqg "), ("dds ", "đs "), ("ddl ", "đl "), ("ddoc ", "đoc "),
         ("ddress ", "ddress "),
         ("ddax ", "đã "), ("dduwowcj ", "được "), ("khoong ddc ", "không đc "),
         ("dcd ", "đc "), ("dkd ", "đk "), ("dhd ", "đh "),

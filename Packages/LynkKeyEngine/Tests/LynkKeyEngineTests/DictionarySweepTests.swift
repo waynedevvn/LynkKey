@@ -135,7 +135,7 @@ struct DictionarySweepTests {
 
     /// Types `entry` and returns a failure when the field is not the entry as spelled, or
     /// when the entry holds syllables that are not standard spelling and one of them comes
-    /// out as neither its keys (D4 restore) nor a standard syllable (`invariantBroken`).
+    /// out as neither its keys (D4 restore), the entry with marks D4 keeps, nor a standard syllable (`invariantBroken`).
     static func check(
         _ list: String, _ entry: Entry, _ syllables: [SweepSyllable], _ order: KeyOrder,
         _ config: Config, _ letterCase: SweepCase, boundary: String
@@ -158,7 +158,10 @@ struct DictionarySweepTests {
         for (i, s) in syllables.enumerated() where !broken {
             let word = outWords[i]
             if word == wantWords[i] {
-                if SweepSpelling.violation(s) == nil || String(word) == String(keyWords[i]) {
+                // A non-standard one may keep the marks typed for it (D4 "Chữ đọc được").
+                if SweepSpelling.violation(s) == nil || String(word) == String(keyWords[i])
+                    || LooseOracle.keeps(keys: String(keyWords[i]), shown: String(word))
+                {
                     continue
                 }
             } else if SweepSpelling.violation(s) != nil {
@@ -540,6 +543,8 @@ struct DictionarySweepTests {
         case abbreviation
         /// "torii": a syllable with a mark and its last key again (D4 "Chữ kéo dài").
         case stretched
+        /// "macaw": it reads as a syllable, and its keys mark a vowel (D4 "Chữ đọc được").
+        case loose
         /// Auto restore off: the word stays as shown (D30, D33).
         case leftAsShown
         case invariantBroken
@@ -579,6 +584,9 @@ struct DictionarySweepTests {
                 syllable[...], allowZFWJ: options.advanced == .allowZFWJ)
         {
             return (.stretched, outString)
+        }
+        if options.autoRestore, LooseOracle.keeps(keys: word, shown: outString) {
+            return (.loose, outString)
         }
         if !options.autoRestore && unchangedAtBoundary { return (.leftAsShown, outString) }
         return (.invariantBroken, outString)

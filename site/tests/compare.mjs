@@ -31,10 +31,21 @@ for (const word of ["choiwf", "chowf", "oiw", "khoong", "vaang", "dduwngf", "tre
   }
 for (const word of "cheese roommate retest guru siri tiara Wii greenness hmmmm hiiii dduuw".split(" ")) cases.add(word + " ");
 
+// Words that only read as Vietnamese: any vowels with any final.
+for (const onset of ["", "v", "d", "dd", "nh", "qu", "gi"])
+  for (const vowels of "aa aw ee oo ow uw iee uow uwow uoo uaa oaw uyee a e o w wow oi".split(" "))
+    for (const final of ["", "n", "m", "ng", "nh", "t", "c", "ch", "p", "g", "h", "k"])
+      for (const tone of ["", "s", "f", "j"]) {
+        cases.add(onset + vowels + final + tone + " ");
+        cases.add(onset + vowels + tone + final + " ");
+      }
+const words = "macaw kowtow toprow yeet dawg law hawk meet root keep next part person church data photo piece music wp wc win swim twist owing haas vunw nuocw truongw";
+for (const word of words.split(" ")) cases.add(word + " ");
+
 const input = [...cases];
 const engine = execFileSync(process.argv[2], { input: input.join("\n") + "\n", maxBuffer: 1e8 }).toString().split("\n");
 // While a word is typed the engine already stops at one that cannot be Vietnamese; the page waits
 // for its end.
 const wrong = input.filter((k, i) => telex(k) !== engine[i] && !(engine[i].replace(/^đ/, "dd") === k && !k.endsWith(" ")));
-console.log(`${input.length} words, ${wrong.length} differ ${wrong.slice(0, 10).join(" ")}`);
+console.log(`${input.length} words, ${wrong.length} differ ${wrong.slice(0, 10).map((k) => `${k.trim()}=${telex(k).trim()}=${engine[input.indexOf(k)].trim()}`).join(" ")}`);
 process.exit(wrong.length ? 1 : 0);

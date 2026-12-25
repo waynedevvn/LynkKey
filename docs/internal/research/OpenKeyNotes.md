@@ -13,7 +13,7 @@ Tài liệu này là tài liệu tham khảo cho engine từ M1 (Engine) trở �
 | Điểm | OpenKey | Lynk Key |
 |---|---|---|
 | Ranh giới từ có khôi phục | Space và một tập dấu câu, không có `! ( )` (B10). Mũi tên cũng khôi phục. | Mọi ký tự kết thúc từ có in ra đều khôi phục. Mũi tên, Esc, chuột và tổ hợp phím chỉ reset (D4 (Từ nước ngoài), D21 (Gõ tắt phụ âm)). |
-| Điều kiện khôi phục | chỉ khi có nguyên âm mang dấu/mũ/móc (B7) | mọi chữ không phải âm tiết hợp lệ khi kết thúc từ (D4, D31 (Âm tiết tiếng Việt hợp lệ)) |
+| Điều kiện khôi phục | chỉ khi có nguyên âm mang dấu/mũ/móc (B7) | mọi chữ không phải âm tiết hợp lệ khi kết thúc từ, trừ chữ đọc được có dấu cố ý (D4, D31 (Âm tiết tiếng Việt hợp lệ)) |
 | Âm tiết hợp lệ | không xét c/k/q, g/gh, ng/ngh, p cuối với huyền/hỏi/ngã (B5, B6) | bảng vần tự lập có các luật đó (D31) |
 | Gõ tắt phụ âm | mở rộng rồi giữ, kể cả ra chữ không hợp lệ ("big" → "bing", B9) | mở rộng rồi kiểm lại, nếu không hợp lệ thì khôi phục (D21) |
 | "uơ"/"ươ" | Luôn "ươ", trừ sau "th", "q". Phép so phân biệt hoa thường (B4). | theo vị trí cặp trong từ (D35 ("uơ" và "ươ")) |

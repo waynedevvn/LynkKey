@@ -27,7 +27,7 @@ Lynk Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3) cho m
 - [D1](Decisions.md#d1-nền-tảng): Lynk Key có một lõi Swift chung cho macOS và Windows, vỏ riêng cho từng hệ điều hành và chỉ hứa phiên bản đã kiểm.
 - [D2](Decisions.md#d2-chuyển-việtanh): Lynk Key gõ tiếng Việt. Chế độ tiếng Anh, bật cùng lúc, cho phím đi thẳng và có phần viết cùng AI.
 - [D3](Decisions.md#d3-không-macro-chỉ-unicode-dựng-sẵn): Lynk Key không có macro hay bảng mã cũ.
-- [D4](Decisions.md#d4-từ-nước-ngoài): từ không phải tiếng Việt trở lại đúng các phím đã gõ, không cần từ điển.
+- [D4](Decisions.md#d4-từ-nước-ngoài): từ không phải tiếng Việt trở lại đúng các phím đã gõ, không cần từ điển; chữ viết kiểu chat vẫn giữ dấu.
 - [D6](Decisions.md#d6-phát-hành): Lynk Key phát hành DMG trên GitHub và cask Homebrew, không lên App Store.
 - [D7](Decisions.md#d7-cập-nhật-và-loại-bản-dựng): Sparkle cập nhật qua kênh Beta và kênh Chính thức.
 - [D8](Decisions.md#d8-không-telemetry): Lynk Key không tự gửi gì đi.

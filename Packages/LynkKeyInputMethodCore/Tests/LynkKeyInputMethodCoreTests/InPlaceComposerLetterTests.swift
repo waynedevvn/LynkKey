@@ -102,13 +102,24 @@ struct InPlaceComposerLetterTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("duow␣⌫c shows dươc mid-word, the word end restores duơc (D31)")
+    @Test("a mark asked for stays after Space, and the word takes its tone later (D4, D20)")
+    func toneForgotten() {
+        for (keys, text) in [
+            ("vuwn aj ", "vưn ạ "), ("vieet ⌫j ", "việt "), ("dduwowc ⌫j ", "được "),
+        ] {
+            var s = InPlaceSession()
+            s.type(keys)
+            #expect(s.doc.text == text)
+        }
+    }
+
+    @Test("duow␣⌫c gives dươc, kept at the word end without its tone (D4)")
     func duowc() {
         var s = InPlaceSession()
         s.type("duow ⌫c")
         #expect(s.doc.text == "dươc")
         s.type(" ")
-        #expect(s.doc.text == "duơc ")
+        #expect(s.doc.text == "dươc ")
     }
 
     @Test("a sentence with no reset reads at most once, at the first key")

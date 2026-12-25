@@ -338,7 +338,11 @@ struct ExternalCasesTests {
                                     $0.properties.lowercaseMapping.unicodeScalars.first!
                                 })
                             && Array(word) == shown
-                        if !valid && !keepsStroke && Array(word) != raw {
+                        let text = { (s: [Unicode.Scalar]) in String(String.UnicodeScalarView(s)) }
+                        let keepsLoose =
+                            Array(word) == shown
+                            && LooseOracle.keeps(keys: text(raw), shown: text(shown))
+                        if !valid && !keepsStroke && !keepsLoose && Array(word) != raw {
                             f.fail(
                                 "boundary-restore",
                                 "word \(String(String.UnicodeScalarView(word))) neither valid (D31) nor the keys since the restore point \(String(String.UnicodeScalarView(raw))) (D4)"

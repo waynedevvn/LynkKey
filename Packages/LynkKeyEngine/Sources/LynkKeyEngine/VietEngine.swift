@@ -624,8 +624,7 @@ public struct VietEngine: Sendable {
     /// The word is a whole syllable with a mark that ends in the letter `base`.
     private func canStretch(_ base: UInt8) -> Bool {
         guard !overflow, stretch == 0, !isLocked, word.count > 0,
-            word.base[word.count - 1] == base, VietEngine.carriesMark(screen),
-            Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ)
+            word.base[word.count - 1] == base, VietEngine.carriesMark(screen), keepsMarks
         else { return false }
         // "Wii", "wuuu": a w at the start is as likely a w.
         return word.origin[0] != Origin.loneW || word.tone != Tone.none
@@ -687,21 +686,12 @@ public struct VietEngine: Sendable {
     /// D4 "Chữ viết tắt bắt đầu bằng dd": the first two keys made the "đ" of a word without a
     /// vowel ("đc", "đhqg"). No English word is written so, and the typist asked for "đ": it is
     /// kept. Not with a vowel: "address" retyped from its first d would become "ađress".
-    private var keepsTypedStroke: Bool {
-        guard word.count > 0, !word.hasVowel, word.base[0] == Ch.d, word.mod[0] == Mod.stroke,
-            raw.length >= 2,
-            let first = Letters.decompose(raw.value(at: 0)),
-            let second = Letters.decompose(raw.value(at: 1))
-        else { return false }
-        return first.base == Ch.d && first.mod == Mod.none
-            && (second.base == Ch.d && second.mod == Mod.none || second.base == UInt8(ascii: "9"))
-    }
+    private var keepsTypedStroke: Bool { !word.hasVowel && startsWithTypedStroke }
 
     /// The text the word leaves when it ends now: as shown, expanded (D21) or restored (D4).
     var wordEndText: TextBuffer {
         if stretch > 0 { return screen }
         var output = screen
-        let allowZFWJ = options.advanced == .allowZFWJ
         var expandedWord = false
         if options.advanced == .consonantShortcuts {
             let (expanded, changed) = word.expandedShortcuts(vni: options.inputMethod == .vni)
@@ -712,15 +702,12 @@ public struct VietEngine: Sendable {
                 if Spelling.check(e, .full, allowZFWJ: false) {
                     output = render(e)
                 } else if options.autoRestore {
-                    output = restoreText
+                    output = isLoose ? withTonePlaced : restoreText
                 }
             }
         }
-        if !expandedWord && !keepsTypedStroke
-            && !Spelling.check(word, .full, allowZFWJ: allowZFWJ)
-            && options.autoRestore
-        {
-            output = restoreText
+        if !expandedWord && options.autoRestore && !keepsTypedStroke && !isStandard {
+            output = isLoose ? withTonePlaced : restoreText
         }
         return output
     }
@@ -739,8 +726,7 @@ public struct VietEngine: Sendable {
     /// Ending the word now leaves it as typed because it is not a valid syllable (D4), whether
     /// or not that changes the text shown.
     public var wordEndRestores: Bool {
-        guard options.autoRestore, !overflow, stretch == 0, word.count > 0,
-            !Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ)
+        guard options.autoRestore, !overflow, stretch == 0, word.count > 0, !keepsMarks
         else { return false }
         return wordEndText == restoreText
     }

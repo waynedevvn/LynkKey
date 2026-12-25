@@ -35,7 +35,7 @@ Bạn có thể đặt con trỏ ngay sau một từ đã gõ không dấu rồi
 
 ### Gõ câu xen tiếng Anh mà không chuyển bàn phím
 
-Bạn có thể gõ một câu xen tiếng Anh như "Sếp vừa gửi email về buổi meeting chiều nay" mà không phải chuyển bàn phím. Khi một từ kết thúc mà không phải âm tiết tiếng Việt hợp lệ, Lynk Key trả lại đúng các phím bạn đã gõ. Lynk Key làm được điều đó mà không cần từ điển. Muốn giữ chữ gốc ngay giữa từ thì bạn gõ phím dấu hai lần, ví dụ gõ `carr` để được "car".[^5]
+Bạn có thể gõ một câu xen tiếng Anh như "Sếp vừa gửi email về buổi meeting chiều nay" mà không phải chuyển bàn phím. Khi một từ kết thúc mà không phải tiếng Việt, Lynk Key trả lại đúng các phím bạn đã gõ mà không cần từ điển. Chữ viết kiểu chat như "vưn", "thưn" vẫn giữ dấu. Muốn giữ chữ gốc ngay giữa từ thì bạn gõ phím dấu hai lần, ví dụ gõ `carr` để được "car".[^5]
 
 ### Cài vào máy như một bàn phím
 

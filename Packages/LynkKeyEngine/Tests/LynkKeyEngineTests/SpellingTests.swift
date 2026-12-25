@@ -33,7 +33,7 @@ struct SpellingTests {
         Case("catf", "càt"), Case("catf ", "catf "), Case("capf ", "capf "),
         Case("cacr ", "cacr "), Case("cachx ", "cachx "),
         Case("bak ", "bak "), Case("bach ", "bach "), Case("hoc ", "hoc "),
-        Case("vieet ", "vieet "),  // "viêt" without a tone is not a syllable.
+        Case("vieet ", "viêt "),  // Not a syllable, but typed on purpose (D4).
         Case("cats ", "cát "), Case("hocj ", "học "), Case("cachs ", "cách "),
         Case("carcs", "các"),  // tone typed before the final, changed later
     ])

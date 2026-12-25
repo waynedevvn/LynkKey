@@ -6,13 +6,13 @@ const TONES = { s: "\u0301", f: "\u0300", r: "\u0309", x: "\u0303", j: "\u0323" 
 const VOWELS = "aeiouy";
 
 const ONSETS = new Set(
-  " b c ch d đ g gh gi h k kh l m n ng ngh nh p ph qu r s t th tr v x".split(" "));
+  " b c ch d dz đ g gh gi h k kh kr l m n ng ngh nh p ph qu r s t th tr v x".split(" "));
 const OPEN =
   "a e ê i o ô ơ u ư y ai ao au ay âu ây eo êu ia iu iêu yêu oa oe oai oao oay oeo oi ôi ơi ua ưa uê ui ưi uy uơ uôi ươi ươu ưu uây uya uyu".split(" ");
 const NASAL =
-  "am ăm âm em êm im om ôm ơm um iêm yêm ươm uôm oam oăm an ăn ân en ên in on ôn ơn un iên yên ươn uôn oan oăn oen uân uyên ang ăng âng eng ong ông ung ưng iêng yêng ương uông oang oăng uâng oong ênh anh inh oanh uynh uênh".split(" ");
+  "am ăm âm em êm im om ôm ơm um ưm iêm yêm ươm uôm oam oăm an ăn ân en ên in on ôn ơn un iên yên ươn uôn oan oăn oen uân uyên ang ăng âng eng ong ông ung ưng iêng yêng ương uông oang oăng uâng oong ênh anh inh oanh uynh uênh".split(" ");
 const STOP =
-  "ap ăp âp ep êp ip op ôp ơp up iêp ươp oap at ăt ât et êt it ot ôt ơt ut ưt iêt yêt ươt uôt oat oăt oet uât uyêt uyt ac ăc âc ec oc ôc uc ưc iêc ươc uôc oac oăc oóc ach êch ich oach uych uêch uyp".split(" ");
+  "ap ăp âp ep êp ip op ôp ơp up iêp ươp oap at ăt ât et êt it ot ôt ơt ut ưt iêt yêt ươt uôt oat oăt oet uât uyêt uyt ac ăc âc ec oc ôc uc ưc iêc ươc uôc oac oăc oóc ach êch ich oach uych uêch uyp ăk oăk".split(" ");
 const RIMES = new Set([...OPEN, ...NASAL, ...STOP]);
 const STOPS = new Set(STOP);
 
@@ -120,6 +120,19 @@ function render({ letters, tone }) {
     .join("");
 }
 
+/** Whether Vietnamese writes a rime that begins so after `onset`. */
+function fits(onset, rime) {
+  // i ê y: "gh" and "ngh" before these, "c", "g" and "ng" before the rest; "k" is free, as in Đắk.
+  const front = /^[iyeê]/.test(rime);
+  if (["gh", "ngh"].includes(onset) && (!front || rime === "y")) return false;
+  if (["c", "g", "ng"].includes(onset) && front && !(onset === "g" && rime.startsWith("i"))) return false;
+  if (onset === "qu" && /^([iuư]|o(?!ă))/.test(rime)) return false;
+  // The glide after "c" is written "qu".
+  if (onset === "c" && /^(o[aăe]|u[âêy])/.test(rime)) return false;
+  if (rime.startsWith("yê") && onset !== "" && onset !== "qu") return false;
+  return !(rime.startsWith("iê") && onset === "");
+}
+
 /** Whether a finished word is a Vietnamese syllable; if not, the keys come back as typed. */
 function isSyllable({ letters, tone, locked }) {
   // A key typed twice asks for the letter itself: "carr" is car.
@@ -132,20 +145,69 @@ function isSyllable({ letters, tone, locked }) {
   let start = nucleusStart(letters);
   let onset = letters.slice(0, start).map(shown).join("");
   let rime = letters.slice(start).map(shown).join("");
+  if (onset === "gi" && rime.startsWith("i") || onset === "qu" && rime.startsWith("o")) return false;
   if (onset === "g" && rime.startsWith("iê")) onset = "gi";
   if (onset === "gi" && ["êng", "ên", "êm", "êt", "êc", "êp", "êu"].includes(rime)) rime = "i" + rime;
-  if (rime === "" && onset === "đ") return true;
+  if (["đ", "ă", "â"].includes(onset + rime)) return true;
   if (!ONSETS.has(onset) || !RIMES.has(rime)) return false;
-  // i ê y: "gh" and "ngh" before these, "c", "g" and "ng" before the rest; "k" is free, as in Đắk.
-  const front = /^[iyeê]/.test(rime);
-  if (["gh", "ngh"].includes(onset) && (!front || rime === "y")) return false;
-  if (["c", "g", "ng"].includes(onset) && front && !(onset === "g" && rime.startsWith("i"))) return false;
-  if (onset === "qu" && rime.startsWith("i")) return false;
-  // The glide after "c" is written "qu".
-  if (onset === "c" && /^(o[aăe]|u[âêy])/.test(rime)) return false;
-  if (rime.startsWith("yê") && onset !== "" && onset !== "qu") return false;
-  if (rime.startsWith("iê") && onset === "") return false;
+  if (!fits(onset, rime)) return false;
   return !STOPS.has(rime) || tone === "s" || tone === "j";
+}
+
+// The vowels a final consonant may follow, and the finals of a word that only reads as Vietnamese.
+const CLOSED = new Set([...NASAL, ...STOP].map((rime) => rime.match(/^[aăâeêioôơuưy]+/)[0]));
+const LOOSE_FINAL = /^(ch?|m|ng?|nh|p|t|g|h)$/;
+
+/** Whether a syllable begins with `onset` and `rime`, or does with marks typed later. */
+function mayGrow(onset, rime) {
+  if (!ONSETS.has(onset)) return false;
+  const bare = (letter) => ({ â: "a", ă: "a", ê: "e", ô: "o", ơ: "o", ư: "u" })[letter] ?? letter;
+  // The u of "qu" may be the first letter of the rime, too.
+  if (onset === "qu" && !/^[iuư]/.test(rime) && mayGrow("", "u" + rime)) return true;
+  return [...RIMES].some((whole) =>
+    whole.length >= rime.length && (rime.at(-1) !== "k" || rime === whole) && fits(onset, whole) && [...rime].every((l, i) => l === whole[i] || l === bare(whole[i])));
+}
+
+/**
+ * Whether a word outside standard spelling keeps its marks: it reads as a syllable, and its keys
+ * are hardly ever those of an English word ("vuwn" is "vưn"; "meet" and "next" stay).
+ */
+function isLoose({ letters, tone, locked }, keys) {
+  if (locked) return false;
+  const start = nucleusStart(letters);
+  const onset = letters.slice(0, start).map(shown).join("");
+  const rime = letters.slice(start).map(shown).join("");
+  const [, vowels, final] = rime.match(/^([aăâeêioôơuưy]*)(.*)$/);
+  const typed = keys.toLowerCase();
+  const fromD = typed.startsWith("dd");
+  if (!onset || !ONSETS.has(onset) || vowels.length > 3) return false;
+  if (onset === "gi" && vowels.startsWith("i")) return false;
+  if (final === "" ? !OPEN.includes(vowels) : !CLOSED.has(vowels)) return false;
+  if (final && !LOOSE_FINAL.test(final) && !(fromD && final === "k")) return false;
+  if (!fromD && vowels === "ă" && /^[gh]$/.test(final)) return false;
+
+  // Once no syllable begins so, the app takes the keys as they are: "nhuwgs".
+  for (let i = 1; i < keys.length; i += 1) {
+    const before = compose(keys.slice(0, i));
+    const from = nucleusStart(before.letters);
+    const [head, tail] = [before.letters.slice(0, from), before.letters.slice(from)].map((part) => part.map(shown).join(""));
+    if (!tail || head + tail === "qu" || mayGrow(head, tail)) continue;
+    if (before.letters.length === compose(keys.slice(0, i - 1)).letters.length) return false;
+    if (before.tone !== tone || before.letters.length + keys.length - i !== letters.length) return false;
+    break;
+  }
+
+  if (fromD) return true;
+  if (/.aa/.test(typed) && vowels.includes("â")) return true;
+  if (/[iy]ee/.test(typed) && vowels.includes("ê")) return true;
+  if (typed.includes("uoo") && vowels.includes("ô")) return true;
+  if (!/[ăơư]/.test(vowels)) return false;
+  const lone = letters.findIndex((l) => l.fromW);
+  if (lone >= 0 && !/[nm]/.test(letters[lone + 1]?.base) && !(letters[lone + 1]?.base === "o" && /w.*w/.test(typed)))
+    return false;
+  // "macaw" would lose a vowel.
+  return typed.match(/[aeiouy]/g)?.length === letters.filter((l) => isVowel(l) && !l.fromW).length
+    || (lone >= 0 && !/[aeiouy]/.test(typed));
 }
 
 /** A syllable with a mark whose last key is pressed again and again: "choiwfiii" is "chờiiii". */
@@ -173,7 +235,9 @@ export function typing(keys) {
 export function finished(keys) {
   const word = compose(keys);
   const text = render(word);
-  if (!word.locked && isSyllable(word)) return text;
+  // "đc", "đt": no English word begins with dd.
+  if (/^dd[^aeiouyw]+$/i.test(keys) && !word.locked) return text;
+  if (!word.locked && (isSyllable(word) || isLoose(word, keys))) return text;
   return stretched(keys) ?? (text === keys || isSyllable(word) ? text : keys);
 }
 
