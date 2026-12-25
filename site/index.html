@@ -64,11 +64,15 @@
 
     <section class="wrap">
       <h2>Bôi đen là hiểu.</h2>
-      <p class="lead">Bôi đen chữ trong app chat, trang web hay email, rồi bấm nút hiện bên cạnh. Lynk nhận ra đó là gì và nói trước điều bạn cần biết. Với ảnh, bạn khoanh vùng có chữ.</p>
-      <div class="tabs" role="tablist" aria-label="Loại chữ"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tab-message" aria-controls="read-message" aria-selected="true">Tin nhắn</button><button type="button" role="tab" id="tab-menu" aria-controls="read-menu" aria-selected="false">Thực đơn</button><button type="button" role="tab" id="tab-offer" aria-controls="read-offer" aria-selected="false">Tin rao bán</button><button type="button" role="tab" id="tab-article" aria-controls="read-article" aria-selected="false">Bài báo</button></div>
+      <p class="lead">Bôi đen chữ trong app chat, trang web hay email, rồi bấm nút hiện bên cạnh. Lynk nhận ra đó là gì và nói trước điều bạn cần biết. Với ảnh, bạn khoanh vùng có chữ, kể cả ảnh chụp một đoạn chat.</p>
+      <div class="tabs" role="tablist" aria-label="Loại chữ"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tab-message" aria-controls="read-message" aria-selected="true">Tin nhắn</button><button type="button" role="tab" id="tab-chat" aria-controls="read-chat" aria-selected="false">Ảnh đoạn chat</button><button type="button" role="tab" id="tab-menu" aria-controls="read-menu" aria-selected="false">Thực đơn</button><button type="button" role="tab" id="tab-offer" aria-controls="read-offer" aria-selected="false">Tin rao bán</button><button type="button" role="tab" id="tab-article" aria-controls="read-article" aria-selected="false">Bài báo</button></div>
       <div class="stage peach read" id="read-message" role="tabpanel" aria-labelledby="tab-message">
         <p class="source" lang="en"><mark>hey! running like 15 late, traffic is insane rn. order me a flat white?? ill venmo u</mark><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></span></p>
-        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk chuyển lời:<button class="tool" type="button" data-copy aria-label="Sao chép" title="Sao chép"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><h3>Ý chính</h3><ul class="points"><li>Tới trễ khoảng 15 phút vì kẹt xe</li><li>Nhờ bạn gọi giúp một ly flat white</li></ul><h3>Bản dịch</h3><p>Ê, mình trễ tầm 15 phút, đường kẹt kinh khủng. Gọi giúp mình ly flat white nha? Mình chuyển tiền lại cho.</p><h3>Từ nên biết</h3><p><strong>rn</strong> ngay lúc này</p><p><strong>venmo</strong> chuyển tiền qua ứng dụng Venmo</p></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Đã sao chép</p></div>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk chuyển lời:<button class="tool" type="button" data-copy aria-label="Sao chép" title="Sao chép"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><h3>Ý chính</h3><ul class="points"><li>Tới trễ khoảng 15 phút vì kẹt xe</li><li>Nhờ bạn gọi giúp một ly flat white</li></ul><h3>Bản dịch</h3><p>Ê, mình trễ tầm 15 phút, đường kẹt kinh khủng. Gọi giúp mình ly flat white nha? Mình chuyển tiền lại cho.</p><h3>Từ nên biết</h3><p><strong>rn</strong> ngay lúc này</p><p><strong>venmo</strong> chuyển tiền qua ứng dụng Venmo</p></div><div class="reply"><h3>Trả lời giúp: bạn nói ý, Lynk viết</h3><p class="wish">cứ từ từ, mình gọi rồi</p><p lang="en">no rush, i already ordered yours!</p></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Đã sao chép</p></div>
+      </div>
+      <div class="stage peach read" id="read-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+        <div class="shot" lang="en"><p><strong>Maya</strong>Moving the demo to Thursday 3pm, the client is flying in<time>09:12</time></p><p><strong>Tom</strong>works for me. who’s bringing the prototype?<time>09:14</time></p><p><strong>Maya</strong>I will. pls be there 15 min early, the room is hard to find<time>09:15</time></p></div>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk chuyển lời:<button class="tool" type="button" data-copy aria-label="Sao chép" title="Sao chép"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><ul class="messages"><li><strong>Maya</strong>Dời buổi demo sang 3 giờ chiều thứ Năm nhé, khách đang bay tới.</li><li><strong>Tom</strong>Mình ổn. Ai mang bản mẫu theo vậy?</li><li><strong>Maya</strong>Mình mang. Mọi người tới sớm 15 phút nha, phòng đó khó tìm lắm.</li></ul></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Đã sao chép</p></div>
       </div>
       <div class="stage peach read" id="read-menu" role="tabpanel" aria-labelledby="tab-menu" hidden>
         <p class="source" lang="en"><mark>Burrata, heirloom tomato  18
@@ -94,13 +98,37 @@ A 20% service charge is added</mark><span class="spark" aria-hidden="true"><svg 
       <div class="stage lilac fix">
         <p class="fix-text">Chào chị, em <mark>gữi báo cáo tháng 12. Chị xem dùm em, nếu cần chĩnh sữa gì thì báo em nhé.</mark><button class="spark" type="button" aria-label="Sửa hoặc dịch đoạn này" aria-haspopup="menu" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></button></p>
         <div class="panel menu" role="menu">
+          <p class="says">Bấm thử một việc:</p>
           <button type="button" role="menuitem" data-done="Đã sửa 4 lỗi" data-result="gửi báo cáo tháng 12. Chị xem giùm em, nếu cần chỉnh sửa gì thì báo em nhé.">Sửa lỗi</button>
           <button type="button" role="menuitem" data-done="Đã viết lại" data-result="gửi chị báo cáo tháng 12. Chị xem giúp em và báo em nếu cần chỉnh sửa nhé.">Viết hay hơn</button>
+          <button type="button" role="menuitem" data-done="Đã viết lại" data-result="gửi báo cáo tháng 12 đây ạ. Chị xem qua, chỗ nào chưa ổn chị nhắn em sửa nhé.">Tự nhiên hơn</button>
+          <button type="button" role="menuitem" data-done="Đã rút ngắn" data-result="gửi báo cáo tháng 12, cần sửa gì chị báo em nhé.">Ngắn hơn</button>
+          <button type="button" role="menuitem" data-done="Đã đổi giọng" data-result="gửi chị báo cáo tháng 12 nè. Chị xem giúp em nha, cần sửa gì cứ nhắn em liền ạ!">Thân thiện hơn</button>
+          <button type="button" role="menuitem" data-done="Đã đổi giọng" data-result="xin gửi chị báo cáo tháng 12. Kính mong chị xem qua và phản hồi nếu cần chỉnh sửa.">Trang trọng hơn</button>
           <button type="button" role="menuitem" data-done="Đã dịch" data-result="here is the December report. Please take a look and let me know if anything needs changing.">Dịch sang tiếng Anh</button>
+          <button type="button" role="menuitem" data-done="Đã làm theo yêu cầu" data-result="gửi báo cáo tháng 12. Chị xem giúp em trước thứ Sáu, nếu cần chỉnh sửa gì thì báo em nhé.">“thêm hạn thứ Sáu”</button>
         </div>
         <p class="after" role="status" hidden><span></span><button type="button">Hoàn tác</button></p>
       </div>
       <p class="note">Ví dụ dựng sẵn. Mac chạy macOS 26 trở lên sửa lỗi bằng AI có sẵn. Còn lại cần dịch vụ AI bạn tự kết nối, như DeepSeek, OpenAI, Claude hay Gemini.</p>
+    </section>
+
+    <section class="wrap pair">
+      <div>
+        <h2>Có ý thôi cũng đủ.</h2>
+        <p class="lead">Ngừng tay một chút, Lynk gợi vài từ tiếp theo, nhấn Tab là nhận. Chưa biết mở lời thế nào thì ghi vài chữ, bôi đen rồi chọn Viết từ ý này.</p>
+        <p class="note">Ví dụ dựng sẵn. Gợi ý từ dùng AI có sẵn trên Mac chạy macOS 26. Trên Windows, gợi ý từ cần dịch vụ AI và chỉ chạy trong app bạn cho phép. Viết từ ý cần dịch vụ AI.</p>
+      </div>
+      <div class="stage sky idea">
+        <div>
+          <p class="mine next">Em gửi báo cáo rồi, chị xem giúp em <span></span></p>
+          <button class="panel offer" type="button" data-add="trước thứ Sáu nhé"><span class="says"><img src="/assets/icon.svg" alt="">Lynk gợi ý:</span> <b>trước thứ Sáu nhé</b><kbd>Tab</kbd></button>
+        </div>
+        <div>
+          <p class="mine sent"><mark>xin nghỉ thứ 6, về quê, việc đã bàn giao cho Nam</mark></p>
+          <div class="panel letter"><p class="says"><img src="/assets/icon.svg" alt="">Lynk chắp bút:</p><p>Chào anh, em xin phép nghỉ thứ Sáu này để về quê. Công việc của em đã bàn giao cho Nam rồi ạ. Em cảm ơn anh.</p></div>
+        </div>
+      </div>
     </section>
 
     <div class="tint">
@@ -121,6 +149,16 @@ A 20% service charge is added</mark><span class="spark" aria-hidden="true"><svg 
         </div>
       </div>
     </div>
+
+    <section class="wrap">
+      <h2>Tất cả những gì Lynk làm được.</h2>
+      <div class="all">
+        <div><h3>Khi gõ</h3><ul><li>Telex, VNI và Telex đơn giản</li><li>Gõ phím dấu ở đâu trong từ cũng được</li><li>Gõ phím dấu hai lần để giữ chữ gốc: carr ra car</li><li>Tự giữ nguyên từ tiếng Anh</li><li>Thêm dấu cho từ đã gõ xong</li><li>Đặt dấu kiểu mới hay kiểu cũ</li><li>Gõ tắt phụ âm: f ra ph, g ra ng</li></ul></div>
+        <div><h3>Khi viết</h3><ul><li>Gạch chân từ sai, bấm vào để sửa</li><li>Sửa lỗi cả đoạn</li><li>Viết hay hơn, tự nhiên hơn, ngắn hơn hay chi tiết hơn</li><li>Đổi giọng thân thiện hay trang trọng</li><li>Tìm từ khác cho chữ bạn bôi đen</li><li>Tóm tắt, rút ra ý chính</li><li>Viết cả đoạn từ một ý</li><li>Đọc thử xem người nhận sẽ hiểu gì</li><li>Làm theo yêu cầu bạn tự gõ</li><li>Dịch Việt sang Anh và Anh sang Việt</li><li>Gợi ý từ tiếp theo và cách nói khi chat</li><li>Hoàn tác bằng một lần bấm</li></ul></div>
+        <div><h3>Khi đọc</h3><ul><li>Dịch chữ bạn bôi đen</li><li>Dịch một phần màn hình hay một file ảnh</li><li>Dịch thứ bạn vừa sao chép</li><li>Tách ảnh chụp đoạn chat thành từng tin</li><li>Giải thích tiếng lóng, từ viết tắt</li><li>Đọc thực đơn từng món, tóm ý bài báo</li><li>Xem giúp tin rao bán: giá, tình trạng, điều nên hỏi</li><li>Viết câu trả lời bằng tiếng của người gửi</li></ul></div>
+        <div><h3>Theo ý bạn</h3><ul><li>Tả giọng văn của bạn để Lynk viết theo</li><li>Dạy Lynk tên riêng, thuật ngữ để không bị báo sai</li><li>Dùng DeepSeek, OpenAI, Claude, Gemini, OpenRouter hay dịch vụ riêng</li><li>Chọn app nào AI được tự đọc</li><li>Đổi phím tắt</li><li>Chọn phông chữ, giao diện sáng hay tối</li><li>Tự báo khi có bản mới, hỏi bạn trước khi cài</li></ul></div>
+      </div>
+    </section>
 
     <section class="wrap">
       <h2>Chữ của bạn đi đâu?</h2>

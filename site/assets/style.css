@@ -104,6 +104,7 @@ section { padding: clamp(80px, 11vw, 148px) 0 0; }
 .stage.mint { background: var(--mint); }
 .stage.peach { background: var(--peach); }
 .stage.lilac { background: var(--lilac); }
+.stage.sky { background: var(--sky); }
 
 /* A panel of Lynk, as it stands over other apps. */
 .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 18px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); font-size: 17px; line-height: 1.42; }
@@ -157,6 +158,17 @@ kbd { flex: none; padding: 1px 8px; border-radius: 6px; background: var(--over);
 .answer .dish dt { font-weight: 600; }
 .answer .dish dd { color: var(--soft); font-size: 16px; }
 .answer .dish dd.price { grid-row: 1; grid-column: 2; color: inherit; font-size: inherit; font-variant-numeric: tabular-nums; }
+.messages { display: grid; gap: 8px; margin-top: 14px; }
+.messages li { padding: 10px 14px 11px; border-radius: 13px; background: var(--over); }
+.messages strong { display: block; font-size: 15px; }
+.reply { margin-top: 18px; padding-top: 2px; border-top: 1px solid var(--line); }
+.reply .wish { color: var(--soft); }
+
+/* A picture of a chat with the area that was drawn around it. */
+.shot { display: grid; gap: 10px; margin-top: 14px; padding: 18px; border: 2px dashed var(--blue); border-radius: 16px; background: var(--bubble); font-size: 17px; line-height: 1.42; }
+.shot p { padding: 10px 14px; border-radius: 14px; background: var(--panel); }
+.shot strong { display: block; font-size: 15px; }
+.shot time { margin-left: 10px; color: var(--soft); font-size: 13px; white-space: nowrap; }
 .toast {
   position: absolute; left: 50%; bottom: 14px; display: flex; align-items: center; gap: 7px; padding: 7px 15px 7px 11px; border-radius: 999px;
   background: var(--ink); color: var(--page); font-size: 15px; font-weight: 600; opacity: 0; transform: translate(-50%, 8px); transition: opacity .18s, transform .18s; pointer-events: none;
@@ -169,12 +181,32 @@ kbd { flex: none; padding: 1px 8px; border-radius: 6px; background: var(--over);
 .fix-text { max-width: 25em; }
 .fix-text mark { background: var(--select); color: inherit; padding: .06em 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .fix-text.done mark { background: none; }
-.menu { display: inline-flex; flex-direction: column; width: 280px; margin-top: 16px; padding: 7px; letter-spacing: 0; transform-origin: 40px 0; }
+.menu { display: inline-grid; grid-template-columns: 1fr 1fr; width: min(500px, 100%); margin-top: 16px; padding: 7px; letter-spacing: 0; transform-origin: 40px 0; }
+.menu .says { grid-column: 1 / -1; padding: 8px 14px 6px; }
 .menu.opens { animation: grow .22s var(--out); }
 .menu button { min-height: 46px; padding: 10px 14px; border: 0; border-radius: 11px; background: none; font-weight: 600; text-align: left; }
 .menu button:hover, .menu button:focus-visible { background: var(--over); }
 .after { display: flex; align-items: center; gap: 18px; margin-top: 16px; font-size: 17px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
 .after button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+
+/* An idea and what becomes of it. */
+.idea { display: grid; gap: 34px; }
+.idea > div { display: grid; gap: 12px; justify-items: start; }
+.idea .mine { width: 100%; border-radius: 22px; }
+.idea mark { background: var(--select); color: inherit; }
+.idea .offer { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-height: 46px; padding: 8px 12px 8px 16px; text-align: left; }
+.idea .offer:hover { background: var(--bubble); }
+.idea .offer b { font-weight: 600; }
+.letter { padding: 15px 20px 18px; }
+.letter .says { margin-bottom: 7px; }
+
+/* Everything it does, for those who look for one thing. */
+.all { columns: 2; column-gap: clamp(36px, 7vw, 96px); margin-top: 42px; }
+.all div { break-inside: avoid; padding-bottom: 40px; }
+.all h3 { font-size: 24px; letter-spacing: -.015em; }
+.all ul { margin-top: 8px; }
+.all li { padding: 9px 0; color: var(--soft); }
+.all li + li { border-top: 1px solid var(--line); }
 
 .window img { display: block; width: 100%; height: auto; }
 .facts { display: grid; gap: 24px; margin-top: 34px; }
@@ -209,6 +241,9 @@ footer p { margin-right: auto; }
   .pair, .read, .steps { grid-template-columns: minmax(0, 1fr); }
   .pair .talk { order: 2; }
   .read, .fix { min-height: 0; }
+  .all { columns: 1; }
+  .idea .offer kbd { display: none; }
+  .menu button { padding: 10px; }
   .stage { border-radius: 28px; }
   .window img { max-width: 430px; }
   .top { gap: 20px; }

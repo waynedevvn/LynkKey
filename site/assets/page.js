@@ -138,6 +138,10 @@ talk.addEventListener("keydown", (event) => {
 });
 again.addEventListener("click", () => say());
 
+// The next words: one click puts them in, another takes them out again.
+const [offer, next] = [document.querySelector(".offer"), document.querySelector(".next span")];
+offer.addEventListener("click", () => (next.textContent = next.textContent ? "" : offer.dataset.add));
+
 // The kinds of text and what each says, and the two systems. After Lucian UX/UI Prompt #039 · MIT
 // License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
 function makeTabs(tabList) {

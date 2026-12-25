@@ -64,11 +64,15 @@
 
     <section class="wrap">
       <h2>Select it, get it.</h2>
-      <p class="lead">Select text in a chat, on a web page or in an email, then click the button beside it. Lynk sees what kind of text it is and tells you first what you need to know. For a picture, draw a box around the text.</p>
-      <div class="tabs" role="tablist" aria-label="Kind of text"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tab-message" aria-controls="read-message" aria-selected="true">Message</button><button type="button" role="tab" id="tab-menu" aria-controls="read-menu" aria-selected="false">Menu</button><button type="button" role="tab" id="tab-offer" aria-controls="read-offer" aria-selected="false">Offer</button><button type="button" role="tab" id="tab-article" aria-controls="read-article" aria-selected="false">Article</button></div>
+      <p class="lead">Select text in a chat, on a web page or in an email, then click the button beside it. Lynk sees what kind of text it is and tells you first what you need to know. For a picture, even one of a whole chat, draw a box around the text.</p>
+      <div class="tabs" role="tablist" aria-label="Kind of text"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tab-message" aria-controls="read-message" aria-selected="true">Message</button><button type="button" role="tab" id="tab-chat" aria-controls="read-chat" aria-selected="false">Chat picture</button><button type="button" role="tab" id="tab-menu" aria-controls="read-menu" aria-selected="false">Menu</button><button type="button" role="tab" id="tab-offer" aria-controls="read-offer" aria-selected="false">Offer</button><button type="button" role="tab" id="tab-article" aria-controls="read-article" aria-selected="false">Article</button></div>
       <div class="stage peach read" id="read-message" role="tabpanel" aria-labelledby="tab-message">
         <p class="source" lang="vi"><mark>ê t trễ tầm 15p nha, kẹt xe quá trời. gọi giùm t ly bạc xỉu với, lát t ck lại</mark><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></span></p>
-        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk passes it on:<button class="tool" type="button" data-copy aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><h3>In short</h3><ul class="points"><li>About 15 minutes late because of traffic</li><li>Wants you to order a bạc xỉu</li></ul><h3>Translation</h3><p>Hey, I’ll be about 15 minutes late, the traffic is crazy. Can you order me a bạc xỉu? I’ll send you the money after.</p><h3>Worth knowing</h3><p><strong>bạc xỉu</strong> milk with a little coffee, over ice</p><p><strong>ck</strong> short for chuyển khoản, a bank transfer</p></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Copied</p></div>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk passes it on:<button class="tool" type="button" data-copy aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><h3>In short</h3><ul class="points"><li>About 15 minutes late because of traffic</li><li>Wants you to order a bạc xỉu</li></ul><h3>Translation</h3><p>Hey, I’ll be about 15 minutes late, the traffic is crazy. Can you order me a bạc xỉu? I’ll send you the money after.</p><h3>Worth knowing</h3><p><strong>bạc xỉu</strong> milk with a little coffee, over ice</p><p><strong>ck</strong> short for chuyển khoản, a bank transfer</p></div><div class="reply"><h3>Answer it: you say what, Lynk writes</h3><p class="wish">no worries, already ordered</p><p lang="vi">cứ từ từ nha, t gọi cho rồi!</p></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Copied</p></div>
+      </div>
+      <div class="stage peach read" id="read-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+        <div class="shot" lang="vi"><p><strong>Hà</strong>dời buổi demo sang 3h chiều thứ 5 nha, khách đang bay vô<time>09:12</time></p><p><strong>Tuấn</strong>ok. ai cầm bản mẫu theo z?<time>09:14</time></p><p><strong>Hà</strong>để t. mn tới sớm 15p nghen, phòng đó khó kiếm lắm<time>09:15</time></p></div>
+        <div class="panel answer"><p class="says"><img src="/assets/icon.svg" alt="">Lynk passes it on:<button class="tool" type="button" data-copy aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.600" y="8.600" width="11.400" height="11.400" rx="2.600"/><path d="M5.400 15.400C4.400 15.200 4 14.400 4 13.400V6.600C4 5 5 4 6.600 4h6.800c1 0 1.800.4 2 1.400"/></svg></button></p><div data-text><ul class="messages"><li><strong>Hà</strong>Let’s move the demo to 3 pm Thursday, the client is flying in.</li><li><strong>Tuấn</strong>OK. Who’s bringing the prototype?</li><li><strong>Hà</strong>I will. Come 15 minutes early, everyone, that room is hard to find.</li></ul></div><p class="toast" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 5 4.800L19 7"/></svg>Copied</p></div>
       </div>
       <div class="stage peach read" id="read-menu" role="tabpanel" aria-labelledby="tab-menu" hidden>
         <p class="source" lang="vi"><mark>Bún chả Hà Nội  65k
@@ -94,13 +98,37 @@ Phụ thu cuối tuần 10%</mark><span class="spark" aria-hidden="true"><svg vi
       <div class="stage lilac fix">
         <p class="fix-text">Hi Lan, <mark>I send you the december report. Please check it and tell me if something need to change.</mark><button class="spark" type="button" aria-label="Fix or translate this text" aria-haspopup="menu" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.8 4.8 2.2 6.2 7 7-4.8.8-6.2 2.200-7 7-.8-4.800-2.200-6.200-7-7 4.800-.8 6.200-2.200 7-7Z"/><path d="M18.500 2.500c.35 2 1 2.650 3 3-2 .35-2.650 1-3 3-.35-2-1-2.650-3-3 2-.35 2.650-1 3-3Z"/></svg></button></p>
         <div class="panel menu" role="menu">
+          <p class="says">Try one:</p>
           <button type="button" role="menuitem" data-done="3 mistakes fixed" data-result="I sent you the December report. Please check it and tell me if something needs to change.">Fix Mistakes</button>
           <button type="button" role="menuitem" data-done="Rewritten" data-result="here is the December report. Let me know if anything needs changing.">Make It Better</button>
+          <button type="button" role="menuitem" data-done="Rewritten" data-result="the December report is in your inbox. Have a look and tell me what you’d change.">More Natural</button>
+          <button type="button" role="menuitem" data-done="Shortened" data-result="the December report is ready. Any changes?">Shorter</button>
+          <button type="button" role="menuitem" data-done="Tone changed" data-result="here’s the December report! Have a look when you can, and just ping me if you’d like any changes.">Friendlier</button>
+          <button type="button" role="menuitem" data-done="Tone changed" data-result="please find the December report attached for your review. Kindly let me know of any changes required.">More Formal</button>
           <button type="button" role="menuitem" data-done="Translated" data-result="mình gửi bạn báo cáo tháng 12. Bạn xem giúp mình và báo nếu cần chỉnh gì nhé.">Translate to Vietnamese</button>
+          <button type="button" role="menuitem" data-done="Done as you asked" data-result="I sent you the December report. Please check it by Friday and tell me if something needs to change.">“add a Friday deadline”</button>
         </div>
         <p class="after" role="status" hidden><span></span><button type="button">Undo</button></p>
       </div>
       <p class="note">A prepared example. A Mac with macOS 26 or later fixes mistakes with its own AI. The rest needs an AI service you connect yourself, such as DeepSeek, OpenAI, Claude or Gemini.</p>
+    </section>
+
+    <section class="wrap pair">
+      <div>
+        <h2>A rough idea is enough.</h2>
+        <p class="lead">Pause, and Lynk suggests the next few words: Tab takes them. Not sure how to begin? Jot down a few words, select them and choose Write from This.</p>
+        <p class="note">A prepared example. Next words use the AI that comes with a Mac on macOS 26. On Windows they need an AI service, and appear only in apps you allow. Writing from an idea needs an AI service.</p>
+      </div>
+      <div class="stage sky idea">
+        <div>
+          <p class="mine next">I’ve sent you the report, please have a look <span></span></p>
+          <button class="panel offer" type="button" data-add="before Friday"><span class="says"><img src="/assets/icon.svg" alt="">Lynk suggests:</span> <b>before Friday</b><kbd>Tab</kbd></button>
+        </div>
+        <div>
+          <p class="mine sent"><mark>friday off, going home, handed work to Nam</mark></p>
+          <div class="panel letter"><p class="says"><img src="/assets/icon.svg" alt="">Lynk drafts:</p><p>Hi Minh, I’d like to take this Friday off to visit my hometown. I’ve handed my work over to Nam. Thank you.</p></div>
+        </div>
+      </div>
     </section>
 
     <div class="tint">
@@ -121,6 +149,16 @@ Phụ thu cuối tuần 10%</mark><span class="spark" aria-hidden="true"><svg vi
         </div>
       </div>
     </div>
+
+    <section class="wrap">
+      <h2>Everything Lynk does.</h2>
+      <div class="all">
+        <div><h3>When you type</h3><ul><li>Telex, VNI and Simple Telex</li><li>Mark keys work anywhere in the word</li><li>Press a mark key twice to keep the letters: carr gives car</li><li>English words stay as typed</li><li>Add marks to a finished word</li><li>Marks placed the new way or the old way</li><li>Short consonants: f for ph, g for ng</li></ul></div>
+        <div><h3>When you write</h3><ul><li>Underlines wrong words, click one to correct it</li><li>Fixes the mistakes in a whole passage</li><li>Makes it better, more natural, shorter or more detailed</li><li>Makes it friendlier or more formal</li><li>Finds other words for the ones you select</li><li>Summarizes, or lists the key points</li><li>Writes a whole message from an idea</li><li>Tells you how the reader may take it</li><li>Does what you ask in your own words</li><li>Translates Vietnamese to English and back</li><li>Suggests the next words, and better ways to say it in chats</li><li>One click brings your text back</li></ul></div>
+        <div><h3>When you read</h3><ul><li>Translates the text you select</li><li>Translates a part of the screen or a picture file</li><li>Translates what you copied</li><li>Tells a picture of a chat message by message</li><li>Explains slang and short forms</li><li>Reads a menu dish by dish, sums up an article</li><li>Weighs an offer: price, condition, what to ask</li><li>Writes your answer in the sender’s language</li></ul></div>
+        <div><h3>Your way</h3><ul><li>Describe your style, and Lynk writes in it</li><li>Teach it names and terms, so they are never marked wrong</li><li>Use DeepSeek, OpenAI, Claude, Gemini, OpenRouter or a service of your own</li><li>Choose the apps the AI may read in by itself</li><li>Change the shortcuts</li><li>Choose the font, and light or dark</li><li>Tells you of new versions, and asks before it installs</li></ul></div>
+      </div>
+    </section>
 
     <section class="wrap">
       <h2>Where does your text go?</h2>
