@@ -4,6 +4,38 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Fri, 25 Dec 2026 18:42:39 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14610</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Chữ viết kiểu chat như "vưn", "thưn" và từ quên dấu thanh như "viêt" không còn mất dấu khi nhấn dấu cách.</li>
+<li>Gõ nhầm một phím thì từ thường giữ chữ gần đúng để bạn sửa nhanh, thay vì trả lại cả chuỗi phím.</li>
+<li>Các từ tiếng Anh như "was", "wrong", "here", "parts" không còn biến thành chữ có dấu.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Gợi ý khi chat và giải thích cần một dịch vụ AI. Chưa có thì macOS 26 chỉ dịch, ngay trên máy.</li>
+<li>Không gạch chân từ đầu và nút dịch cần quyền Trợ năng. Chưa cho quyền thì bạn vẫn gõ bình thường.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Chat spellings such as "vưn" and "thưn", and words missing their tone such as "viêt", keep their marks when you press Space.</li>
+<li>When a finger slips, the word usually stays close to what you meant, so it is quick to mend. You no longer get the raw keys back.</li>
+<li>English words such as "was", "wrong", "here" and "parts" no longer turn into words with marks.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Chat suggestions and explanations need an AI service. Without one, macOS 26 only translates, on your Mac.</li>
+<li>The first word without an underline and the translate button need the Accessibility permission. Typing works without it.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.16/lynkkey-0.1.0-beta.16.dmg" length="10035189" type="application/octet-stream" sparkle:edSignature="1Z17EI8GowcW8JyX3LAqV8T2Sn86zCsq4rCCe/BiZt6fjNGUs/jeCRwlg0doL0ygVl4fHI/mrh9o5Saaq0aVAg=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Fri, 25 Dec 2026 09:36:48 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>14490</sparkle:version>
@@ -61,36 +93,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.12/lynkkey-0.1.0-beta.12.dmg" length="9866924" type="application/octet-stream" sparkle:edSignature="MbBnPPXOmCXOoG/U7k/zK0j97+a6wnzRj10ndtSzj8HrZwwfDNwZhJgXxb22JrgcasvgIHPENUKr3oAmk/HkCw=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Thu, 24 Dec 2026 14:42:06 +0700</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>14310</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Lynk tự báo khi có bản mới, không cần mở cửa sổ. Biểu tượng trên thanh menu có thêm một chấm, bấm vào rồi chọn "Có bản mới". Lynk luôn hỏi trước khi cài.</li>
-<li>Ai đã tắt "Tự động kiểm tra bản mới" thì không bị nhắc.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Gợi ý khi chat và giải thích cần một dịch vụ AI. Chưa có thì macOS 26 chỉ dịch, ngay trên máy.</li>
-<li>Không gạch chân từ đầu và nút dịch cần quyền Trợ năng. Chưa cho quyền thì bạn vẫn gõ bình thường.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>Lynk tells you when a new version is out, without its window open. The icon in the menu bar gets a dot: click it and choose "New Version Available". Lynk always asks before it installs.</li>
-<li>If you turned off "Automatically check for updates", nothing is shown.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>Chat suggestions and explanations need an AI service. Without one, macOS 26 only translates, on your Mac.</li>
-<li>The first word without an underline and the translate button need the Accessibility permission. Typing works without it.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.9/lynkkey-0.1.0-beta.9.dmg" length="9868326" type="application/octet-stream" sparkle:edSignature="l46Yy3IbVsk1XGMzjsnVN1Y3HgDF64PCrxMbArL0JPtqtFKZqBijbN1kV2+946xLrHI7V3Pgj54iRotvFE+TAg=="/>
         </item>
     </channel>
 </rss>
