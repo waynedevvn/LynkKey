@@ -4,6 +4,35 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Fri, 25 Dec 2026 21:13:21 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14650</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>10.0.17763</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Gõ ở thanh địa chỉ của Chrome không còn sai dấu ở những từ bạn từng gõ, như "google" thành "gôgle".</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Windows hiện cảnh báo khi bạn mở file, vì bản này chưa có chứng chỉ của nhà phát hành. Bấm More info rồi Run anyway.</li>
+<li>Cần Windows 10 hay 11 bản 64-bit. Lynk Key chưa gõ được trong ứng dụng 32-bit và chưa chạy trên máy dùng chip ARM.</li>
+<li>Dịch, viết lại và gợi ý khi chat cần một dịch vụ AI bạn tự kết nối.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>In Chrome's address bar, words you typed there before no longer get wrong marks, such as "gôgle" for "google".</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Windows shows a warning when you open the file, as this version has no publisher certificate yet. Click More info, then Run anyway.</li>
+<li>It needs 64-bit Windows 10 or 11. Lynk Key does not type in 32-bit apps yet and does not run on ARM computers.</li>
+<li>Translating, rewriting and chat suggestions need an AI service you connect yourself.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.17/LynkKey-0.1.0-windows-x64.exe" length="12155642" type="application/octet-stream" sparkle:os="windows" sparkle:edSignature="GHO8B6+YS3VDHhNlTkHD4GCoyZQVjo23DuRm6y+fAhw3kQDolpeaSERkbaD7aBv5gak1pgOAdtePdkX0l/nQCQ=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Fri, 25 Dec 2026 19:09:34 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>14600</sparkle:version>
