@@ -164,7 +164,7 @@ struct ReadingView: View {
     private func bubble(_ message: Reading.Message) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             if let from = message.from {
-                Text(verbatim: from).typeface(.callout, weight: .semibold).foregroundStyle(.tint)
+                Text(verbatim: from).typeface(.callout, weight: .semibold)
             }
             Text(verbatim: message.text).lineSpacing(2.5)
         }

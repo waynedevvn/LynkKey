@@ -88,9 +88,6 @@ internal sealed class ResultBar : FloatingPanel
 
     public void ShowNotice(string notice) => Show(Parts.Badge("Mark", 15, Bad), notice, 4);
 
-    /// <summary>The next keys are the user's.</summary>
-    public void ShowHint(string hint) => Show(Parts.Icon("Copied", 15), hint, 12);
-
     private Button Again() => Parts.Tool("Again", "Try Again", () => AsksAgain?.Invoke());
 
     private static Button Small(string title, Action act)

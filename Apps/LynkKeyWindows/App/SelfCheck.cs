@@ -137,7 +137,7 @@ internal static class SelfCheck
         foreach (var hasKeys in new[] { true, false })
         {
             _ = new NextWordsPanel("a", hasKeys, () => { });
-            _ = new VersionsPanel(["a", "b"], hasKeys, _ => { }, () => { }, () => { });
+            _ = new VersionsPanel(["a", "b"], 0, hasKeys, hasKeys, _ => { }, () => { }, () => { });
         }
         _ = new ChatQuestionPanel("a", "a", _ => { });
         _ = new ChatsAreOffPanel(() => { });
@@ -165,7 +165,7 @@ internal static class SelfCheck
         bar.ShowDone("clarify", null, ["shorten", "friendly", "formal", "keyPoints"], false);
         bar.ShowDone("clarify", null, [], true);
         bar.ShowNotice("a");
-        foreach (var text in new[] { "Select the text first", "Ready. Press Ctrl+V to replace", "The text has changed", "Press keys…", "Off", "Already used above", "Used by another app",
+        foreach (var text in new[] { "Select the text first", "The text has changed", "Press keys…", "Off", "Already used above", "Used by another app",
             "Use Ctrl or Alt, and one more", "There is no copied text", "Where %@ may read as I write",
             "No app yet. Only your spelling is checked, on this PC.", "Remove “%@”" })
             _ = Text.Of(text);
@@ -174,6 +174,7 @@ internal static class SelfCheck
         _ = ReadingPanel.ToShow(new Core.Reading("message", "", ["a"], [], []) { Messages = [new("a", "a", null), new("", "a", null)] });
         ReadingPanel.ToRead("{}", "").ShowProblems();
         _ = ReadingPanel.OfNothing();
+        _ = ReadingPanel.ToPaste("a", "a");
         foreach (var isOpened in new[] { false, true })
             new ReportWindow(Settings.Of("{}"), isOpened).Fill("a", new string('a', isOpened ? 1 : ProblemReport.MaxLength), "", isOpened);
         foreach (var kind in ProblemReport.Kinds) _ = Text.Of(kind);

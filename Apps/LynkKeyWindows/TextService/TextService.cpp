@@ -1,6 +1,7 @@
 #include "TextService.h"
 
 #include <inputscope.h>
+#include <wchar.h>
 
 #include <initializer_list>
 #include <new>
@@ -370,7 +371,7 @@ STDMETHODIMP TextService::OnTestKeyDown(
     if (read.isNothing) return S_OK;
     prepare(context, read);
     if (!canType(context)) return S_OK;
-    if (composition_ || (read.work == Work::endWord && typing_.wantsEnd())) {
+    if (isWordOpen() || (read.work == Work::endWord && typing_.wantsEnd())) {
         // Keys the app is to get end the word first: apps read their text at the key.
         *eaten = read.work == Work::type || read.work == Work::backspace ||
                  endBefore(context, read.work, key, info);
@@ -389,8 +390,8 @@ STDMETHODIMP TextService::OnTestKeyDown(
 void TextService::prepare(ITfContext* context, const Key& read) {
     endedIn_ = nullptr;
     // A word that goes on in another context would edit the wrong text.
-    if (composition_ && context != context_) leaveWord();
-    if (!composition_) {
+    if ((composition_ && context != context_) || (plainIn_ && context != plainIn_)) leaveWord();
+    if (!isWordOpen()) {
         // Settings change between words, so a word follows one set of them.
         const UINT32 options = writtenOptions();
         if (options != options_) typing_.setOptions(options_ = options);
@@ -399,6 +400,8 @@ void TextService::prepare(ITfContext* context, const Key& read) {
     if (composition_ && tellsCaret_ && canType(context) &&
         read.work != Work::leave)
         run(context, Work::checkCaret, 0);
+    if (plainIn_ && canType(context) && read.work != Work::leave)
+        run(context, Work::checkCaret, read.work == Work::backspace);
 }
 
 // Tells the core of a key that goes to the app with no word open: it remembers the last word for a
@@ -502,10 +505,14 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM key, LPARAM info
     if (read.isNothing) return S_OK;
     prepare(context, read);
     if (!canType(context)) return S_OK;
-    if (read.work == Work::type || (read.work == Work::backspace && composition_)) {
+    if (read.work == Work::type || (read.work == Work::backspace && isWordOpen())) {
         endedBy_ = 0;
         *eaten = run(context, read.work, read.character);
-    } else if (composition_ || (read.work == Work::endWord && typing_.wantsEnd())) {
+        if (owedKey_) {
+            run(context, Work::settle, 0);
+            owedKey_ = 0;
+        }
+    } else if (isWordOpen() || (read.work == Work::endWord && typing_.wantsEnd())) {
         run(context, read.work, 0);
         if (read.work == Work::endWord) endedBy_ = key;
     } else {
@@ -560,6 +567,7 @@ void TextService::leaveWord() {
     ITfContext* context = context_;
     composition_ = nullptr;
     context_ = nullptr;
+    leavePlainWord();
     markWord(nullptr);
     if (composition && context) {
         if (auto* session = new (std::nothrow) EndSession(composition)) {
@@ -580,37 +588,58 @@ void TextService::leaveWord() {
 HRESULT TextService::edit(
     TfEditCookie cookie, ITfContext* context, Work work, UINT32 key, bool& consumed) {
     Edit edit;
+    if (!isWordOpen() && work != Work::checkCaret) startsPlainly_ = isAddress(cookie, context);
     switch (work) {
     case Work::checkCaret:
         if (composition_ && !isCaretAtEnd(cookie, context)) {
             typing_.leave(edit);
             endComposition(cookie);
         }
+        if (plainIn_ && !isPlainWordThere(cookie, context, key != 0)) {
+            typing_.leave(edit);
+            leavePlainWord();
+        }
         return S_OK;
     case Work::type: {
-        if (!composition_ && isPassword(cookie, context)) {
+        if (!isWordOpen() && isPassword(cookie, context)) {
             typing_.leave(edit);
             consumed = SUCCEEDED(insert(cookie, context, key));
             return S_OK;
         }
         WCHAR before[40];
         const LONG length =
-            composition_ ? 0 : readBefore(cookie, context, before, ARRAYSIZE(before));
+            isWordOpen() ? 0 : readBefore(cookie, context, before, ARRAYSIZE(before));
         typing_.type(key, before, length, edit);
         break;
     }
     case Work::backspace: typing_.backspace(edit); break;
-    case Work::endWord: typing_.endWord(edit); break;
+    case Work::endWord:
+        // Return takes what the bar added too, so the word stays as it is.
+        if (plainIn_ && !isPlainWordThere(cookie, context, true)) typing_.leave(edit);
+        else typing_.endWord(edit);
+        break;
+    case Work::settle:
+        if (FAILED(settle(cookie, context))) {
+            typing_.leave(edit);
+            leavePlainWord();
+        }
+        return S_OK;
     case Work::leave: typing_.leave(edit); break;
     }
-    const HRESULT result = apply(cookie, context, edit);
+    const HRESULT result =
+        apply(cookie, context, edit, work == Work::type ? static_cast<WCHAR>(key) : 0);
     if (FAILED(result)) {
         // The text of the app and of the core differ now: start over with the next key.
         Edit ignored;
         typing_.leave(ignored);
         endComposition(cookie);
+        leavePlainWord();
     }
     consumed = SUCCEEDED(result) && edit.consumed();
+    if (owedKey_) {
+        consumed = true;
+        return S_OK;
+    }
     // The app was told that this key is taken, so it must not come back to it.
     if (work == Work::type && !consumed) consumed = SUCCEEDED(insert(cookie, context, key));
     return S_OK;
@@ -631,7 +660,10 @@ HRESULT TextService::insert(TfEditCookie cookie, ITfContext* context, UINT32 key
     return result;
 }
 
-HRESULT TextService::apply(TfEditCookie cookie, ITfContext* context, const Edit& edit) {
+HRESULT TextService::apply(
+    TfEditCookie cookie, ITfContext* context, const Edit& edit, WCHAR key) {
+    if (plainIn_ || (!composition_ && startsPlainly_))
+        return applyPlainly(cookie, context, edit, key);
     if (edit.hasText()) {
         if (!composition_) {
             const HRESULT begun = begin(cookie, context, edit.taken());
@@ -663,6 +695,127 @@ HRESULT TextService::apply(TfEditCookie cookie, ITfContext* context, const Edit&
     }
     if (edit.ends()) endComposition(cookie);
     return S_OK;
+}
+
+// Puts the word into the text itself. The address bar completes what is typed and selects what it added, which
+// the next letter replaces, as it would without Lynk Key.
+//
+// The bar loses count when letters before what it added change together with it. The key takes the place of
+// that first, as it is, and `settle` then puts the word right in an edit of its own.
+HRESULT TextService::applyPlainly(
+    TfEditCookie cookie, ITfContext* context, const Edit& edit, WCHAR key) {
+    HRESULT result = S_OK;
+    if (edit.hasText()) {
+        // Only what differs is touched: a letter at the end is typed like any other.
+        LONG same = 0;
+        const LONG old = plainIn_ ? plainLength_ : edit.taken();
+        if (plainIn_)
+            while (same < old && same < edit.length() && plainWord_[same] == edit.text[same]) ++same;
+        TF_SELECTION selection = {};
+        ULONG count = 0;
+        result = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count);
+        if (SUCCEEDED(result) && (count == 0 || !selection.range)) result = E_FAIL;
+        BOOL isEmpty = TRUE;
+        if (SUCCEEDED(result) && old > same) result = selection.range->IsEmpty(cookie, &isEmpty);
+        if (SUCCEEDED(result) && !isEmpty) {
+            if (key) result = selection.range->SetText(cookie, 0, &key, 1);
+            if (key && SUCCEEDED(result)) {
+                placeCaretAfter(cookie, context, selection.range);
+                owed_ = edit;
+                owedSame_ = same;
+                owedOld_ = old;
+                owedKey_ = key;
+            }
+            selection.range->Release();
+            return key ? result : E_FAIL;
+        }
+        if (SUCCEEDED(result) && old > same) {
+            LONG moved = 0;
+            result = selection.range->ShiftStart(cookie, same - old, &moved, nullptr);
+            if (SUCCEEDED(result) && moved != same - old) result = E_FAIL;
+        }
+        if (SUCCEEDED(result) && (old > same || edit.length() > same))
+            result = selection.range->SetText(cookie, 0, edit.text + same, edit.length() - same);
+        if (SUCCEEDED(result)) {
+            placeCaretAfter(cookie, context, selection.range);
+            keepPlainWord(context, edit);
+        }
+        if (selection.range) selection.range->Release();
+    }
+    if (edit.ends()) leavePlainWord();
+    return result;
+}
+
+// Puts `owed_` in place of the end of the word and the key after it.
+HRESULT TextService::settle(TfEditCookie cookie, ITfContext* context) {
+    TF_SELECTION selection = {};
+    ULONG count = 0;
+    HRESULT result = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count);
+    if (FAILED(result) || count == 0 || !selection.range) return E_FAIL;
+    BOOL isEmpty = FALSE;
+    LONG moved = 0;
+    const LONG back = owedOld_ - owedSame_ + 1;
+    WCHAR last = 0;
+    ULONG read = 0;
+    result = selection.range->IsEmpty(cookie, &isEmpty);
+    if (SUCCEEDED(result) && !isEmpty) result = E_FAIL;
+    // Only when the bar took the key as it was given.
+    if (SUCCEEDED(result)) result = selection.range->ShiftStart(cookie, -1, &moved, nullptr);
+    if (SUCCEEDED(result)) result = selection.range->GetText(cookie, 0, &last, 1, &read);
+    if (SUCCEEDED(result) && (moved != -1 || read != 1 || last != owedKey_)) result = E_FAIL;
+    if (SUCCEEDED(result)) result = selection.range->ShiftStart(cookie, 1 - back, &moved, nullptr);
+    if (SUCCEEDED(result) && moved != 1 - back) result = E_FAIL;
+    if (SUCCEEDED(result)) {
+        WCHAR text[ARRAYSIZE(owed_.text) + 1];
+        LONG length = owed_.length() - owedSame_;
+        memcpy(text, owed_.text + owedSame_, sizeof(WCHAR) * length);
+        // A key that only ended the word comes after it.
+        if (!owed_.consumed()) text[length++] = owedKey_;
+        result = selection.range->SetText(cookie, 0, text, length);
+    }
+    if (SUCCEEDED(result)) {
+        placeCaretAfter(cookie, context, selection.range);
+        keepPlainWord(context, owed_);
+        if (owed_.ends()) leavePlainWord();
+    }
+    selection.range->Release();
+    return result;
+}
+
+void TextService::keepPlainWord(ITfContext* context, const Edit& edit) {
+    plainLength_ = edit.length();
+    memcpy(plainWord_, edit.text, sizeof(WCHAR) * plainLength_);
+    if (!plainIn_) (plainIn_ = context)->AddRef();
+}
+
+void TextService::leavePlainWord() {
+    drop(plainIn_);
+    plainLength_ = 0;
+}
+
+// Whether the word still ends where typing goes on. Backspace takes away what the address bar added and
+// selected, and leaves the word.
+bool TextService::isPlainWordThere(TfEditCookie cookie, ITfContext* context, bool isErasing) {
+    TF_SELECTION selection = {};
+    ULONG count = 0;
+    if (FAILED(context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &count)) ||
+        count == 0 || !selection.range)
+        return false;
+    BOOL isEmpty = FALSE;
+    bool isThere = SUCCEEDED(selection.range->IsEmpty(cookie, &isEmpty)) && (isEmpty || !isErasing);
+    LONG moved = 0;
+    if (isThere)
+        isThere = SUCCEEDED(selection.range->Collapse(cookie, TF_ANCHOR_START)) &&
+                  SUCCEEDED(selection.range->ShiftStart(cookie, -plainLength_, &moved, nullptr)) &&
+                  moved == -plainLength_;
+    if (isThere) {
+        WCHAR text[ARRAYSIZE(plainWord_)];
+        ULONG read = 0;
+        isThere = SUCCEEDED(selection.range->GetText(cookie, 0, text, plainLength_, &read)) &&
+                  static_cast<LONG>(read) == plainLength_ && wmemcmp(text, plainWord_, read) == 0;
+    }
+    selection.range->Release();
+    return isThere;
 }
 
 // Starts the composition over the selection and the `taken` units before it.
@@ -722,6 +875,21 @@ bool TextService::isCaretAtEnd(TfEditCookie cookie, ITfContext* context) {
 
 // Whether the app says that the text at the caret is a password or a PIN.
 bool TextService::isPassword(TfEditCookie cookie, ITfContext* context) {
+    return hasScope(
+        cookie, context,
+        {IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_NUMERIC_PIN, IS_ALPHANUMERIC_PIN, IS_ALPHANUMERIC_PIN_SET});
+}
+
+// The address bar of Edge, Chrome and the browsers built on them.
+bool TextService::isAddress(TfEditCookie cookie, ITfContext* context) {
+    WCHAR name[24] = L"";
+    const HWND window = GetFocus();
+    return window && GetClassNameW(window, name, ARRAYSIZE(name)) &&
+           wcscmp(name, L"Chrome_WidgetWin_1") == 0 && hasScope(cookie, context, {IS_URL});
+}
+
+bool TextService::hasScope(
+    TfEditCookie cookie, ITfContext* context, std::initializer_list<int> wanted) {
     ITfReadOnlyProperty* property = nullptr;
     if (FAILED(context->GetAppProperty(kInputScope, &property)) || !property)
         return false;
@@ -741,10 +909,7 @@ bool TextService::isPassword(TfEditCookie cookie, ITfContext* context) {
             UINT scopeCount = 0;
             if (SUCCEEDED(scope->GetInputScopes(&scopes, &scopeCount)) && scopes) {
                 for (UINT i = 0; i < scopeCount; ++i) {
-                    if (scopes[i] == IS_PASSWORD || scopes[i] == IS_NUMERIC_PASSWORD ||
-                        scopes[i] == IS_NUMERIC_PIN || scopes[i] == IS_ALPHANUMERIC_PIN ||
-                        scopes[i] == IS_ALPHANUMERIC_PIN_SET)
-                        result = true;
+                    for (const int one : wanted) result |= scopes[i] == one;
                 }
                 CoTaskMemFree(scopes);
             }
@@ -770,6 +935,8 @@ LONG TextService::readBefore(
     LONG length = 0;
     BOOL isEmpty = FALSE;
     LONG moved = 0;
+    // What an address bar added is selected, and is not the user's.
+    if (startsPlainly_) selection.range->Collapse(cookie, TF_ANCHOR_START);
     if (SUCCEEDED(selection.range->IsEmpty(cookie, &isEmpty)) && isEmpty &&
         SUCCEEDED(selection.range->ShiftStart(cookie, -room, &moved, nullptr)) && moved < 0) {
         ULONG read = 0;

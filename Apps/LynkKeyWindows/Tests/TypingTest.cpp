@@ -55,7 +55,8 @@ void send(WORD key, bool shift) {
         input.type = INPUT_KEYBOARD;
         input.ki.wVk = code;
         input.ki.wScan = static_cast<WORD>(MapVirtualKeyW(code, MAPVK_VK_TO_VSC));
-        input.ki.dwFlags = flags | (code == VK_LEFT ? KEYEVENTF_EXTENDEDKEY : 0);
+        const bool isArrow = code >= VK_LEFT && code <= VK_DOWN;
+        input.ki.dwFlags = flags | (isArrow ? KEYEVENTF_EXTENDEDKEY : 0);
     };
     if (shift) add(VK_SHIFT, 0);
     add(key, 0);
@@ -616,10 +617,15 @@ void expectNoPanelSoon(const char* when) {
 
 // Whether plain Tab and Esc are nobody's, as before a hint.
 void expectKeysFree(const char* when) {
-    for (const UINT key : {static_cast<UINT>(VK_TAB), static_cast<UINT>(VK_ESCAPE)}) {
+    const struct {
+        const char* name;
+        UINT key;
+    } keys[] = {
+        {"Tab", VK_TAB}, {"Esc", VK_ESCAPE}, {"Return", VK_RETURN}, {"Up", VK_UP}, {"Down", VK_DOWN}};
+    for (const auto& [name, key] : keys) {
         const bool isFree = RegisterHotKey(nullptr, 1, 0, key);
         if (isFree) UnregisterHotKey(nullptr, 1);
-        report(key == VK_TAB ? "Tab" : "Esc", when, isFree ? L"free" : L"taken", L"free");
+        report(name, when, isFree ? L"free" : L"taken", L"free");
     }
 }
 
@@ -789,6 +795,25 @@ void chat(HWND window) {
     pump(1500);
     report("Chat", "Tab takes the first", textOf(field), L"Mai em nghỉ nha chị");
     expectKeysFree("after Tab");
+    SetWindowTextW(field, L"");
+    type("mai em nghi he ", 40);
+    expectPanel("versions of a third message", true);
+    // Down twice stays on the last, as Up does on the first.
+    for (const int key : {VK_DOWN, VK_DOWN, VK_UP, VK_DOWN}) {
+        send(static_cast<WORD>(key), false);
+        pump(400);
+    }
+    report("Chat", "stays while choosing", hasPanel() ? L"yes" : L"no", L"yes");
+    type("\n", 0);
+    pump(1500);
+    report("Chat", "Down and Return take the second", textOf(field), L"Mai em nghỉ ạ");
+    expectKeysFree("after Return");
+    SetWindowTextW(field, L"");
+    type("mai em nghi hen ", 40);
+    expectPanel("versions of a fourth message", true);
+    type("\n", 0);
+    pump(500);
+    report("Chat", "Return alone is the app's", textOf(field), L"mai em nghi hen \n");
 }
 
 // The page puts what it has in its title, which is the window's.
@@ -921,6 +946,91 @@ void browser(const std::string& name, const std::wstring& command, const WCHAR* 
     if (process.hProcess) TerminateProcess(process.hProcess, 0);
 }
 
+// Ctrl and `key`.
+void sendWithControl(WORD key) {
+    INPUT inputs[4] = {};
+    const struct {
+        WORD key;
+        DWORD flags;
+    } steps[] = {
+        {VK_CONTROL, 0}, {key, 0}, {key, KEYEVENTF_KEYUP}, {VK_CONTROL, KEYEVENTF_KEYUP}};
+    for (int i = 0; i < 4; ++i) {
+        inputs[i].type = INPUT_KEYBOARD;
+        inputs[i].ki.wVk = steps[i].key;
+        inputs[i].ki.wScan = static_cast<WORD>(MapVirtualKeyW(steps[i].key, MAPVK_VK_TO_VSC));
+        inputs[i].ki.dwFlags = steps[i].flags;
+    }
+    SendInput(4, inputs, sizeof(INPUT));
+    pump(300);
+}
+
+// The address bar of a browser: the words come out right with what it adds, and no line is under them.
+void addressBar(const std::string& name, const std::wstring& command) {
+    const PROCESS_INFORMATION process = start(command);
+    HWND window = process.hProcess ? waitForWindow(L"Chrome_WidgetWin_1", L"LK:") : nullptr;
+    if (!window || !bringToFront(window)) {
+        printf("FAIL %s did not open\n", name.c_str());
+        ++failures;
+        return;
+    }
+    pump(3000);
+    // It completes addresses the user typed before.
+    sendWithControl('L');
+    type("dantri.com.vn\n", 60);
+    pump(3000);
+    const struct {
+        const char* keys;
+        const WCHAR* expected;
+        // Between two keys; 0 for all of them at once.
+        DWORD gap = 60;
+    } cases[] = {
+        {"tooi yeeu tieengs Vieetj", L"tôi yêu tiếng Việt"},
+        {"nguwowif dduwowngf ", L"người đường "},
+        {"hocj<<oj ", L"họ "},
+        // The bar adds "tri.com.vn" after "dan", and the rest of it after fewer letters.
+        {"dant", L"dant"},
+        {"danf", L"dàn"},
+        {"danfh ", L"dành "},
+        {"daan toocj", L"dân tộc"},
+        {"ddan", L"đan"},
+        // Backspace takes away only what the bar added.
+        {"dan<f", L"dàn"},
+        {"hoc j", L"hoc j"},
+        {"muwa<af", L"mừa"},
+        {"google windows car nhaf ", L"google windows cả nhà "},
+        {"dantri car nhaf nguwowif Vieetj ", L"dantri cả nhà người Việt ", 0},
+        {"danf ddaan danhf ", L"dàn đân dành ", 20},
+    };
+    for (const auto& [keys, expected, gap] : cases) {
+        sendWithControl('L');
+        type("<", 60);
+        type(keys, gap);
+        pump(400);
+        if (keys == cases[0].keys) longestLine(window, name);
+        setClipboard(L"nothing copied");
+        // What the bar added is selected: Delete takes it away.
+        send(VK_DELETE, false);
+        pump(200);
+        sendWithControl('A');
+        sendWithControl('C');
+        report(name, keys, clipboard(), expected);
+    }
+    // Return takes what the bar added.
+    sendWithControl('L');
+    type("<", 60);
+    type("dan", 60);
+    pump(600);
+    type("\n", 0);
+    pump(4000);
+    sendWithControl('L');
+    sendWithControl('C');
+    report(name, "dan and Return", clipboard().find(L"dantri.com.vn") != std::wstring::npos ? L"dantri.com.vn" : clipboard(),
+           L"dantri.com.vn");
+    PostMessageW(window, WM_CLOSE, 0, 0);
+    pump(800);
+    TerminateProcess(process.hProcess, 0);
+}
+
 void browsers() {
     ShowWindow(FindWindowW(L"LynkKeyTypingTest", nullptr), SW_HIDE);
     WCHAR folder[MAX_PATH], programs[MAX_PATH], programs86[MAX_PATH];
@@ -938,6 +1048,10 @@ void browsers() {
                 L"\"" + chromium + L"lynkkey-chrome\"", chromiumClass, L"LK:");
     browser("Firefox", L"\"" + std::wstring(programs) + L"\\Mozilla Firefox\\firefox.exe\" -no-remote -profile \"" +
                 std::wstring(folder) + L"lynkkey-firefox\" " + page + L"\"", L"MozillaWindowClass", L"LK:");
+    addressBar("Address bar of Edge", L"\"" + std::wstring(programs86) + L"\\Microsoft\\Edge\\Application\\msedge.exe\" " +
+                page + L"\"" + chromium + L"lynkkey-edge-3\"");
+    addressBar("Address bar of Chrome", L"\"" + std::wstring(programs) + L"\\Google\\Chrome\\Application\\chrome.exe\" " +
+                page + L"\"" + chromium + L"lynkkey-chrome-2\"");
 }
 
 }  // namespace

@@ -46,6 +46,19 @@ internal sealed class WritingWatch : IDisposable
         _hasTyped = false;
     }
 
+    /// <summary>Lynk Key took a press of `key`: it is no typing, and neither is its release.</summary>
+    public void Forgive(ushort key)
+    {
+        Settle();
+        _forgiven = key;
+    }
+
+    /// <summary>0 for none.</summary>
+    private ushort _forgiven;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", ExactSpelling = true)]
+    private static extern short GetAsyncKeyState(int key);
+
     /// <summary>Looks at the text as after a pause.</summary>
     public async void LookNow()
     {
@@ -70,6 +83,14 @@ internal sealed class WritingWatch : IDisposable
         {
             _front = front;
             Leave();
+        }
+        if (_forgiven != 0)
+        {
+            // Asked first: a release after it is seen by the next look.
+            var isHeld = GetAsyncKeyState(_forgiven) < 0;
+            Settle();
+            if (!isHeld) _forgiven = 0;
+            return;
         }
         if (SelectionWatch.HasTyped(_seen))
         {

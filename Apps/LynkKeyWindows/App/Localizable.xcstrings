@@ -441,19 +441,19 @@
         }
       }
     },
-    "Ready. Press Ctrl+V to replace" : {
+    "Press Ctrl+V to replace the original" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ready. Press Ctrl+V to replace"
+            "value" : "Press Ctrl+V to replace the original"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã xong. Nhấn Ctrl+V để thay"
+            "value" : "Nhấn Ctrl+V để thay câu gốc"
           }
         }
       }

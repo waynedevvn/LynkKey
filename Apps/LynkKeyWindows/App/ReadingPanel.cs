@@ -25,7 +25,7 @@ internal sealed class ReadingPanel : FloatingPanel
 
     public event Action? AddsService;
 
-    private ReadingPanel(string settings, string text) : base(16, takesKeys: true)
+    private ReadingPanel(string settings, string text, bool takesKeys = true) : base(16, takesKeys)
     {
         (_settings, _text) = (settings, text.Trim());
         var icon = HintParts.Mark();
@@ -108,6 +108,34 @@ internal sealed class ReadingPanel : FloatingPanel
         var words = Parts.Reading(text);
         words.Margin = new Thickness(16, 0, 16, 16);
         panel._body.Content = Scrolling(words);
+        return panel;
+    }
+
+    /// <summary>A new text that waits on the clipboard: the user reads it, then puts it in place. The app keeps the
+    /// keyboard, and the next key or click takes the panel away.</summary>
+    public static ReadingPanel ToPaste(string title, string text)
+    {
+        var panel = new ReadingPanel("", "", takesKeys: false);
+        panel._title.Text = title;
+        panel._copy.Content = Parts.CopyButton(text, panel.ShowCopied);
+        var words = Parts.Reading(text);
+        words.Margin = new Thickness(16, 0, 16, 13);
+        // It takes no keys, so it has no use for a caret.
+        words.Focusable = false;
+        var hint = Parts.Words(Text.Of("Press Ctrl+V to replace the original"), 12, FontWeights.Medium);
+        hint.Margin = new Thickness(6, 0, 0, 0);
+        var foot = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Height = 36, Margin = new Thickness(16, 0, 16, 0),
+            Children = { Parts.Icon("Copied", 15), hint },
+        };
+        foreach (FrameworkElement part in foot.Children) part.VerticalAlignment = VerticalAlignment.Center;
+        panel._body.Content = Parts.Stack(Scrolling(words), Parts.Line(default), foot);
+        var opened = SelectionWatch.LastInputTime();
+        var watch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+        watch.Tick += (_, _) => { if (SelectionWatch.HasTyped(opened)) panel.Leave(); };
+        panel.Loaded += (_, _) => { opened = SelectionWatch.LastInputTime(); watch.Start(); };
+        panel.Closed += (_, _) => watch.Stop();
         return panel;
     }
 
@@ -304,11 +332,11 @@ internal sealed class ReadingPanel : FloatingPanel
         var words = Parts.Reading(message.Meaning);
         System.Windows.Documents.TextElement.SetFontSize(words, 13);
         TextBlock.SetLineHeight(words, 20);
-        words.Margin = new Thickness(-2, 0, -2, 0);
+        words.Margin = default;
         var all = Parts.Stack();
         if (message.Name.Length > 0)
         {
-            var name = Parts.Words(message.Name, 12, FontWeights.SemiBold, "Accent");
+            var name = Parts.Words(message.Name, 12, FontWeights.SemiBold);
             (name.TextWrapping, name.Margin) = (TextWrapping.Wrap, new Thickness(0, 0, 0, 2));
             all.Children.Add(name);
         }

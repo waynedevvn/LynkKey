@@ -89,7 +89,7 @@ Mục đích của M13 là đưa Lynk Key lên Windows với cùng lõi của b�
 
 Bước 1 và 2 đã có. Bước 3 và 4 đã có mã, chưa thử với app chat thật. Phần tự cập nhật và báo lỗi đã có, và bản beta Windows đầu tiên đã phát hành. Bản Windows chưa có bản cho app 32-bit hay máy ARM. Bảng AI chưa nhận ra ô chỉ đọc: chữ đã sửa không vào được ô đó và người dùng phải bấm Sao chép.
 
-Còn cần chứng chỉ ký mã, vì bản không ký bị SmartScreen cảnh báo. Chrome và Edge gạch chân từ đang gõ ở thanh địa chỉ: ô đó luôn vẽ gạch chân cho chữ của bộ gõ, nên muốn hết thì Lynk Key phải thay chữ ở đó mà không dùng composition. M13 xong khi đủ tiêu chí đóng mốc chung và bộ cài đã cài, bật và gõ đúng trên một máy Windows.
+Còn cần chứng chỉ ký mã, vì bản không ký bị SmartScreen cảnh báo. M13 xong khi đủ tiêu chí đóng mốc chung và bộ cài đã cài, bật và gõ đúng trên một máy Windows.
 
 ## Sau bản chính thức
 

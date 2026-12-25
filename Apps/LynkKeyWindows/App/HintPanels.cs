@@ -91,45 +91,68 @@ internal sealed class NextWordsPanel : FloatingPanel
     }
 }
 
-/// <summary>Better ways to say the message being written (D48). The first one is lit, as Tab takes it; a click
-/// takes any of them.</summary>
+/// <summary>Better ways to say the message being written (D48). The one Tab takes is lit, the first at the start; ↑ and
+/// ↓ light another, and a click takes any of them.</summary>
 internal sealed class VersionsPanel : FloatingPanel
 {
     private const double Corner = 16, Wide = 360;
 
+    private readonly StackPanel _rows = new() { Margin = new Thickness(7, 7, 7, 4) };
+    private readonly string[] _versions;
+    private readonly bool _hasKeys;
+    private readonly Action<string> _choose;
+
     /// <param name="skip">Nothing more for this message.</param>
     /// <param name="turnOff">Nothing more in any chat.</param>
-    public VersionsPanel(string[] versions, bool hasKeys, Action<string> choose, Action skip, Action turnOff)
+    public VersionsPanel(
+        string[] versions, int chosen, bool hasKeys, bool hasArrows, Action<string> choose, Action skip, Action turnOff)
         : base(Corner, takesKeys: false)
     {
-        var rows = new StackPanel { Margin = new Thickness(7, 7, 7, 4) };
-        foreach (var version in versions)
-        {
-            var isFirst = rows.Children.Count == 0;
-            if (!isFirst) rows.Children.Add(Parts.Line(new Thickness(11, 0, 11, 3)));
-            var row = Row(version, isFirst, hasKeys, choose);
-            row.Margin = new Thickness(0, 0, 0, 3);
-            rows.Children.Add(row);
-        }
+        (_versions, _hasKeys, _choose) = (versions, hasKeys, choose);
+        Light(chosen);
         var bell = Parts.Icon("BellOff", 12, null);
         bell.SetResourceReference(Glyph.ForegroundProperty, "Soft");
-        var foot = Parts.Sides(
-            Quiet(hasKeys ? HintParts.Key("Esc") : null, Text.Of("Skip"), skip), Quiet(bell, Text.Of("Turn Off"), turnOff));
+        var left = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { Quiet(hasKeys ? HintParts.Key("Esc") : null, Text.Of("Skip"), skip) },
+        };
+        if (hasArrows)
+        {
+            var arrows = HintParts.Key("↑↓");
+            arrows.Margin = new Thickness(8, 0, 6, 0);
+            left.Children.Add(arrows);
+            left.Children.Add(Parts.Words(Text.Of("Choose"), 11.5, color: "Soft"));
+        }
+        var foot = Parts.Sides(left, Quiet(bell, Text.Of("Turn Off"), turnOff));
         foot.Margin = new Thickness(7, 5, 7, 5);
         var title = HintParts.Title("Lynk polishes:");
         title.Margin = new Thickness(18, 11, 18, 0);
-        var all = Parts.Stack(title, rows, Parts.Line(default), foot);
+        var all = Parts.Stack(title, _rows, Parts.Line(default), foot);
         all.Width = Wide;
         Inside = all;
     }
 
-    private static Grid Row(string version, bool isFirst, bool hasKeys, Action<string> choose)
+    /// <summary>Marks the one that Tab takes.</summary>
+    public void Light(int chosen)
+    {
+        _rows.Children.Clear();
+        for (var index = 0; index < _versions.Length; index++)
+        {
+            if (index > 0) _rows.Children.Add(Parts.Line(new Thickness(11, 0, 11, 3)));
+            var row = Row(_versions[index], index == chosen, _hasKeys, _choose);
+            row.Margin = new Thickness(0, 0, 0, 3);
+            _rows.Children.Add(row);
+        }
+    }
+
+    private static Grid Row(string version, bool isChosen, bool hasKeys, Action<string> choose)
     {
         const double line = 19;
-        var words = HintParts.Wrapped(version, 13.5, isFirst ? FontWeights.Medium : FontWeights.Normal);
+        var words = HintParts.Wrapped(version, 13.5, isChosen ? FontWeights.Medium : FontWeights.Normal);
         (words.LineHeight, words.MaxHeight) = (line, 4 * line);
         FrameworkElement content = words;
-        if (isFirst && hasKeys)
+        if (isChosen && hasKeys)
         {
             var key = HintParts.Key("Tab");
             (key.Margin, key.VerticalAlignment) = (new Thickness(10, 2, 0, 0), VerticalAlignment.Top);
@@ -139,7 +162,7 @@ internal sealed class VersionsPanel : FloatingPanel
         (button.Padding, button.HorizontalContentAlignment) = (new Thickness(11, 8, 11, 8), HorizontalAlignment.Stretch);
         AutomationProperties.SetName(button, version);
         var row = new Grid();
-        if (isFirst)
+        if (isChosen)
         {
             var light = new Border { CornerRadius = new CornerRadius(Corner - 7), Opacity = 0.2 };
             light.SetResourceReference(Border.BackgroundProperty, "Accent");

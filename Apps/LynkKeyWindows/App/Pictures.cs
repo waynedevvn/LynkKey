@@ -180,7 +180,7 @@ internal static class Pictures
             [
                 "Em gửi báo cáo rồi, chị xem giúp em nhé.", "Báo cáo em gửi rồi ạ, chị xem giúp em.",
                 "Dạ em vừa gửi báo cáo rồi ạ. Khi nào rảnh chị xem qua giúp em nhé, có chỗ nào chưa ổn chị nhắn em sửa ngay.",
-            ], true, _ => { }, () => { }, () => { });
+            ], 1, true, true, _ => { }, () => { }, () => { });
         show(versions, Standing.Caret, "versions");
         end(versions);
         var question = new ChatQuestionPanel("Zalo", "DeepSeek", _ => { });
@@ -266,9 +266,10 @@ internal static class Pictures
         save("original");
         bar.ShowFailed(Text.Of("No connection"));
         save("failed");
-        bar.ShowHint(Text.Of("Ready. Press Ctrl+V to replace"));
-        save("hint");
         end(bar);
+        var paste = ReadingPanel.ToPaste(Jobs.Title("clarify"), "Em gửi báo cáo rồi, chị xem giúp em trước thứ Sáu nhé.");
+        show(paste, Standing.Bar, "paste");
+        end(paste);
 
         var words = new WordsPanel(["hỗ trợ", "xem qua", "góp ý", "kiểm tra"], _ => { });
         show(words, Standing.Bubble, "words");

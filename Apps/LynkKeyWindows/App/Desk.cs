@@ -367,7 +367,16 @@ internal sealed class Desk : IDisposable
     private void Hand(Job job)
     {
         job.IsPlaced = false;
-        if (Selection.Copy(job.New)) Bar(job).ShowHint(Text.Of("Ready. Press Ctrl+V to replace"));
+        if (Selection.Copy(job.New))
+        {
+            _bar?.Leave();
+            var card = ReadingPanel.ToPaste(Jobs.Title(job.Action), job.New);
+            void leave(System.Drawing.Point place) { if (!Selection.IsOwnAt(place)) card.Leave(); }
+            _watch.Pressed += leave;
+            card.Closed += (_, _) => _watch.Pressed -= leave;
+            _panel = card;
+            card.Open(job.Place, Standing.Bar);
+        }
         else Bar(job).ShowNotice(Text.Of("The text has changed"));
     }
 

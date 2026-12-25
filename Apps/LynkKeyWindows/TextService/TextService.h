@@ -3,6 +3,8 @@
 #pragma once
 #include <msctf.h>
 
+#include <initializer_list>
+
 #include "Typing.h"
 
 class TextService final : public ITfTextInputProcessorEx,
@@ -46,7 +48,7 @@ public:
     STDMETHODIMP GetDisplayAttributeInfo(REFGUID id, ITfDisplayAttributeInfo** info) override;
 
     // What one key asks for, carried out in an edit session.
-    enum class Work { type, backspace, endWord, leave, checkCaret };
+    enum class Work { type, backspace, endWord, leave, checkCaret, settle };
     HRESULT edit(TfEditCookie cookie, ITfContext* context, Work work, UINT32 key, bool& consumed);
 
 private:
@@ -72,10 +74,18 @@ private:
     static LRESULT CALLBACK relay(HWND window, UINT message, WPARAM key, LPARAM info);
     bool endBefore(ITfContext* context, Work work, WPARAM key, LPARAM info);
     bool isCaretAtEnd(TfEditCookie cookie, ITfContext* context);
+    bool hasScope(TfEditCookie cookie, ITfContext* context, std::initializer_list<int> wanted);
     bool isPassword(TfEditCookie cookie, ITfContext* context);
+    bool isAddress(TfEditCookie cookie, ITfContext* context);
+    bool isWordOpen() const { return composition_ || plainIn_; }
+    HRESULT applyPlainly(TfEditCookie cookie, ITfContext* context, const Edit& edit, WCHAR key);
+    HRESULT settle(TfEditCookie cookie, ITfContext* context);
+    void keepPlainWord(ITfContext* context, const Edit& edit);
+    bool isPlainWordThere(TfEditCookie cookie, ITfContext* context, bool isErasing);
+    void leavePlainWord();
 
     HRESULT insert(TfEditCookie cookie, ITfContext* context, UINT32 key);
-    HRESULT apply(TfEditCookie cookie, ITfContext* context, const Edit& edit);
+    HRESULT apply(TfEditCookie cookie, ITfContext* context, const Edit& edit, WCHAR key);
     HRESULT begin(TfEditCookie cookie, ITfContext* context, LONG taken);
     LONG readBefore(TfEditCookie cookie, ITfContext* context, WCHAR* text, LONG room);
     void placeCaretAfter(TfEditCookie cookie, ITfContext* context, ITfRange* range);
@@ -90,6 +100,17 @@ private:
     ITfComposition* composition_ = nullptr;
     // Where `composition_` is.
     ITfContext* context_ = nullptr;
+    // Where a word is typed into the text itself, with no composition, and that word: the address bar of
+    // a browser underlines every composition, whatever it is told (`applyPlainly`).
+    ITfContext* plainIn_ = nullptr;
+    WCHAR plainWord_[128] = {};
+    LONG plainLength_ = 0;
+    // What is still to be done to the word once `owedKey_` has taken the place of what the bar added.
+    Edit owed_;
+    LONG owedSame_ = 0, owedOld_ = 0;
+    WCHAR owedKey_ = 0;
+    // Of the word about to start.
+    bool startsPlainly_ = false;
     // Lynk Key ends the composition itself, so the word is not to be left again.
     bool isEnding_ = false;
     // The app tells that the caret is right after the word, so one elsewhere was moved there.

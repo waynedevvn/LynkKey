@@ -4,7 +4,8 @@ using System.Windows.Threading;
 namespace LynkKey;
 
 /// <summary>Suggests the next words (D46), or ways to say a chat message (D48), when the user pauses. Tab takes
-/// the first, a click any, Esc ends them for this message, and the next key ends all of it at once.</summary>
+/// the lit one, ↑ and ↓ light another, a click takes any, Esc ends them for this message, and the next key ends all
+/// of it at once.</summary>
 internal sealed class WritingHints : IDisposable
 {
     /// <summary>How long a panel stays when nothing happens: three sentences take longer to read.</summary>
@@ -14,7 +15,8 @@ internal sealed class WritingHints : IDisposable
 
     /// <summary>Texts on the screen; none while the panel asks about the app.</summary>
     /// <param name="IsWhole">They take the place of the whole message.</param>
-    private sealed record Shown(WritingField Field, string[] Texts, bool IsWhole);
+    /// <param name="Chosen">The one that is lit.</param>
+    private sealed record Shown(WritingField Field, string[] Texts, bool IsWhole, int Chosen = 0);
 
     private readonly WritingWatch _writing;
     private readonly DispatcherTimer _check = new() { Interval = TimeSpan.FromMilliseconds(800) };
@@ -93,9 +95,12 @@ internal sealed class WritingHints : IDisposable
         _keys ??= Keys();
         var hasKeys = _keys.Hold(SuggestionKeys.Tab, SuggestionKeys.Escape);
         if (shown.IsWhole)
+        {
+            var hasArrows = hasKeys && shown.Texts.Length > 1 && _keys.Hold(SuggestionKeys.Up, SuggestionKeys.Down);
             Open(new VersionsPanel(
-                shown.Texts, hasKeys, text => Take(shown, text), Refuse,
+                shown.Texts, shown.Chosen, hasKeys, hasArrows, text => Take(shown, text), Refuse,
                 () => { Stop("typed"); ChatsTurnedOff?.Invoke(); }), shown.Field, VersionsLife);
+        }
         else Open(new NextWordsPanel(shown.Texts[0], hasKeys, () => Take(shown, shown.Texts[0])), shown.Field, WordsLife);
     }
 
@@ -174,9 +179,39 @@ internal sealed class WritingHints : IDisposable
     private void Press(ushort key)
     {
         var shown = _shown ?? (Environment.TickCount64 - _leftAt < LateKey ? _left : null);
-        if (key == SuggestionKeys.Escape && shown is not null) Refuse();
-        else if (key == SuggestionKeys.Tab && shown is { Texts: [var first, ..] }) Take(shown, first, key);
+        if (key is SuggestionKeys.Up or SuggestionKeys.Down)
+        {
+            if (shown is { IsWhole: true }) Step(shown, key);
+            else
+            {
+                _keys?.Release();
+                Selection.PassOn(key);
+            }
+        }
+        else if (key == SuggestionKeys.Escape && shown is not null) Refuse();
+        else if (key is SuggestionKeys.Tab or SuggestionKeys.Return && shown is { Texts.Length: > 0 })
+            Take(shown, shown.Texts[shown.Chosen], key);
         else Selection.PassOn(key);
+    }
+
+    /// <summary>Lights the one above or below. From here on Return takes it too, as in any list one is choosing
+    /// from; before, it sends the message.</summary>
+    private void Step(Shown shown, ushort key)
+    {
+        _writing.Forgive(key);
+        var next = shown with
+        {
+            Chosen = Math.Min(Math.Max(shown.Chosen + (key == SuggestionKeys.Up ? -1 : 1), 0), shown.Texts.Length - 1),
+        };
+        // The watch may have seen the press before it was told here, and taken it for typing.
+        if (_shown is null) Show(next);
+        else
+        {
+            _shown = next;
+            (_panel as VersionsPanel)?.Light(next.Chosen);
+        }
+        _ends = DateTime.UtcNow + VersionsLife;
+        _keys?.Hold(SuggestionKeys.Tab, SuggestionKeys.Escape, SuggestionKeys.Up, SuggestionKeys.Down, SuggestionKeys.Return);
     }
 
     /// <param name="key">What was pressed for it; the app gets it when the text cannot be put in.</param>

@@ -4,12 +4,13 @@ using System.Windows.Threading;
 
 namespace LynkKey;
 
-/// <summary>Tab and Esc while something is suggested. Windows gives them to Lynk Key, without Shift, Ctrl or
-/// Alt only, and shows it no other key. They go back to the apps at the first press, and by themselves when
-/// `Hold` is not called in time: Lynk Key may hang, but the user keeps both keys.</summary>
+/// <summary>Tab, Esc and, where there is something to choose, ↑ and ↓ while something is suggested; Return only
+/// once an arrow was pressed. Windows gives them to Lynk Key, without Shift, Ctrl or Alt only, and shows it no
+/// other key. They go back to the apps at the first press other than of an arrow, and by themselves when `Hold`
+/// is not called in time: Lynk Key may hang, but the user keeps the keys.</summary>
 internal sealed partial class SuggestionKeys : IDisposable
 {
-    public const ushort Tab = 0x09, Escape = 0x1B;
+    public const ushort Tab = 0x09, Escape = 0x1B, Return = 0x0D, Up = 0x26, Down = 0x28;
     private const int Message = 0x0312;
     private const uint NoRepeat = 0x4000;
     private const long Lease = 3_000;
@@ -28,7 +29,7 @@ internal sealed partial class SuggestionKeys : IDisposable
     private readonly HashSet<ushort> _held = [];
     private long _until;
 
-    /// <summary>`Tab` or `Escape`, which the app did not get.</summary>
+    /// <summary>One of the keys held, which the app did not get.</summary>
     public event Action<ushort>? Pressed;
 
     public SuggestionKeys()
@@ -43,7 +44,7 @@ internal sealed partial class SuggestionKeys : IDisposable
             started.SetResult(Dispatcher.CurrentDispatcher);
             Dispatcher.Run();
             GiveBack();
-        }) { IsBackground = true, Name = "Tab and Esc" };
+        }) { IsBackground = true, Name = "Keys of suggestions" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         _thread = started.Task.GetAwaiter().GetResult();
@@ -77,7 +78,8 @@ internal sealed partial class SuggestionKeys : IDisposable
         if (message.message != Message) return;
         isHandled = true;
         var key = (ushort)message.wParam;
-        GiveBack();
+        if (key is Up or Down) Renew();
+        else GiveBack();
         _own.BeginInvoke(DispatcherPriority.Input, () => Pressed?.Invoke(key));
     }
 
