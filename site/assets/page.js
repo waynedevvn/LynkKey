@@ -13,9 +13,13 @@ function showKey(key, changesLetter) {
   if (key === " ") item.className = "gap";
   else if (changesLetter) item.className = "mark";
   keyList.append(item);
-  while (keyList.scrollWidth > keyList.clientWidth) keyList.firstChild.remove();
-  // A space at the start would only push the row in.
-  if (keyList.firstChild.className === "gap") keyList.firstChild.remove();
+  const isFull = () => keyList.scrollWidth > keyList.clientWidth || keyList.scrollHeight > keyList.clientHeight;
+  // The oldest word goes as a whole; one word alone loses its first keys.
+  while (isFull()) {
+    const end = [...keyList.children].findIndex((one) => one.className === "gap");
+    const isAlone = end < 0 || end === keyList.children.length - 1;
+    for (const one of [...keyList.children].slice(0, isAlone ? 1 : end + 1)) one.remove();
+  }
 }
 
 function press(text) {
