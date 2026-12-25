@@ -200,12 +200,12 @@ kbd { flex: none; padding: 1px 8px; border-radius: 6px; background: var(--over);
 .letter { padding: 15px 20px 18px; }
 .letter .says { margin-bottom: 7px; }
 
-/* Everything it does, for those who look for one thing. */
-.all { columns: 2; column-gap: clamp(36px, 7vw, 96px); margin-top: 42px; }
-.all div { break-inside: avoid; padding-bottom: 40px; }
-.all h3 { font-size: 24px; letter-spacing: -.015em; }
-.all ul { margin-top: 8px; }
-.all li { padding: 9px 0; color: var(--soft); }
+/* Everything it does: four columns whose lines stand on the same rows. */
+.all { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); gap: 0 clamp(20px, 3vw, 40px); margin-top: 42px; }
+.all div { display: grid; grid-row: span 7; grid-template-rows: subgrid; }
+.all h3 { padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-size: 22px; letter-spacing: -.015em; }
+.all ul { display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+.all li { padding: 11px 0; font-size: 17px; line-height: 1.35; }
 .all li + li { border-top: 1px solid var(--line); }
 
 .window img { display: block; width: 100%; height: auto; }
@@ -241,7 +241,9 @@ footer p { margin-right: auto; }
   .pair, .read, .steps { grid-template-columns: minmax(0, 1fr); }
   .pair .talk { order: 2; }
   .read, .fix { min-height: 0; }
-  .all { columns: 1; }
+  .all { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: 0 20px; }
+  .all div:nth-child(n + 3) h3 { padding-top: 38px; }
+  .all li { font-size: 16px; }
   .idea .offer kbd { display: none; }
   .menu button { padding: 10px; }
   .stage { border-radius: 28px; }
