@@ -4,6 +4,45 @@
         <title>Lynk Key</title>
         <item>
             <title>0.1.0</title>
+            <pubDate>Fri, 25 Dec 2026 09:44:29 +0700</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14480</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>10.0.17763</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Gõ ở thanh địa chỉ của Chrome và Edge không còn gạch chân.</li>
+<li>Dịch ảnh chụp một đoạn chat thì mỗi tin nằm riêng một ô, có tên người gửi. Giờ gửi không còn lẫn vào nội dung.</li>
+<li>Biểu tượng trong ảnh không còn biến thành chữ hay số lạ.</li>
+<li>Dịch bài báo không còn lúc được lúc không.</li>
+<li>Bấm ↑ ↓ để chọn câu gợi ý khi chat, rồi Enter hay Tab để nhận.</li>
+<li>Khi Lynk không tự thay chữ được, bạn đọc được chữ mới trước khi nhấn Ctrl+V.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Windows hiện cảnh báo khi bạn mở file, vì bản này chưa có chứng chỉ của nhà phát hành. Bấm More info rồi Run anyway.</li>
+<li>Cần Windows 10 hay 11 bản 64-bit. Lynk Key chưa gõ được trong ứng dụng 32-bit và chưa chạy trên máy dùng chip ARM.</li>
+<li>Dịch, viết lại và gợi ý khi chat cần một dịch vụ AI bạn tự kết nối.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>No more underline while you type in the address bar of Chrome and Edge.</li>
+<li>Translate a picture of a chat and each message stands on its own, with its sender. The times no longer mix with the text.</li>
+<li>Icons in a picture no longer turn into stray letters and numbers.</li>
+<li>Translating an article no longer fails now and then.</li>
+<li>Press ↑ ↓ to choose a chat suggestion, then Enter or Tab to take it.</li>
+<li>When Lynk cannot put the new text in place, you can read it before you press Ctrl+V.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>Windows shows a warning when you open the file, as this version has no publisher certificate yet. Click More info, then Run anyway.</li>
+<li>It needs 64-bit Windows 10 or 11. Lynk Key does not type in 32-bit apps yet and does not run on ARM computers.</li>
+<li>Translating, rewriting and chat suggestions need an AI service you connect yourself.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/waynedevvn/LynkKey/releases/download/v0.1.0-beta.14/LynkKey-0.1.0-windows-x64.exe" length="12052180" type="application/octet-stream" sparkle:os="windows" sparkle:edSignature="6o/ZQJgqguDJy58c8bbnq7PlLljt7OblgFOkOjOwK9r73gI5uMxtMP4fWElKJi7z7ShFBhza6LrjK8CxH+NWCA=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Thu, 24 Dec 2026 22:52:16 +0700</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>14410</sparkle:version>
