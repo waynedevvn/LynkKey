@@ -121,7 +121,7 @@ struct VNITests {
         Case("a66 ", "a6 "), Case("a88 ", "a8 "), Case("d99 ", "d9 "), Case("A66 ", "A6 "),
         Case("a661 ", "a61 "), Case("d99a ", "d9a "),
         Case("a6⌫ ", " "), Case("a6n⌫ ", "â "), Case("d9a⌫ ", "đ "),
-        Case("tra6 ", "tra6 "), Case("hoa8 ", "hoa8 "), Case("d9a6 ", "d9a6 "),
+        Case("tra6 ", "tra6 "), Case("hoa8 ", "hoa8 "), Case("d9a6 ", "đâ "),
         Case("a ", "a "), Case("d ", "d "), Case("e6 ", "ê "), Case("o7 ", "ơ "),
     ])
     func loneLetters(_ c: Case) { expectTyped(c.keys, c.expected, vni) }

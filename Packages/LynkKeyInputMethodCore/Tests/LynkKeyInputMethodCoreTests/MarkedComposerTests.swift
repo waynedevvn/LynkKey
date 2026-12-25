@@ -112,12 +112,12 @@ struct MarkedComposerTests {
     @Test("D20 does not apply (D13), so a word D4 restored after a double key is not remembered")
     func restoredDoubleNotRemembered() {
         var s = Session()
-        s.type("nhaamff ")
-        #expect(s.app.document == "nhaamff ")
+        s.type("boorr ")
+        #expect(s.app.document == "boorr ")
         s.key(.backspace)
         s.key(.backspace)
-        s.type("f ")
-        #expect(s.app.document == "nhaamff ")
+        s.type("r ")
+        #expect(s.app.document == "boorr ")
         #expect(s.overCalls == 0)
     }
 

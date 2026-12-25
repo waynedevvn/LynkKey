@@ -40,10 +40,10 @@ struct RestoredWordTests {
 
     @Test("the word before a double key is back once ⌫ took that key's letter, no less, no more")
     func released() {
-        #expect(double("nhaamff", backspaces: 1)?.released == false)
-        #expect(double("nhaamff", backspaces: 2)?.released == true)
-        #expect(double("nhaamff", backspaces: 3)?.released == false)
-        #expect(double("nhaamff", backspaces: 2)?.composition(after: "f")?.shown == scalars("nhầm"))
+        #expect(double("boorr", backspaces: 1)?.released == false)
+        #expect(double("boorr", backspaces: 2)?.released == true)
+        #expect(double("boorr", backspaces: 3)?.released == false)
+        #expect(double("boorr", backspaces: 2)?.composition(after: "r")?.shown == scalars("bổ"))
         #expect(double("chaof", backspaces: 0) == nil)
     }
 

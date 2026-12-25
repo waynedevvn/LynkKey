@@ -85,26 +85,26 @@ struct BurstResyncTests {
     @Test("in a burst, an answer from before the app's last answer does not re-sync")
     func staleAnswerBeforeLastAnswer() {
         var s = LateSession()
-        s.type("Hoom nay trowif ddepj")
+        s.type("Hoom nay trowif bans")
         s.interval = 0.01
         s.type("Chuc")
-        // The app answers from a text older than its answer at j, which `prove` cannot replay.
+        // The app answers from a text older than its answer at s, which `prove` cannot replay.
         s.type("s", answeredFrom: "Hôm nay trời ")
         #expect(s.kinds.last == .mismatch)
-        #expect(s.appText == "Hôm nay trời đẹpChucs")
+        #expect(s.appText == "Hôm nay trời bánChucs")
         #expect(s.overCalls == 0)
     }
 
     @Test("in a burst after an unseen ⌘A, an answer that lacks the latest key does not re-sync")
     func staleAnswerLackingLatestKey() {
         var s = LateSession()
-        s.type("Hoom nay trowif ddepj")
+        s.type("Hoom nay trowif win")
         s.interval = 0.01
         s.appEdit("")
-        s.type("Chuc")
-        s.type("s", answeredFrom: "Chu")
+        s.type("dows")
+        s.type("s", answeredFrom: "dow")
         #expect(s.kinds.last == .mismatch)
-        #expect(s.appText == "Chucs")
+        #expect(s.appText == "dowss")
         #expect(s.overCalls == 0)
     }
 }

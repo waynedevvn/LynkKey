@@ -8,7 +8,8 @@ struct HatOnHornedClusterTests {
     @Test(arguments: [
         Case("woo", "ươo"), Case("woo ", "woo "), Case("ngwoo", "ngươo"),
         Case("chwoon ", "chwoon "),
-        Case("twon ", "tươn "), Case("twono", "tuôn"),  // ươ (D35) + o → uô (D28)
+        Case("twon", "tươn"), Case("twon ", "twon "),
+        Case("twono", "tuôn"),  // ươ (D35) + o → uô (D28)
     ])
     func loneWThenO(_ c: Case) { expectTyped(c.keys, c.expected) }
 

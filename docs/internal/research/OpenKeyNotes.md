@@ -13,7 +13,7 @@ Tài liệu này là tài liệu tham khảo cho engine từ M1 (Engine) trở �
 | Điểm | OpenKey | Lynk Key |
 |---|---|---|
 | Ranh giới từ có khôi phục | Space và một tập dấu câu, không có `! ( )` (B10). Mũi tên cũng khôi phục. | Mọi ký tự kết thúc từ có in ra đều khôi phục. Mũi tên, Esc, chuột và tổ hợp phím chỉ reset (D4 (Từ nước ngoài), D21 (Gõ tắt phụ âm)). |
-| Điều kiện khôi phục | chỉ khi có nguyên âm mang dấu/mũ/móc (B7) | mọi chữ không phải âm tiết hợp lệ khi kết thúc từ, trừ chữ đọc được có dấu cố ý (D4, D31 (Âm tiết tiếng Việt hợp lệ)) |
+| Điều kiện khôi phục | chỉ khi có nguyên âm mang dấu/mũ/móc (B7) | mọi chữ không phải âm tiết hợp lệ khi kết thúc từ, trừ chữ đọc được có dấu cố ý và từ gõ nhầm có phím giống tiếng Việt (D4, D31 (Âm tiết tiếng Việt hợp lệ)) |
 | Âm tiết hợp lệ | không xét c/k/q, g/gh, ng/ngh, p cuối với huyền/hỏi/ngã (B5, B6) | bảng vần tự lập có các luật đó (D31) |
 | Gõ tắt phụ âm | mở rộng rồi giữ, kể cả ra chữ không hợp lệ ("big" → "bing", B9) | mở rộng rồi kiểm lại, nếu không hợp lệ thì khôi phục (D21) |
 | "uơ"/"ươ" | Luôn "ươ", trừ sau "th", "q". Phép so phân biệt hoa thường (B4). | theo vị trí cặp trong từ (D35 ("uơ" và "ươ")) |
@@ -268,7 +268,7 @@ XKey chạy trên macOS và theo giấy phép MIT. Commit đã đọc ghi ở `d
 | "ooo" rồi phím dấu | Không khoá sau "ooo", nên phím dấu vẫn đặt dấu ("pooor" giữa từ hiện "poỏ", suy luận). | Khoá cả sau "ooo", nên "pooor" → "poor". Test của XKey gọi hành vi cũ là lỗi. | Theo D26, Lynk Key có ngoại lệ "ooo" như OpenKey, nên "pooor" giữa từ hiện "poỏ". Khi kết thúc từ, D4 khôi phục "poor␣". Chuỗi "xooongf" → "xoòng". |
 | Móc trên "uo" cuối từ (VNI "nuo7", Telex "nuow") | luôn "ươ", trừ sau "th", "q" (B4) | "nuo7" → "nươ" | Theo D35, "nuo7" → "nuơ". Gõ thêm chữ thì "nuo7c" → "nươc". |
 | Âm cuối k | không hợp lệ, trừ khi bật gõ tắt phụ âm cuối | hợp lệ sau mọi nguyên âm ("desk" → "dék", "oaks" → "oák") | Theo D31, k cuối chỉ hợp lệ sau ă (Đắk Lắk). "oaks" giữ nguyên. "desk" giữa từ hiện "dék", rồi khi kết thúc từ thì khôi phục "desk". |
-| Backspace qua dấu cách rồi gõ tiếp | lấy từ trước khỏi lịch sử rồi nối phím vào (B12) | cũng có lịch sử từ | Theo D20, Lynk Key không có lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp ("nhaamff␣⌫⌫f" → "nhầm") và chữ vừa xoá khỏi từ D4 để nguyên rồi gõ lại ("their␣⌫⌫⌫ir" → "their"). Phím đầu tiên đọc lại chữ trước con trỏ ("du␣⌫j" → "dụ"). Chữ cái chỉ nối vào khi từ ghép còn hợp lệ ("ba␣⌫nj" → "bạn"); nếu không, chữ cái bắt đầu từ mới ("ddi␣⌫hocj" → "đihọc"). |
+| Backspace qua dấu cách rồi gõ tiếp | lấy từ trước khỏi lịch sử rồi nối phím vào (B12) | cũng có lịch sử từ | Theo D20, Lynk Key không có lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp ("boorr␣⌫⌫r" → "bổ") và chữ vừa xoá khỏi từ D4 để nguyên rồi gõ lại ("their␣⌫⌫⌫ir" → "their"). Phím đầu tiên đọc lại chữ trước con trỏ ("du␣⌫j" → "dụ"). Chữ cái chỉ nối vào khi từ ghép còn hợp lệ ("ba␣⌫nj" → "bạn"); nếu không, chữ cái bắt đầu từ mới ("ddi␣⌫hocj" → "đihọc"). |
 
 ## 5. Ca Lynk Key cố ý khác OpenKey
 

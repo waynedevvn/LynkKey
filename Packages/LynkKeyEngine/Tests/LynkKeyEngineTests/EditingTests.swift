@@ -146,7 +146,8 @@ struct EditingTests {
 
     @Test func longWordsLoseNothing() {
         let word = String(repeating: "vieetj", count: 7)  // 42 keys
-        expectTyped(word + " ", word + " ")
+        // The first syllables are Vietnamese (D4), so what is shown stays.
+        expectTyped(word + " ", "việt" + word.dropFirst(6) + " ")
         let keys = "a" + String(repeating: "sf", count: 20) + " "  // tone toggles only
         expectTyped(keys, keys)
     }

@@ -6,8 +6,8 @@ enum Origin {
     static let typed: UInt8 = 0
     /// "ư" produced by a lone Telex `w` (D23); a second `w` turns it back into w (D26).
     static let loneW: UInt8 = 1
-    /// "ơ" of an open "uơ" whose horn was typed on the u (D35: Telex "uwo"); a horn key
-    /// typed next adds the horn on u instead of undoing (D26).
+    /// "ơ" whose horn was typed on the u before it (D35: Telex "uwo", "uwoi"); a horn key typed
+    /// next is the one of its own, on the pair, instead of undoing (D26).
     static let movedHorn: UInt8 = 2
 }
 
@@ -147,10 +147,11 @@ struct Word: Sendable, Equatable {
                 let uHook = mod[i] == Mod.hook
                 let oHook = mod[i + 1] == Mod.hook
                 if i + 2 < count {
-                    if (uHook && mod[i + 1] == Mod.none) || (mod[i] == Mod.none && oHook) {
-                        mod[i] = Mod.hook
+                    if uHook && mod[i + 1] == Mod.none {
                         mod[i + 1] = Mod.hook
-                        origin[i + 1] = Origin.typed
+                        origin[i + 1] = Origin.movedHorn
+                    } else if mod[i] == Mod.none && oHook {
+                        mod[i] = Mod.hook
                     }
                 } else if uHook && mod[i + 1] == Mod.none && origin[i] != Origin.loneW {
                     mod[i] = Mod.none

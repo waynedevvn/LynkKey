@@ -480,8 +480,8 @@ public struct VietEngine: Sendable {
                     let uHook = w.mod[i] == Mod.hook
                     let oHook = w.mod[i + 1] == Mod.hook
                     let hasFollower = i + 2 < w.count
-                    if oHook && !uHook && !hasFollower && w.origin[i + 1] == Origin.movedHorn {
-                        // D35: "uwo" + w puts the horn on u too ("nguwowif" → "người").
+                    if oHook && w.origin[i + 1] == Origin.movedHorn {
+                        // D35: "uwo" + w has a horn for each ("nguwowif", "nguwoiwf" → "người").
                         let saved = w
                         w.mod[i] = Mod.hook
                         w.origin[i + 1] = Origin.typed
@@ -638,11 +638,26 @@ public struct VietEngine: Sendable {
             stretch += 1
             return .passThrough
         }
-        // Another letter: not a stretched word after all ("roommate"). With no room left for its
-        // keys, the word stays as shown.
-        if isSame { raw = screen }
         stretch = 0
-        return startOverflow(v)
+        // With no room left for its keys, the word stays as shown.
+        if isSame { raw = screen }
+        guard !isSame, let typed = withoutStretch(v, info) else { return startOverflow(v) }
+        let action = VietEngine.diff(from: screen, to: typed.screen, typed: v)
+        self = typed
+        return action
+    }
+
+    /// Another letter, `v`: not a stretched word after all ("roommate"), nor a syllable. The word as
+    /// its keys give it, judged when it ends; nil when it is longer than any syllable (D33).
+    private func withoutStretch(_ v: UInt32, _ info: LetterInfo) -> VietEngine? {
+        var engine = VietEngine(options: options)
+        for i in 0..<raw.length {
+            guard let key = Letters.decompose(raw.value(at: i)) else { return nil }
+            _ = engine.handleSyllableKey(raw.value(at: i), key)
+            if engine.overflow { return nil }
+        }
+        _ = engine.handleSyllableKey(v, info)
+        return engine.overflow ? nil : engine
     }
 
     /// ⌫ (D32): the text shown becomes the restore baseline.
@@ -702,14 +717,25 @@ public struct VietEngine: Sendable {
                 if Spelling.check(e, .full, allowZFWJ: false) {
                     output = render(e)
                 } else if options.autoRestore {
-                    output = isLoose ? withTonePlaced : restoreText
+                    output = endOfUnknownWord
                 }
             }
         }
-        if !expandedWord && options.autoRestore && !keepsTypedStroke && !isStandard {
-            output = isLoose ? withTonePlaced : restoreText
+        if !expandedWord && options.autoRestore && !keepsTypedStroke {
+            if !isStandard {
+                output = endOfUnknownWord
+            } else if looksEnglish {
+                output = restoreText
+            }
         }
         return output
+    }
+
+    /// What a word that is no syllable of D31 leaves: its marks if they were asked for or it is a
+    /// Vietnamese word mistyped, else its keys (D4).
+    private var endOfUnknownWord: TextBuffer {
+        if isLoose { return withTonePlaced }
+        return looksVietnamese() ? screen : restoreText
     }
 
     /// D20 "Từ D4 vừa khôi phục sau gõ đúp": when ending the word now restores it from a
@@ -726,7 +752,8 @@ public struct VietEngine: Sendable {
     /// Ending the word now leaves it as typed because it is not a valid syllable (D4), whether
     /// or not that changes the text shown.
     public var wordEndRestores: Bool {
-        guard options.autoRestore, !overflow, stretch == 0, word.count > 0, !keepsMarks
+        guard options.autoRestore, !overflow, stretch == 0, word.count > 0,
+            !isStandard || looksEnglish
         else { return false }
         return wordEndText == restoreText
     }
@@ -777,7 +804,8 @@ public struct VietEngine: Sendable {
     mutating func startOverflow(_ v: UInt32) -> Action {
         overflow = true
         let restored = restoreText
-        let restores = options.autoRestore && restored != screen
+        let restores =
+            options.autoRestore && restored != screen && !looksVietnamese(whole: false)
         overflowShown = (restores ? restored.length : screen.length) + 1
         var action = Action.passThrough
         if restores {

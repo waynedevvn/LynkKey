@@ -25,11 +25,10 @@ struct SettledRulesTests {
     func wAfterGiSimpleTelex(_ c: Case) { expectTyped(c.keys, c.expected, simpleTelex) }
 
     /// D26: a second w on "ưa" removes the horn and locks the word, so a later z is a
-    /// letter and the tone stays; at the word end the tone is still there, so D4 restores
-    /// the keys ("Mốc khôi phục").
+    /// letter and the tone stays, at the word end too (D4 "Phím giống tiếng Việt").
     @Test(arguments: [
         Case("huaww", "huaw"), Case("chuaww ", "chuaw "), Case("muaww", "muaw"),
-        Case("muaww ", "muaw "), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chuawrwz "),
+        Case("muaww ", "muaw "), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chủawz "),
         // D26 "Ngoại lệ": a lone-w ư followed by a vowel keeps the second w as a letter.
         Case("waw", "ưaw"), Case("waw ", "waw "), Case("Warwick ", "Warwick "),
         Case("waxwing ", "waxwing "), Case("wraw ", "wraw "),
@@ -38,7 +37,7 @@ struct SettledRulesTests {
     func secondWOnHornedUA(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     @Test(arguments: [
-        Case("huaww", "huaw"), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chuawrwz "),
+        Case("huaww", "huaw"), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chủawz "),
     ])
     func secondWOnHornedUASimpleTelex(_ c: Case) { expectTyped(c.keys, c.expected, simpleTelex) }
 
@@ -56,14 +55,14 @@ struct SettledRulesTests {
     func uwoPair(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     /// D35: VNI "u7o" follows the rule of Telex "uwo". An open "ươ" ("thu7o73") is not a
-    /// syllable (D31), so the word end restores the keys.
+    /// syllable (D31); its keys being Vietnamese, it stays as shown (D4).
     @Test(arguments: [
         Case("u7o", "uơ"), Case("u7o ", "uơ "), Case("hu7o ", "huơ "), Case("thu7o3", "thuở"),
         Case("thu7o3 ", "thuở "), Case("ngu7o2i", "người"), Case("ngu7o72i", "người"),
         Case("hu7o7ng ", "hương "), Case("mu7o7n ", "mươn "), Case("u7on ", "ươn "),
-        Case("u7o7ng", "ương"), Case("thu7o73", "thưở"), Case("thu7o73 ", "thu7o73 "),
+        Case("u7o7ng", "ương"), Case("thu7o73", "thưở"), Case("thu7o73 ", "thưở "),
         Case("uo77", "uo7"),  // D26: 7 again on a pair hooked by "uo7" undoes it
-        Case("thuwowr ", "thuwowr "),
+        Case("thuwowr ", "thưở "),
     ])
     func u7oPairVNI(_ c: Case) {
         let telex = c.keys.contains("w")

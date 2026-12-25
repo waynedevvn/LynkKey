@@ -89,7 +89,7 @@ struct InPlaceComposerLetterTests {
         "known limit (D20): a new word glued to a Vietnamese word joins while a prefix is valid",
         arguments: [
             ("#hà", "nooij ", "#hànooij "),
-            ("ba", "nawm ", "banawm "),
+            ("ba", "nawm ", "bănm "),
             ("HÀ", "NOOIJ ", "HÀNOOIJ "),
         ])
     func knownLimit(_ before: String, _ keys: String, _ expected: String) {

@@ -8,7 +8,7 @@ Trong file này, "engine để nguyên" một phím nghĩa là engine trả `.pa
 
 - **Trong từ đang gõ, Lynk Key sửa tốt.** Lynk Key ra đúng ở 17/21 ca khi người gõ đổi dấu, xoá dấu, đặt dấu ở cuối hay giữa từ (D28 (Đặt dấu tự do)), gõ nhầm chữ rồi ⌫ hoặc gõ chữ thừa làm sai chính tả rồi ⌫ trước dấu cách. Bốn ca hỏng do hai luật. Theo D33 (Độ dài từ), từ đã quá 7 chữ không quay lại. Theo D32 (Backspace), ⌫ xoá chữ và mốc khôi phục sau ⌫ là chữ đang hiện.
 - **⌫ xoá chữ của phím gõ đúp thì mở khoá (phương án d, luật D26 (Gõ đúp phím dấu)).** Người lỡ gõ đúp phím dấu ("carr" ra "car") xoá chữ thừa bằng ⌫ rồi gõ lại dấu thì ra "cả". Nếu khoá còn sau ⌫ (K4) thì K4 là nguyên nhân ngõ cụt lớn nhất trong mô phỏng. K4 chiếm 60% số ngõ cụt ở cấu hình gốc và đứng đầu ở 42/45 cấu hình (mục 4.3). Độ lớn này phụ thuộc tỉ lệ lỡ gõ đúp phím dấu, là một số giả định không có nguồn (mục 4.4).
-- **Từ đã bị khôi phục thì không sửa lại được (K1).** Số đo ở ý này lấy trước khi D4 giữ "đep", "viêt" và "đươc" (ý "Chữ đọc được"); "tôt" vẫn là K1. Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"). Mọi cách sửa sau đó đọc chữ này như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Ca hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"). D31 (Âm tiết tiếng Việt hợp lệ) cho các từ này là không hợp lệ, nên D4 khôi phục "đep" thành "ddep", rồi ⌫ thêm `j` ra "ddepj". K1 chiếm 21% số ngõ cụt khi đo với khoá gõ đúp còn sau ⌫ (mục 4.3). K1 đứng đầu khi mọi lỗi đều sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ, vì hệ thống sửa từ đã khôi phục thành từ đúng. Hệ thống cũng có ca sửa sai (Notes đổi "ddep" thành "đé"). Ở ứng dụng không có tự sửa thì K1 vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1). Khi người gõ ⌫ lùi vào từ đó rồi gõ lại đúng chữ vừa xoá, Lynk Key tính như gõ lại các phím từ đầu (D20, ý "Gõ lại chữ vừa xoá"), nên B31 và X4 ra "đúng". Các ca K1 khác vẫn hỏng.
+- **Từ đã bị khôi phục thì không sửa lại được (K1).** Số đo ở ý này lấy trước khi D4 giữ chữ đọc được ("đep", "viêt") và từ gõ nhầm có phím giống tiếng Việt ("đúngg"); "tôt" vẫn là K1. Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"). Mọi cách sửa sau đó đọc chữ này như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Ca hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"). D31 (Âm tiết tiếng Việt hợp lệ) cho các từ này là không hợp lệ, nên D4 khôi phục "đep" thành "ddep", rồi ⌫ thêm `j` ra "ddepj". K1 chiếm 21% số ngõ cụt khi đo với khoá gõ đúp còn sau ⌫ (mục 4.3). K1 đứng đầu khi mọi lỗi đều sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ, vì hệ thống sửa từ đã khôi phục thành từ đúng. Hệ thống cũng có ca sửa sai (Notes đổi "ddep" thành "đé"). Ở ứng dụng không có tự sửa thì K1 vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1). Khi người gõ ⌫ lùi vào từ đó rồi gõ lại đúng chữ vừa xoá, Lynk Key tính như gõ lại các phím từ đầu (D20, ý "Gõ lại chữ vừa xoá"), nên B31 và X4 ra "đúng". Các ca K1 khác vẫn hỏng.
   - Ma trận và mô phỏng không mâu thuẫn. Ở Telex, sửa sau dấu cách **theo chữ trên màn hình**, tức xoá tới chỗ còn đúng rồi gõ tiếp, đúng ngay lần đầu 1116/1117 lần. Sửa **theo phím đã nhớ** như trong ma trận, tức ⌫ qua dấu cách rồi gõ phím dấu còn thiếu, đúng 929/1086 lần. Mô phỏng chỉ có cách thứ nhất thì ra 99,4–100%, vì cách đó không chạm K1.
 - **Từ tiếng Anh gõ nhầm một chữ rồi ⌫ trong từ bị hỏng (K3).** D32 đặt mốc khôi phục là chữ đang hiện. Ở từ tiếng Anh, chữ đang hiện là chữ Telex dở ("ưindows"). Phép đo trên 380 từ tiếng Anh mà Lynk Key giữ nguyên khi gõ thẳng cho thấy: thêm một chữ thừa cuối từ rồi ⌫ thì 93 từ hỏng ("with" → "ưith", "deep" → "dêp", "server" → "sẻver"). Hệ quả này là câu hỏi mở trong sổ quyết định, chưa ghi ở D32. D4 không hứa giữ từ tiếng Anh vì tiếng Việt thắng. D26 cũng đã chấp nhận làm hỏng một số từ. Vì vậy đây là chỗ cần chọn, không phải lỗi so với sổ. Trong mô phỏng, K3 không quá 3% số ngõ cụt (mục 4.3).
 - **Chế độ gạch chân không có cách sửa nào sau khi từ đã chốt (K7).** Trong từ, gạch chân sửa như thay tại chỗ (đặt dấu tự do vẫn chạy). Mọi cách sửa sau dấu cách hay sau mũi tên mà thay tại chỗ làm được (33 ca) đều hỏng ở gạch chân, vì D20 không chạy ở chế độ đó (D13 (Gạch chân là đường lui cuối cùng)). Telex của Apple cũng vậy (đã đo ở Sublime Text và Notes). Đây là điều người dùng chế độ gạch chân gặp khi họ nói "không đặt dấu tự do được".
@@ -95,7 +95,7 @@ Phép đo thêm cho K3 dùng 380 từ tiếng Anh mà Lynk Key giữ nguyên khi
 | B12 | `vieejt␣⌫s␣` | viết | viết | việts | T | ✓ / K7 |
 | B13 | `khoongf␣⌫z␣` | không | không | khồngz | T | ✓ / K7 |
 | B14 | `chaos␣⌫f␣` | chào | chào | cháof | T | ✓ / K7 |
-| B15 | `nhaamff␣⌫⌫f␣` | nhầm | nhầm | nhaamff | N | ✓ D4 khôi phục "nhaamff", phím f áp lên chữ đã nhớ (D20, ý "Từ D4 vừa khôi phục sau gõ đúp") / K7 |
+| B15 | `nhaamff␣⌫⌫f␣` | nhầm | nhầm | nhâmf | N | ✓ D4 giữ "nhâmf", phím f thêm dấu cho "nhâm" (D20) / K7 |
 | B16 | `duow␣⌫cj␣` | dược | dược | duơcj | M | ✓ / K7 |
 | B17 | `hoc␣⌫j␣` | học | học | hocj | M T | ✓ / K7 |
 | B18 | `hocf␣⌫⌫j␣` | học | học | hocj | M | ✓ / K7 |
@@ -109,9 +109,9 @@ Phép đo thêm cho K3 dùng 380 từ tiếng Anh mà Lynk Key giữ nguyên khi
 | B26 | `toot␣⌫s␣` | tốt | toots | toots | M | K1 |
 | B27 | `dduwowc␣⌫j␣` | được | được | đươcj | M | ✓ / K7 |
 | B28 | `hocf␣⌫j␣` | học | hocfj | hocfj | M | K1 (đổi dấu trên từ đã khôi phục) |
-| B29 | `ddungsg␣⌫⌫␣` | đúng | ddungs | ddungs | T N | K1 (chữ thừa) |
-| B30 | `ddungsg␣⌫⌫s␣` | đúng | ddungss | ddungss | T N | K1 (ca người dùng báo) |
-| B31 | `ddungsg␣⌫⌫⌫s␣` | đúng | đúng | ddungs | T N | ✓ D20 "Gõ lại chữ vừa xoá"; gạch chân: K1 |
+| B29 | `ddungsg␣⌫⌫␣` | đúng | đúng | đúng | T N | ✓ D4 giữ "đúngg" |
+| B30 | `ddungsg␣⌫⌫s␣` | đúng | đúngs | đúngs | T N | dấu sắc đã có, phím s là chữ cái (D26) |
+| B31 | `ddungsg␣⌫⌫⌫s␣` | đúng | đúns | đúns | T N | xoá quá một chữ: chữ hiện sau dấu cách là "đúngg", ⌫⌫ đã đủ |
 | B32 | `nghieengg␣⌫⌫␣` | nghiêng | nghieeng | nghieeng | T N | K5, K1 |
 | B33 | `ban␣⌫f␣`, phím cách nhau 30 ms | bàn | bàn | banf | N | ✓ / K7 |
 | B34 | `ban␣⌫` nghỉ 1,2 s rồi `f␣`, phím 30 ms | bàn | bàn | banf | N | ✓ / K7 |
@@ -133,8 +133,8 @@ Click và mũi tên đi cùng một đường trong bộ gõ (reset, D4), nên m
 | C7 | `hoan←s` | hoán | hoá‸n | hoasn | M | ✓ / K7 |
 | C8 | `nguoi←wf` | người | nguờ‸i | nguoừi | M | K11 / K7 |
 | C9 | `duong←←w` | dương | duơ‸ng | duoưng | M | K11 / K7 |
-| C10 | `ddungsg␣laf←←←⌫` | đúng là | ddungs‸ là | ddungs là | T N | K1 |
-| C11 | `ddungsg␣laf←←←⌫s` | đúng là | ddungss‸ là | ddungss là | T N | K1 |
+| C10 | `ddungsg␣laf←←←⌫` | đúng là | đúng‸ là | đúng là | T N | ✓ như B29 (suy từ mã) |
+| C11 | `ddungsg␣laf←←←⌫s` | đúng là | đúngs‸ là | đúngs là | T N | như B30 (suy từ mã) |
 | C12 | `tooi←s`, phím cách nhau 30 ms | tối | tố‸i | tôsi | N | ✓ / K7 |
 
 ### X. Xoá cả từ rồi gõ lại (mốc phải giữ đúng)
@@ -144,7 +144,7 @@ Click và mũi tên đi cùng một đường trong bộ gõ (reset, D4), nên m
 | X1 | `ddungsg␣⌥⌫ddungs␣` | đúng | đúng | đúng (theo mã) | mọi hồ sơ | ✓ |
 | X2 | `toi␣ddungsg⌥⌫ddungs␣` | toi đúng | toi đúng | toi đúng (theo mã) | mọi hồ sơ | ✓ |
 | X3 | `ddungsg␣` rồi 8 lần ⌫, `ddungs␣` | đúng | đúng | đúng | M T | ✓ |
-| X4 | `ddungsg␣` rồi 6 lần ⌫ (còn "dd"), `ungs␣` | đúng | đúng | ddúng | M T | ✓ D20 "Gõ lại chữ vừa xoá"; gạch chân: K1 ("dd" đọc như chữ cái) |
+| X4 | `ddungsg␣` rồi 6 lần ⌫ (còn "dd"), `ungs␣` | đúng | úng | úng | M T | xoá theo số phím đã gõ, nhưng màn hình chỉ có 5 chữ |
 | X5 | Bấm đúp chọn từ, gõ lại | từ mới | cần đo thật | cần đo thật | mọi hồ sơ | — |
 
 X5: theo mã, D20 không gieo khi có vùng chọn và phím đầu bắt đầu từ mới, nên dự đoán là đúng. Đồ giả hiện có không mô phỏng được app thay vùng chọn bằng phím mà engine để nguyên.

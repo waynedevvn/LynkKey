@@ -117,8 +117,8 @@ struct WordComposerTests {
             ("interest ⌫⌫⌫⌫⌫⌫⌫terest ", "interest "),
             ("interest↩⌫⌫⌫⌫⌫⌫⌫terest ", "interest "),
             ("pressure ⌫⌫⌫⌫⌫⌫⌫⌫ressure ", "pressure "),
-            ("ddungsg ⌫⌫⌫s ", "đúng "),
-            ("ddungsg ⌫⌫⌫⌫⌫⌫ungs ", "đúng "),
+            ("hopsg ⌫⌫⌫s ", "hóp "), ("ddungsg ⌫⌫ ", "đúng "),
+            ("hopsg ⌫⌫⌫⌫⌫ops ", "hóp "),
             ("defender ⌫⌫⌫er ", "defender "),
             ("defenders ⌫⌫⌫⌫ers ", "defenders "),
             ("beseech ⌫⌫⌫⌫ech ", "beseech "),
@@ -132,14 +132,14 @@ struct WordComposerTests {
             ("nhaamff ⌫⌫f ", "nhầm "),
             ("their ⌫⌫⌫e ", "thê "),
             ("defender ⌫⌫⌫en ", "defenden "),
-            ("nhaamff ⌫⌫f⌫f ", "nhầm "),
-            ("express ⌫⌫s⌫s ", "ếp "),
+            ("boorr ⌫⌫r⌫r ", "bổ "),
+            ("express ⌫⌫s⌫s ", "express "),
             ("worry ⌫⌫⌫r⌫ry ", "worry "),
             ("defender ⌫⌫⌫e⌫e⌫er ", "defender "),
             ("their ⌫⌫⌫i⌫ir ", "their "),
             ("goossens ⌫⌫⌫⌫⌫⌫s⌫ssens ", "goossens "),
             ("oroonoko ⌫⌫⌫⌫⌫⌫o⌫onoko ", "oroonoko "),
-            ("ddungsg ⌫⌫⌫s⌫s ", "đúng "),
+            ("hopsg ⌫⌫⌫s⌫s ", "hóp "),
             ("are ⌫⌫⌫r⌫re ", "are "),
             ("africa ⌫⌫⌫⌫⌫r⌫rica ", "africa "),
             ("aff ⌫⌫f⌫f ", "à "),
@@ -157,7 +157,7 @@ struct WordComposerTests {
             ("ARE ⌫⌫E⌫r ", "ARE ⌫⌫r "),
             ("aff ⌫⌫f⌫e ", "aff ⌫⌫e "),
             ("defender ⌫⌫⌫e⌫ ", "defender ⌫⌫⌫ "),
-            ("nhaamff ⌫⌫f⌫j ", "nhaamff ⌫⌫j "),
+            ("boorr ⌫⌫r⌫j ", "boorr ⌫⌫j "),
             ("defender ⌫⌫r⌫a ", "defender ⌫⌫a "),
             ("DEFENDER ⌫⌫R⌫a ", "DEFENDER ⌫⌫a "),
             ("goossens ⌫⌫s⌫1 ", "goossens ⌫⌫1 "),
@@ -177,19 +177,19 @@ struct WordComposerTests {
             ("defender ⌫⌫⌫e⌫↩", "defender ⌫⌫⌫↩"),
             ("ARE ⌫⌫E⌫↩", "ARE ⌫⌫↩"),
             ("are ⌫⌫⌫r⌫↩", "are ⌫⌫⌫↩"),
-            ("nhaamff ⌫⌫f⌫↩", "nhaamff ⌫⌫↩"),
+            ("boorr ⌫⌫r⌫↩", "boorr ⌫⌫↩"),
             ("interest ⌫⌫⌫⌫⌫⌫⌫t⌫terest ", "interest "),
         ])
     func takenBack(keys: String, without: String) { #expect(typed(keys) == typed(without)) }
 
     @Test("what was remembered of a word is forgotten once the caret or the text moved")
     func forgotten() {
-        #expect(typed("nhaamff ⌫⌫→f ") == typed("f ", after: "nhaamf"))
+        #expect(typed("boorr ⌫⌫→r ") == typed("r ", after: "boor"))
         #expect(typed("their ⌫⌫⌫→i ") == typed("i ", after: "the"))
         #expect(typed("are ⌫⌫⌫r⌫→t ") == "t ")
         #expect(typed("are ⌫⌫⌫r⌫→↩") == "\n")
         var field = Field()
-        field.type("nhaamff ⌫⌫")
+        field.type("boorr ⌫⌫")
         field.text = "ban"
         field.type("f ")
         #expect(field.shown == "bàn ")

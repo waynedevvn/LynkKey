@@ -39,8 +39,17 @@ for (const onset of ["", "v", "d", "dd", "nh", "qu", "gi"])
         cases.add(onset + vowels + final + tone + " ");
         cases.add(onset + vowels + tone + final + " ");
       }
-const words = "macaw kowtow toprow yeet dawg law hawk meet root keep next part person church data photo piece music wp wc win swim twist owing haas vunw nuocw truongw";
+const words = "macaw kowtow toprow yeet dawg law hawk meet root keep next part person church data photo piece music wp wc win swim twist owing haas vunw nuocw truongw danhsach hocsinh chinhsua cuocsong anhxinh nhanxet tamsu ngocson truongson nguyenxuan";
 for (const word of words.split(" ")) cases.add(word + " ");
+
+// Slips of the hand: two keys swapped, one left out, one twice, and one next to it.
+for (const word of "khoong nguowif tieengs vieetj dduocwj laf mootj nhuwngx cuar thaays bieets chuyeenj toots ddepj tuw muaj hoom ddungs quas giuwx nois xin noi".split(" "))
+  for (let i = 0; i < word.length; i += 1) {
+    cases.add(word.slice(0, i) + word.slice(i + 1) + " ");
+    cases.add(word.slice(0, i + 1) + word.slice(i) + " ");
+    cases.add(word.slice(0, i) + (word[i + 1] ?? "") + word[i] + word.slice(i + 2) + " ");
+    for (const slip of "kgnsaewop") cases.add(word.slice(0, i + 1) + slip + word.slice(i + 1) + " ");
+  }
 
 const input = [...cases];
 const engine = execFileSync(process.argv[2], { input: input.join("\n") + "\n", maxBuffer: 1e8 }).toString().split("\n");

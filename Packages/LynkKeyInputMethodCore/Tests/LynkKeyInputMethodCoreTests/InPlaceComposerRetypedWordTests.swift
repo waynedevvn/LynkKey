@@ -20,8 +20,8 @@ struct InPlaceComposerRetypedWordTests {
             ("interest ⌫⌫⌫⌫⌫⌫⌫terest ", "interest "),  // past 7 letters (D33)
             ("interest⏎⌫⌫⌫⌫⌫⌫⌫terest ", "interest "),
             ("pressure ⌫⌫⌫⌫⌫⌫⌫⌫ressure ", "pressure "),
-            ("ddungsg ⌫⌫⌫s ", "đúng "),  // a stray letter fixed after Space
-            ("ddungsg ⌫⌫⌫⌫⌫⌫ungs ", "đúng "),
+            ("hopsg ⌫⌫⌫s ", "hóp "), ("ddungsg ⌫⌫ ", "đúng "),  // a stray letter fixed after Space
+            ("hopsg ⌫⌫⌫⌫⌫ops ", "hóp "),
             // The remembered composition (D20 "Từ D4 vừa khôi phục sau gõ đúp") takes the first
             // key only; the next deleted letter typed again goes back to the word's keys.
             ("defender ⌫⌫⌫er ", "defender "),
@@ -50,14 +50,14 @@ struct InPlaceComposerRetypedWordTests {
             ("defender ⌫⌫⌫en ", "defenden "),  // the second key is not the next deleted letter
             // A key the remembered composition took, taken back at once with ⌫, leaves the word as
             // if neither was typed.
-            ("nhaamff ⌫⌫f⌫f ", "nhầm "),
-            ("express ⌫⌫s⌫s ", "ếp "),
+            ("boorr ⌫⌫r⌫r ", "bổ "),
+            ("express ⌫⌫s⌫s ", "express "),
             ("worry ⌫⌫⌫r⌫ry ", "worry "),
             ("defender ⌫⌫⌫e⌫e⌫er ", "defender "),
             ("their ⌫⌫⌫i⌫ir ", "their "),
             ("goossens ⌫⌫⌫⌫⌫⌫s⌫ssens ", "goossens "),
             ("oroonoko ⌫⌫⌫⌫⌫⌫o⌫onoko ", "oroonoko "),
-            ("ddungsg ⌫⌫⌫s⌫s ", "đúng "),
+            ("hopsg ⌫⌫⌫s⌫s ", "hóp "),
             ("are ⌫⌫⌫r⌫re ", "are "),  // ⌫ deletes "ả", the word's one character (D32)
             ("africa ⌫⌫⌫⌫⌫r⌫rica ", "africa "),
             ("aff ⌫⌫f⌫f ", "à "),
@@ -81,7 +81,7 @@ struct InPlaceComposerRetypedWordTests {
             ("ARE ⌫⌫E⌫r ", "ARE ⌫⌫r "),
             ("aff ⌫⌫f⌫e ", "aff ⌫⌫e "),
             ("defender ⌫⌫⌫e⌫ ", "defender ⌫⌫⌫ "),
-            ("nhaamff ⌫⌫f⌫j ", "nhaamff ⌫⌫j "),
+            ("boorr ⌫⌫r⌫j ", "boorr ⌫⌫j "),
             ("defender ⌫⌫r⌫a ", "defender ⌫⌫a "),
             ("DEFENDER ⌫⌫R⌫a ", "DEFENDER ⌫⌫a "),
             ("goossens ⌫⌫s⌫1 ", "goossens ⌫⌫1 "),
@@ -102,7 +102,7 @@ struct InPlaceComposerRetypedWordTests {
             ("defender ⌫⌫⌫e⌫⏎", "defender ⌫⌫⌫⏎"),
             ("ARE ⌫⌫E⌫⏎", "ARE ⌫⌫⏎"),
             ("are ⌫⌫⌫r⌫⏎", "are ⌫⌫⌫⏎"),
-            ("nhaamff ⌫⌫f⌫⏎", "nhaamff ⌫⌫⏎"),
+            ("boorr ⌫⌫r⌫⏎", "boorr ⌫⌫⏎"),
             ("interest ⌫⌫⌫⌫⌫⌫⌫t⌫terest ", "interest "),
         ])
     func takenBack(_ keys: String, _ without: String) {
@@ -117,11 +117,11 @@ struct InPlaceComposerRetypedWordTests {
     @Test("the key replaces the word in one insertText after the D20 read (N3)")
     func oneReplacement() {
         var s = InPlaceSession()
-        s.type("ddungsg ⌫⌫⌫")
-        #expect(s.doc.text == "ddung")
+        s.type("hopsg ⌫⌫⌫")
+        #expect(s.doc.text == "hop")
         let before = s.doc.calls.count
         s.type("s")
-        #expect(s.doc.text == "đúng")
+        #expect(s.doc.text == "hóp")
         let made = s.calls(since: before)
         #expect(made.filter { if case .insert = $0 { true } else { false } }.count == 1)
         #expect(made.filter { if case .read = $0 { true } else { false } }.count == 1)
@@ -161,15 +161,15 @@ struct InPlaceComposerRetypedWordTests {
     func eventsForget() {
         do {
             var s = InPlaceSession()
-            s.type("ddungsg ⌫⌫⌫")
+            s.type("hopsg ⌫⌫⌫")
             s.click()
-            s.type("s ")
-            #expect(s.doc.text == "ddungs ")
+            s.type("a ")
+            #expect(s.doc.text == "hopa ")
         }
         do {
             var s = InPlaceSession()
-            s.type("ddungsg ⌫⌫⌫←s ")
-            #expect(s.doc.text == "ddungs ")
+            s.type("boossn ⌫⌫⌫←s ")
+            #expect(s.doc.text == "booss ")
         }
     }
 

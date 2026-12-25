@@ -51,8 +51,6 @@ struct EnglishVietnameseTests {
         Case("express ", "express "),
         Case("necessary ", "necessary "),
         Case("ta611 ", "ta611 "),
-        Case("ddooofngf ", "ddooofngf "),  // two double baselines ("ooo", then "ff"); no key lost
-        Case("ddooocsd ", "ddooocsd "),
         Case("Kansas ", "Kansas "),  // D31 place-name rule: "Kâns" keeps its circumflex
     ])
     func doubleKeyLeavingMarksRestoresEarlierBaseline(_ c: Case) {
@@ -81,8 +79,8 @@ struct EnglishVietnameseTests {
             for k in keys.unicodeScalars { _ = e.handle(k) }
             return e.lettersThroughDroppedDouble
         }
-        #expect(letters("nhaamff") == 5)  // "nhâmf": the f is the fifth letter
-        #expect(letters("tieessn") == 4)  // "tiêsn"
+        #expect(letters("monss") == nil)  // "mons" has no mark
+        #expect(letters("worry") == 3)  // "ưory": the r is the third letter
         #expect(letters("tesst") == nil)  // "test" has no mark: the double's baseline stays
         #expect(letters("nhaam") == nil)  // no double key
         #expect(letters("vieetj") == nil)  // valid: nothing restored

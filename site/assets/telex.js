@@ -1,6 +1,8 @@
 // Telex for the "try it" field of the page: a small version of LynkKeyEngine for one word at a
 // time. tests/telex.sh compares it with the engine on every Vietnamese syllable.
 
+import { LIKENESS } from "./key-likeness.js";
+
 const MARKED = { "a^": "â", "a(": "ă", "e^": "ê", "o^": "ô", "o+": "ơ", "u+": "ư", "d-": "đ" };
 const TONES = { s: "\u0301", f: "\u0300", r: "\u0309", x: "\u0303", j: "\u0323" };
 const VOWELS = "aeiouy";
@@ -72,13 +74,16 @@ function compose(keys) {
         : names.startsWith("oa") ? vowels[1]
         : vowels.find((l) => "uoa".includes(l.base));
       if (!target) letters.push({ base: "u", mark: "+", upper: key !== k, fromW: true });
+      // "nguwoiw": the w of the "ơ" that took its horn from "ư".
+      else if (letters.at(-1) !== target && names.includes("uo") && target.mark === "" && vowels[names.indexOf("uo")].mark === "+") target.mark = "+";
+      else if (target.fromW && vowels.length > 1) push(key);
       else if (target.mark === "+" || target.mark === "(") {
         locked = true;
         if (target.fromW) letters.pop();
         else target.mark = "";
         push(key);
       } else target.mark = target.base === "a" ? "(" : "+";
-    } else if (k === "d" && letters[0]?.base === "d" && (letters.length === 1 || hasVowel)) {
+    } else if (k === "d" && letters[0]?.base === "d" && (letters.length === 1 || hasVowel || /^d[ckh]$/.test(letters.map((l) => l.base).join("")))) {
       if (letters[0].mark) {
         [letters[0].mark, locked] = ["", true];
         push(key);
@@ -88,10 +93,13 @@ function compose(keys) {
     }
   }
 
-  // "ươ" once something follows it: huơ, but hương.
+  // One horn on "uo" is on the o at the end, on both once something follows: huơ, but hương.
   letters.forEach((l, i) => {
     const [next, after] = [letters[i + 1], letters[i + 2]];
-    if (l.base === "u" && i >= nucleusStart(letters) && next?.base === "o" && next.mark === "+" && after) l.mark = "+";
+    if (l.base !== "u" || i < nucleusStart(letters) || next?.base !== "o") return;
+    if (!after && l.mark === "+" && !next.mark && !l.fromW) [l.mark, next.mark] = ["", "+"];
+    else if (after)
+      if ((l.mark === "+" && !next.mark) || (next.mark === "+" && !l.mark)) l.mark = next.mark = "+";
   });
   return { letters, tone, locked };
 }
@@ -110,11 +118,10 @@ function toneIndex(letters) {
   return start + (["oa", "oe", "uy"].includes(names) ? 1 : 0);
 }
 
-function render({ letters, tone }) {
-  const at = tone ? toneIndex(letters) : -1;
+function render({ letters, tone }, place = tone ? toneIndex(letters) : -1) {
   return letters
     .map((l, i) => {
-      const text = (shown(l) + (i === at ? TONES[tone] : "")).normalize("NFC");
+      const text = (shown(l) + (i === place ? TONES[tone] : "")).normalize("NFC");
       return l.upper ? text.toUpperCase() : text;
     })
     .join("");
@@ -158,10 +165,12 @@ function isSyllable({ letters, tone, locked }) {
 const CLOSED = new Set([...NASAL, ...STOP].map((rime) => rime.match(/^[aăâeêioôơuưy]+/)[0]));
 const LOOSE_FINAL = /^(ch?|m|ng?|nh|p|t|g|h)$/;
 
+/** Letters without their marks. */
+const bare = (letters) => letters.replace(/[âăêôơưđ]/g, (l) => ({ â: "a", ă: "a", ê: "e", ô: "o", ơ: "o", ư: "u", đ: "d" })[l]);
+
 /** Whether a syllable begins with `onset` and `rime`, or does with marks typed later. */
 function mayGrow(onset, rime) {
-  if (!ONSETS.has(onset)) return false;
-  const bare = (letter) => ({ â: "a", ă: "a", ê: "e", ô: "o", ơ: "o", ư: "u" })[letter] ?? letter;
+  if (!ONSETS.has(onset) || (onset === "gi" && rime.startsWith("i"))) return false;
   // The u of "qu" may be the first letter of the rime, too.
   if (onset === "qu" && !/^[iuư]/.test(rime) && mayGrow("", "u" + rime)) return true;
   return [...RIMES].some((whole) =>
@@ -186,17 +195,6 @@ function isLoose({ letters, tone, locked }, keys) {
   if (final && !LOOSE_FINAL.test(final) && !(fromD && final === "k")) return false;
   if (!fromD && vowels === "ă" && /^[gh]$/.test(final)) return false;
 
-  // Once no syllable begins so, the app takes the keys as they are: "nhuwgs".
-  for (let i = 1; i < keys.length; i += 1) {
-    const before = compose(keys.slice(0, i));
-    const from = nucleusStart(before.letters);
-    const [head, tail] = [before.letters.slice(0, from), before.letters.slice(from)].map((part) => part.map(shown).join(""));
-    if (!tail || head + tail === "qu" || mayGrow(head, tail)) continue;
-    if (before.letters.length === compose(keys.slice(0, i - 1)).letters.length) return false;
-    if (before.tone !== tone || before.letters.length + keys.length - i !== letters.length) return false;
-    break;
-  }
-
   if (fromD) return true;
   if (/.aa/.test(typed) && vowels.includes("â")) return true;
   if (/[iy]ee/.test(typed) && vowels.includes("ê")) return true;
@@ -208,6 +206,73 @@ function isLoose({ letters, tone, locked }, keys) {
   // "macaw" would lose a vowel.
   return typed.match(/[aeiouy]/g)?.length === letters.filter((l) => isVowel(l) && !l.fromW).length
     || (lone >= 0 && !/[aeiouy]/.test(typed));
+}
+
+/** The word as the app shows it: once no syllable begins so, it takes the keys as they are. */
+function asTyped(keys) {
+  for (let i = 1; i <= keys.length; i += 1) {
+    const { letters, locked } = compose(keys.slice(0, i));
+    if (locked) {
+      // The letter comes back; the tone stays where it is.
+      const word = compose(keys);
+      return render(word, word.tone ? toneIndex(compose(keys.slice(0, i - 1)).letters) : -1);
+    }
+    const from = nucleusStart(letters);
+    const [onset, rime] = [letters.slice(0, from), letters.slice(from)].map((part) => part.map(shown).join(""));
+    if (rime ? onset + rime === "qu" || mayGrow(onset, rime) : /^[dđ][ckh]$/.test(onset) || [...ONSETS].some((o) => o.startsWith(onset))) continue;
+    // A key that would mark a letter there is a letter itself.
+    const before = compose(keys.slice(0, i - 1));
+    const kept = letters.length > before.letters.length && !letters.at(-1).fromW ? i : i - 1;
+    // The tone stays where it is.
+    const word = compose(keys.slice(0, kept));
+    return render(word, word.tone ? toneIndex(before.letters) : -1) + keys.slice(kept);
+  }
+  return render(compose(keys));
+}
+
+/** How much likelier the keys are as a Vietnamese word than as an English one, in quarters. */
+function likeness(keys, isWhole = true) {
+  const typed = [...keys.toLowerCase()].map((key) => key.charCodeAt(0) - 97);
+  let [sum, a, b] = [0, 26, 26];
+  for (const key of isWhole ? [...typed, 26] : typed) {
+    sum += LIKENESS.charCodeAt((a * 27 + b) * 27 + key) - 59;
+    [a, b] = [b, key];
+  }
+  return sum;
+}
+
+/** Whether the letters are a syllable written without marks, or, if not `isWhole`, may begin one. */
+function isPlain(letters, isWhole) {
+  const parts = [...letters].map((base) => ({ base }));
+  const from = nucleusStart(parts);
+  let [onset, rime] = [letters.slice(0, from), letters.slice(from)];
+  if (!rime) return !isWhole && [...ONSETS].some((o) => o.startsWith(onset));
+  if (!isWhole) return onset + rime === "qu" || mayGrow(onset, rime);
+  return ONSETS.has(onset) && [...RIMES, "ăk"].some((whole) => bare(whole) === rime && fits(onset, whole) || onset === "gi" && bare(whole) === "i" + rime);
+}
+
+/** Two syllables without marks, written as one word: "danhsach". */
+function isTwoPlainSyllables(keys, isWhole) {
+  const typed = keys.toLowerCase();
+  if (typed.length < 4) return false;
+  for (let i = 1; i < typed.length; i += 1)
+    if (isPlain(typed.slice(0, i), true) && isPlain(typed.slice(i), isWhole)) return true;
+  return false;
+}
+
+/** Whether the keys, shown as `app`, are those of a Vietnamese word, mistyped. */
+function looksVietnamese(keys, app) {
+  if (compose(keys).letters[0].fromW || isTwoPlainSyllables(keys, app.length <= 7)) return false;
+  const isStroke = /^dd/i.test(keys) && /^đ/i.test(app);
+  // Past seven letters the app judges the keys before the eighth.
+  if (app.length > 7) return likeness(keys.slice(0, 7 - app.length), false) > 48;
+  return likeness(keys) > (isStroke ? 0 : 28);
+}
+
+/** Whether a syllable is an English word by its keys: "here" is not "hể", nor "was" "ứa". */
+function looksEnglish({ letters }, keys) {
+  if (letters.length < 2 || letters[0].mark === "-" || /o[sfrxj]o/i.test(keys)) return false;
+  return likeness(keys) < (letters[0].fromW && keys.match(/w/gi).length === 1 ? -10 : -24);
 }
 
 /** A syllable with a mark whose last key is pressed again and again: "choiwfiii" is "chờiiii". */
@@ -236,9 +301,14 @@ export function finished(keys) {
   const word = compose(keys);
   const text = render(word);
   // "đc", "đt": no English word begins with dd.
-  if (/^dd[^aeiouyw]+$/i.test(keys) && !word.locked) return text;
-  if (!word.locked && (isSyllable(word) || isLoose(word, keys))) return text;
-  return stretched(keys) ?? (text === keys || isSyllable(word) ? text : keys);
+  if ((/^dd[^aeiouyw]+$/i.test(keys) || /^đ[ckh]$/i.test(text)) && !word.locked) return text;
+  if (!word.locked && isSyllable(word)) return looksEnglish(word, keys) ? keys : text;
+  const app = asTyped(keys);
+  if (text === app && isLoose(word, keys)) return text;
+  const long = stretched(keys);
+  if (long) return long;
+  if (app === keys || (app === text && isSyllable(word))) return app;
+  return looksVietnamese(keys, app) ? app : keys;
 }
 
 /** A whole text: words of letters go through Telex, the rest stays. */

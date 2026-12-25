@@ -10,6 +10,8 @@ enum SpellMode {
     case seeded
     /// At a word boundary (D4, D21): a complete valid syllable.
     case full
+    /// A complete syllable written without its marks and tone, as in a file name: "truong".
+    case plain
 }
 
 enum Spelling {
@@ -130,7 +132,7 @@ enum Spelling {
         }
         if v < 0 {
             // Consonants only: may still grow into an initial ("n" → "ngh…").
-            if mode == .full { return false }
+            if mode == .full || mode == .plain { return false }
             return isInitialPrefix(w, allowZFWJ: allowZFWJ)
         }
 
@@ -145,7 +147,7 @@ enum Spelling {
         if v == 1 && c0 == Ch.q {
             // q is always followed by u (D31).
             if w.base[1] != Ch.u || w.mod[1] != Mod.none { return false }
-            if n == 2 { return mode != .full }
+            if n == 2 { return mode != .full && mode != .plain }
             if !w.isVowel(2) { return false }
             rs = 2
             glide = Ch.u
@@ -203,7 +205,9 @@ enum Spelling {
         // vowels it would turn English words into syllables (ask → ák).
         let finalK =
             finalStart == n - 1 && w.code(finalStart) == Ch.k
-            && finalStart >= 1 && w.code(finalStart - 1) == Code.aBreve
+            && finalStart >= 1
+            && (w.code(finalStart - 1) == Code.aBreve
+                || mode == .plain && w.code(finalStart - 1) == Ch.a)
         var packed: UInt32 = 0
         k = 0
         while k < length {
@@ -225,8 +229,8 @@ enum Spelling {
                 switch mode {
                 case .full:
                     if w.tone != Tone.acute && w.tone != Tone.dot { return false }
-                case .prefix, .seeded:
-                    break  // The tone can still change before the word ends.
+                case .prefix, .seeded, .plain:
+                    break  // The tone can still change before the word ends, or is not written.
                 }
             }
         }
@@ -318,6 +322,12 @@ enum Spelling {
                 if el == length && e == packed && !excluded(e, restrict) { return true }
             case .seeded:
                 if el >= length && (e & mask) == packed && !excluded(e, restrict) { return true }
+            case .plain:
+                if el == length && compatiblePrefix(packed, e, length: length)
+                    && !excluded(e, restrict)
+                {
+                    return true
+                }
             case .prefix:
                 if el >= length && compatiblePrefix(packed, e, length: length)
                     && !excluded(e, restrict)

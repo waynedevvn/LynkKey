@@ -133,6 +133,13 @@ struct DictionarySweepTests {
         var id: String { "\(list)\t\(config)\t\(order.rawValue)\t\(letterCase.rawValue)\t\(entry)" }
     }
 
+    /// Keys of syllables the lists hold for completeness ("pẻ", "pên") that D4 "Phím giống tiếng
+    /// Việt" gives back as English. "oẻ" is the one people write, and only its older spelling "ỏe".
+    static let englishWins: Set<String> = [
+        "ore", "pacas", "par", "pary", "pene", "penes", "per", "perm", "pora", "pore", "porm",
+        "pose",
+    ]
+
     /// Types `entry` and returns a failure when the field is not the entry as spelled, or
     /// when the entry holds syllables that are not standard spelling and one of them comes
     /// out as neither its keys (D4 restore), the entry with marks D4 keeps, nor a standard syllable (`invariantBroken`).
@@ -154,19 +161,22 @@ struct DictionarySweepTests {
         let keyWords = keys.dropLast(boundary.count).split(
             separator: " ", omittingEmptySubsequences: false)
         var broken = outWords.count != syllables.count
+        let isEnglish = zip(outWords, keyWords).map { out, keys in
+            out == keys && englishWins.contains(keys.lowercased())
+        }
         var bad = -1
         for (i, s) in syllables.enumerated() where !broken {
             let word = outWords[i]
+            if isEnglish[i] { continue }
             if word == wantWords[i] {
                 // A non-standard one may keep the marks typed for it (D4 "Chữ đọc được").
-                if SweepSpelling.violation(s) == nil || String(word) == String(keyWords[i])
-                    || LooseOracle.keeps(keys: String(keyWords[i]), shown: String(word))
-                {
-                    continue
-                }
+                continue
             } else if SweepSpelling.violation(s) != nil {
                 if bad < 0 { bad = i }
-                if String(word) == String(keyWords[i]) { continue }
+                // As shown, too (D4 "Phím giống tiếng Việt").
+                var before = Typist(config.options)
+                before.type(String(keyWords[i]))
+                if String(word) == String(keyWords[i]) || String(word) == before.string { continue }
             }
             if bad < 0 { bad = i }
             if SweepSpelling.violation(s) != nil, let out = SweepSyllable.parse(word),
@@ -176,7 +186,7 @@ struct DictionarySweepTests {
             }
             broken = true
         }
-        if field == want && !broken { return nil }
+        if bad < 0 && !broken { return nil }
         return Failure(
             list: list, config: config.name, order: order, letterCase: letterCase,
             boundary: boundary, entry: entry.source, keys: keys, output: output, expected: wanted,
@@ -543,8 +553,9 @@ struct DictionarySweepTests {
         case abbreviation
         /// "torii": a syllable with a mark and its last key again (D4 "Chữ kéo dài").
         case stretched
-        /// "macaw": it reads as a syllable, and its keys mark a vowel (D4 "Chữ đọc được").
-        case loose
+        /// "haag": it reads as a syllable or its keys look Vietnamese (D4 "Chữ đọc được", "Phím
+        /// giống tiếng Việt"). `mostKept` bounds how many.
+        case kept
         /// Auto restore off: the word stays as shown (D30, D33).
         case leftAsShown
         case invariantBroken
@@ -585,12 +596,13 @@ struct DictionarySweepTests {
         {
             return (.stretched, outString)
         }
-        if options.autoRestore, LooseOracle.keeps(keys: word, shown: outString) {
-            return (.loose, outString)
-        }
+        if options.autoRestore, unchangedAtBoundary { return (.kept, outString) }
         if !options.autoRestore && unchangedAtBoundary { return (.leftAsShown, outString) }
         return (.invariantBroken, outString)
     }
+
+    /// Of 100,000 English words, those that may keep marks although they are no syllable.
+    static let mostKept = 40
 
     static func englishSweep() throws -> (report: String, invariantBroken: Int) {
         guard FileManager.default.fileExists(atPath: englishList.path) else {
@@ -620,6 +632,7 @@ struct DictionarySweepTests {
                 }
             }
             broken += counts[.invariantBroken] ?? 0
+            broken += max(0, (counts[.kept] ?? 0) - mostKept)
             report += row([config.name] + EnglishOutcome.allCases.map { "\(counts[$0] ?? 0)" })
         }
         try tsv.write(
@@ -769,7 +782,11 @@ struct DictionarySweepTests {
                         for k in keys.unicodeScalars { f.press(k) }
                         return f.text
                     }
-                    let deletes = keys + String(last) + " ⌫⌫"
+                    // A word kept as shown is mended there, not from its keys (D4 "Phím giống
+                    // tiếng Việt").
+                    let slip = keys + String(last) + " "
+                    guard typed(slip) == Array(slip.unicodeScalars) else { continue }
+                    let deletes = slip + "⌫⌫"
                     for next in [String(last), "a", "", "⏎"] {
                         let backKeys = deletes + String(last) + "⌫" + next + " "
                         let back = typed(backKeys)

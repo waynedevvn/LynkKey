@@ -315,7 +315,11 @@ struct ExternalCasesTests {
                     let shown = Array(pre.screen)
                     if !shortcuts {
                         let preValid = Spelling.check(pre.word, .full, allowZFWJ: allowZFWJ)
-                        if preValid && Array(word) != shown {
+                        // D4 "Phím giống tiếng Việt": an English word that spells a syllable gets
+                        // its keys back ("was").
+                        if preValid && Array(word) != shown
+                            && !(options.autoRestore && Array(word) == raw)
+                        {
                             f.fail(
                                 "boundary-valid-changed",
                                 "valid \(pre.screen) became \(String(String.UnicodeScalarView(word))) (D4/D31)"
@@ -338,11 +342,9 @@ struct ExternalCasesTests {
                                     $0.properties.lowercaseMapping.unicodeScalars.first!
                                 })
                             && Array(word) == shown
-                        let text = { (s: [Unicode.Scalar]) in String(String.UnicodeScalarView(s)) }
-                        let keepsLoose =
-                            Array(word) == shown
-                            && LooseOracle.keeps(keys: text(raw), shown: text(shown))
-                        if !valid && !keepsStroke && !keepsLoose && Array(word) != raw {
+                        // D4 leaves the word as shown or gives its keys back, nothing between. Which
+                        // of the two is measured on word lists (DictionarySweep, KeyLikenessTests).
+                        if !valid && !keepsStroke && Array(word) != shown && Array(word) != raw {
                             f.fail(
                                 "boundary-restore",
                                 "word \(String(String.UnicodeScalarView(word))) neither valid (D31) nor the keys since the restore point \(String(String.UnicodeScalarView(raw))) (D4)"
@@ -447,7 +449,7 @@ struct ExternalCasesTests {
         #expect(run("⟦ba⟧ef␣").output == "baè␣" && run("⟦cả⟧r␣").output == "car␣")
         #expect(run("⟦viet⟧j␣").output == "vietj␣" && run("⟦hoc⟧f␣").output == "hocf␣")
         // Remaining limit: a new word that starts like a valid continuation still joins.
-        #expect(run("⟦#hà⟧nooij␣").output == "#hànooij␣" && run("⟦ba⟧nawm␣").output == "banawm␣")
+        #expect(run("⟦#hà⟧nooij␣").output == "#hànooij␣" && run("⟦ba⟧nawm␣").output == "bănm␣")
     }
 
     // MARK: - The test

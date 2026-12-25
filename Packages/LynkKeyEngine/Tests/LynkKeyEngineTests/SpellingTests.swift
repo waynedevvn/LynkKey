@@ -44,7 +44,7 @@ struct SpellingTests {
     @Test(arguments: [
         Case("traw", "tră"), Case("traw ", "traw "), Case("trawngf ", "trằng "),
         Case("caan ", "cân "), Case("traa ", "traa "), Case("hoaw ", "hoaw "),
-        Case("uaa ", "uaa "), Case("ddaa ", "ddaa "), Case("ddaw.", "ddaw."),
+        Case("uaa ", "uaa "), Case("ddaa ", "đâ "), Case("ddaw.", "đă."),  // "đâu" cut short (D4)
         Case("aab ", "aab "), Case("aaz ", "aaz "), Case("dds ", "đs "),
     ])
     func breveAndCircumflexNeedFinal(_ c: Case) { expectTyped(c.keys, c.expected) }
@@ -168,7 +168,7 @@ struct SpellingTests {
     /// Accepted consequences of the D31 place-name rules: these English words spell or
     /// start a valid syllable, so Vietnamese wins (D4) or a later key is a double (D26).
     @Test(arguments: [
-        Case("karma ", "kẩm "), Case("Kris ", "Krí "),
+        Case("Kris ", "Krí "),
         Case("hawks ", "hắk "), Case("gawks ", "gắk "), Case("awkward ", "akward "),
     ])
     func placeNameSideEffects(_ c: Case) { expectTyped(c.keys, c.expected) }

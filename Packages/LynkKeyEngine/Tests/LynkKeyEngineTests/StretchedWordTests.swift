@@ -36,9 +36,16 @@ struct StretchedWordTests {
         arguments: [
             "roommate ", "keenness ", "greenness ", "hiiii ", "helloooo ", "wiiu ", "hmmmm ",
             "zzzz ", "cheese ", "referee ", "retest ", "guru ", "siri ", "tiara ", "Rufus ",
-            "phonon ", "Wii ", "wuuu ", "choiwfiiin ", "choiwfiiiiiin ",
+            "phonon ", "Wii ", "wuuu ", "keenness ", "balloonist ",
         ])
     func unstretched(_ keys: String) { expectTyped(keys, keys) }
+
+    @Test("another letter after them is a slip of the hand (D4)")
+    func brokenOff() {
+        expectTyped("choiwfiiin ", "chờiiiin ")
+        expectTyped("khoonngg ", "khônngg ")
+        expectTyped("roommate ", "roommate ")
+    }
 
     @Test("⌫ takes the repeated letters one by one; then the word can be changed again")
     func backspace() {

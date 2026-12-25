@@ -13,7 +13,7 @@ struct InPlaceComposerRestoredDoubleTests {
     @Test(
         "⌫ to the double key's letter, then keys apply to the composition",
         arguments: [
-            ("nhaamff ⌫⌫f ", "nhầm "),
+            ("nhaamff ⌫⌫f ", "nhầm "), ("boorr ⌫⌫r ", "bổ "),
             ("tieessn ⌫⌫⌫ns ", "tiến "),
             ("truwowssc ⌫⌫⌫cs ", "trước "),
             ("nhaamff,⌫⌫f,", "nhầm,"),
@@ -60,22 +60,22 @@ struct InPlaceComposerRestoredDoubleTests {
         #expect(s.overCalls == 0)
     }
 
-    /// Accepted consequence of D20: the keys are those of fixing a mistaken double key.
-    @Test("express␣⌫⌫s␣ → ếp␣")
+    /// The keys are those of fixing a mistaken double key, but English (D4).
+    @Test("express␣⌫⌫s␣ → express␣")
     func englishRetypingTheDoubleKeysLetter() {
         var s = InPlaceSession()
         s.type("express ⌫⌫s ")
-        #expect(s.doc.text == "ếp ")
+        #expect(s.doc.text == "express ")
     }
 
     @Test("the key replaces the restored word in one insertText after the D20 read (N3)")
     func oneReplacement() {
         var s = InPlaceSession()
-        s.type("nhaamff ⌫⌫")
-        #expect(s.doc.text == "nhaamf")
+        s.type("boorr ⌫⌫")
+        #expect(s.doc.text == "boor")
         let before = s.doc.calls.count
-        s.type("f")
-        #expect(s.doc.text == "nhầm")
+        s.type("r")
+        #expect(s.doc.text == "bổ")
         let made = s.calls(since: before)
         #expect(made.filter { if case .insert = $0 { true } else { false } }.count == 1)
         #expect(made.filter { if case .read = $0 { true } else { false } }.count == 1)
@@ -86,37 +86,37 @@ struct InPlaceComposerRestoredDoubleTests {
     func eventsForget() {
         do {
             var s = InPlaceSession()
-            s.type("nhaamff ⌫⌫")
+            s.type("boorr ⌫⌫")
             s.click()
-            s.type("f ")
-            #expect(s.doc.text == "nhaamff ")
+            s.type("r ")
+            #expect(s.doc.text == "boorr ")
         }
         do {
             var s = InPlaceSession()
-            s.type("nhaamff ⌫⌫←f ")
-            #expect(s.doc.text == "nhaamff ")
+            s.type("boorr ⌫⌫←r ")
+            #expect(s.doc.text == "boorr ")
         }
         do {
             var s = InPlaceSession()
-            s.type("nhaamff ⌫⌫")
+            s.type("boorr ⌫⌫")
             s.key(.move)
-            s.type("f ")
-            #expect(s.doc.text == "nhaamff ")
+            s.type("r ")
+            #expect(s.doc.text == "boorr ")
         }
     }
 
     @Test("the next word end forgets it")
     func wordEndForgets() {
         var s = InPlaceSession()
-        s.type("nhaamff ab ⌫⌫⌫⌫⌫f ")
-        #expect(s.doc.text == "nhaamff ")
+        s.type("boorr ab ⌫⌫⌫⌫⌫r ")
+        #expect(s.doc.text == "boorr ")
     }
 
     @Test("a key typed before ⌫ reaches the double key's letter forgets it")
     func keyBeforeReleaseForgets() {
         var s = InPlaceSession()
-        s.type("tieessn ⌫⌫x⌫⌫ns ")
-        #expect(s.doc.text == "tieesns ")
+        s.type("boossn ⌫⌫x⌫⌫ns ")
+        #expect(s.doc.text == "boosns ")
     }
 
     @Test("off with Thêm dấu cho từ đã gõ (D20) off")
@@ -124,8 +124,8 @@ struct InPlaceComposerRestoredDoubleTests {
         var settings = LynkKeySettings.defaults
         settings.addMarksToTypedWords = false
         var s = InPlaceSession(settings: settings)
-        s.type("nhaamff ⌫⌫f ")
-        #expect(s.doc.text == "nhaamff ")
+        s.type("boorr ⌫⌫r ")
+        #expect(s.doc.text == "boorr ")
     }
 
     /// "oroo" left "oỏ": ⌫ over "ỏ" also took the tone of r, so "o" + o would give "ô" and
